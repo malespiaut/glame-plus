@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.84 2002/04/27 20:04:33 richi Exp $
+ * $Id: swapfilegui.c,v 1.85 2002/06/06 21:29:11 richi Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -551,7 +551,7 @@ static void delete_cb(GtkWidget *menu, GlameTreeItem *item)
 		return;
 	}
 	gpsm_item_place(deleted, item->item,
-			0, gpsm_item_vsize(deleted));
+			0, gpsm_item_vsize(deleted)+1);
 }
 
 static void edit_cb(GtkWidget *menu, GlameTreeItem *item)
