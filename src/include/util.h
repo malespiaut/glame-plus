@@ -4,7 +4,7 @@
 /*
  * util.h
  *
- * $Id: util.h,v 1.13 2001/04/18 07:33:13 nold Exp $
+ * $Id: util.h,v 1.17 2002/02/15 13:23:49 nold Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -40,18 +40,26 @@
 #define __attribute__(x)
 #endif
 
-static void __glame_do_panic(const char *, int, const char *) __attribute__((__noreturn__)) __attribute__((__unused__));
-static void __glame_do_panic(const char *specifier, int line, const char *msg)
+#if !defined HAVE_GCC || defined __cplusplus
+static void __glame_do_panic(const char *file, int line, const char *msg)
 {
-	fprintf(stderr, "\nPANIC in %s::%i\n%s\n", specifier, line, msg);
+	fprintf(stderr, "\nPANIC in %s::%i\n%s\n", file, line, msg);
 	perror("errno says");
 	*((int *)0) = 0;
 	exit(1);
 }
-#if !defined HAVE_GCC || defined __cplusplus
 #define PANIC(msg) __glame_do_panic(__FILE__, __LINE__, msg)
+
 #else
-#define PANIC(msg) __glame_do_panic(__FILE__ ": " __PRETTY_FUNCTION__, __LINE__, msg)
+static void __glame_do_panic(const char *, const char *, int, const char *) __attribute__((__noreturn__)) __attribute__((__unused__));
+static void __glame_do_panic(const char *file, const char *func, int line, const char *msg)
+{
+	fprintf(stderr, "\nPANIC in %s: %s::%i\n%s\n", file, func, line, msg);
+	perror("errno says");
+	*((int *)0) = 0;
+	exit(1);
+}
+#define PANIC(msg) __glame_do_panic(__FILE__, __PRETTY_FUNCTION__, __LINE__, msg)
 #endif
 
 #ifndef NDEBUG
@@ -72,7 +80,7 @@ static void __glame_do_panic(const char *specifier, int line, const char *msg)
 
 #ifdef HAVE_GCC
 # ifdef DEBUG
-#define DPRINTF(msg, args...) printf(__PRETTY_FUNCTION__ ": " msg , ## args)
+#define DPRINTF(msg, args...) printf("%s: " msg, __PRETTY_FUNCTION__ , ## args)
 # else
 #define DPRINTF(msg, args...)
 # endif
@@ -105,8 +113,12 @@ static inline void DPRINTF(const char *templ, ...)
 #define ALLOCN(n, type) (n == 0 ? NULL : (type *)calloc((n), sizeof(type)))
 
 /* stuff. */
-#ifdef NEED_SQRTF
-#define sqrtf(x) sqrt(x)
+#if !defined(SAMPLE_FLOAT) || !defined(HAVE_SQRTF)
+#define sqrtf(x) ((SAMPLE) sqrt((SAMPLE) (x)))
+#endif
+
+#if !defined(SAMPLE_FLOAT) || !defined(HAVE_SINF)
+#define sinf(x) ((SAMPLE) sin((SAMPLE) (x)))
 #endif
 
 #endif
