@@ -1,54 +1,21 @@
-GLAME beta version 0.5.4:
-=========================
-Bugfixing and new-features pre-0.6 beta release. Changes since 0.5.3:
-- got import & export dialogs finished
-- looping in waveedit
-- expand/collapse in filtereditgui, linked params
-- minor stuff and bugfixes
-
-GLAME development version 0.5.3:
-================================
-Bugfixing and pre-0.6 testing release. Changes since 0.5.2:
-- split documentation into devel and users section
-- start of localization of GLAME
-- use libltdl to support more architectures / static builds
-- filter subsystem now uses pthread mutexes/conditions, so systems
-  with broken userspace thread libraries (like BSD) should work
-- the waveedit/timeline windows got a more sophisticated ruler
-- real time updates of parameters are now supported everywhere
-  (in case the plugin cares)
-- we got a cool import dialog
-- bugfixes
-
-GLAME development version 0.5.2:
-================================
-Bugfixed sneak preview release after LinuxTag. Changes since 0.5.1:
-- re-enabled (and reimplemented) grouping in the filternetwork editor
-- more do-what-user-would-expect in swapfile and waveedit GUI
-- undo for deletion of tracks within the swapfile GUI
-- realtime parameter updates for some plugins
-- less modal dialogs
-- better user interaction on errors
-- bugfixes
-
-GLAME development version 0.5.1:
-================================
-Feature sneak preview release for LinuxTag. Changes since 0.4.x:
-- we have a timeline view where you can interactively sequence
-  waves
-- stuff like filter applying, playing and recording give you feedback
-  now - either with a progress bar or similar or via a scrolling marker
-- everywhere toolbars were added which expose the most frequently
-  used operations
-- support was added for non-filter-like operations like normalize and
-  fade
-- latency can now be configured in the preferences menu rather than
-  at compile time
-- we got a scheme console within the GUI and the scheme subsystem now
-  uses more features from guile (like modules)
-- the swapfile backend was simplified (and received nice speedup)
-- we got a flexible keybinding framework (and some default keybindings)
-- more stuff I dont remember...
+GLAME version 0.6.0:
+====================
+Lots of things have happened since the last stable release 0.4.2,
+amongst them are:
+- import and export dialogs
+- waveedit is capable of undo/redo (to a user-configurable extend),
+  redrawing is interactive now, no more stalling on redraw
+- largely reworked filternetwork editors with new features like
+  grouping, collapse/expand, copying and more MVC like parameter
+  setting
+- scheme console from within the GUI
+- preliminary timeline view
+- toolbars for accessing frequent used operations
+- user-configurable powerful keybinding infrastructure
+- localization has started (german and french for now)
+- networks have run-time configurable latency
+- non-filter like operations on whole tracks, normalize and fade
+- real-time adjustment of parameters
 
 GLAME version 0.4.2:
 ====================
