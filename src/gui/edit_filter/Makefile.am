@@ -8,14 +8,13 @@ if BUILD_GUI
 #bin_PROGRAMS = edit_filter
 noinst_LTLIBRARIES = libeditfilter.la
 endif
-GLIB_GENMARSHAL=glib-genmarshal
 edit_filter_marshal.h: edit_filter_marshal.list
-	( GLIB_GENMARSHAL --prefix=edit_filter_marshal edit_filter_marshal.list --header > edit_filter_marshal.tmp \
+	( @GLIB_GENMARSHAL@ --prefix=edit_filter_marshal edit_filter_marshal.list --header > edit_filter_marshal.tmp \
 	&& mv edit_filter_marshal.tmp edit_filter_marshal.h ) \
 	|| ( rm -f edit_filter_marshal.tmp && exit 1 )
 
 edit_filter_marshal.c: edit_filter_marshal.h
-	( GLIB_GENMARSHAL --prefix=edit_filter_marshal edit_filter_marshal.list --body > edit_filter_marshal.tmp \
+	( @GLIB_GENMARSHAL@ --prefix=edit_filter_marshal edit_filter_marshal.list --body > edit_filter_marshal.tmp \
 	&& mv edit_filter_marshal.tmp edit_filter_marshal.c ) \
 	|| ( rm -f edit_filter_marshal.tmp && exit 1 )
 						      
