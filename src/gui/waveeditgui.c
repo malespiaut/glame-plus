@@ -539,7 +539,7 @@ static void play(GtkWaveView *waveview,
 		/* Playing state - abort the network.
 		 * Cleanup will happen automatically. */
 
-		filter_terminate(active_waveedit->pm_net);
+		filter_terminate(active_waveedit->pm_net->launch_context);
 		return;
 	}
 
@@ -613,7 +613,8 @@ static void play(GtkWaveView *waveview,
 		}
 		filter_add_node(net, ain, "audio-in");
 		ain_out = filterportdb_get_port(filter_portdb(ain), PORTNAME_OUT);
-		gpsm_op_prepare((gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile));
+		if (gpsm_op_prepare((gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile)) == -1)
+			DPRINTF("Error preparing for undo\n");
 	}
 
 	i = -1;
