@@ -1,6 +1,6 @@
 /*
  * audio_io_alsa_v050.c
- * $Id: audio_io_alsa.c,v 1.5 2001/06/05 15:09:55 richi Exp $
+ * $Id: audio_io_alsa_v050.c,v 1.1 2001/06/06 08:50:28 nold Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -230,8 +230,8 @@ _entry:
 		} while (++ch < max_ch);
 	} while (ch_active || (to_go != blksz));
 
-	FILTER_BEFORE_CLEANUP;
 	FILTER_BEFORE_STOPCLEANUP;
+	FILTER_BEFORE_CLEANUP;
 
 	if (pcm) {
 		snd_pcm_plugin_flush(pcm, SND_PCM_CHANNEL_PLAYBACK);

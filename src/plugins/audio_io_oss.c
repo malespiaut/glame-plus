@@ -1,6 +1,6 @@
 /*
  * audio_io_oss.c
- * $Id: audio_io_oss.c,v 1.16 2002/01/08 15:56:58 nold Exp $
+ * $Id: audio_io_oss.c,v 1.15.2.1 2002/01/09 19:28:01 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -359,8 +359,8 @@ _fmt_retry:
 		} while (++ch < max_ch);
 	} while (ch_active);
 
-	FILTER_BEFORE_CLEANUP;
 	FILTER_BEFORE_STOPCLEANUP;
+	FILTER_BEFORE_CLEANUP;
 
 	if (dev != -1)
 		close(dev);
