@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.48.2.1 2002/01/16 21:08:02 richi Exp $
+ * $Id: filtereditgui.c,v 1.48.2.2 2002/01/22 13:05:15 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -204,7 +204,7 @@ root_event(GnomeCanvas * canvas, GdkEvent *event, GlameCanvas* glCanv)
 				GtkWidget* edit;
 				menu = GTK_WIDGET(glame_gui_build_plugin_menu(NULL, add_filter_by_plugin_cb));
 				if (glCanv->clipBoard) {
-					edit = gtk_menu_item_new_with_label(_("_Paste"));
+					edit = gtk_menu_item_new_with_label(_("Paste"));
 					gtk_widget_show(edit);
 					gtk_signal_connect(GTK_OBJECT(edit),"activate",filtereditgui_paste_cb,glCanv);
 					gtk_menu_append(GTK_MENU(menu), edit);
