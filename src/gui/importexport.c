@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.8 2001/12/16 14:22:47 richi Exp $
+ * $Id: importexport.c,v 1.12 2002/01/23 20:11:10 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -66,6 +66,7 @@ static char *fproplabel[] = { "Format", "Samplerate", "Quality", "Channels",
 #define OK      0
 /*#define PREVIEW 1*/
 #define CANCEL  1
+#define HELP    2
 
 
 /*
@@ -707,6 +708,8 @@ gpsm_item_t *glame_import_dialog(GtkWindow *parent)
 	gtk_widget_show (cancelbutton);
 	GTK_WIDGET_SET_FLAGS (cancelbutton, GTK_CAN_DEFAULT);
 
+	gnome_dialog_append_button(GNOME_DIALOG(ie->dialog), GNOME_STOCK_BUTTON_HELP);
+
 	gnome_dialog_set_default(GNOME_DIALOG(ie->dialog), IMPORT);
 	gnome_dialog_set_sensitive(GNOME_DIALOG(ie->dialog), IMPORT, TRUE);
 /*	gnome_dialog_set_sensitive(GNOME_DIALOG(ie->dialog), PREVIEW, TRUE);*/
@@ -716,6 +719,8 @@ gpsm_item_t *glame_import_dialog(GtkWindow *parent)
 /*	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), PREVIEW, ie_preview_cb, ie); */
 	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), CANCEL, 
 				    ie_cancel_cb, ie);
+	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), HELP,
+				    glame_help_cb, "The_Import_Dialog");
 
 	/* in case we have a non gnome compliant wm */
 	gtk_signal_connect(GTK_OBJECT(ie->dialog),
@@ -757,23 +762,9 @@ struct exp_s {
 
 static gint ie_comp_menu_cb(GtkMenu *menu, struct exp_s *exp)
 {
-	GtkWidget *act;
-	GList *list;
-	int val;
+	exp->compression = glame_menu_get_active_index(menu);
+	DPRINTF("Compression Type %d chosen\n", exp->compression);
 
-	DPRINTF("Compression Type chosen\n");
-	act = gtk_menu_get_active(menu);
-	DPRINTF("Menu %p - Active %p\n", menu, act);
-	list = gtk_container_children(GTK_CONTAINER(menu));
-	val = 0;
-	while (list) {
-		DPRINTF("%i - %p\n", val, list->data);
-		if ((GtkWidget *)(list->data) == act)
-			break;
-		list = g_list_next(list);
-		val++;
-	}
-	exp->compression=val;
 	return TRUE;
 }
 
@@ -827,8 +818,6 @@ static void make_comp_menu(struct exp_s *ie, int ftype)
 
 static gint ie_type_menu_cb(GtkMenu *menu, struct exp_s *ie)
 {
-	GtkWidget *act;
-	GList *list;
 	int val;
 
 	val = glame_menu_get_active_index(menu);
@@ -1163,6 +1152,7 @@ int glame_export_dialog(gpsm_item_t *item, GtkWindow *parent)
 
 	gnome_dialog_append_button(GNOME_DIALOG (ie->dialog), _("Export"));
 	gnome_dialog_append_button(GNOME_DIALOG (ie->dialog), GNOME_STOCK_BUTTON_CANCEL);
+	gnome_dialog_append_button(GNOME_DIALOG(ie->dialog), GNOME_STOCK_BUTTON_HELP);
 	//ie->cancelbutton = GTK_WIDGET (g_list_last (GNOME_DIALOG (ie->dialog)->buttons)->data);
 	
 	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), OK,
@@ -1170,7 +1160,9 @@ int glame_export_dialog(gpsm_item_t *item, GtkWindow *parent)
 
 	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), CANCEL, 
 				    exp_cancel_cb, ie);
-	
+	gnome_dialog_button_connect(GNOME_DIALOG(ie->dialog), HELP,
+				    glame_help_cb, "The_Export_Dialog");
+
 	gtk_signal_connect(GTK_OBJECT(menu),
 			   "selection_done",
 			   (GtkSignalFunc)ie_type_menu_cb, ie);
