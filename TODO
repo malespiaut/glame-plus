@@ -2,15 +2,8 @@ TODOs of the various subsystems, [] tells about the person who is
 supposed to fix it.
 
 
-Stuff queued for backporting:
------------------------------
-
-
 Items pending:
 --------------
-
-include/
-	- Consider moving includes beyond a glame/ directory
 
 doc/
 	- add cglame section to the quick start guide
@@ -35,113 +28,30 @@ plugins/
 	- write set param method for ladspa plugins
 	- better ladspa gui
 
-hash/
-	[all]
-        - glsimd
-          * think of useful SIMD operations with good (ask richi) API 
-          * do 3dnow, isse, mmx, etc. versions of existing operations
-          * think of how to do run-time detection/profiling
-	  * implement fast conversion routine from float to int,
-	    see http://mega-nerd.com/FPcast/
-
-filter/
-	[richi]
-
 swapfile/
         [richi]
-	- fix unhandled (MAP_PRIVATE, cluster_split) cases that PANIC
-	  (i.e. introduce anonymous clusters)
 	- resolve issues with ENOSPC and swapfile
 	- swtest-filecow fails on MacOS X
 
 glmid/
 	[richi]
-	- make clipboard.[ch] gpsm_edit.[ch] which handles delete/cut/
-	  copy/paste/overwrite operations on groups returning the
-	  result as new groups, i.e. not maintaining the clipboard
-	  itself, just editing operations.
-	- fix SMOB garbage collecting - introduce explicit object
-	  dependencies (start with gpsm: guilify the tree).
 	- fix gpsm placing/inserting checks for overlaps, fix
 	  copy/link in swapfilegui then to use insert not place
 	- do regression tests using cglame for gpsm stuff
 
-glmid/glame_audiofile
-	[nold]
-	- support mp3/ogg reading/writing
-
-gui/
-	[xwolf]
-	- D&D in swapfile/wave/filternet
-	- kool splashscreen?
-	- try saving window positions between sessions
-	[mag]
-        - kewl analyze (lots of info) GUI
-	- kewl resample GUI
-	[richi]
-	- fix audio_io preferences to not show audio_in/out and to
-	  have params (including device and samplerate) be set by
-	  a std param setting dialog
-
 gui/timeline
 	[xwolf/richi]
-	- fix canvas items not left-aligned for big zoom values
-	- add toolbar
-	- add playing capability
-	- fix moving tracks
-	- allow moving groups
-	- add grid
-
-gui/swapfilegui
-	[richi]
-	- exchange item labels for pan/mix sliders in vbox with
-          two lines label on the right, group labels for mix sliders
-          with group label on the right
-	- make it a full fledged window like the other widgets
-          -> reduce pollution of main.c
-	  (rather merge with timeline)
-	- seperate into subdirectory
-	- better UI
-          * Record wave... should do things like Edit wave, but start
-            with an empty wave, ready for recording (after recording
-            being in Edit wave mode)
-	[XWolf]
-	- add drag&drop to filtereditgui
-
-gui/waveeditgui
-	[richi]
-	- seperate into subdirectory
-	- toolbar needs work - ICONS!
-	- do glame_ruler with time, samples, beats mode
-	- show actual sample value/rms for marker
-	- add pan/mix sliders
-	- poll for selection change at play time, updating
-	  swin params
+	- disable completely for 1.0?
 
 gui/libgtkwaveform
 	[xwolf]
-	- change color of background / foreground (make that configurable)
 	- fix marker redrawing
-	- allow shrinking selection by CTRL-clicking inside it
-
-gui/libgtkwaveform2
-	[richi]
-	- break up gtkwaveview into simple waveview without
-          scrollbar, make a container that can contain multiple
-          gtkwavebuffers
-	- implement stack for selection and marker
-	- support different wave display types (solid, dotted, outline...)
-	- support hooks for changing pointer and getting interactive
-          editing gtk signals / updating the wave
 
 gui/edit_filter
 	[xwolf]
 	- do (simple) autorouter
 	- remove port export marking, if removing exported port from
 	  net properties dialog (fix that! - integrate in canvas directly?)
-	- add drag&drop from swapfilegui (create swapfile_in/out nodes)
-	- add support for custom property dialogs (glade & guile-gtk?
-          & friends) - better try to adopt lcp
 	- allow scheme expressions for network parameters to be specified
 	  (replace redirecting parameters with default scheme wrapper)
 
