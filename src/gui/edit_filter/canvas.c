@@ -1,7 +1,7 @@
 /*
  * canvas.c
  *
- * $Id: canvas.c,v 1.67 2001/04/20 11:21:03 xwolf Exp $
+ * $Id: canvas.c,v 1.68 2001/04/20 11:49:26 xwolf Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -519,7 +519,8 @@ network_error_reset(gui_network *net)
 static void 
 network_play(GtkWidget *button,GlameCanvas* glCanv)
 {
-	glame_gui_play_network(glCanv->net->net, glCanv->net, TRUE, NULL, NULL);
+	glame_gui_play_network(glCanv->net->net, glCanv->net, TRUE, NULL, NULL,
+			       "Start", "Pause", "Stop", 0);
 }
 
 static void canvas_add_filter_by_name_cb(GtkWidget*wid, plugin_t *plugin)
