@@ -1,8 +1,13 @@
-glame (1.0.1-0.0) unstable; urgency=low
+glame (1.0.1-1) unstable; urgency=low
 
   * New upstream version.
+  * src/include/glame_guile_compat.h: Revert patch. A better fix was included
+    upstream.
+  * debian/control: Build depend on libmad and libvorbis packages for new
+    mp3 and ogg/vorbis support, respectively.
+  * debian/control: Complies with standards version 3.5.10.
 
- -- Richard Guenther <richi@users.sf.net>  Fri, 27 Jun 2003 16:11:02 +0200
+ -- Daniel Kobras <kobras@debian.org>  Tue,  1 Jul 2003 12:41:09 +0200
 
 glame (1.0.0-2) unstable; urgency=low
 
