@@ -118,8 +118,10 @@ static struct swcluster *cluster_get(long name, int flags, s32 known_size)
 	if (!(c = hash_find_swcluster(name)))
 		c = _cluster_stat(name, known_size);
 	else {
-		if (c->usage++ == 0)
+		if (c->usage++ == 0) {
 			list_del_init(&c->lru);
+			clusterslrucnt--;
+		}
 	}
 	UNLOCKCLUSTERS;
 	if (!c)
