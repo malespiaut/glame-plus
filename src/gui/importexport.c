@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.12 2002/01/23 20:11:10 richi Exp $
+ * $Id: importexport.c,v 1.9.2.1 2002/01/23 20:27:38 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -259,7 +259,7 @@ static void ie_import_cb(GtkWidget *bla, struct imp_s *ie)
 		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar),
 					  percentage);
 	}
-	
+	filter_wait(ie->net);
 	filter_delete(ie->net);
 	ie->net = NULL;
 	
