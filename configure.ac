@@ -30,7 +30,7 @@ AC_ARG_ENABLE(debug,
   --disable-debug         compile for maximum optimization], glame_debug=$enableval, glame_debug="")
 if test "$swdebug" = "yes" -o "$glame_debug" = "yes"; then
 	AC_DEFINE(DEBUG,, [general debugging])
-	glame_debug_gcc_cflags="-g -O0"
+	glame_debug_gcc_cflags="-g3 -O0"
 elif test "$glame_debug" = "no"; then
 	AC_DEFINE(NDEBUG,, [disable debugging code])
 	glame_debug_gcc_cflags="-O3 -ffast-math -fstrict-aliasing"
@@ -415,6 +415,26 @@ if test "$experimental" = "yes"; then
 	AC_DEFINE(ENABLE_EXPERIMENTAL,, [experimental features])
 fi
 AM_CONDITIONAL(EXPERIMENTAL, test x$experimental = xyes)
+
+dnl check for libmad
+ACG_PKG_CHECK_MODULES(MAD, mad,
+[
+  AC_DEFINE(HAVE_LIBMAD,, [have mad library])
+  GLAME_CFLAGS="$GLAME_CFLAGS $MAD_CFLAGS"
+  GLAME_LIBS="$GLAME_LIBS $MAD_LIBS"
+], [])
+
+dnl check for libvorbisfile
+AC_CHECK_HEADERS([vorbis/codec.h])
+AC_CHECK_HEADERS([vorbis/vorbisfile.h],
+[
+  AC_DEFINE(HAVE_LIBVORBISFILE,, [have libvorbisfile library])
+  GLAME_LIBS="$GLAME_LIBS -lvorbisfile -lvorbis"
+], [], [
+#if HAVE_VORBIS_CODEC_H
+#include <vorbis/codec.h>
+#endif
+])
 
 
 dnl
