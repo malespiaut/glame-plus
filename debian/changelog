@@ -1,4 +1,4 @@
-glame (0.4.0-1) unstable; urgency=low
+glame (0.4.1-1) unstable; urgency=low
 
   * New upstream version.
   * Added BUGS to docs. (The BUGS _file_, that is ;-)
