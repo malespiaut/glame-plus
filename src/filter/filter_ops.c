@@ -1,6 +1,6 @@
 /*
  * filter_ops.c
- * $Id: filter_ops.c,v 1.35 2002/09/29 13:49:54 richi Exp $
+ * $Id: filter_ops.c,v 1.35.2.1 2003/04/19 18:23:19 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -233,15 +233,15 @@ static void postprocess_network(filter_t *n)
 
 static int wait_node(filter_t *n)
 {
-	int res, filter_ret;
+	int res;
+	void *filter_ret;
 
 	DPRINTF("Waiting for %s.\n", n->name);
-	while ((res = pthread_join(n->thread, 
-				   (void **)&filter_ret)) != 0
+	while ((res = pthread_join(n->thread, &filter_ret)) != 0
 	       && (res != ESRCH))
 		;
 
-	return filter_ret;
+	return filter_ret == NULL ? 0 : -1;
 }
 static int wait_network(filter_t *n)
 {
