@@ -93,21 +93,9 @@ dnl to fallbacks if not
 ACG_CHECK_STUFF
 
 
-dnl
-dnl Switch to make SAMPLE a double - float is default.
-dnl -- disabled.
-dnl
-
-dnl AC_ARG_ENABLE(double, [  --enable-double         use doubles instead of floats (not recommended)], sample=$enableval, sample=float)
-dnl if test "$sample" = "no"; then
-	sample=float
-dnl elif test "$sample" = "yes"; then
-dnl	sample=double
-dnl	AC_MSG_WARN([Using double for SAMPLE which is not supported])
-dnl fi
-if test "$sample" = "float"; then
-	AC_DEFINE(SAMPLE_FLOAT,, [use float as sample type])
-fi
+dnl Only supported SAMPLE type is float
+sample=float
+AC_DEFINE(SAMPLE_FLOAT,, [use float as sample type])
 AC_DEFINE_UNQUOTED(SAMPLE, $sample, [type to use as sample])
 
 
@@ -266,30 +254,6 @@ if test $laf = yes; then
 		GLAME_AUDIO_LIBS="$GLAME_AUDIO_LIBS $ac_audiofile_libs -laudiofile"
 	fi
 	AC_DEFINE(HAVE_AUDIOFILE,, [have audiofile])
-fi
-
-dnl 
-dnl check for libstroke
-dnl
-AC_ARG_ENABLE(libstroke, [  --enable-libstroke     enable libstroke support], strokes=$enableval, strokes=no)
-if test x$strokes = xyes; then
-dnl first check for normal positions
-AC_CHECK_HEADER(stroke.h, strokes=yes, strokes=no)
-if test x$strokes = xno; then
-dnl look for debian version
-stroke_save_CPPFLAGS="$CPPFLAGS"
-CPPFLAGS="-I/usr/X11R6/include"
-	AC_CHECK_HEADERS([stroke.h X11/stroke.h], strokes=yes, strokes=no)
-CPPFLAGS="$stroke_save_CPPFLAGS"
-	if test x$strokes = xyes; then
-		GNOME_INCLUDEDIR="$GNOME_INCLUDEDIR -I/usr/X11R6/include"
-		GNOME_LIBDIR="$GNOME_LIBDIR -L/usr/X11R6/lib"
-		GNOME_LIBS="$GNOME_LIBS -lstroke"
-	fi
-fi
-if test x$strokes = xyes; then
-	AC_DEFINE(HAVE_LIBSTROKE,, [have libstroke])
-fi
 fi
 
 dnl check for OSS
