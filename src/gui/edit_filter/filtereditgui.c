@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.30 2001/07/13 09:01:43 richi Exp $
+ * $Id: filtereditgui.c,v 1.31 2001/10/05 08:38:23 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -36,8 +36,8 @@
 #include "filtereditgui.h"
 
 /* FIXME remove these later on */
-guint nPopupTimeout;
-gboolean bMac;
+long nPopupTimeout;
+long bMac;
 /* FIXME */
 
 /* yuck! */
