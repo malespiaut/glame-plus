@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.8 2001/08/07 15:44:35 richi Exp $
+ * $Id: glame_param.c,v 1.9 2001/09/25 11:23:36 xwolf Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -294,7 +294,8 @@ GtkWidget *glame_param_new(filter_param_t *param)
 	const char *label;
 	char *xml;
 
-	if (!param || FILTER_PARAM_IS_POS(param))
+	if (!param || FILTER_PARAM_IS_POS(param)
+	    || filterparam_get_property(param, FILTERPARAM_HIDDEN))
 		return NULL;
 
 	gparam = GLAME_PARAM(gtk_type_new(glame_param_get_type()));
