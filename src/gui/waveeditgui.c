@@ -1312,7 +1312,6 @@ GtkType waveedit_gui_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		waveedit_gui_type = gtk_type_unique(
 			gnome_app_get_type(), &waveedit_gui_info);
-		gtk_type_set_chunk_alloc(waveedit_gui_type, 8);
 	}
 
 	return waveedit_gui_type;

@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.86.2.1 2002/06/19 15:44:31 xwolf Exp $
+ * $Id: swapfilegui.c,v 1.86.2.2 2002/06/20 10:06:20 xwolf Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -1076,7 +1076,6 @@ GtkType swapfile_gui_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		swapfile_gui_type = gtk_type_unique(
 			GTK_TYPE_EVENT_BOX, &swapfile_gui_info);
-		gtk_type_set_chunk_alloc(swapfile_gui_type, 8);
 	}
 
 	return swapfile_gui_type;

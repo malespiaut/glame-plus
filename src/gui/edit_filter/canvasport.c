@@ -1,7 +1,7 @@
 /*
  * canvasport.c
  *
- * $Id: canvasport.c,v 1.30 2002/06/09 08:26:14 richi Exp $
+ * $Id: canvasport.c,v 1.30.2.1 2002/06/19 15:44:33 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -153,7 +153,6 @@ glame_canvas_port_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		canvas_port_type = gtk_type_unique(GNOME_TYPE_CANVAS_RECT,
 						   &canvas_port_info);
-		gtk_type_set_chunk_alloc(canvas_port_type,8);
 	}
 	
 	return canvas_port_type;

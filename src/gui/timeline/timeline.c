@@ -1,6 +1,6 @@
 /*
  * timeline.c
- * $Id: timeline.c,v 1.19 2002/04/12 18:15:43 richi Exp $
+ * $Id: timeline.c,v 1.19.2.1 2002/06/19 15:44:33 xwolf Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -611,7 +611,6 @@ GtkType timeline_gui_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		timeline_gui_type = gtk_type_unique(
 			gnome_app_get_type(), &timeline_gui_info);
-		gtk_type_set_chunk_alloc(timeline_gui_type, 8);
 	}
 
 	return timeline_gui_type;

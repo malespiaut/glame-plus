@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.55 2002/06/09 08:25:48 richi Exp $
+ * $Id: canvasfilter.c,v 1.55.2.1 2002/06/19 15:44:32 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -147,7 +147,6 @@ glame_canvas_filter_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		canvas_filter_type = gtk_type_unique(GNOME_TYPE_CANVAS_GROUP,
 						   &canvas_filter_info);
-		gtk_type_set_chunk_alloc(canvas_filter_type,8);
 	}
 	
 	return canvas_filter_type;

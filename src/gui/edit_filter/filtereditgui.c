@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.54 2002/06/09 08:26:15 richi Exp $
+ * $Id: filtereditgui.c,v 1.54.2.1 2002/06/19 15:44:33 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -643,7 +643,6 @@ GtkType filteredit_gui_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		filteredit_gui_type = gtk_type_unique(
 			gnome_app_get_type(), &filteredit_gui_info);
-		gtk_type_set_chunk_alloc(filteredit_gui_type, 8);
 	}
 
 	return filteredit_gui_type;

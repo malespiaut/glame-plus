@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.22 2002/06/09 08:26:52 richi Exp $
+ * $Id: glame_param.c,v 1.22.2.1 2002/06/19 15:44:34 xwolf Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -77,7 +77,6 @@ GtkType glame_param_get_type(void)
 			NULL,NULL,(GtkClassInitFunc)NULL,};
 		glame_param_type = gtk_type_unique(
 			GTK_TYPE_HBOX, &glame_param_info);
-		gtk_type_set_chunk_alloc(glame_param_type, 8);
 	}
 
 	return glame_param_type;
