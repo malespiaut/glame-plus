@@ -199,6 +199,7 @@ elif test x$gui = xyes -a x$gnome2 = xyes; then
   AC_SUBST(GNOME_LIBS)
   AC_SUBST(GNOMEUI_LIBS)
   AC_DEFINE(HAVE_GNOME2)
+  have_gnome="yes"
 else
   AC_MSG_RESULT([GUI was disabled.])
 fi
