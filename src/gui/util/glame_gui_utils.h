@@ -4,7 +4,7 @@
 /*
  * glame_gui_utils.h
  *
- * $Id: glame_gui_utils.h,v 1.16 2003/05/18 19:09:23 xwolf Exp $
+ * $Id: glame_gui_utils.h,v 1.17 2004/10/23 13:09:26 richi Exp $
  *
  * Copyright (C) 2001, 2002 Johannes Hirche
  *
@@ -151,6 +151,9 @@ GdkPixbuf* glame_load_icon(const char* filename, int x, int y);
 /* Same as above, but returns the image as a gnomepixmap (a widget) */
 GtkWidget* glame_load_icon_widget(const char* filename, int x, int y);
 
+
+/* Displays an error dialog. */
+void glame_error_dialog(const char *message, GtkWindow *parent);
 
 /* Displays an error dialog with the specified header, listing nodes
  * and corresponding error strings. */
