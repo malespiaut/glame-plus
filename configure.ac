@@ -75,6 +75,7 @@ if test "$GCC" = "yes"; then
 else
   AC_MSG_ERROR([Compilers other than gcc are not supported])
 fi
+AM_PROG_CC_C_O
 
 AC_PROG_INSTALL
 AC_LIBLTDL_CONVENIENCE
@@ -185,67 +186,9 @@ AC_ARG_ENABLE(gui, [  --disable-gui           GUI - needs recent GTK/GNOME ], gu
 
 AM_CONDITIONAL(BUILD_GUI, test x$gui = xyes)
 
-dnl switch to enable use of gnome2 libraries
-AC_ARG_ENABLE(gnome2, [  --disable-gnome2         Use gnome2 libraries ], gnome2=$enableval, gnome2=yes)
-
 dnl central GUI includes/libs
 
-if test x$gui = xyes -a x$gnome2 = xno; then
-dnl GNOME1 check
-dnl AC_MSG_NOTICE is not available??
-  AC_MSG_WARN([Using gnome1 libraries for build. This may not be supported at the moment.])
-  ACG_GNOME_INIT_HOOK([have_gnome=yes],,)
-  if test ! x$have_gnome = xyes; then
-	AC_MSG_ERROR([You need gnome to compile the graphical user interface.
-Hint: you also need the appropriate development packages for gnome installed,
-usually called gnome-dev, libgnome-dev or similar. You can disable the
-graphical user interface by providing the --disable-gui switch to the
-configure script.])
-  fi
-
-  dnl libglade check
-  if test x$gui = xyes -a x$have_gnome = xyes; then
-    AC_PATH_PROG(ac_libglade_config, libglade-config, no)
-    if test "$ac_libglade_config" != "no"; then
-      GNOME_LIBS="$GNOME_LIBS `$ac_libglade_config --libs`"
-      GNOME_INCLUDEDIR="$GNOME_INCLUDEDIR `$ac_libglade_config --cflags`"
-      glade=yes
-    else
-      glade=yes
-      ac_saved_cpp=$ac_cpp
-      ac_cpp="$ac_cpp `glib-config --cflags`"
-      AC_CHECK_HEADER([glade/glade.h], , glade=no)
-      AC_CHECK_LIB(glade, glade_init, , glade=no, [$GNOME_LIBS])
-      ac_cpp=$ac_saved_cpp
-    fi
-    if test x$glade = xyes; then
-      AC_DEFINE(HAVE_LIBGLADE)
-    fi
-  fi
-
-  if test x$glade = xyes; then
-dnl HACK
-        AC_MSG_WARN([Skipping libxml check due to possible conflicts with libglade])
-	GLAME_INCLUDEDIR="$GLAME_INCLUDEDIR $GNOME_INCLUDEDIR"
-	GLAME_LIBS="$GLAME_LIBS $GNOME_LIBS"
-  else
-    AMG_PATH_XML2(2.0.0, , [
-	AMG_PATH_XML(1.8.0, , [
-	AC_MSG_ERROR([You need at least libxml 1.8.0 to run glame!
-Hint: You also need to have the appropriate xml development package
-installed, usually called libxml-dev, libxmld, or similar.])
-])
-])
-    GLAME_INCLUDEDIR="$GLAME_INCLUDEDIR $XML_CFLAGS"
-    GLAME_LIBS="$GLAME_LIBS $XML_LIBS"
-  fi
-
-  GLAME_GUI_INCLUDEDIR="$GLAME_GUI_INCLUDEDIR $GNOME_INCLUDEDIR"
-  GLAME_GUI_LIBDIR="$GLAME_GUI_LIBDIR $GNOME_LIBDIR"
-  GLAME_GUI_LIBS="$GLAME_GUI_LIBS $GNOME_LIBS $GNOMEUI_LIBS"
-  AC_DEFINE(HAVE_GNOME)
-
-elif test x$gui = xyes -a x$gnome2 = xyes; then
+if test x$gui = xyes; then
 dnl GNOME2 check
   packages="libgnome-2.0 libgnomeui-2.0 libgnomecanvas-2.0 libglade-2.0 gobject-2.0 glib-2.0"
   AC_PATH_PROG(PKG_CONFIG, pkg-config, no)
@@ -267,7 +210,7 @@ dnl GNOME2 check
   GLAME_GUI_LIBDIR="$GLAME_GUI_LIBDIR `$PKG_CONFIG --libs-only-L $packages`"
   GLAME_GUI_LIBS="$GLAME_GUI_LIBS `$PKG_CONFIG --libs-only-l $packages`"
   AC_MSG_RESULT($GLAME_GUI_LIBDIR $GLAME_GUI_LIBS)
-  AC_DEFINE(HAVE_GNOME2)
+  AC_DEFINE(HAVE_GNOME2, 1, [define if you have gnome2 libs])
   AC_DEFINE(HAVE_LIBGLADE)
   AMG_PATH_XML2(2.0.0, , [
 	AC_MSG_ERROR([You need at least libxml 2.0.0 to run glame!
