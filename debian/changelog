@@ -1,8 +1,9 @@
 glame (0.4.0-1) unstable; urgency=low
 
-  * Initial Debian release. 
+  * Initial Debian release. Closes: #93645
+  * Added lintian overrides for plugins.
 
- -- Daniel Kobras <kobras@debian.org>  Thu, 26 Apr 2001 17:17:02 +0200
+ -- Daniel Kobras <kobras@debian.org>  Thu, 26 Apr 2001 17:51:57 +0200
 
 Local variables:
 mode: debian-changelog
