@@ -1,7 +1,7 @@
 /*
  * canvasport.c
  *
- * $Id$
+ * $Id: canvasport.c,v 1.1 2001/05/07 00:45:36 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -157,8 +157,10 @@ GlameCanvasPort* glame_canvas_find_port(filter_port_t *p)
 gboolean 
 glame_canvas_port_moved_cb(GlameCanvasFilter* f, double dx, double dy, GlameCanvasPort *p)
 {
+	DPRINTF("%f %f\n",dx,dy);
 	glame_canvas_port_move(p, dx, dy);
-	return TRUE;
+	gtk_signal_emit(GTK_OBJECT(p),port_signals[MOVED],dx,dy,p);
+	return FALSE;
 }
 
 void
