@@ -1,3 +1,11 @@
+GLAME version 0.6.1:
+====================
+Lots of bugs have been fixed since 0.6.0, additionally the following
+new features were added:
+- new normalize plugin with nifty GUI
+- samplerate entry in audio I/O preferences section
+- complete french/german translation of program messages
+
 GLAME version 0.6.0:
 ====================
 Lots of things have happened since the last stable release 0.4.2,
