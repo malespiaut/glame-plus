@@ -411,13 +411,12 @@ gtk_wave_view_update_units (GtkWaveView *waveview)
 
   length = (gdouble) gtk_wave_buffer_get_length (waveview->wavebuffer);
   rate = (gdouble) gtk_wave_buffer_get_rate (waveview->wavebuffer);
-  width = GTK_WIDGET (waveview)->allocation.width;
+  width = GTK_WIDGET (waveview->area)->allocation.width;
 
   /* Set scrollbar in pixel units. */
   adj->lower = 0.0;
   adj->upper = length;
   adj->step_increment = waveview->zoom * 32.0;
-  //adj->upper += adj->step_increment; /* why? gtk bug? */
   adj->page_size = width * waveview->zoom;
   adj->page_increment = adj->page_size;
 
@@ -1262,7 +1261,7 @@ gtk_wave_view_scroll_notify (gpointer widget)
   GtkAdjustment *adjust = GTK_ADJUSTMENT (waveview->adjust);
   gint32 width, pos, frames;
 
-  width = GTK_WIDGET (waveview)->allocation.width;
+  width = GTK_WIDGET (waveview->area)->allocation.width;
   pos = waveview->mouse_x;
 
   if (pos < 0)
