@@ -1,6 +1,6 @@
 /*
  * glsimd.c
- * $Id: glsimd.c,v 1.1 2001/03/05 15:04:07 richi Exp $
+ * $Id: glsimd.c,v 1.2 2001/04/11 08:37:59 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -20,6 +20,11 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
+#include <string.h>
 #include "glsimd.h"
 
 
