@@ -1,6 +1,6 @@
 /*
  * basic_sample.c
- * $Id: basic_sample.c,v 1.53 2001/08/08 09:15:30 richi Exp $
+ * $Id: basic_sample.c,v 1.54 2001/11/28 22:20:52 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -726,7 +726,7 @@ static void render_fixup_pipe(glsig_handler_t *h, long sig, va_list va)
 	 * looking for matching samplerates and possibly fixing all
 	 * outgoing pipes. */
 	GLSIGH_GETARGS1(va, pipe);
-	port = filterpipe_source(pipe);
+	port = filterpipe_dest(pipe);
 	rate = filterpipe_sample_rate(pipe);
 	filterport_foreach_pipe(port, pipe)
 		if (filterpipe_sample_rate(pipe) != rate) {
