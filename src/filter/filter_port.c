@@ -1,6 +1,6 @@
 /*
  * filter_port.c
- * $Id: filter_port.c,v 1.12 2002/05/18 13:50:04 richi Exp $
+ * $Id: filter_port.c,v 1.13 2002/05/25 13:37:04 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -231,7 +231,7 @@ static int redirect_connect_input(filter_port_t *inp, filter_pipe_t *p)
 }
 
 
-static filter_port_t *portdb_alloc_item()
+static filter_port_t *portdb_alloc_item(void)
 {
 	filter_port_t *p;
 
@@ -353,7 +353,7 @@ filter_port_t *filterportdb_add_port(filter_portdb_t *db, const char *label,
 	if (!db || FILTER_IS_PLUGIN(db->node) || !label)
 		return NULL;
 
-	if (!(p = portdb_alloc_item(db->node)))
+	if (!(p = portdb_alloc_item()))
 		return NULL;
 	p->type = type;
 	p->flags = flags;

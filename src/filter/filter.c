@@ -1,6 +1,6 @@
 /*
  * filter.c
- * $Id: filter.c,v 1.63 2002/07/30 08:13:57 richi Exp $
+ * $Id: filter.c,v 1.64 2002/08/12 12:54:04 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -61,7 +61,7 @@ int _GLAME_WBUFSIZE = 1024;
         filter_t, list)
 
 /* Allocate pristine filternode/network. */
-filter_t *_filter_alloc()
+filter_t *_filter_alloc(void)
 {
 	filter_t *f;
 

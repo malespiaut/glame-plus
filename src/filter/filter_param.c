@@ -1,6 +1,6 @@
 /*
  * filter_param.c
- * $Id: filter_param.c,v 1.20 2002/04/24 09:41:03 richi Exp $
+ * $Id: filter_param.c,v 1.20.4.1 2003/04/13 18:51:02 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -88,7 +88,7 @@ static int redirect_set(filter_param_t *param, const void *val)
 }
 
 
-static filter_param_t *paramdb_alloc_item()
+static filter_param_t *paramdb_alloc_item(void)
 {
 	filter_param_t *p;
 
