@@ -664,7 +664,7 @@ gtk_wave_draw_set_resolution (GtkWaveDraw *wavedraw,
 {
   g_return_if_fail(wavedraw != NULL);
   g_return_if_fail(GTK_IS_WAVE_DRAW(wavedraw));
-  g_return_if_fail(resolution <= 0);
+  g_return_if_fail(resolution > 0);
 
   wavedraw->n_points_per_pixel = resolution;
 }
