@@ -1,0 +1,8 @@
+@comment $Id$
+
+@node Filter API, Swapfile API, Copying, Top
+@chapter Filter API
+
+FIXME: Richi's yet again changing the API. Updated docs will be available
+within a few days. Hold on.
+
