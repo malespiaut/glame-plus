@@ -1,3 +1,16 @@
+GLAME version 0.6.2:
+====================
+Bugs and feature enhancements include:
+- fixed swapfile fsck bug that causes lots of unused storage to be
+  left around
+- fixed SIGSEGVs in LADSPA plugin handler
+- new pan2 plugin, repeat plugin usability enhancement
+- more sophisticated LADSPA plugin GUIs
+- ask before closing the waveedit window, if files were modified
+- scrolling during play is now optional
+- filter applying may now (optionally) change size and use multi-channel
+  plugins such as LADSPA freeverb
+
 GLAME version 0.6.1:
 ====================
 Lots of bugs have been fixed since 0.6.0, additionally the following

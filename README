@@ -1,4 +1,4 @@
-This is GLAME 0.6.1 - GNU/Linux Audio Mechanics stable release.
+This is GLAME 0.6.2 - GNU/Linux Audio Mechanics stable release.
 
 GLAME is meant to be the GIMP of audio processing. It is designed to be
 a powerful, fast, stable, and easily extensible sound editor for Linux
@@ -21,7 +21,7 @@ GLAME, join the mailing list <glame-users@lists.sourceforge.net>.
 Subscription information can be found at 
 http://sourceforge.net/mail/?group_id=1627
 
-Tuebingen 16.07.2001
+Tuebingen 24.03.2002
 
 
 Quick Start for the impatient
@@ -65,7 +65,9 @@ Requirements
 - You may need glibc2.x on Linux, other versions were not tested.
 - For the GUI part, it's best to try with recent versions of the
   Gtk+ and GNOME libs (those from the gnome distributions starting at
-  version 1.0 should suffice). configure --disable-gui is your friend...
+  version 1.0 should suffice). Also having libglade lying around is a
+  good idea if you want nice plugin parameter dialogs.
+  configure --disable-gui is your friend...
 - The scripting part makes use of guile; upgrading to the lastest and 
   greatest here is a good idea too, in case anything doesn't work as 
   expected (version 1.3.4 and up are known to work).
@@ -79,20 +81,22 @@ Requirements
   OSS may suffice, too
 
 
-Current Status (as of version 0.6.1):
+Current Status (as of version 0.6.2):
 =====================================
-- usable GUI - src/gui/glame
-  * wave editor
-  * filter network editor for customizing filters
+- usable GUI - glame
+  * unlimited channel wave editor
+  * filter network editor for interactively customizing filters
   * timeline (preliminary) for sequencing
-- usable console UI - src/cglame
+- usable console UI - cglame
   * scripting of GLAME via the Scheme language
 - user and development documentation
 - on-line help
+- french and german localization of the GUI
 - the glame midlayer which supports
-  * plugins
+  * plugins, both native GLAME and LADSPA ones
   * scripting (using guile)
   * hierarchical organization and processing of wave data
+  * file formats recognized by libaudiofile
 - the filternetwork backend which supports
   * threading, i.e. pipelined processing of all data
   * feedback inside the network does work

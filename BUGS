@@ -80,5 +80,5 @@ Summary of known bugs and misfeatures in GLAME
 07-15-01 Closing windows while there is action going on may lead to
   segfaults. Dont do that.
 
-07-15-01 Not all (nearly none) parameters of filternetworks show realtime
-  response on modification while a network is running.
+07-15-01 Not all parameters of filternetworks show realtime response on
+  modification while a network is running.
