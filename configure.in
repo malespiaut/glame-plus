@@ -156,8 +156,13 @@ dnl
 dnl switch to disable gui
 AC_ARG_ENABLE(gui, [  --disable-gui           GUI - needs recent GTK/GNOME ], gui=$enableval, gui=yes)
 
+dnl switch to enable use of gnome2 libraries
+AC_ARG_ENABLE(gnome2, [  --enable-gnome2         Use gnome2 libraries ], gnome2=$enableval, gnome2=no)
+
 dnl GNOME check
-if test x$gui = xyes; then
+if test x$gui = xyes -a x$gnome2 = xno; then
+dnl AC_MSG_NOTICE is not available??
+  AC_MSG_WARN([Using gnome1 libraries for build.])
   ACG_GNOME_INIT_HOOK([have_gnome=yes],,)
   if test ! x$have_gnome = xyes; then
 	AC_MSG_ERROR([You need gnome to compile the graphical user interface.
@@ -166,6 +171,34 @@ usually called gnome-dev, libgnome-dev or similar. You can disable the
 graphical user interface by providing the --disable-gui switch to the
 configure script.])
   fi
+elif test x$gui = xyes -a x$gnome2 = xyes; then
+  AC_MSG_WARN([Using gnome2 libraries for build.])
+  packages="libgnome-2.0 libgnomeui-2.0 libgnomecanvas-2.0 libglade-2.0"
+  AC_PATH_PROG(PKG_CONFIG, pkg-config, no)
+  if test x$PKG_CONFIG = xno; then
+    AC_MSG_ERROR([You need pkg-config installed to use gnome2 libraries])
+  fi
+  AC_MSG_CHECKING(for required packages)
+  if ! $PKG_CONFIG --exists $packages; then
+    AC_MSG_ERROR([You need $packages installed and registered with pkg-config])
+  fi
+  AC_MSG_CHECKING(for dependencies installed correctly)
+  if $PKG_CONFIG --uninstalled $packages; then
+    AC_MSG_ERROR([You need further dependencies for $packages installed and registered with pkg-config])
+  fi
+  AC_MSG_CHECKING(for gnome2 includes)
+  GNOME_INCLUDEDIR=`$PKG_CONFIG --cflags $packages`
+  AC_MSG_RESULT($GNOME_INCLUDEDIR)
+  AC_MSG_CHECKING(for gnome2 libraries)
+  GNOME_LIBDIR=`$PKG_CONFIG --libs-only-L $packages`
+  GNOME_LIBS=`$PKG_CONFIG --libs-only-l $packages`
+  AC_MSG_RESULT($GNOME_LIBDIR $GNOME_LIBS)
+  GNOMEUI_LIBS=""
+  AC_SUBST(GNOME_INCLUDEDIR)
+  AC_SUBST(GNOME_LIBDIR)
+  AC_SUBST(GNOME_LIBS)
+  AC_SUBST(GNOMEUI_LIBS)
+  AC_DEFINE(HAVE_GNOME2)
 else
   AC_MSG_RESULT([GUI was disabled.])
 fi

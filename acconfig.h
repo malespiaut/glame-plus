@@ -87,6 +87,9 @@
 /* define, if you have/want libstroke */
 #undef HAVE_LIBSTROKE
 
+/* define, if you want to use gnome2 */
+#undef HAVE_GNOME2
+
 #undef ENABLE_NLS
 #undef HAVE_CATGETS
 #undef HAVE_GETTEXT
