@@ -267,6 +267,14 @@ dnl GNOME2 check
   AC_MSG_RESULT($GLAME_GUI_LIBDIR $GLAME_GUI_LIBS)
   AC_DEFINE(HAVE_GNOME2)
   AC_DEFINE(HAVE_LIBGLADE)
+  AMG_PATH_XML2(2.0.0, , [
+	AC_MSG_ERROR([You need at least libxml 2.0.0 to run glame!
+Hint: You also need to have the appropriate xml development package
+installed, usually called libxml-dev, libxmld, or similar.])
+])
+])
+  GLAME_INCLUDEDIR="$GLAME_INCLUDEDIR $XML_CFLAGS"
+  GLAME_LIBS="$GLAME_LIBS $XML_LIBS"
 
 else
 dnl no GUI
