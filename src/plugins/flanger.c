@@ -1,6 +1,6 @@
 /*
  * flanger.c
- * $Id: 
+ * $Id$
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
