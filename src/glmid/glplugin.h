@@ -3,7 +3,7 @@
 
 /*
  * glplugin.h
- * $Id: glplugin.h,v 1.17 2001/05/28 15:04:19 richi Exp $
+ * $Id: glplugin.h,v 1.18 2001/06/13 11:18:39 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -31,6 +31,8 @@
 #include "glame_hash.h"
 #include "gldb_worm.h"
 
+
+#define SHLIB_EXTENSION ".la"
 
 typedef struct {
 	struct list_head list;   /* linkage in plugin list/hash */
