@@ -434,11 +434,11 @@ static void play_cleanup(glsig_handler_t *handler,
 
 	/* restore normal play button -- wheee, gtk suxx. */
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
-		GTK_CONTAINER(waveedit->toolbar)), 5)->data);
+		GTK_CONTAINER(waveedit->toolbar)), 6)->data);
 	gtk_toolbar_insert_item(GTK_TOOLBAR(waveedit->toolbar),
 				"Play", "Play", "Play",
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
-				playtoolbar_cb, waveedit->waveview, 7);
+				playtoolbar_cb, waveedit->waveview, 9);
 }
 static void play_update_marker(glsig_handler_t *handler,
 			       long sig, va_list va)
@@ -531,11 +531,11 @@ static void play(GtkWaveView *waveview,
 
 	/* exchange play for stop button -- wheee, gtk suxx. */
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
-		GTK_CONTAINER(active_waveedit->toolbar)), 5)->data);
+		GTK_CONTAINER(active_waveedit->toolbar)), 6)->data);
 	gtk_toolbar_insert_item(GTK_TOOLBAR(active_waveedit->toolbar),
 				"Stop", "Stop", "Stop",
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_STOP),
-				playtoolbar_cb, active_waveedit->waveview, 7);
+				playtoolbar_cb, active_waveedit->waveview, 9);
 	active_waveedit->locked = 1;
 
 	return;
@@ -839,6 +839,9 @@ static void apply_custom_cb(GtkWidget * foo, GtkWaveView *waveview)
 
 static void wave_export_cb(GtkWidget *foo, void *bar)
 {
+	/* FIXME: we dont really know, if the user will press cancel. */
+	if (active_waveedit)
+		active_waveedit->modified = 0;
 	glame_export_dialog((gpsm_item_t *)active_waveedit->swfiles, NULL);
 }
 
@@ -849,9 +852,14 @@ static void wave_help_cb(GtkWidget *foo, void*bar)
 
 static void wave_close_cb(GtkWidget *foo, GtkObject *window)
 {
-	if (active_waveedit && !active_waveedit->locked
-	    && !GTK_WAVE_VIEW(active_waveedit->waveview)->drawing)
-		gtk_object_destroy(GTK_OBJECT(active_waveedit));
+	if (!active_waveedit
+	    || active_waveedit->locked
+	    || GTK_WAVE_VIEW(active_waveedit->waveview)->drawing)
+		return;
+	if (active_waveedit->modified)
+		if (gnome_dialog_run_and_close(gnome_ok_cancel_dialog_modal_parented("Wave modified.\nDo you really want to close?", NULL, NULL, active_waveedit)) == 1)
+			return;
+	gtk_object_destroy(GTK_OBJECT(active_waveedit));
 }
 
 
@@ -1256,6 +1264,7 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	gnome_app_construct(GNOME_APP(window), "glame0.5", _(title));
 	window->root = item;
 	window->swfiles = swfiles;
+	window->modified = 0;
 
 	/* Create a GtkWaveView widget. */
 	window->waveview = gtk_wave_view_new ();
@@ -1302,6 +1311,11 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	window->toolbar = gtk_toolbar_new(GTK_ORIENTATION_VERTICAL,
 					  GTK_TOOLBAR_ICONS);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
+				_("Export"), _("Export"), _("Export"),
+				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_SAVE),
+				wave_export_cb, window);
+	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
+	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Zoom in"), _("Zoom in"), _("Zoom in"),
 				glame_load_icon_widget("zoom_in.png",24,24),
 				zoomin_cb, window->waveview);
@@ -1337,10 +1351,6 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				waveedit_rmb_cb2, window->waveview);
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Export"), _("Export"), _("Export"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_SAVE),
-				wave_export_cb, window);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Close"), _("Close"), _("Close"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CLOSE),
