@@ -177,14 +177,15 @@ dnl GUI stuff - require GNOME for anything
 dnl
 
 dnl switch to disable gui
-AC_ARG_ENABLE(gui, [  --disable-gui           GUI - needs recent GTK/GNOME ], gui=$enableval, gui=yes)
+AC_ARG_ENABLE(gui, [  --disable-gui           GUI - needs GNOME 1.x ], gui=$enableval, gui=yes)
 
 dnl GNOME check
 if test x$gui = xyes; then
   ACG_GNOME_INIT_HOOK([have_gnome=yes],,)
   if test ! x$have_gnome = xyes; then
-	AC_MSG_ERROR([You need gnome to compile the graphical user interface.
-Hint: you also need the appropriate development packages for gnome installed,
+	AC_MSG_ERROR([You need Gnome 1.x to compile the graphical user interface.
+(no, Gnome 2.x won't do it).
+Hint: you also need the appropriate development packages for gnome1 installed,
 usually called gnome-dev, libgnome-dev or similar. You can disable the
 graphical user interface by providing the --disable-gui switch to the
 configure script.])
@@ -326,8 +327,11 @@ if test $sgi = yes; then
 fi
 AM_CONDITIONAL(HAVE_SGI, test x$sgi = xyes)
 
-dnl check for ALSA
-ACG_PATH_ALSA(0.9.0, alsa="yes", alsa="no")
+dnl check for ALSA, first 1.x.x, then 0.9.x
+ACG_PATH_ALSA(1.0.0, alsa="yes", alsa="no")
+if test "x$alsa" = xno; then
+        ACG_PATH_ALSA(0.9.0, alsa="yes", alsa="no")
+fi
 if test "x$alsa" = xyes; then
 	GLAME_AUDIO_CFLAGS="$GLAME_AUDIO_CFLAGS $ALSA_CFLAGS"
 	AC_DEFINE(HAVE_ALSA,, [have alsa library])
