@@ -859,7 +859,7 @@ static void wave_close_cb(GtkWidget *foo, GtkObject *window)
 	    || GTK_WAVE_VIEW(active_waveedit->waveview)->drawing)
 		return;
 	if (active_waveedit->modified)
-		if (gnome_dialog_run_and_close(gnome_ok_cancel_dialog_modal_parented("Wave modified.\nDo you really want to close?", NULL, NULL, active_waveedit)) == 1)
+		if (gnome_dialog_run_and_close(GNOME_DIALOG(gnome_ok_cancel_dialog_modal_parented("Wave modified.\nDo you really want to close?", NULL, NULL, GTK_WINDOW(active_waveedit)))) == 1)
 			return;
 	gtk_object_destroy(GTK_OBJECT(active_waveedit));
 }
@@ -920,13 +920,9 @@ static int choose_effects(plugin_t *plugin)
 		if (filterport_is_output(port))
 			out++;
 	}
-	if (in != 1 || out != 1)
-		return 0;
-#if 0 /* we dont handle complex stuff in apply yet. */
 	if (in == 0 || out == 0 || in != out
 	    || (in > 1 && in != gtk_wave_buffer_get_num_channels(gtk_wave_view_get_buffer(GTK_WAVE_VIEW(active_waveedit->waveview)))))
 		return 0;
-#endif
 
 	/* We dont like plugin categories "Routing". */
 	if (!(cat = plugin_query(plugin, PLUGIN_CATEGORY))
