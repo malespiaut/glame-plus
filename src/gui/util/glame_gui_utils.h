@@ -4,7 +4,7 @@
 /*
  * glame_gui_utils.h
  *
- * $Id: glame_gui_utils.h,v 1.7 2001/11/09 16:51:16 richi Exp $
+ * $Id: glame_gui_utils.h,v 1.8 2001/12/16 14:16:55 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -59,7 +59,7 @@ gint glame_menu_get_active_index(GtkMenu *menu);
 
 
 /* useful callback for dialog boxes which query for string types. */
-void changeString(GtkEditable *wid, char ** returnbuffer);
+void changeString(GtkEditable *wid, char *returnbuffer);
 
 /* auch useful callback */
 void glame_help_cb(GtkWidget *bla, const char *helppath);
