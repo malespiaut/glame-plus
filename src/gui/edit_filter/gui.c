@@ -1,7 +1,7 @@
 /*
  * gui.c
  *
- * $Id: gui.c,v 1.14 2001/03/19 13:40:32 richi Exp $
+ * $Id: gui.c,v 1.15 2001/03/19 19:12:08 xwolf Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -23,7 +23,7 @@
 
 #include <values.h>
 #include "glmid.h"
-#include "gui.h"
+#include "glame_gui_utils.h"
 #include "canvas.h"
 
 
