@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# $Id: rules,v 1.8 2001/12/10 12:27:20 nold Exp $
+# $Id: rules,v 1.10 2001/12/20 21:53:20 nold Exp $
 
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
@@ -48,6 +48,7 @@ build-stamp:
 	$(MAKE)
 	/usr/bin/docbook-to-man debian/cglame.sgml > debian/cglame.1
 	/usr/bin/docbook-to-man debian/glame.sgml > debian/glame.1
+	/usr/bin/docbook-to-man debian/glame-convert.sgml > debian/glame-convert.sh.1
 
 	touch build-stamp
 
