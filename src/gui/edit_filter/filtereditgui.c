@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.54.2.1 2002/06/19 15:44:33 xwolf Exp $
+ * $Id: filtereditgui.c,v 1.54.2.2 2002/06/20 20:30:50 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -694,33 +694,35 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	
 
 	gtk_container_add(GTK_CONTAINER(sw),canvas);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_EXECUTE,_("Execute"),_("Executes Filternetwork"),GTK_SIGNAL_FUNC(glame_canvas_execute_cb),window,-1);
 	
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Execute"),_("Executes Filternetwork"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_EXEC),glame_canvas_execute_cb,window);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Register"),_("Registers actual filternetwork"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CONVERT),glame_canvas_register_cb,canvas);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_CONVERT,_("Register"),_("Registers actual filternetwork"),GTK_SIGNAL_FUNC(glame_canvas_register_cb),canvas,-1);
+	
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
+
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Save"),_("Saves Filternetwork"),"foo",
 				glame_load_icon_widget("save.png",24,24),
-				glame_canvas_save_as_cb,canvas);
+				GTK_SIGNAL_FUNC(glame_canvas_save_as_cb),canvas);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Properties"),_("Edit Filternetwork Properties"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_PROPERTIES),glame_canvas_property_dialog_cb,canvas);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Properties"),_("Edit Filternetwork Properties"),GNOME_STOCK_PIXMAP_PROPERTIES,GTK_SIGNAL_FUNC(glame_canvas_property_dialog_cb),canvas,-1);
+
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom in"),_("Zooms in"),"foo",
 				glame_load_icon_widget("zoom_in.png",24,24),
-				glame_canvas_zoom_in_cb,canvas);
+				GTK_SIGNAL_FUNC(glame_canvas_zoom_in_cb),canvas);
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom out"),_("Zooms out"),"foo",
 				glame_load_icon_widget("zoom_out.png",24,24),
-				glame_canvas_zoom_out_cb,canvas);
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("View all"),_("Adjusts scroll region"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_REFRESH),glame_canvas_view_all_cb,canvas);
+				GTK_SIGNAL_FUNC(glame_canvas_zoom_out_cb),canvas);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("View all"),_("Adjusts scroll region"),GNOME_STOCK_PIXMAP_REFRESH,GTK_SIGNAL_FUNC(glame_canvas_view_all_cb),canvas,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
+	
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Add last"),_("Adds last filter"),GNOME_STOCK_PIXMAP_MULTIPLE,GTK_SIGNAL_FUNC(glame_canvas_add_last_cb), canvas,-1);
 
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Add last"),_("Adds last filter"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_MULTIPLE),
-				glame_canvas_add_last_cb, canvas);
-
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Close"),_("Close"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CLOSE),window_close,window);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Close"),_("Close"),GNOME_STOCK_PIXMAP_CLOSE,GTK_SIGNAL_FUNC(window_close),window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Help"),_("Help"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_HELP),gnome_help_goto,"info:glame#The_Filternetwork_Editor");
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Help"),_("Help"),GNOME_STOCK_PIXMAP_HELP,GTK_SIGNAL_FUNC(gnome_help_goto),"info:glame#The_Filternetwork_Editor",-1);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar),
 			      "canvas::toolbar",
 			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
@@ -806,10 +808,10 @@ static void execute_cleanup(glsig_handler_t *handler, long sig, va_list va)
 
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
 		GTK_CONTAINER(gui->toolbar)), 0)->data);
-	gtk_toolbar_insert_item(GTK_TOOLBAR(gui->toolbar),
-				_("Execute"), _("Executes Filternetwork"), _("Execute"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_EXEC),
-				glame_canvas_execute_cb, gui, 0);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(gui->toolbar),
+				_("Execute"), _("Executes Filternetwork"),
+				GNOME_STOCK_PIXMAP_EXEC,
+				GTK_SIGNAL_FUNC(glame_canvas_execute_cb), gui, 0);
 }
 
 static void glame_canvas_execute_cb(GtkObject* foo, FiltereditGui *gui)
@@ -842,10 +844,10 @@ static void glame_canvas_execute_cb(GtkObject* foo, FiltereditGui *gui)
 
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
 		GTK_CONTAINER(gui->toolbar)), 0)->data);
-	gtk_toolbar_insert_item(GTK_TOOLBAR(gui->toolbar),
-				_("Stop"), _("Stop"), _("Stop"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_STOP),
-				glame_canvas_execute_cb, gui, 0);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(gui->toolbar),
+				 _("Stop"), _("Stop"), 
+				 GNOME_STOCK_PIXMAP_STOP,
+				 glame_canvas_execute_cb, gui, 0);
 }
 
 static void glame_canvas_save_as_cb(GtkWidget*ignore,GlameCanvas *canvas)

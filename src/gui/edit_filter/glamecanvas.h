@@ -1,7 +1,7 @@
 /*
  * glamecanvas.h
  *
- * $Id: glamecanvas.h,v 1.20 2001/12/13 00:21:35 xwolf Exp $
+ * $Id: glamecanvas.h,v 1.20.4.1 2002/06/19 15:44:33 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -92,7 +92,7 @@ void glame_canvas_marshal_NONE__DOUBLE_DOUBLE(GtkObject*,
 					      GtkSignalFunc,
 					      gpointer,
 					      GtkArg*);
-GtkImage*  glame_gui_get_icon_from_filter(filter_t* t);
+GdkPixbuf*  glame_gui_get_icon_from_filter(filter_t* t);
 
 char* glame_gui_get_font(GlameCanvas* canv);
 

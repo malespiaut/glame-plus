@@ -1,7 +1,7 @@
 /*
  * canvaspipe.c
  *
- * $Id: canvaspipe.c,v 1.25.2.1 2002/06/19 15:44:32 xwolf Exp $
+ * $Id: canvaspipe.c,v 1.25.2.2 2002/06/20 20:30:50 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -31,7 +31,7 @@
 #include "canvasitem.h"
 #include "util/glame_gui_utils.h"
 #include "hash.h"
-
+#include "edit_filter_marshal.h"
 
 extern long bMac;
 extern long nPopupTimeout;
@@ -83,14 +83,15 @@ glame_canvas_pipe_class_init(GlameCanvasPipeClass* class)
 	object_class = GTK_OBJECT_CLASS(class);
 	object_class->destroy = glame_canvas_pipe_destroy;
 
-	pipe_signals[DELETED] = gtk_signal_new("deleted",
-					       GTK_RUN_LAST,
-					       GTK_CLASS_TYPE(object_class),
-					       GTK_SIGNAL_OFFSET(GlameCanvasPipeClass,deleted),
-					       gtk_marshal_NONE__NONE,
-					       GTK_TYPE_NONE,
-					       0);
-	gtk_object_class_add_signals(object_class,pipe_signals,LAST_SIGNAL);
+	pipe_signals[DELETED] = g_signal_new("deleted",
+					     G_OBJECT_CLASS_TYPE(object_class),
+					     GTK_RUN_LAST,
+					     GTK_SIGNAL_OFFSET(GlameCanvasPipeClass,deleted),
+					     NULL,NULL,
+					     edit_filter_marshal_VOID__VOID,
+					     GTK_TYPE_NONE,
+					     0);
+	//	gtk_object_class_add_signals(object_class,pipe_signals,LAST_SIGNAL);
 	class->deleted = NULL;
 }
 

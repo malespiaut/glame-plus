@@ -1,7 +1,7 @@
 /*
  * canvasport.c
  *
- * $Id: canvasport.c,v 1.30.2.1 2002/06/19 15:44:33 xwolf Exp $
+ * $Id: canvasport.c,v 1.30.2.2 2002/06/20 20:30:50 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -31,6 +31,8 @@
 #include "util/glame_gui_utils.h"
 #include "hash.h"
 #include <X11/bitmaps/hlines3>
+#include "edit_filter_marshal.h"
+
 extern long bMac;
 extern long nPopupTimeout;
 
@@ -100,24 +102,27 @@ glame_canvas_port_class_init(GlameCanvasPortClass* class)
 	object_class = GTK_OBJECT_CLASS(class);
 	object_class->destroy = glame_canvas_port_destroy;
 
-	port_signals[MOVED] = gtk_signal_new("moved",
-					     GTK_RUN_LAST,
-					     GTK_CLASS_TYPE(object_class),
-					     GTK_SIGNAL_OFFSET(GlameCanvasPortClass, moved),
-					     glame_canvas_marshal_NONE__DOUBLE_DOUBLE,
-					     GTK_TYPE_NONE,
-					     2,
-					     GTK_TYPE_DOUBLE,
-					     GTK_TYPE_DOUBLE);
-	port_signals[CONNECTIONS_CHANGED] = gtk_signal_new("connections_changed",
-							   GTK_RUN_FIRST,
-							   GTK_CLASS_TYPE(object_class),
-							   GTK_SIGNAL_OFFSET(GlameCanvasPortClass,connections_changed),
-							   gtk_marshal_NONE__NONE,
-							   GTK_TYPE_NONE,
-							   0);
+	port_signals[MOVED] = g_signal_new("moved",
+					   G_OBJECT_CLASS_TYPE(object_class),
+					   GTK_RUN_LAST,
+					   GTK_SIGNAL_OFFSET(GlameCanvasPortClass, moved),
+					   NULL,NULL,
+					   edit_filter_marshal_VOID__DOUBLE_DOUBLE,
+					   GTK_TYPE_NONE,
+					   2,
+					   GTK_TYPE_DOUBLE,
+					   GTK_TYPE_DOUBLE);
 	
-	gtk_object_class_add_signals(object_class,port_signals,LAST_SIGNAL);
+	port_signals[CONNECTIONS_CHANGED] = g_signal_new("connections_changed",
+							 G_OBJECT_CLASS_TYPE(object_class),
+							 GTK_RUN_FIRST,
+							 GTK_SIGNAL_OFFSET(GlameCanvasPortClass,connections_changed),
+							 NULL,NULL,
+							 edit_filter_marshal_VOID__VOID,
+							 GTK_TYPE_NONE,
+							 0);
+	
+	//	gtk_object_class_add_signals(object_class,port_signals,LAST_SIGNAL);
 	
 	class->moved = NULL;
 	class->connections_changed = (void(*)(GlameCanvasPort*))glame_canvas_port_connections_changed_cb;

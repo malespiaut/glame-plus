@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.55.2.1 2002/06/19 15:44:32 xwolf Exp $
+ * $Id: canvasfilter.c,v 1.55.2.2 2002/06/20 20:30:50 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -32,6 +32,7 @@
 #include "canvasitem.h"
 #include "hash.h"
 #include "network_utils.h"
+#include "edit_filter_marshal.h"
 
 extern long bMac;
 extern long nPopupTimeout;
@@ -83,26 +84,28 @@ glame_canvas_filter_class_init(GlameCanvasFilterClass* class)
 	/* now for the signal stuff */
 	
 	filter_signals[MOVED] = 
-		gtk_signal_new("moved",
-			       GTK_RUN_LAST,
-			       GTK_CLASS_TYPE(object_class),
-			       GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, moved),
-			       glame_canvas_marshal_NONE__DOUBLE_DOUBLE,
-			       GTK_TYPE_NONE,
-			       2,
-			       GTK_TYPE_DOUBLE,
-			       GTK_TYPE_DOUBLE);
+		g_signal_new("moved",
+			     G_OBJECT_CLASS_TYPE(object_class),
+			     GTK_RUN_LAST,
+			     GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, moved),
+			     NULL,NULL,
+			     edit_filter_marshal_VOID__DOUBLE_DOUBLE,
+			     GTK_TYPE_NONE,
+			     2,
+			     GTK_TYPE_DOUBLE,
+			     GTK_TYPE_DOUBLE);
 	
 	filter_signals[DELETED] = 
-		gtk_signal_new("deleted",
-			       GTK_RUN_LAST,
-			       GTK_CLASS_TYPE(object_class),
-			       GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, deleted),
-			       gtk_marshal_NONE__NONE,
-			       GTK_TYPE_NONE,
-			       0);
-
-	gtk_object_class_add_signals(object_class,filter_signals, LAST_SIGNAL);
+		g_signal_new("deleted",
+			     G_OBJECT_CLASS_TYPE(object_class),
+			     GTK_RUN_LAST,
+			     GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, deleted),
+			     NULL,NULL,
+			     edit_filter_marshal_VOID__VOID,
+			     GTK_TYPE_NONE,
+			     0);
+	
+	//gtk_object_class_add_signals(object_class,filter_signals, LAST_SIGNAL);
 	
 	/* default handlers */
 	class->moved = NULL;
@@ -299,7 +302,7 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 	GnomeCanvasItem * item;
 	double x,y;
 	char * buffer;
-
+	GdkPixbuf *im;
 	glameGroup = GLAME_CANVAS_GROUP(gnome_canvas_item_new(group, GLAME_CANVAS_GROUP_TYPE,
 							      NULL));
 	
@@ -397,7 +400,7 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 							       NULL));
 	
 	item = gnome_canvas_item_new(gGroup,
-				     gnome_canvas_image_get_type(),
+				     gnome_canvas_pixbuf_get_type(),
 				     "x",48.0,
 				     "y",32.0,
 				     "width",64.0,
@@ -466,8 +469,9 @@ _glame_canvas_filter_move(GlameCanvasFilter* filter,
 	char buffer[10];
 	gdouble newX,newY;
 	/* don't recurse! */
-	if(gtk_signal_n_emissions_by_name(GTO(filter),"moved"))
-		return;
+	/* FIXME how does this work with gtk2 */
+	//if(gtk_signal_n_emissions_by_name(GTO(filter),"moved"))
+	//	return;
 	/* Workarounding canvas bug #387687628763413987632487921634  */
  	newX = GNOME_CANVAS_ITEM(filter)->x1 +dx;
 	newY = GNOME_CANVAS_ITEM(filter)->y1 +dy;
