@@ -3,7 +3,7 @@
 
 /*
  * filter_buffer.h
- * $Id: filter_buffer.h,v 1.8 2001/09/17 11:47:12 nold Exp $
+ * $Id: filter_buffer.h,v 1.9 2002/03/25 13:25:29 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -68,7 +68,7 @@ static inline char *fbuf_buf(filter_buffer_t *fb)
  * at free time).
  * Until the first time you queue the buffer the buffer is writable
  * i.e. private to you - see fbuf_make_private for further advice. */
-filter_buffer_t *fbuf_alloc(int size, struct glame_list_head *list);
+filter_buffer_t *fbuf_alloc(int size, struct glame_list_head *list) __attribute__((malloc));
 
 /* fbuf_realloc can be an optimization if you need to resize an
  * existing buffer. For shrinking an already private buffer it is
