@@ -1,7 +1,7 @@
 /*
  * canvasitem.c
  *
- * $Id: glamecanvas.c,v 1.15 2001/06/19 12:09:01 richi Exp $
+ * $Id: glamecanvas.c,v 1.16 2001/06/22 10:34:43 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -46,7 +46,11 @@
 static void
 glame_canvas_destroy (GtkObject *object)
 {
-	gtk_object_destroy(object);
+	GnomeCanvasClass *parent_class;
+	if (!GLAME_CANVAS(object)->openedUp)
+		filter_delete(GLAME_CANVAS(object)->net);
+	parent_class = gtk_type_class(GNOME_TYPE_CANVAS);
+	GTK_OBJECT_CLASS(parent_class)->destroy(object);
 }
 
 
