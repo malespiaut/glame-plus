@@ -770,7 +770,6 @@ on_area_realize (GtkWidget *widget, gpointer userdata)
       gdk_gc_copy (waveview->marker_gc, waveview->area->style->white_gc);
       gdk_gc_set_function (waveview->marker_gc, GDK_XOR);
     }
-  gdk_gc_set_exposures(waveview->area->style->bg_gc [GTK_STATE_NORMAL],TRUE);
   gtk_wave_view_update_label(waveview);
 }
 
