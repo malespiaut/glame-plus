@@ -209,6 +209,8 @@ dnl GNOME2 check
   AC_MSG_CHECKING(for gnome2 libraries)
   GLAME_GUI_LIBDIR="$GLAME_GUI_LIBDIR `$PKG_CONFIG --libs-only-L $packages`"
   GLAME_GUI_LIBS="$GLAME_GUI_LIBS `$PKG_CONFIG --libs-only-l $packages`"
+  GLIB_GENMARSHAL="`$PKG_CONFIG --variable=glib_genmarshal glib-2.0`"
+  AC_SUBST(GLIB_GENMARSHAL)
   AC_MSG_RESULT($GLAME_GUI_LIBDIR $GLAME_GUI_LIBS)
   AC_DEFINE(HAVE_GNOME2, 1, [define if you have gnome2 libs])
   AC_DEFINE(HAVE_LIBGLADE)
