@@ -1013,7 +1013,7 @@ static void waveedit_rmb_cb(GtkWidget *widget, GdkEventButton *event,
 		return;
 
 	menu = waveedit_build_menu(waveview);
-	gnome_popup_menu_do_popup(menu, NULL, NULL, event, waveview);
+	gnome_popup_menu_do_popup(menu, NULL, NULL, event, waveview,GTK_WIDGET(waveview));
 }
 
 /* Button press event. */
@@ -1025,7 +1025,7 @@ static void waveedit_rmb_cb2(GtkWidget *widget, GtkWaveView *waveview)
 		return;
 
 	menu = waveedit_build_menu(waveview);
-	gnome_popup_menu_do_popup(menu, NULL, NULL, NULL, waveview);
+	gnome_popup_menu_do_popup(menu, NULL, NULL, NULL, waveview,GTK_WIDGET(waveview));
 }
 
 static void handle_enter(GtkWidget *tree, GdkEventCrossing *event,
@@ -1413,8 +1413,7 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 
 
 	/* Add the toolbar. */
-	window->toolbar = gtk_toolbar_new(GTK_ORIENTATION_VERTICAL,
-					  GTK_TOOLBAR_ICONS);
+	window->toolbar = gtk_toolbar_new();
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Export"), _("Export"), _("Export"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_SAVE),
@@ -1466,8 +1465,8 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				wave_help_cb, window->waveview);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar),
 			      "waveedit::toolbar",
-			      GNOME_DOCK_ITEM_BEH_EXCLUSIVE|GNOME_DOCK_ITEM_BEH_NEVER_FLOATING,
-			      GNOME_DOCK_TOP, 0, 0, 0);
+			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
+			      BONOBO_DOCK_TOP, 0, 0, 0);
 
 	/* Install the rmb menu and enter/leave callbacks. */
 	gtk_signal_connect(GTK_OBJECT(window->waveview), "button_press_event",

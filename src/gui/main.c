@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.112 2002/04/12 18:35:38 richi Exp $
+ * $Id: main.c,v 1.113 2002/06/02 18:00:18 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -885,7 +885,7 @@ _("Welcome first-time user of GLAME.\n"
 
 	glame_config_get_string("swapfile/defaultpath", &path);
 	DPRINTF("path: %s\n",path);
-	if (!g_file_test(path,G_FILE_TEST_ISDIR)) {
+	if (!g_file_test(path,G_FILE_TEST_IS_DIR)) {
 		if (swapfile_creat(path, -1)) {
 			char msg[256];
 			char *errmsg = strerror(errno);

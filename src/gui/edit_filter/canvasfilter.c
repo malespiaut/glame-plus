@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.54 2002/06/04 10:23:05 richi Exp $
+ * $Id: canvasfilter.c,v 1.55 2002/06/09 08:25:48 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -28,6 +28,7 @@
 #include "glamecanvas.h"
 #include "filtereditgui.h"
 #include "util/glame_gui_utils.h"
+#include "util/glame_dnd.h"
 #include "canvasitem.h"
 #include "hash.h"
 #include "network_utils.h"
@@ -84,7 +85,7 @@ glame_canvas_filter_class_init(GlameCanvasFilterClass* class)
 	filter_signals[MOVED] = 
 		gtk_signal_new("moved",
 			       GTK_RUN_LAST,
-			       object_class->type,
+			       GTK_CLASS_TYPE(object_class),
 			       GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, moved),
 			       glame_canvas_marshal_NONE__DOUBLE_DOUBLE,
 			       GTK_TYPE_NONE,
@@ -95,7 +96,7 @@ glame_canvas_filter_class_init(GlameCanvasFilterClass* class)
 	filter_signals[DELETED] = 
 		gtk_signal_new("deleted",
 			       GTK_RUN_LAST,
-			       object_class->type,
+			       GTK_CLASS_TYPE(object_class),
 			       GTK_SIGNAL_OFFSET(GlameCanvasFilterClass, deleted),
 			       gtk_marshal_NONE__NONE,
 			       GTK_TYPE_NONE,
@@ -1158,7 +1159,7 @@ glame_canvas_filter_grabbing_cb(GnomeCanvasItem* i, GdkEvent* event, GlameCanvas
 		gtk_signal_handler_unblock_by_func(GTO(i),GTK_SIGNAL_FUNC(glame_canvas_filter_event),filter);
 		if (bMac && event->button.button == 1) {
 			gnome_popup_menu_do_popup(glame_canvas_filter_get_popup_menu(filter),
-						  NULL,NULL,&event->button,filter);
+						  NULL,NULL,&event->button,filter,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 		}
 		
 		return TRUE;
@@ -1240,32 +1241,52 @@ glame_canvas_filter_event(GnomeCanvasItem* i, GdkEvent* event, GlameCanvasFilter
 	case GDK_BUTTON_PRESS:
 		switch(event->button.button){
 		case 1:
-
-			/* raise to top */
-			//glame_canvas_filter_info(filter);
-			glame_canvas_filter_raise_to_top(filter);
-			/* perform selects */
-			glame_canvas_filter_do_select(filter,event);  // FIXME!  
-
-                        /* grab the thing */
-			
-			/* save coords */
- 			filter->last_x = event->button.x;
-			filter->last_y = event->button.y;
-			
-			fleur = gdk_cursor_new(GDK_FLEUR);
-			/* block other handlers (this one ;-) */
-			gtk_signal_handler_block_by_func(GTK_OBJECT(i),GTK_SIGNAL_FUNC(glame_canvas_filter_event),filter);
-			gtk_signal_connect(GTK_OBJECT(i),"event", GTK_SIGNAL_FUNC(glame_canvas_filter_grabbing_cb), filter);
-			gnome_canvas_item_grab(GNOME_CANVAS_ITEM(i),GDK_POINTER_MOTION_MASK|GDK_BUTTON_RELEASE_MASK|GDK_BUTTON_PRESS_MASK,fleur,
-					       event->button.time);
-			gdk_cursor_destroy(fleur);
-			return TRUE;
+			switch(event->button.state){
+			case 0:
+				/* raise to top */
+				//glame_canvas_filter_info(filter);
+				glame_canvas_filter_raise_to_top(filter);
+				/* perform selects */
+				glame_canvas_filter_do_select(filter,event);  // FIXME!  
+				
+				/* grab the thing */
+				
+				/* save coords */
+				filter->last_x = event->button.x;
+				filter->last_y = event->button.y;
+				
+				fleur = gdk_cursor_new(GDK_FLEUR);
+				/* block other handlers (this one ;-) */
+				gtk_signal_handler_block_by_func(GTK_OBJECT(i),GTK_SIGNAL_FUNC(glame_canvas_filter_event),filter);
+				gtk_signal_connect(GTK_OBJECT(i),"event", GTK_SIGNAL_FUNC(glame_canvas_filter_grabbing_cb), filter);
+				gnome_canvas_item_grab(GNOME_CANVAS_ITEM(i),GDK_POINTER_MOTION_MASK|GDK_BUTTON_RELEASE_MASK|GDK_BUTTON_PRESS_MASK,fleur,
+						       event->button.time);
+				gdk_cursor_destroy(fleur);
+				return TRUE;
+				break;
+			case 1:
+				{
+				  //	GtkTargetList* tlist;
+					//GtkTargetEntry sources[] = { GLAME_DND_TARGET_POINTER_FILTER_T};
+					
+					//GtkTargetEntry sources[] = { { "text/x-sh" , 0 ,0}};
+					//tlist = gtk_target_list_new(sources,1);
+					//fprintf(stderr,"starting drag!\n");
+					//gtk_drag_begin(GTK_WIDGET(CANVAS_ITEM_GLAME_CANVAS(i)),
+				  //		       tlist,
+				  //		       GDK_ACTION_DEFAULT,event->button.button,
+				  //		       event);
+				  //	fprintf(stderr,"done\n");
+					break;
+				}
+			default:
+				break;
+			}
 			break;
 		case 3:
 			/* popup menu */
 			gnome_popup_menu_do_popup(glame_canvas_filter_get_popup_menu(filter),
-						  NULL,NULL,&event->button,filter);
+						  NULL,NULL,&event->button,filter,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 			break;	
 		default:
 			return FALSE;
@@ -1274,7 +1295,7 @@ glame_canvas_filter_event(GnomeCanvasItem* i, GdkEvent* event, GlameCanvasFilter
 	case GDK_2BUTTON_PRESS:
 		if (bMac && event->button.button == 1) {
 			gnome_popup_menu_do_popup(glame_canvas_filter_get_popup_menu(filter),
-						  NULL,NULL,&event->button,filter);
+						  NULL,NULL,&event->button,filter,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 		}
 		break;
 	case GDK_ENTER_NOTIFY:

@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.16 2002/04/12 18:35:38 richi Exp $
+ * $Id: importexport.c,v 1.17 2002/06/02 18:00:17 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -591,8 +591,9 @@ gpsm_item_t *glame_import_dialog(GtkWindow *parent)
 	combo_entry2 = gnome_file_entry_gtk_entry (GNOME_FILE_ENTRY (fileentry2));
 	gtk_widget_show (combo_entry2);
 	
-	ie->edit = GTK_WIDGET(GTK_EDITABLE(gnome_entry_gtk_entry(
-						   GNOME_ENTRY(GNOME_FILE_ENTRY(fileentry2)->gentry))));
+	//	ie->edit = GTK_WIDGET(GTK_EDITABLE(gnome_entry_gtk_entry(
+	//					   GNOME_ENTRY(GNOME_FILE_ENTRY(fileentry2)->gentry))));
+	ie->edit = GTK_WIDGET(GTK_EDITABLE(gnome_file_entry_gtk_entry(GNOME_FILE_ENTRY(fileentry2))));
 
 	gtk_signal_connect(GTK_OBJECT(ie->edit), "changed",
 			   (GtkSignalFunc)ie_filename_cb, ie);
@@ -1068,7 +1069,8 @@ GnomeDialog *glame_export_dialog(gpsm_item_t *item, GtkWindow *parent)
 	combo_entry = gnome_file_entry_gtk_entry (GNOME_FILE_ENTRY (fentry));
 	gtk_widget_show(combo_entry);
 
-	edit = GTK_WIDGET(GTK_EDITABLE(gnome_entry_gtk_entry(GNOME_ENTRY(GNOME_FILE_ENTRY(fentry)->gentry))));
+	//	edit = GTK_WIDGET(GTK_EDITABLE(gnome_entry_gtk_entry(GNOME_ENTRY(GNOME_FILE_ENTRY(fentry)->gentry))));
+	edit = GTK_WIDGET(GTK_EDITABLE(gnome_file_entry_gtk_entry(GNOME_FILE_ENTRY(fentry))));
 	
 	gtk_signal_connect(GTK_OBJECT(edit), "changed",
 			   (GtkSignalFunc)export_filename_cb, ie);

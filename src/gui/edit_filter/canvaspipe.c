@@ -1,7 +1,7 @@
 /*
  * canvaspipe.c
  *
- * $Id: canvaspipe.c,v 1.24 2002/01/11 23:21:30 richi Exp $
+ * $Id: canvaspipe.c,v 1.25 2002/03/24 22:32:47 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -85,7 +85,7 @@ glame_canvas_pipe_class_init(GlameCanvasPipeClass* class)
 
 	pipe_signals[DELETED] = gtk_signal_new("deleted",
 					       GTK_RUN_LAST,
-					       object_class->type,
+					       GTK_CLASS_TYPE(object_class),
 					       GTK_SIGNAL_OFFSET(GlameCanvasPipeClass,deleted),
 					       gtk_marshal_NONE__NONE,
 					       GTK_TYPE_NONE,
@@ -320,7 +320,7 @@ glame_canvas_pipe_grabbing_cb(GnomeCanvasItem* i, GdkEvent* event, GlameCanvasPi
 		case 1:
 			if(bMac){
 				menu = gnome_popup_menu_new(pipe_menu);
-				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe);
+				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 			}
 			break;
 		}
@@ -760,7 +760,7 @@ glame_canvas_pipe_event_cb(GnomeCanvasItem* i, GdkEvent* event, GlameCanvasPipe*
 		case 3:
 				/* popup menu */
 			menu = gnome_popup_menu_new(pipe_menu);
-			gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe);
+			gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 
 			break;
 		default:
@@ -772,7 +772,7 @@ glame_canvas_pipe_event_cb(GnomeCanvasItem* i, GdkEvent* event, GlameCanvasPipe*
 		case 1:
 			if(bMac){
 				menu = gnome_popup_menu_new(pipe_menu);
-				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe);
+				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,p->pipe,GTK_WIDGET(CANVAS_ITEM_CANVAS(i)));
 			}
 			break;
 		}

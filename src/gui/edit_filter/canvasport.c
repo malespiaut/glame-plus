@@ -1,7 +1,7 @@
 /*
  * canvasport.c
  *
- * $Id: canvasport.c,v 1.29 2002/01/11 23:21:30 richi Exp $
+ * $Id: canvasport.c,v 1.30 2002/06/09 08:26:14 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -102,7 +102,7 @@ glame_canvas_port_class_init(GlameCanvasPortClass* class)
 
 	port_signals[MOVED] = gtk_signal_new("moved",
 					     GTK_RUN_LAST,
-					     object_class->type,
+					     GTK_CLASS_TYPE(object_class),
 					     GTK_SIGNAL_OFFSET(GlameCanvasPortClass, moved),
 					     glame_canvas_marshal_NONE__DOUBLE_DOUBLE,
 					     GTK_TYPE_NONE,
@@ -111,7 +111,7 @@ glame_canvas_port_class_init(GlameCanvasPortClass* class)
 					     GTK_TYPE_DOUBLE);
 	port_signals[CONNECTIONS_CHANGED] = gtk_signal_new("connections_changed",
 							   GTK_RUN_FIRST,
-							   object_class->type,
+							   GTK_CLASS_TYPE(object_class),
 							   GTK_SIGNAL_OFFSET(GlameCanvasPortClass,connections_changed),
 							   gtk_marshal_NONE__NONE,
 							   GTK_TYPE_NONE,
@@ -280,7 +280,7 @@ glame_canvas_port_grabbing_cb(GlameCanvasPort* port, GdkEvent* event, GlameCanva
 		if(bMac){
 			if(event->button.button == 1){
 				menu = gnome_popup_menu_new(port_menu);
-				gnome_popup_menu_do_popup_modal(menu, NULL,NULL,&event->button, port);
+				gnome_popup_menu_do_popup_modal(menu, NULL,NULL,&event->button, port,GTK_WIDGET(CANVAS_ITEM_CANVAS(port)));
 			}
 		}
 		return TRUE;
@@ -515,7 +515,7 @@ glame_canvas_port_event_cb(GnomeCanvasItem* item, GdkEvent* event, GlameCanvasPo
 			break;
 		case 3:
 			menu = gnome_popup_menu_new(port_menu);
-			gnome_popup_menu_do_popup_modal(menu, NULL,NULL,&event->button, port);
+			gnome_popup_menu_do_popup_modal(menu, NULL,NULL,&event->button, port,GTK_WIDGET(CANVAS_ITEM_CANVAS(port)));
 			return TRUE;
 			break;
 		default:

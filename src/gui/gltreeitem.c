@@ -1,7 +1,7 @@
 /*
  * gltreeitem.c
  *
- * $Id: gltreeitem.c,v 1.19 2002/04/12 12:34:44 richi Exp $
+ * $Id: gltreeitem.c,v 1.20 2002/04/12 16:26:27 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -20,6 +20,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
+#include "math.h"
 
 #include <sys/param.h>
 #include <stdio.h>

@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.53 2002/04/24 09:41:07 richi Exp $
+ * $Id: filtereditgui.c,v 1.54 2002/06/09 08:26:15 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -25,11 +25,13 @@
 #include <stdio.h>
 #include <math.h>
 #include <gnome.h>
+#include <bonobo.h>
 #ifdef HAVE_LIBSTROKE
 #include <stroke.h>
 #endif
 #include "glscript.h"
 #include "util/glame_gui_utils.h"
+#include "util/glame_dnd.h"
 #include "glame_accelerator.h"
 #include "glconfig.h"
 #include "glamecanvas.h"
@@ -59,9 +61,13 @@ static void glame_canvas_zoom_out_cb(GtkObject*foo, GlameCanvas* canv);
 static void glame_canvas_view_all_cb(GtkObject*foo, GlameCanvas* canv);
 static void glame_canvas_add_last_cb(GtkObject* foo, GlameCanvas* canv);
 static void window_close(GtkWidget *dummy, GtkWidget* window);
+static void filteredit_gui_data_received(GtkWidget *widget, GdkDragContext *drag_context,
+					 gint x,gint y, GtkSelectionData *data,
+					 guint info,guint time, gpointer user_data);
 
-
-
+static void filteredit_gui_data_get(GtkWidget *widget, GdkDragContext *drag_context,
+				    GtkSelectionData *data,
+				    guint info, guint time, gpointer user_data);
 
 
 void
@@ -206,7 +212,7 @@ root_event(GnomeCanvas * canvas, GdkEvent *event, GlameCanvas* glCanv)
 			if(bMac){
 				if(!onItem){
 					menu = GTK_WIDGET(glame_gui_build_plugin_menu(NULL, add_filter_by_plugin_cb));
-					gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,NULL);
+					gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,NULL,GTK_WIDGET(glcanvas));
 					return TRUE;
 				}
 			}else{
@@ -251,7 +257,7 @@ root_event(GnomeCanvas * canvas, GdkEvent *event, GlameCanvas* glCanv)
 					gtk_signal_connect(GTK_OBJECT(edit),"activate",filtereditgui_paste_cb,glCanv);
 					gtk_menu_append(GTK_MENU(menu), edit);
 				}
-				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,NULL);
+				gnome_popup_menu_do_popup(menu,NULL,NULL,&event->button,NULL,GTK_WIDGET(glCanv));
 				return TRUE;
 			}
 			break;
@@ -303,7 +309,7 @@ static void redirection_list_port_cb(GtkCList *list, gint row, gint column,
 	port = g_list_nth_data(reds,row);
 	gtk_clist_unselect_row(list,row,0);
 	if(port)
-		if(gnome_popup_menu_do_popup_modal(menu,NULL,NULL,&event->button,port)>=0)
+		if(gnome_popup_menu_do_popup_modal(menu,NULL,NULL,&event->button,port,GTK_WIDGET(CANVAS_ITEM_CANVAS(port)))>=0)
 			gtk_clist_remove(list,row);
 
 }
@@ -316,7 +322,7 @@ static void redirection_list_param_cb(GtkCList *list, gint row, gint column,
 	foo = g_list_nth_data(reds,row);
 	gtk_clist_unselect_row(list,row,0);
 	if(foo)
-		if(gnome_popup_menu_do_popup_modal(menu,NULL,NULL,&event->button,foo)>=0)
+		if(gnome_popup_menu_do_popup_modal(menu,NULL,NULL,&event->button,foo,NULL)>=0)
 			gtk_clist_remove(list,row);
 
 }
@@ -608,8 +614,12 @@ static void filteredit_gui_destroy(GtkObject *filteredit)
 static void filteredit_gui_class_init(FiltereditGuiClass *class)
 {
 	GtkObjectClass *object_class;
+	GtkWidgetClass *widget_class;
 	object_class = GTK_OBJECT_CLASS(class);
 	object_class->destroy = filteredit_gui_destroy;
+	widget_class = GTK_WIDGET_CLASS(class);
+	widget_class->drag_data_received = filteredit_gui_data_received;
+	widget_class->drag_data_get = filteredit_gui_data_get;
 }
 
 static void filteredit_gui_init(FiltereditGui *filteredit)
@@ -639,13 +649,18 @@ GtkType filteredit_gui_get_type(void)
 	return filteredit_gui_type;
 }	
 
+
 GtkWidget * 
 glame_filtereditgui_new(filter_t *net, gboolean protected)
 {
 	FiltereditGui *window;
 	GtkWidget *canvas, *sw, *toolbar;
-	GnomeDock *dock;
+	BonoboDock *dock;
 	const char *name;
+	GtkTargetEntry desttargets[] = { GLAME_DND_TARGET_STRING_SCM, 
+					 GLAME_DND_TARGET_STRING_SCM_NETWORK,
+					 GLAME_DND_TARGET_POINTER_FILTER_T,
+					 };
 	
 	if(net && filter_name(net))
 		name = filter_name(net);
@@ -656,11 +671,11 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	gnome_app_construct(GNOME_APP(window), "glame0.7", name);
 
 	glame_filtereditgui_install_accels(GTK_WIDGET(window));
-	dock = GNOME_DOCK(GNOME_APP(window)->dock);
+	dock = BONOBO_DOCK(GNOME_APP(window)->dock);
 	gtk_widget_ref(GTK_WIDGET(dock));
 	
 	gtk_widget_show(GTK_WIDGET(dock));
-	toolbar = gtk_toolbar_new(GTK_ORIENTATION_HORIZONTAL,GTK_TOOLBAR_BOTH);
+	toolbar = gtk_toolbar_new();
 	window->toolbar = GTK_TOOLBAR(toolbar);
 
 	sw = gtk_scrolled_window_new(NULL,NULL);
@@ -709,8 +724,8 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Help"),_("Help"),"foo",gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_HELP),gnome_help_goto,"info:glame#The_Filternetwork_Editor");
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar),
 			      "canvas::toolbar",
-			      GNOME_DOCK_ITEM_BEH_EXCLUSIVE|GNOME_DOCK_ITEM_BEH_NEVER_FLOATING,
-			      GNOME_DOCK_TOP, 0, 0, 0);
+			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
+			      BONOBO_DOCK_TOP, 0, 0, 0);
 
 	gnome_app_set_contents(GNOME_APP(window),sw);	
 	gtk_widget_show(GTK_WIDGET(dock));
@@ -718,6 +733,12 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	gtk_window_set_default_size(GTK_WINDOW(window),400,300);
 	gtk_widget_show_all(GTK_WIDGET(window));
 	gtk_signal_connect(GTK_OBJECT(canvas),"event",GTK_SIGNAL_FUNC(root_event),canvas);
+
+	
+	gtk_drag_source_set(GTK_WIDGET(window),GDK_BUTTON2_MASK,desttargets,3,GDK_ACTION_MOVE);
+	gtk_drag_dest_set(GTK_WIDGET(window),GTK_DEST_DEFAULT_MOTION | GTK_DEST_DEFAULT_HIGHLIGHT | GTK_DEST_DEFAULT_DROP, desttargets,3,GDK_ACTION_COPY|GDK_ACTION_MOVE|GDK_ACTION_DEFAULT);
+
+
 #ifdef HAVE_LIBSTROKE
 	stroke_init();
 #endif
@@ -911,4 +932,31 @@ static void window_close(GtkWidget *dummy, GtkWidget* window)
 	if (FILTEREDIT_GUI(window)->pm_playing)
 		filter_terminate(FILTEREDIT_GUI(window)->canvas->net);
 	gtk_widget_destroy(GTK_WIDGET(window));
+}
+
+static void 
+filteredit_gui_data_received(GtkWidget *widget,
+                                            GdkDragContext *drag_context,
+                                            gint x,
+                                            gint y,
+                                            GtkSelectionData *data,
+                                            guint info,
+                                            guint time,
+                                            gpointer user_data)
+{
+	
+	fprintf(stderr,"data received: %s %d\n",data->data,info);
+}
+
+static void 
+filteredit_gui_data_get      (GtkWidget *widget,
+                                            GdkDragContext *drag_context,
+                                            GtkSelectionData *data,
+                                            guint info,
+                                            guint time,
+                                            gpointer user_data)
+{
+	char * bla=strdup("ficken\0");
+	gtk_selection_data_set(data,data->target,8,bla,strlen(bla)+1);
+	fprintf(stderr,"data get %d\n",info);
 }
