@@ -1,7 +1,7 @@
 /*
  * gltreeitem.c
  *
- * $Id: gltreeitem.c,v 1.7 2001/03/31 14:05:33 richi Exp $
+ * $Id: gltreeitem.c,v 1.8 2001/04/02 08:07:17 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -21,6 +21,7 @@
  *
  */
 
+#include "glmid.h"
 #include <stdio.h>
 #include <string.h>
 #include <gnome.h>
