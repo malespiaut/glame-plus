@@ -1,6 +1,6 @@
 /*
  * audio_io_oss.c
- * $Id: audio_io_oss.c,v 1.12 2001/04/27 08:26:43 richi Exp $
+ * $Id: audio_io_oss.c,v 1.13 2001/05/02 17:00:16 nold Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -315,7 +315,7 @@ _fmt_retry:
 			todo -= done;
 			wpos += ssize * done;
 		} while (todo);
-#ifdef XXXLOW_LATENCY
+#if 0
 		/* Force starting audio output--errors deliberately ignored. */
 		ioctl(dev, SNDCTL_DSP_POST, NULL);
 #endif
