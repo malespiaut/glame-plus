@@ -1,3 +1,9 @@
+glame (0.6.3-1) unstable; urgency=low
+
+  * New upstream version.
+
+ -- Daniel Kobras <kobras@debian.org>  Mon, 27 May 2002 21:32:58 +0200
+
 glame (0.6.2-3) unstable; urgency=medium
 
   * Applied patches from upstream CVS:
