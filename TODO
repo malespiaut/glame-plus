@@ -39,10 +39,6 @@ glmid/
 	  copy/link in swapfilegui then to use insert not place
 	- do regression tests using cglame for gpsm stuff
 
-gui/timeline
-	[xwolf/richi]
-	- disable completely for 1.0?
-
 gui/libgtkwaveform
 	[xwolf]
 	- fix marker redrawing
