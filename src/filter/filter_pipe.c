@@ -1,6 +1,6 @@
 /*
  * filter_pipe.h
- * $Id: filter_pipe.c,v 1.12 2001/11/18 19:11:25 richi Exp $
+ * $Id: filter_pipe.c,v 1.12.2.1 2002/01/27 15:44:41 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -225,8 +225,6 @@ int filterpipe_is_feedback(filter_pipe_t *pipe)
 	res = _filterpipe_is_feedback(pipe, filterport_filter(filterpipe_dest(pipe)));
 	_filterpipe_is_feedback_cleanup(filterport_filter(filterpipe_dest(pipe)));
 	pthread_mutex_unlock(&_fpifbmx);
-
-	DPRINTF("%p %s feedback\n", pipe, res ? "has" : "has not");
 
 	return res;
 }
