@@ -54,7 +54,7 @@ glame_LDADD =  \
 	../hash/libhash.la \
 	../swapfile/libswapfile.la \
 	$(GNOME_LIBDIR) $(GLAME_LIBS) $(GNOME_LIBS) $(GNOMEUI_LIBS) $(GUILE_LIBS) \
-	$(XML_LIBS) -lm $(LIBLTDL)
+	$(XML_LIBS) -lm $(LIBLTDL) @LTLIBINTL@
 glame_LDFLAGS = -export-dynamic -dlopen self
 
 #wavetest_SOURCES = gtkwavedraw.c gtkwavedraw.h wavetest.c
