@@ -31,7 +31,6 @@ plugins/
 swapfile/
         [richi]
 	- resolve issues with ENOSPC and swapfile
-	- swtest-filecow fails on MacOS X
 
 glmid/
 	[richi]
