@@ -1030,36 +1030,26 @@ static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 }
 
 /* Button press event. */
-static void waveedit_rmb_cb(GtkWidget *widget, GdkEventButton *event,
+static gint waveedit_rmb_cb(GtkWidget *widget, GdkEventButton *event,
 			    gpointer user_data) 
 {
 	GtkWaveView *waveview = GTK_WAVE_VIEW (widget);
 	GtkWidget *menu;
   
 	if (event->button != 3 || active_waveedit->locked)
-		return;
+		return FALSE;
 
 	menu = waveedit_build_menu(waveview);
 	gnome_popup_menu_do_popup(menu, NULL, NULL, event, waveview);
+	return FALSE;
 }
 
-/* Button press event. */
-static void waveedit_rmb_cb2(GtkWidget *widget, GtkWaveView *waveview)
-{
-	GtkWidget *menu;
-  
-	if (active_waveedit->locked)
-		return;
-
-	menu = waveedit_build_menu(waveview);
-	gnome_popup_menu_do_popup(menu, NULL, NULL, NULL, waveview);
-}
-
-static void handle_enter(GtkWidget *tree, GdkEventCrossing *event,
+static gint handle_enter(GtkWidget *tree, GdkEventCrossing *event,
 			 WaveeditGui *waveedit)
 {
 	if (event->type == GDK_ENTER_NOTIFY)
 		active_waveedit = waveedit;
+	return FALSE;
 }
 
 static gint event_block(GtkObject *object, GdkEventAny *event, gpointer data)
@@ -1499,13 +1489,6 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				_("Play/Record"), _("Play/Record"), _("Play/Record"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
 				playrecordtoolbar_cb, window->waveview);
-#if 0
-	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Menu"), _("Menu"), _("Menu"),
-				glame_load_icon_widget("dots.png",24,24),
-				waveedit_rmb_cb2, window->waveview);
-#endif
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
