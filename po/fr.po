@@ -143,7 +143,7 @@ msgstr "Mode Mac (souris à un bouton)"
 
 #: src/gui/main.c:428
 msgid "Scroll wave while playing"
-msgstr ""
+msgstr "Suivre la forme d'onde pendant la lecture"
 
 #: src/gui/main.c:443
 msgid "You need lots of diskspace available at the swapfile location."
@@ -221,7 +221,7 @@ msgstr "Réseau de filtres"
 #: src/gui/main.c:595
 #, fuzzy
 msgid "Waveedit"
-msgstr "editer"
+msgstr "Editer"
 
 #. Audio I/O with
 #. * - input device
@@ -359,7 +359,7 @@ msgstr "Editer"
 
 #: src/gui/swapfilegui.c:83
 msgid "Timeline"
-msgstr ""
+msgstr "Timeline"
 
 #: src/gui/swapfilegui.c:85 src/gui/swapfilegui.c:114
 #: src/gui/waveeditgui.c:160
@@ -449,11 +449,11 @@ msgstr ""
 
 #: src/gui/swapfilegui.c:651
 msgid "Drop into hbox"
-msgstr ""
+msgstr "Mettre dans hbox"
 
 #: src/gui/swapfilegui.c:656
 msgid "Drop into vbox"
-msgstr ""
+msgstr "Mettre dans vbox"
 
 #: src/gui/apply.c:167
 msgid "Unable to create input node"
@@ -482,11 +482,11 @@ msgstr "Paramètres de %s"
 
 #: src/gui/apply.c:411
 msgid "Lock size"
-msgstr ""
+msgstr "Verrouiller la taille"
 
 #: src/gui/apply.c:415
 msgid "Loop previewing"
-msgstr ""
+msgstr "Lecture en boucle"
 
 #: src/gui/edit_filter/filtereditgui.c:665 src/gui/glame_accelerator.c:489
 #: src/gui/waveeditgui.c:1355
