@@ -2,7 +2,10 @@ GLAME version 1.0.0:
 ====================
 Famous last Gnome 1.x based release, features all of CVS HEAD
 features, including:
-- ...
+- easy GUI-supported multitrack recording
+- new graphical mixer plugin
+- performace enhancements
+- Danish localization
 
 GLAME version 0.6.4:
 ====================

@@ -87,7 +87,6 @@ Current Status (as of version 1.0.0):
 - usable GUI - src/gui/glame
   * wave editor
   * filter network editor for customizing filters
-  * timeline (preliminary) for sequencing
 - usable console UI - src/cglame
   * scripting of GLAME via the Scheme language
 - user and development documentation
