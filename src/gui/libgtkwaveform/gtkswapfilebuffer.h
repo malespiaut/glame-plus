@@ -1,5 +1,5 @@
 /*
- * $Id: gtkswapfilebuffer.h,v 1.8 2001/05/13 12:10:17 richi Exp $
+ * $Id: gtkswapfilebuffer.h,v 1.9 2001/08/07 09:14:17 richi Exp $
  *
  * Copyright (c) 2000 Richard Guenther
  *
@@ -72,9 +72,8 @@ struct _GtkSwapfileBufferClass
 GtkType      gtk_swapfile_buffer_get_type (void);
 GtkObject   *gtk_swapfile_buffer_new(gpsm_grp_t *item);
 
+/* Returns the original item the swapfile buffer was created with. */
 gpsm_grp_t  *gtk_swapfile_buffer_get_item(GtkSwapfileBuffer *buffer);
-int          gtk_swapfile_buffer_get_swfiles(GtkSwapfileBuffer *buffer,
-					     gpsm_swfile_t ***files);
 
 
 #ifdef __cplusplus
