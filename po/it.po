@@ -3,11 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
-"POT-Creation-Date: 2003-04-15 20:08+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2003-06-27 21:20+0200\n"
 "PO-Revision-Date: 2002-11-14 22:33+0100\n"
 "Last-Translator: Benno Senoner <benno@gardena.net>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
@@ -147,7 +147,7 @@ msgstr "plugins"
 msgid "Add"
 msgstr "Aggiungi"
 
-#: src/gui/main.c:472 src/gui/apply.c:390
+#: src/gui/main.c:472 src/gui/apply.c:395
 msgid "Apply"
 msgstr "Applica"
 
@@ -221,47 +221,47 @@ msgstr "Nessun plugin audio di output"
 msgid "Size hint for audio buffers [samples]"
 msgstr "Suggerimento grandezza buffer audio [samples]"
 
-#: src/gui/main.c:662
+#: src/gui/main.c:667
 msgid "Swapfile"
 msgstr "File di swap"
 
-#: src/gui/main.c:670
+#: src/gui/main.c:675
 msgid "Filternetwork"
 msgstr "Rete di filtri"
 
-#: src/gui/main.c:677
+#: src/gui/main.c:682
 msgid "Waveedit"
 msgstr "Editor Wave"
 
-#: src/gui/main.c:685
+#: src/gui/main.c:690
 msgid "Audio I/O"
 msgstr "Audio I/O"
 
-#: src/gui/main.c:754
+#: src/gui/main.c:759
 msgid "Richard Guenther [Richi]"
 msgstr "Richard Guenther [Richi]"
 
-#: src/gui/main.c:755
+#: src/gui/main.c:760
 msgid "Alexander Ehlert [Mag]"
 msgstr "Alexander Ehlert [Mag]"
 
-#: src/gui/main.c:756
+#: src/gui/main.c:761
 msgid "Daniel Kobras [*nold]"
 msgstr "Daniel Kobras [*nold]"
 
-#: src/gui/main.c:757
+#: src/gui/main.c:762
 msgid "Johannes Hirche [XWolf]"
 msgstr "Johannes Hirche [XWolf]"
 
-#: src/gui/main.c:758
+#: src/gui/main.c:763
 msgid "and others"
 msgstr "e altri"
 
-#: src/gui/main.c:768
+#: src/gui/main.c:773
 msgid "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 msgstr "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 
-#: src/gui/main.c:772
+#: src/gui/main.c:777
 msgid ""
 "This program is free software; you can redistribute it and/or modifyit under "
 "the terms of the GNU General Public License as published bythe Free Software "
@@ -276,7 +276,7 @@ msgid ""
 "Place, Suite 330, Boston, MA  02111-1307  USA"
 msgstr ""
 
-#: src/gui/main.c:828
+#: src/gui/main.c:833
 #, c-format
 msgid ""
 "The GLAME swapfile subsystem is about to commit suicide.\n"
@@ -290,7 +290,7 @@ msgid ""
 "-- BYE BYE.\n"
 msgstr ""
 
-#: src/gui/main.c:880
+#: src/gui/main.c:885
 msgid ""
 "Welcome first-time user of GLAME.\n"
 "We need to do some basic setup stuff. Please run through\n"
@@ -302,7 +302,7 @@ msgstr ""
 "il pannello preferenze e controllare i settaggi \"Swapfile Path\" e\n"
 "\"Audio IO\".\n"
 
-#: src/gui/main.c:887
+#: src/gui/main.c:892
 msgid ""
 "You didnt change/check the configuration.\n"
 "GLAME is exiting now.\n"
@@ -310,7 +310,7 @@ msgstr ""
 "Non hai cambiato/controllato la configurazione.\n"
 "Ora GLAME terminerà la sua esecuzione.\n"
 
-#: src/gui/main.c:898
+#: src/gui/main.c:903
 #, c-format
 msgid ""
 "GLAME was unable to create its swapfile\n"
@@ -321,11 +321,11 @@ msgstr ""
 "a causa di \"%s\".\n"
 "Si prega di controllare la configurazione.\n"
 
-#: src/gui/main.c:968
+#: src/gui/main.c:973
 msgid "    GLAME version "
 msgstr "   GLAME versione "
 
-#: src/gui/main.c:968
+#: src/gui/main.c:973
 msgid ""
 ", Copyright (C) 1999-2001 by\n"
 "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
@@ -456,20 +456,20 @@ msgstr "Impossibile eseguire la rete di filtri"
 msgid "Cannot construct network"
 msgstr "Impossibile costruire la rete di filtri"
 
-#: src/gui/apply.c:388
+#: src/gui/apply.c:393
 msgid "Preview"
 msgstr "Anteprima"
 
-#: src/gui/apply.c:403
+#: src/gui/apply.c:408
 #, c-format
 msgid "Parameters of %s"
 msgstr "parametri di %s"
 
-#: src/gui/apply.c:417
+#: src/gui/apply.c:422
 msgid "Lock size"
 msgstr "Blocca dimensione"
 
-#: src/gui/apply.c:421
+#: src/gui/apply.c:426
 msgid "Loop previewing"
 msgstr "Anteprima Loop"
 
@@ -478,27 +478,27 @@ msgstr "Anteprima Loop"
 msgid "Close"
 msgstr "Chiudi"
 
-#: src/gui/importexport.c:607
+#: src/gui/importexport.c:868
 msgid "File Information"
 msgstr "Informazioni File"
 
-#: src/gui/importexport.c:640
+#: src/gui/importexport.c:901
 msgid "Get RMS & DC-Offset"
 msgstr "Computa RMS & DC-Offset"
 
-#: src/gui/importexport.c:664
+#: src/gui/importexport.c:925
 msgid "Resample"
 msgstr "Resample"
 
-#: src/gui/importexport.c:672
+#: src/gui/importexport.c:933
 msgid "Rate"
 msgstr "Rate"
 
-#: src/gui/importexport.c:699
+#: src/gui/importexport.c:960
 msgid "Import"
 msgstr "Importa"
 
-#: src/gui/importexport.c:1184 src/gui/waveeditgui.c:1459
+#: src/gui/importexport.c:1445 src/gui/waveeditgui.c:1459
 msgid "Export"
 msgstr "Esporta"
 

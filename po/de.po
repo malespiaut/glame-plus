@@ -5,8 +5,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
-"POT-Creation-Date: 2003-04-15 20:08+0200\n"
-"PO-Revision-Date: 2002-10-05 22:00+10\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2003-06-27 21:20+0200\n"
+"PO-Revision-Date: 2003-06-27 22:13+0200\n"
 "Last-Translator: Richard Guenther <richi@glame.de>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
 "MIME-Version: 1.0\n"
@@ -144,7 +145,7 @@ msgstr "Audio plugins"
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: src/gui/main.c:472 src/gui/apply.c:390
+#: src/gui/main.c:472 src/gui/apply.c:395
 msgid "Apply"
 msgstr "Ausführen"
 
@@ -158,7 +159,7 @@ msgstr "Mac-Modus (eine Maustaste)"
 
 #: src/gui/main.c:509
 msgid "Scroll wave while playing"
-msgstr ""
+msgstr "Wellenform beim abspielen mitbewegen"
 
 #: src/gui/main.c:524
 msgid "You need lots of diskspace available at the swapfile location."
@@ -223,47 +224,47 @@ msgstr "Kein Audioausgabeplugin"
 msgid "Size hint for audio buffers [samples]"
 msgstr "Bevorzugte Größe der Audiopuffer [Abtastpunkte]"
 
-#: src/gui/main.c:662
+#: src/gui/main.c:667
 msgid "Swapfile"
 msgstr "Auslagerungsdatei"
 
-#: src/gui/main.c:670
+#: src/gui/main.c:675
 msgid "Filternetwork"
 msgstr "Filternetzwerk"
 
-#: src/gui/main.c:677
+#: src/gui/main.c:682
 msgid "Waveedit"
-msgstr ""
+msgstr "Wellenformeditor"
 
-#: src/gui/main.c:685
+#: src/gui/main.c:690
 msgid "Audio I/O"
 msgstr "Audio-Ein/Ausgabe"
 
-#: src/gui/main.c:754
+#: src/gui/main.c:759
 msgid "Richard Guenther [Richi]"
 msgstr "Richard Günther [Richi]"
 
-#: src/gui/main.c:755
+#: src/gui/main.c:760
 msgid "Alexander Ehlert [Mag]"
 msgstr ""
 
-#: src/gui/main.c:756
+#: src/gui/main.c:761
 msgid "Daniel Kobras [*nold]"
 msgstr ""
 
-#: src/gui/main.c:757
+#: src/gui/main.c:762
 msgid "Johannes Hirche [XWolf]"
 msgstr ""
 
-#: src/gui/main.c:758
+#: src/gui/main.c:763
 msgid "and others"
 msgstr "und andere"
 
-#: src/gui/main.c:768
+#: src/gui/main.c:773
 msgid "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 msgstr "Copyright (C) 1999-2001 R. Günther, A. Ehlert, J. Hirche, D. Kobras"
 
-#: src/gui/main.c:772
+#: src/gui/main.c:777
 msgid ""
 "This program is free software; you can redistribute it and/or modifyit under "
 "the terms of the GNU General Public License as published bythe Free Software "
@@ -278,7 +279,7 @@ msgid ""
 "Place, Suite 330, Boston, MA  02111-1307  USA"
 msgstr ""
 
-#: src/gui/main.c:828
+#: src/gui/main.c:833
 #, c-format
 msgid ""
 "The GLAME swapfile subsystem is about to commit suicide.\n"
@@ -302,7 +303,7 @@ msgstr ""
 "\n"
 "-- BIS ZUM NÄCHSTEN MAL.\n"
 
-#: src/gui/main.c:880
+#: src/gui/main.c:885
 msgid ""
 "Welcome first-time user of GLAME.\n"
 "We need to do some basic setup stuff. Please run through\n"
@@ -314,7 +315,7 @@ msgstr ""
 "grundlegende Einstellungen vornehmen. Bitte überprüfen Sie den\n"
 "Pfad der Auslagerungsdatei und die Audio-Ein/Ausgabeeinstellungen.\n"
 
-#: src/gui/main.c:887
+#: src/gui/main.c:892
 #, fuzzy
 msgid ""
 "You didnt change/check the configuration.\n"
@@ -323,7 +324,7 @@ msgstr ""
 "Sie haben die Konfiguration nicht angepasst.\n"
 "GLAME beendet sich nun.\n"
 
-#: src/gui/main.c:898
+#: src/gui/main.c:903
 #, c-format
 msgid ""
 "GLAME was unable to create its swapfile\n"
@@ -334,11 +335,11 @@ msgstr ""
 "da %s.\n"
 "Bitte überprüfen Sie die Konfiguration.\n"
 
-#: src/gui/main.c:968
+#: src/gui/main.c:973
 msgid "    GLAME version "
 msgstr "    GLAME Version "
 
-#: src/gui/main.c:968
+#: src/gui/main.c:973
 msgid ""
 ", Copyright (C) 1999-2001 by\n"
 "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
@@ -475,49 +476,49 @@ msgstr "Kann Netzwerk nicht starten"
 msgid "Cannot construct network"
 msgstr "Kann Netzwerk nicht erzeugen"
 
-#: src/gui/apply.c:388
+#: src/gui/apply.c:393
 msgid "Preview"
 msgstr "Vorschau"
 
-#: src/gui/apply.c:403
+#: src/gui/apply.c:408
 #, c-format
 msgid "Parameters of %s"
 msgstr "Parameter von %s"
 
-#: src/gui/apply.c:417
+#: src/gui/apply.c:422
 msgid "Lock size"
-msgstr ""
+msgstr "Größe beibehalten"
 
-#: src/gui/apply.c:421
+#: src/gui/apply.c:426
 msgid "Loop previewing"
-msgstr ""
+msgstr "Vorschau wiederholen"
 
 #: src/gui/glame_accelerator.c:497 src/gui/waveeditgui.c:1495
 #: src/gui/edit_filter/filtereditgui.c:799
 msgid "Close"
 msgstr "Schließen"
 
-#: src/gui/importexport.c:607
+#: src/gui/importexport.c:868
 msgid "File Information"
-msgstr ""
+msgstr "Dateiinformation"
 
-#: src/gui/importexport.c:640
+#: src/gui/importexport.c:901
 msgid "Get RMS & DC-Offset"
-msgstr ""
+msgstr "RMS und DC Offset berechnen"
 
-#: src/gui/importexport.c:664
+#: src/gui/importexport.c:925
 msgid "Resample"
-msgstr ""
+msgstr "Resampeln"
 
-#: src/gui/importexport.c:672
+#: src/gui/importexport.c:933
 msgid "Rate"
-msgstr ""
+msgstr "Frequenz"
 
-#: src/gui/importexport.c:699
+#: src/gui/importexport.c:960
 msgid "Import"
-msgstr ""
+msgstr "Importieren"
 
-#: src/gui/importexport.c:1184 src/gui/waveeditgui.c:1459
+#: src/gui/importexport.c:1445 src/gui/waveeditgui.c:1459
 msgid "Export"
 msgstr "Exportieren"
 
@@ -574,11 +575,11 @@ msgstr "Einfügen"
 
 #: src/gui/waveeditgui.c:199
 msgid "Replace"
-msgstr ""
+msgstr "Ersetzen"
 
 #: src/gui/waveeditgui.c:200
 msgid "Mix"
-msgstr ""
+msgstr "Mischen"
 
 #: src/gui/waveeditgui.c:204
 msgid "Undo"
@@ -590,11 +591,11 @@ msgstr "Wiederholen"
 
 #: src/gui/waveeditgui.c:367
 msgid "Error during undo"
-msgstr ""
+msgstr "Fehler während des Undo-Vorgangs"
 
 #: src/gui/waveeditgui.c:381
 msgid "Error during redo"
-msgstr ""
+msgstr "Fehler während des Redo-Vorgangs"
 
 #: src/gui/waveeditgui.c:457 src/gui/waveeditgui.c:1489
 #, fuzzy
@@ -794,17 +795,17 @@ msgstr "Winkel: %f"
 #: src/gui/edit_filter/canvaspipe.c:483
 #, c-format
 msgid "FFT blocksize: %i"
-msgstr ""
+msgstr "FFT Blockgröße: %i"
 
 #: src/gui/edit_filter/canvaspipe.c:508
 #, c-format
 msgid "FFT oversampling: %i"
-msgstr ""
+msgstr "FFT Oversampling: %i"
 
 #: src/gui/edit_filter/canvaspipe.c:560
 #, c-format
 msgid "SSP blocksize: %i"
-msgstr ""
+msgstr "SSP Blockgröße: %i"
 
 #: src/gui/edit_filter/canvaspipe.c:588
 msgid "Source params:"
@@ -845,7 +846,7 @@ msgstr "Unbekannt"
 
 #: src/gui/edit_filter/filtereditgui.c:390
 msgid "Parameters"
-msgstr ""
+msgstr "Parameter"
 
 #: src/gui/edit_filter/filtereditgui.c:675
 #, fuzzy
