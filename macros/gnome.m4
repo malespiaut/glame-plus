@@ -67,6 +67,27 @@ AC_DEFUN([ACG_GNOME_INIT_HOOK],[
               fi
             fi
 
+dnl Gnomeui uses gdk_imlib, but it's not folded into gnome-config.
+
+	    AC_PATH_PROG(IMLIB_CONFIG,imlib-config,no,[$gnome_ac_is_buggy_PATH])
+	    if test "$IMLIB_CONFIG" = "no"; then
+	      no_imlib_config="yes"
+	    else
+	      AC_MSG_CHECKING([if $IMLIB_CONFIG works])
+	      if "$IMLIB_CONFIG" --libs-gdk >/dev/null 2>&1; then
+	        AC_MSG_RESULT(yes)
+		GNOMEUI_LIBS="$GNOMEUI_LIBS `$IMLIB_CONFIG --libs-gdk`"
+		GNOME_INCLUDEDIR="$GNOME_INCLUDEDIR `$IMLIB_CONFIG --cflags-gdk`"
+	      else
+	        no_imlib_config="yes"
+		AC_MSG_RESULT(no)
+	      fi
+	    fi
+	    if test "no_imlib_config" = "yes"; then
+	      AC_CHECK_HEADER(gdk_imlib.h)
+	      AC_CHECK_LIB(gdk_imlib)
+dnl TODO. Some form of error checking here.
+	    fi
 	    if test x$exec_prefix = xNONE; then
 	        if test x$prefix = xNONE; then
 		    gnome_prefix=$ac_default_prefix/lib
