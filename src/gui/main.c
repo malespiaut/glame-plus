@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.114.2.2 2003/04/22 21:34:50 richi Exp $
+ * $Id: main.c,v 1.114.2.3 2003/12/31 22:13:30 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -27,10 +27,10 @@
 
 #include <stdlib.h>
 #include <unistd.h>
+#include <gnome.h>
 #ifdef HAVE_LIBGLADE
 #include <glade/glade.h>
 #endif
-#include <libintl.h>
 #include "swapfile.h"
 #include "glmid.h"
 #include "swapfilegui.h"
