@@ -521,7 +521,7 @@ static void play(GtkWaveView *waveview,
 			  glame_network_notificator_destroy_gpsm, grp);
 	active_waveedit->pm_net = net;
 	active_waveedit->pm_param = filterparamdb_get_param(
-		filter_paramdb(swin), FILTERPARAM_LABEL_POS);
+		filter_paramdb(aout), FILTERPARAM_LABEL_POS);
 	active_waveedit->pm_start = start;
 	if (glame_network_notificator_run(emitter, 10) == -1) {
 		active_waveedit->pm_net = NULL;
