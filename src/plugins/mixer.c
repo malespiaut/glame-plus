@@ -1,6 +1,7 @@
 /*
  * mixer.c
- * $Id: mixer.c,v 1.15 2002/10/02 13:11:22 richi Exp $
+ *
+ * $Id: mixer.c,v 1.16 2002/12/21 20:57:26 ochonpaul Exp $
  *
  * Copyright (C) 2002 Laurent Georget
  *

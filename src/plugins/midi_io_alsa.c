@@ -1,6 +1,6 @@
 /*
  * audio_io_midi.c
- * $Id: midi_io_alsa.c,v 1.1 2002/12/01 23:32:23 mag Exp $
+ * $Id: midi_io_alsa.c,v 1.2.4.1 2003/04/11 19:21:09 richi Exp $
  *
  * Copyright (C) 2002 Alexander Ehlert
  * 

@@ -1,6 +1,7 @@
 /*
  * audio_io_alsa_v090.c
- * $Id: audio_io_alsa.c,v 1.14 2002/12/01 23:32:23 mag Exp $
+ *
+ * $Id: audio_io_alsa.c,v 1.15 2003/01/03 00:03:35 mag Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  * thanks to Josh Green(http://smurf.sourceforge.net) for various fixes
