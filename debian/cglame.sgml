@@ -1,20 +1,21 @@
-<!doctype refentry PUBLIC "-//Davenport//DTD DocBook V3.0//EN" [
+<!doctype refentry PUBLIC "-//OASIS//DTD DocBook V4.1//EN" [
 
   <!ENTITY dhfirstname "<firstname>Daniel</firstname>">
   <!ENTITY dhsurname   "<surname>Kobras</surname>">
-  <!ENTITY dhdate      "<date>December 18, 2000</date>">
+  <!ENTITY dhdate      "<date>April 25, 2001</date>">
   <!ENTITY dhsection   "<manvolnum>1</manvolnum>">
   <!ENTITY dhemail     "<email>kobras@debian.org</email>">
   <!ENTITY dhusername  "Daniel Kobras">
   <!ENTITY dhucpackage "<refentrytitle>GLAME</refentrytitle>">
-  <!ENTITY dhpackage   "glame">
+  <!ENTITY dhpackage   "<application>glame</application>">
+  <!ENTITY dhcmd       "<command>cglame</command>">
 
   <!ENTITY debian      "<productname>Debian GNU/Linux</productname>">
   <!ENTITY gnu         "<acronym>GNU</acronym>">
 ]>
 
 <refentry>
-  <docinfo>
+  <refentryinfo>
     <address>
       &dhemail;
     </address>
@@ -23,11 +24,11 @@
       &dhsurname;
     </author>
     <copyright>
-      <year>2000</year>
+      <year>2000, 2001</year>
       <holder>&dhusername;</holder>
     </copyright>
     &dhdate;
-  </docinfo>
+  </refentryinfo>
   <refmeta>
     &dhucpackage;
 
@@ -40,27 +41,25 @@
   </refnamediv>
   <refsynopsisdiv>
     <cmdsynopsis>
-      <command>cglame</command>
+	&dhcmd;
 
-      <arg><replaceable>swapfile</replaceable></arg>
-
+      <arg><arg><option>-c</option></arg> <replaceable>swapfile</replaceable>
+	</arg> 
     </cmdsynopsis>
   </refsynopsisdiv>
   <refsect1>
     <title>DESCRIPTION</title>
 
-    <para>This manual page documents briefly the
-      <command>cglame</command> command.</para>
+    <para>This manual page documents briefly the &dhcmd; command that comes 
+	as part of the &dhpackage; package.  Only a short summary of options
+	is provided here.  More complete documentation to &dhcmd; comes
+	in the &gnu; <application>Info</application> format; see below.</para>
 
-    <para>This manual page was written for the &debian; distribution
-      because the original program does not have a manual page.
-      Instead, it has documentation in the &gnu;
-      <application>Info</application> format; see below.</para>
-
-    <para><command>cglame</command> is a program that provides you with
+    <para>&dhcmd; is a program that provides you with
 	a flexible command line interface to edit and manipulate audio
-	streams. It uses a scripting language built on top of Scheme that
-	is described in the <application>Info</application> manual.</para>
+	streams.  It uses a scripting language built on top of Scheme that
+	is described in &dhpackage;'s
+	<application>Info</application> manual.</para>
 
   </refsect1>
   <refsect1>
@@ -68,12 +67,20 @@
 
     <variablelist>
       <varlistentry>
-        <term>swapfile
+        <term><replaceable>swapfile</replaceable>
         </term>
         <listitem>
-          <para>File that acts as cglame's backing store. If you do not
-		specify a swapfile, editing capabilities are limited by
-		available memory.</para>
+          <para>File (directory actually) that acts as &dhcmd;'s backing store.
+                If you do not specify a swapfile, editing capabilities are
+                limited by available memory.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><option>-c</option>
+        </term>
+        <listitem>
+          <para>If the given swapfile does not exist yet, this option will
+                tell &dhcmd; to create it.</para>
         </listitem>
       </varlistentry>
     </variablelist>
@@ -81,22 +88,23 @@
   <refsect1>
     <title>SEE ALSO</title>
 
-    <para>The programs are documented fully by <citetitle>The GLAME
+    <para><command>glame</command> (1).</para>
+
+    <para>The program is documented fully in <citetitle>The GLAME
       Manual</citetitle> available via the
       <application>Info</application> system.</para>
   </refsect1>
   <refsect1>
     <title>AUTHOR</title>
 
-    <para>This manual page was written by &dhusername; &dhemail; for
-      the &debian; system (but may be used by others).</para>
+    <para>This manual page was written by &dhusername; &dhemail;.</para>
 
     <para>Permission is granted to copy, distribute and/or modify
       this document under the terms of the <acronym>GNU</acronym> Free
       Documentation License, Version 1.1 or any later version
       published by the Free Software Foundation; with no Invariant
-      Sections, no Front-Cover Texts and no Back-Cover Texts.  A copy
-      of the license can be found under
+      Sections, no Front-Cover Texts and no Back-Cover Texts.  On Debian
+      GNU/Linux systems, a copy of the license can be found under
       <filename>/usr/share/common-licenses/FDL</filename>.</para>
 
   </refsect1>

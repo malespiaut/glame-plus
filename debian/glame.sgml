@@ -1,0 +1,117 @@
+<!doctype refentry PUBLIC "-//OASIS//DTD DocBook V4.1//EN" [
+
+  <!ENTITY dhfirstname "<firstname>Daniel</firstname>">
+  <!ENTITY dhsurname   "<surname>Kobras</surname>">
+  <!ENTITY dhdate      "<date>April 25, 2001</date>">
+  <!ENTITY dhsection   "<manvolnum>1</manvolnum>">
+  <!ENTITY dhemail     "<email>kobras@debian.org</email>">
+  <!ENTITY dhusername  "Daniel Kobras">
+  <!ENTITY dhucpackage "<refentrytitle>GLAME</refentrytitle>">
+  <!ENTITY dhpackage   "<application>glame</application>">
+  <!ENTITY dhcmd       "<command>glame</command>">
+
+  <!ENTITY debian      "<productname>Debian GNU/Linux</productname>">
+  <!ENTITY gnu         "<acronym>GNU</acronym>">
+]>
+
+<refentry>
+  <refentryinfo>
+    <address>
+      &dhemail;
+    </address>
+    <author>
+      &dhfirstname;
+      &dhsurname;
+    </author>
+    <copyright>
+      <year>2001</year>
+      <holder>&dhusername;</holder>
+    </copyright>
+    &dhdate;
+  </refentryinfo>
+  <refmeta>
+    &dhucpackage;
+
+    &dhsection;
+  </refmeta>
+  <refnamediv>
+    <refname>&dhpackage;</refname>
+
+    <refpurpose>A versatile audio editor</refpurpose>
+  </refnamediv>
+  <refsynopsisdiv>
+    <cmdsynopsis>
+	&dhcmd;
+    </cmdsynopsis>
+  </refsynopsisdiv>
+  <refsect1>
+    <title>DESCRIPTION</title>
+
+    <para>This manual page documents briefly the &dhcmd; command that comes 
+	as part of the &dhpackage; package.  Only a short summary of options
+	is provided here.  More complete documentation to &dhcmd; comes
+	in the &gnu; <application>Info</application> format; see below.</para>
+
+    <para>&dhcmd; is a program that provides you with
+	an easy-to-use and intuitive graphical frontend to edit and manipulate
+	audio streams.  At least, it's meant to be easy-to-use and intuitive...
+	&dhcmd; comprises of three parts: a main window, a wave editor, and
+	a filternetwork editor.</para>
+
+    <para>The main window offers a view of the so-called swapfile,
+	&dhpackage;'s backing store that contains a hierarchical view of
+	all tracks and projects currently edited.  The wave editor offers a
+	time line view of one or more audio tracks and can perform simple
+	editing tasks like cut, copy, and paste.  For more sophisticated
+	actions, it interfaces with the filternetwork editor that allows
+	grouping of a wide range of audio plugins and filters.  Both the
+	wave and the filternetwork editor can be started from the main
+	window via a context-senitive menu usually attached to the right
+	mouse button and an entry in the menu bar on top,
+	respectively.</para>
+
+    <para>For more thorough descriptions on &dhcmd; and its possible uses
+	please see the <application>Info</application> manual.</para>
+
+  </refsect1>
+  <refsect1>
+    <title>SEE ALSO</title>
+
+    <para><command>cglame</command> (1).</para>
+
+    <para>The program is documented fully in <citetitle>The GLAME
+      Manual</citetitle> available via the
+      <application>Info</application> system.</para>
+  </refsect1>
+  <refsect1>
+    <title>AUTHOR</title>
+
+    <para>This manual page was written by &dhusername; &dhemail;.</para>
+
+    <para>Permission is granted to copy, distribute and/or modify
+      this document under the terms of the <acronym>GNU</acronym> Free
+      Documentation License, Version 1.1 or any later version
+      published by the Free Software Foundation; with no Invariant
+      Sections, no Front-Cover Texts and no Back-Cover Texts.  On Debian
+      GNU/Linux systems, a copy of the license can be found under
+      <filename>/usr/share/common-licenses/FDL</filename>.</para>
+
+  </refsect1>
+</refentry>
+
+<!-- Keep this comment at the end of the file
+Local variables:
+mode: sgml
+sgml-omittag:t
+sgml-shorttag:t
+sgml-minimize-attributes:nil
+sgml-always-quote-attributes:t
+sgml-indent-step:2
+sgml-indent-data:t
+sgml-parent-document:nil
+sgml-default-dtd-file:nil
+sgml-exposed-tags:nil
+sgml-local-catalogs:nil
+sgml-local-ecat-files:nil
+End:
+-->
