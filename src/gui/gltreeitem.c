@@ -1,7 +1,7 @@
 /*
  * gltreeitem.c
  *
- * $Id: gltreeitem.c,v 1.14 2001/05/29 07:51:18 richi Exp $
+ * $Id: gltreeitem.c,v 1.15 2001/07/16 09:51:19 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -131,7 +131,7 @@ void glame_tree_item_update(GlameTreeItem *item)
 	c = GTK_BIN(item);
 	if (!c->child) {
 		l = gtk_label_new(buf);
-		gtk_label_set_justify(GTK_LABEL(l), GTK_JUSTIFY_LEFT);
+		gtk_misc_set_alignment(GTK_MISC(l), 0.0, 0.5);
 		gtk_container_add(GTK_CONTAINER(item), l);
 		gtk_widget_show(l);
 	} else
