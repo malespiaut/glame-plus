@@ -1,7 +1,7 @@
 /*
  * canvasport.c
  *
- * $Id: canvasport.c,v 1.29 2002/01/11 23:21:30 richi Exp $
+ * $Id: canvasport.c,v 1.30 2002/06/09 08:26:14 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -21,6 +21,11 @@
  *
  *
  */
+
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #include <sys/param.h>
 #include <stdio.h>
 #include <math.h>
