@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.12.2.1 2002/02/17 17:22:25 richi Exp $
+ * $Id: glame_param.c,v 1.12.2.2 2002/03/04 19:35:38 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -131,7 +131,6 @@ static void handle_param(glsig_handler_t *handler, long sig, va_list va)
 		if ((num_string = filterparam_get_property(gparam->param, "curve-control-points"))
 		    && (ctl_vec_string = filterparam_get_property(gparam->param, "curve-control-points-data"))) {
 			num_points = atoi(num_string);
-			fprintf(stderr,"num: %s %d\n%s\n",num_string,num_points,ctl_vec_string);
 			ctl_points = malloc(num_points*sizeof(gfloat[2]));
 			string_begin = ctl_vec_string;
 			for(i=0; i<num_points; i++){
@@ -140,7 +139,6 @@ static void handle_param(glsig_handler_t *handler, long sig, va_list va)
 				ctl_points[i][1] = strtod(string_begin,&string_next);
 				string_begin=string_next;
 				/*sscanf(ctl_vec_string,"%f %f",&(ctl_points[i][0]),&(ctl_points[i][1]));*/
-				/*fprintf(stderr,"set_param: %f %f\n",ctl_points[i][0],ctl_points[i][1]);*/
 			}
 			glame_curve_set_control_vector(
 				gparam->u.curve, num_points, ctl_points);
@@ -192,7 +190,6 @@ static gint curve_cb(GlameCurve* curve, GlameParam *gparam)
 			(ctlpoints)[i][0], (ctlpoints)[i][1]);
 		i++;
 	}
-	fprintf(stderr,"ctl_strin in: %s\n", ctlbuffer);
 	filterparam_set_property(gparam->param,
 				 "curve-control-points-data",
 				 ctlbuffer);
@@ -407,7 +404,6 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		if ((num_string = filterparam_get_property(param, "curve-control-points"))
 		    && (ctl_vec_string = filterparam_get_property(param, "curve-control-points-data"))) {
 			num_points = atoi(num_string);
-			fprintf(stderr,"num: %s %d\n%s\n",num_string,num_points,ctl_vec_string);
 			ctl_points = malloc(num_points*sizeof(gfloat[2]));
 			string_begin = ctl_vec_string;
 			for(i=0; i<num_points; i++){
@@ -416,7 +412,6 @@ GtkWidget *glame_param_new(filter_param_t *param)
 				ctl_points[i][1] = strtod(string_begin,&string_next);
 				string_begin=string_next;
 				/*sscanf(ctl_vec_string,"%f %f",&(ctl_points[i][0]),&(ctl_points[i][1]));*/
-				/*fprintf(stderr,"set_param: %f %f\n",ctl_points[i][0],ctl_points[i][1]);*/
 			}
 			glame_curve_set_control_vector(
 				gparam->u.curve, num_points, ctl_points);

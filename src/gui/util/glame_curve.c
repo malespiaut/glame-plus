@@ -1,7 +1,7 @@
 /*
  * glame_curve.c
  *
- * $Id: glame_curve.c,v 1.6 2001/09/25 11:23:36 xwolf Exp $
+ * $Id: glame_curve.c,v 1.7 2001/11/14 10:09:56 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -137,9 +137,6 @@ void glame_curve_set_control_vector(GlameCurve* curve,
 {
 	int width;
 	GtkCurve* gCurve = GTK_CURVE(curve);
-	for(width=0;width<num_points;width++){
-		fprintf(stderr,"set: %f %f\n",ctl_points[width][0],ctl_points[width][1]);
-	}
 
 	gCurve->num_ctlpoints = num_points;
 	if(gCurve->ctlpoint)
@@ -150,9 +147,6 @@ void glame_curve_set_control_vector(GlameCurve* curve,
 		g_free(gCurve->point);
 		gCurve->point=NULL;
 		gCurve->num_points=0;
-	}
-	for(width=0;width<num_points;width++){
-		fprintf(stderr,"set: %f %f\n",ctl_points[width][0],ctl_points[width][1]);
 	}
 	/* FIXME */
 	//glame_curve_redraw(gCurve);
