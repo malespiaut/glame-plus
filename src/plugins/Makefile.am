@@ -9,7 +9,7 @@ EXTRA_DIST = basic.c basic_sample.c arithmetic.c \
 	iir.c flanger.c distortion.c\
 	audio_io_oss.c audio_io_esd.c audio_io_alsa.c \
 	audio_io_irix.c \
-	fader.c builtins.c stretch.c \
+	fader.c builtins.c stretch.c resample.c \
 	echo2.scm resample.scm bassboost.scm read_mp3.scm \
 	write_mp3.scm
 
@@ -39,7 +39,7 @@ if HAVE_SGI
 audio_io_irix = audio_io_irix.la
 endif
 if HAVE_GNOME
-normalize = normalize.la mixer.la
+normalize = normalize.la mixer.la resample.la
 endif
 if EXPERIMENTAL
 experimental_alsa = midi_io_alsa.c
@@ -97,9 +97,12 @@ audio_io_irix_la_LDFLAGS = -module -avoid-version $(SGIAUDIO_LIBS)
 if HAVE_GNOME
 normalize_la_SOURCES = normalize.c
 mixer_la_SOURCES = mixer.c
+resample_la_SOURCES = resample.c
 endif
 normalize_la_LDFLAGS = -module -avoid-version $(GNOME_LIBDIR) $(GNOME_LIBS) $(GNOMEUI_LIBS)
 mixer_la_LDFLAGS = -module -avoid-version $(GNOME_LIBDIR) $(GNOME_LIBS) $(GNOMEUI_LIBS)
+resample_la_LDFLAGS = -module -avoid-version $(GNOME_LIBDIR) $(GNOME_LIBS) $(GNOMEUI_LIBS)
+
 
 
 builtins.c: $(libglamebuiltins_la_SOURCES) Makefile.am

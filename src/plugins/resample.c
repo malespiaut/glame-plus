@@ -1,6 +1,6 @@
 /*
  * resample.c
- * $Id: resample.c,v 1.1 2003/05/20 19:45:36 richi Exp $
+ * $Id: resample.c,v 1.2 2003/05/20 21:54:53 richi Exp $
  *
  * Copyright (C) 2003 Richard Guenther
  *
@@ -92,7 +92,7 @@ static void do_resample(gpsm_grp_t *swfiles, long samplerate)
 		filter_start(context);
 		filter_wait(context);
 		filter_launchcontext_unref(&context);
-		gpsm_item_destroy(file);
+		gpsm_item_destroy((gpsm_item_t *)file);
 		gpsm_invalidate_swapfile(gpsm_swfile_filename(item));
 
 		/* Adapt all gpsm references to the swapfile. */
@@ -110,11 +110,11 @@ static void do_resample(gpsm_grp_t *swfiles, long samplerate)
 static void dialog_cb(GnomeDialog *dialog, gint button, struct resample_s *rs)
 {
 	if (button == 2) {
-		glame_help_goto(NULL, "Resample");
+		glame_help_cb(NULL, "Resample");
 		return;
 	} else if (button == 0) {
-		do_resample((gpsm_grp_t *)rs->grp, gtk_adjustment_get_value(
-				    GTK_ADJUSTMENT(rs->adjustment)));
+		do_resample((gpsm_grp_t *)rs->grp,
+			    GTK_ADJUSTMENT(rs->adjustment)->value);
 	}
 	gpsm_item_destroy(rs->grp);
 	free(rs);
