@@ -2,7 +2,7 @@
 /*
  * glame_gui_utils.c
  *
- * $Id: glame_gui_utils.c,v 1.2 2001/03/28 23:18:32 xwolf Exp $
+ * $Id: glame_gui_utils.c,v 1.3 2001/04/06 22:38:07 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -22,6 +22,7 @@
  *
  */
 
+#include <sys/param.h>
 #include "glmid.h"
 #include "glame_gui_utils.h"
 
