@@ -1,7 +1,7 @@
 /*
  * glame_gui_utils.c
  *
- * $Id: glame_gui_utils.c,v 1.20 2001/12/16 14:16:55 richi Exp $
+ * $Id: glame_gui_utils.c,v 1.20.2.1 2002/03/04 19:17:14 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -66,7 +66,7 @@ static gint network_finish_check_cb(play_struct_t *play)
 
 static void play_cb(GnomeDialog * dia, play_struct_t* play)
 {
-	if (filter_launch(play->net, _GLAME_WBUFSIZE) == -1
+	if (filter_launch(play->net, GLAME_BULK_BUFSIZE) == -1
 	    || filter_start(play->net) == -1) {
 		glame_network_error_dialog(play->net,
 					   "Error processing network");
