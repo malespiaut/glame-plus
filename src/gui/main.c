@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.114.2.1 2003/04/09 21:50:55 richi Exp $
+ * $Id: main.c,v 1.114.2.2 2003/04/22 21:34:50 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -367,13 +367,15 @@ static int update_preferences()
 	DPRINTF(
 "Preferences:\n"
 "\tSwapfile directory %s\n"
+"\tVM parameters are: lru %li, fds %li, maps %li, vm %li\n"
 "\tUndo stack depth is %li\n"
 "\tAudio input plugin %s, device \"%s\", rate %li\n"
 "\tAudio output plugin %s, device \"%s\"\n"
 "\tGLAME_WBUFSIZE %i\n"
 "\tPopup timeout is %lims\n"
 "\tMac mode is %s\n",
-                swappath, maxundo, ainplugin, aindev, rate, aoutplugin, aoutdev, _GLAME_WBUFSIZE,
+                swappath, maxlru, maxfds, maxmaps, maxvm,
+		maxundo, ainplugin, aindev, rate, aoutplugin, aoutdev, _GLAME_WBUFSIZE,
                 nPopupTimeout, bMac ? "on" : "off");
 
 	/* Free temp. storage. */
@@ -710,9 +712,12 @@ preferences_cb(GtkWidget * wid, void * bla)
 	 */
 	glame_config_set_string("swapfile/defaultpath", sw_path);
 	glame_config_set_long("swapfile/maxundo", sw_maxundo);
-	/* Do some magic with sw_maxvm number to derive the rest. */
+	/* Do some magic with sw_maxvm number to derive the rest.
+	 * This is now more safe, but also too low for 64bit large
+	 * memory machines. */
+	sw_maxvm = MIN(3072, sw_maxvm);
 	sw_maxlru = 2048 * sw_maxvm / 256;
-	sw_maxfds = 128 * sw_maxvm / 256;
+	sw_maxfds = MIN(256, 128 * sw_maxvm / 256);
 	sw_maxmaps = 256 * sw_maxvm / 256;
 	sw_maxvm *= 1024*1024;
 	glame_config_set_long("swapfile/maxlru", sw_maxlru);
