@@ -3,7 +3,7 @@
 
 /*
  * glame_types.h
- * $Id: glame_types.h,v 1.8 2000/02/21 13:03:48 richi Exp $
+ * $Id: glame_types.h,v 1.9 2000/02/22 01:43:01 garrison Exp $
  * Copyright (C) 2000 Alexander Ehlert, Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
@@ -37,8 +37,8 @@ typedef float SAMPLE;
 
 typedef struct midi_event {
 	char flags;
-	unsigned int time;
-	unsigned char data[3];
+	unsigned int ts;	/* timestamp */
+	unsigned char b[3];	/* 1 status and 2 data bytes */
 } midi_event_t;
 
 
