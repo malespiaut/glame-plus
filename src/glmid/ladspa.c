@@ -1,7 +1,7 @@
 /*
  * ladspa.c
  *
- * $Id: ladspa.c,v 1.14 2002/02/11 16:20:57 richi Exp $
+ * $Id: ladspa.c,v 1.12.2.2 2002/02/17 17:20:31 richi Exp $
  * 
  * Copyright (C) 2000 Richard Furse, Alexander Ehlert
  *
@@ -586,6 +586,12 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 				psDescriptor->PortNames[lPortIndex],
 				FILTER_PARAMTYPE_FLOAT, fRecommendation,
 				FILTERPARAM_END);
+			if (!param) {
+				DPRINTF("Cannot add param for port %i (%s)\n",
+					(int)lPortIndex, psDescriptor->PortNames[lPortIndex]);
+				continue;
+			}
+
 			if (bound_below && bound_above) {
 				/* Use GtkHScale */
 				char xml[1024];
