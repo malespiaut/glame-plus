@@ -4,7 +4,7 @@
 /*
  * glame_curve.h
  *
- * $Id$
+ * $Id: glame_curve.h,v 1.2 2001/06/22 08:49:33 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -45,6 +45,8 @@ struct _GlameCurve {
 
 struct _GlameCurveClass {
   GtkCurveClass parent_class;
+
+  void (*curve_changed)(GlameCurve *curve);
 };
 
 
