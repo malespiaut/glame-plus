@@ -1,7 +1,6 @@
-#ifdef HAVE_ESD
 /*
  * audio_io_esd.c
- * $Id: audio_io.c,v 1.28 2001/04/10 13:58:31 richi Exp $
+ * $Id: audio_io_esd.c,v 1.1 2001/04/11 12:36:07 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -315,6 +314,3 @@ int esd_audio_in_register(plugin_t *p)
 					  esd_in_f, NULL);
 }
 
-
-
-#endif
