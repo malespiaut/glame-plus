@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2003-06-27 21:20+0200\n"
+"POT-Creation-Date: 2004-01-10 18:06+0100\n"
 "PO-Revision-Date: 2002-11-14 22:33+0100\n"
 "Last-Translator: Benno Senoner <benno@gardena.net>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
@@ -138,130 +138,130 @@ msgstr "Nome file"
 msgid "Error loading plugin"
 msgstr "Errore durante il caricamento del plugin"
 
-#: src/gui/main.c:434
+#: src/gui/main.c:436
 #, fuzzy
 msgid "Audio plugins"
 msgstr "plugins"
 
-#: src/gui/main.c:468
+#: src/gui/main.c:470
 msgid "Add"
 msgstr "Aggiungi"
 
-#: src/gui/main.c:472 src/gui/apply.c:395
+#: src/gui/main.c:474 src/gui/apply.c:395
 msgid "Apply"
 msgstr "Applica"
 
-#: src/gui/main.c:487
+#: src/gui/main.c:489
 msgid "Property popup timeout [ms]"
 msgstr "Timeout nel popup Proprietà [ms]"
 
-#: src/gui/main.c:494
+#: src/gui/main.c:496
 msgid "Mac mode (one mouse button mode)"
 msgstr "Modalità Mac (un solo bottone mouse)"
 
-#: src/gui/main.c:509
+#: src/gui/main.c:511
 msgid "Scroll wave while playing"
 msgstr "Scrolling della forma d'onda durante il play"
 
-#: src/gui/main.c:524
+#: src/gui/main.c:526
 msgid "You need lots of diskspace available at the swapfile location."
 msgstr "Necessiti di molto spazio sul disco nel percorso file di swap"
 
-#: src/gui/main.c:526
+#: src/gui/main.c:528
 msgid "GLAME doesnt handle running out of disk space very well."
 msgstr "GLAME non gestisce molto bene la carenza di spazio sul disco"
 
-#: src/gui/main.c:528 src/gui/main.c:530
+#: src/gui/main.c:530 src/gui/main.c:532
 msgid "Swapfile Path"
 msgstr "Percorso file di swap"
 
-#: src/gui/main.c:539
+#: src/gui/main.c:541
 msgid "Maximum virtual memory used for caching [MB]"
 msgstr "Memoria virtuale massima usata per la cache [MB]"
 
-#: src/gui/main.c:542
+#: src/gui/main.c:544
 msgid "NOTE: Swapfile settings take effect after restart only"
 msgstr ""
 "NOTA: I cambiamenti dei settaggi relativi al file di swap sono effettivi al "
 "prossimo avvio"
 
-#: src/gui/main.c:547
+#: src/gui/main.c:549
 msgid "Depth of undo stack"
 msgstr "Profondità dello stack undo"
 
-#: src/gui/main.c:584
+#: src/gui/main.c:586
 msgid "Default input plugin (audio_in)"
 msgstr "input plugin (audio_in) predefinito"
 
-#: src/gui/main.c:590
+#: src/gui/main.c:592
 msgid "Default input device"
 msgstr "Dispositivo di input predefinito"
 
-#: src/gui/main.c:593
+#: src/gui/main.c:595
 msgid "No audio input plugin"
 msgstr "Nessun plugin audio di input"
 
-#: src/gui/main.c:597
+#: src/gui/main.c:599
 msgid "Default input sample rate"
 msgstr "sample rate di input predefinita"
 
-#: src/gui/main.c:620
+#: src/gui/main.c:622
 msgid "Default output plugin (audio_out)"
 msgstr "plugin di output (audio_out) predefinito"
 
-#: src/gui/main.c:626
+#: src/gui/main.c:628
 msgid "Default output device"
 msgstr "device di output predefinito"
 
-#: src/gui/main.c:630
+#: src/gui/main.c:632
 msgid "No audio output plugin"
 msgstr "Nessun plugin audio di output"
 
-#: src/gui/main.c:637
+#: src/gui/main.c:639
 msgid "Size hint for audio buffers [samples]"
 msgstr "Suggerimento grandezza buffer audio [samples]"
 
-#: src/gui/main.c:667
+#: src/gui/main.c:669
 msgid "Swapfile"
 msgstr "File di swap"
 
-#: src/gui/main.c:675
+#: src/gui/main.c:677
 msgid "Filternetwork"
 msgstr "Rete di filtri"
 
-#: src/gui/main.c:682
+#: src/gui/main.c:684
 msgid "Waveedit"
 msgstr "Editor Wave"
 
-#: src/gui/main.c:690
+#: src/gui/main.c:692
 msgid "Audio I/O"
 msgstr "Audio I/O"
 
-#: src/gui/main.c:759
+#: src/gui/main.c:764
 msgid "Richard Guenther [Richi]"
 msgstr "Richard Guenther [Richi]"
 
-#: src/gui/main.c:760
+#: src/gui/main.c:765
 msgid "Alexander Ehlert [Mag]"
 msgstr "Alexander Ehlert [Mag]"
 
-#: src/gui/main.c:761
+#: src/gui/main.c:766
 msgid "Daniel Kobras [*nold]"
 msgstr "Daniel Kobras [*nold]"
 
-#: src/gui/main.c:762
+#: src/gui/main.c:767
 msgid "Johannes Hirche [XWolf]"
 msgstr "Johannes Hirche [XWolf]"
 
-#: src/gui/main.c:763
+#: src/gui/main.c:768
 msgid "and others"
 msgstr "e altri"
 
-#: src/gui/main.c:773
+#: src/gui/main.c:778
 msgid "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 msgstr "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 
-#: src/gui/main.c:777
+#: src/gui/main.c:782
 msgid ""
 "This program is free software; you can redistribute it and/or modifyit under "
 "the terms of the GNU General Public License as published bythe Free Software "
@@ -276,7 +276,7 @@ msgid ""
 "Place, Suite 330, Boston, MA  02111-1307  USA"
 msgstr ""
 
-#: src/gui/main.c:833
+#: src/gui/main.c:838
 #, c-format
 msgid ""
 "The GLAME swapfile subsystem is about to commit suicide.\n"
@@ -290,7 +290,7 @@ msgid ""
 "-- BYE BYE.\n"
 msgstr ""
 
-#: src/gui/main.c:885
+#: src/gui/main.c:890
 msgid ""
 "Welcome first-time user of GLAME.\n"
 "We need to do some basic setup stuff. Please run through\n"
@@ -302,7 +302,7 @@ msgstr ""
 "il pannello preferenze e controllare i settaggi \"Swapfile Path\" e\n"
 "\"Audio IO\".\n"
 
-#: src/gui/main.c:892
+#: src/gui/main.c:897
 msgid ""
 "You didnt change/check the configuration.\n"
 "GLAME is exiting now.\n"
@@ -310,7 +310,7 @@ msgstr ""
 "Non hai cambiato/controllato la configurazione.\n"
 "Ora GLAME terminerà la sua esecuzione.\n"
 
-#: src/gui/main.c:903
+#: src/gui/main.c:908
 #, c-format
 msgid ""
 "GLAME was unable to create its swapfile\n"
@@ -321,11 +321,11 @@ msgstr ""
 "a causa di \"%s\".\n"
 "Si prega di controllare la configurazione.\n"
 
-#: src/gui/main.c:973
+#: src/gui/main.c:978
 msgid "    GLAME version "
 msgstr "   GLAME versione "
 
-#: src/gui/main.c:973
+#: src/gui/main.c:978
 msgid ""
 ", Copyright (C) 1999-2001 by\n"
 "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
@@ -478,27 +478,41 @@ msgstr "Anteprima Loop"
 msgid "Close"
 msgstr "Chiudi"
 
-#: src/gui/importexport.c:868
+#: src/gui/importexport.c:244
+msgid "Error importing Ogg file."
+msgstr ""
+
+#: src/gui/importexport.c:406
+#, c-format
+msgid "Had %i recoverable errors, last was: %s"
+msgstr ""
+
+#: src/gui/importexport.c:416
+#, c-format
+msgid "Failed importing mp3 file: %s"
+msgstr ""
+
+#: src/gui/importexport.c:962
 msgid "File Information"
 msgstr "Informazioni File"
 
-#: src/gui/importexport.c:901
+#: src/gui/importexport.c:995
 msgid "Get RMS & DC-Offset"
 msgstr "Computa RMS & DC-Offset"
 
-#: src/gui/importexport.c:925
+#: src/gui/importexport.c:1019
 msgid "Resample"
 msgstr "Resample"
 
-#: src/gui/importexport.c:933
+#: src/gui/importexport.c:1027
 msgid "Rate"
 msgstr "Rate"
 
-#: src/gui/importexport.c:960
+#: src/gui/importexport.c:1054
 msgid "Import"
 msgstr "Importa"
 
-#: src/gui/importexport.c:1445 src/gui/waveeditgui.c:1459
+#: src/gui/importexport.c:1539 src/gui/waveeditgui.c:1459
 msgid "Export"
 msgstr "Esporta"
 
@@ -780,10 +794,12 @@ msgid "SSP blocksize: %i"
 msgstr "Dimensione blocchi SSP : %i"
 
 #: src/gui/edit_filter/canvaspipe.c:588
+#, c-format
 msgid "Source params:"
 msgstr "Parametri sorgente:"
 
 #: src/gui/edit_filter/canvaspipe.c:643
+#, c-format
 msgid "Dest params:"
 msgstr "Parametri destinazione:"
 

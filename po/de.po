@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2004-01-08 22:15+0100\n"
+"POT-Creation-Date: 2004-01-10 18:06+0100\n"
 "PO-Revision-Date: 2004-01-08 22:15+0100\n"
 "Last-Translator: Richard Guenther <richi@glame.de>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
@@ -494,41 +494,41 @@ msgstr "Vorschau wiederholen"
 msgid "Close"
 msgstr "Schließen"
 
-#: src/gui/importexport.c:237
+#: src/gui/importexport.c:244
 msgid "Error importing Ogg file."
 msgstr "Fehler beim Importieren der Ogg Datei"
 
-#: src/gui/importexport.c:397
+#: src/gui/importexport.c:406
 #, c-format
 msgid "Had %i recoverable errors, last was: %s"
 msgstr "%i korrigierbare Fehler, letzter: %s"
 
-#: src/gui/importexport.c:407
+#: src/gui/importexport.c:416
 #, c-format
 msgid "Failed importing mp3 file: %s"
 msgstr "Konnte mp3 datei nicht importieren: %s"
 
-#: src/gui/importexport.c:953
+#: src/gui/importexport.c:962
 msgid "File Information"
 msgstr "Dateiinformation"
 
-#: src/gui/importexport.c:986
+#: src/gui/importexport.c:995
 msgid "Get RMS & DC-Offset"
 msgstr "RMS und DC Offset berechnen"
 
-#: src/gui/importexport.c:1010
+#: src/gui/importexport.c:1019
 msgid "Resample"
 msgstr "Resampeln"
 
-#: src/gui/importexport.c:1018
+#: src/gui/importexport.c:1027
 msgid "Rate"
 msgstr "Frequenz"
 
-#: src/gui/importexport.c:1045
+#: src/gui/importexport.c:1054
 msgid "Import"
 msgstr "Importieren"
 
-#: src/gui/importexport.c:1530 src/gui/waveeditgui.c:1459
+#: src/gui/importexport.c:1539 src/gui/waveeditgui.c:1459
 msgid "Export"
 msgstr "Exportieren"
 
@@ -810,10 +810,12 @@ msgid "SSP blocksize: %i"
 msgstr "SSP Blockgröße: %i"
 
 #: src/gui/edit_filter/canvaspipe.c:588
+#, c-format
 msgid "Source params:"
 msgstr "Quellparameter:"
 
 #: src/gui/edit_filter/canvaspipe.c:643
+#, c-format
 msgid "Dest params:"
 msgstr "Zielparameter:"
 
