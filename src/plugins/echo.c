@@ -1,8 +1,8 @@
 /*
  * echo.c
- * $Id: echo.c,v 1.22 2002/02/17 13:53:31 richi Exp $
+ * $Id: echo.c,v 1.23 2002/05/29 22:23:08 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -3,9 +3,9 @@
 
 /*
  * filter_buffer.h
- * $Id: filter_buffer.h,v 1.9 2002/03/25 13:25:29 richi Exp $
+ * $Id: filter_buffer.h,v 1.9.4.1 2004/01/11 00:36:15 richi Exp $
  *
- * Copyright (C) 1999, 2000 Richard Guenther
+ * Copyright (C) 1999, 2000, 2001, 2002, 2004 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

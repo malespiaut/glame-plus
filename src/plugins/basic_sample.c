@@ -1,8 +1,8 @@
 /*
  * basic_sample.c
- * $Id: basic_sample.c,v 1.65.4.1 2003/04/19 18:23:20 richi Exp $
+ * $Id: basic_sample.c,v 1.65.4.2 2004/08/21 15:30:32 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001, 2002, 2003, 2004 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

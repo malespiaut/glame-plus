@@ -1,8 +1,8 @@
 /*
  * timeline.c
- * $Id: timeline.c,v 1.19 2002/04/12 18:15:43 richi Exp $
+ * $Id: timeline.c,v 1.20 2002/11/10 14:39:20 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

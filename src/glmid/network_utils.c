@@ -1,9 +1,9 @@
 /*
  * network_utils.c
  *
- * $Id: network_utils.c,v 1.12 2001/12/09 16:09:56 richi Exp $
+ * $Id: network_utils.c,v 1.13 2002/02/19 09:49:46 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

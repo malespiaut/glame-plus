@@ -3,8 +3,8 @@
 
 /*
  * glame_types.h
- * $Id: glame_types.h,v 1.18 2001/07/09 12:27:25 richi Exp $
- * Copyright (C) 2000 Alexander Ehlert, Richard Guenther, Daniel Kobras
+ * $Id: glame_types.h,v 1.19 2001/10/06 23:08:55 richi Exp $
+ * Copyright (C) 2000, 2001 Alexander Ehlert, Richard Guenther, Daniel Kobras
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

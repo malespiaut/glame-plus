@@ -1,9 +1,9 @@
 /*
  * canvasport.c
  *
- * $Id: canvasport.c,v 1.30 2002/06/09 08:26:14 richi Exp $
+ * $Id: canvasport.c,v 1.31 2002/07/14 12:41:19 richi Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

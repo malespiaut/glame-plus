@@ -1,8 +1,8 @@
 /*
  * resample.c
- * $Id: resample.c,v 1.2.2.2 2003/06/24 21:24:40 richi Exp $
+ * $Id: resample.c,v 1.2.2.3 2004/04/18 13:14:38 richi Exp $
  *
- * Copyright (C) 2003 Richard Guenther
+ * Copyright (C) 2003, 2004 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

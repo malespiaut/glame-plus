@@ -1,9 +1,9 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.22.4.1 2003/04/13 18:51:03 richi Exp $
+ * $Id: glame_param.c,v 1.22.4.2 2003/04/27 22:14:08 nold Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002, 2003 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

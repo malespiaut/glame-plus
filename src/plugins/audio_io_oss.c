@@ -1,8 +1,8 @@
 /*
  * audio_io_oss.c
- * $Id: audio_io_oss.c,v 1.18 2002/04/29 18:17:39 richi Exp $
+ * $Id: audio_io_oss.c,v 1.19 2002/06/09 19:07:44 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
+ * Copyright (C) 2001, 2002 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

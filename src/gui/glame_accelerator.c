@@ -1,9 +1,9 @@
 /*
  * glame_accelerator.c
  *
- * $Id: glame_accelerator.c,v 1.17 2002/01/09 19:40:45 richi Exp $
+ * $Id: glame_accelerator.c,v 1.18 2002/08/12 09:00:57 richi Exp $
  * 
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

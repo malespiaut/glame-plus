@@ -1,8 +1,9 @@
 /*
  * filter_tools.h
- * $Id: filter_tools.h,v 1.32.2.1 2002/05/23 21:50:15 mag Exp $
+ * $Id: filter_tools.h,v 1.34 2002/05/25 15:08:03 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther, Alexander Ehlert, Daniel Kobras
+ * Copyright (C) 2000, 2001, 2002 Richard Guenther, Alexander Ehlert,
+ * 	Daniel Kobras
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

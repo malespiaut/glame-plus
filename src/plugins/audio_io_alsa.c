@@ -1,9 +1,10 @@
 /*
  * audio_io_alsa_v090.c
- * $Id: audio_io_alsa.c,v 1.15 2003/01/03 00:03:35 mag Exp $
+ * $Id: audio_io_alsa.c,v 1.15.2.1 2003/04/13 16:23:53 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
- * thanks to Josh Green(http://smurf.sourceforge.net) for various fixes
+ * Copyright (C) 2001, 2002, 2003 Richard Guenther, Alexander Ehlert,
+ * 	Daniel Kobras
+ * thanks to Josh Green (http://smurf.sourceforge.net) for various fixes
  * 
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

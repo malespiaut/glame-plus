@@ -1,9 +1,9 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.59 2002/08/12 13:07:30 richi Exp $
+ * $Id: filtereditgui.c,v 1.59.2.1 2003/04/19 18:23:19 richi Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002, 2003 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

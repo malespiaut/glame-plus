@@ -4,9 +4,9 @@
 /*
  * atomic.h
  *
- * Copyright (C) 2000 Daniel Kobras
+ * Copyright (C) 2000, 2001 Daniel Kobras
  *
- * $Id: atomic.h,v 1.11 2001/04/12 09:44:29 richi Exp $
+ * $Id: atomic.h,v 1.12 2001/10/01 13:02:09 nold Exp $
  * 
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

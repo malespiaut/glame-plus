@@ -1,9 +1,10 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.114.2.3 2003/12/31 22:13:30 richi Exp $
+ * $Id: main.c,v 1.114.2.4 2004/06/17 16:08:13 richi Exp $
  *
- * Copyright (C) 2001 Johannes Hirche, Richard Guenther
+ * Copyright (C) 2000, 2001, 2002, 2003, 2004 Johannes Hirche,
+ * 	Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

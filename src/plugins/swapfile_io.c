@@ -1,8 +1,8 @@
 /*
  * swapfile_io.c
- * $Id: swapfile_io.c,v 1.27.4.1 2003/04/13 18:51:03 richi Exp $
+ * $Id: swapfile_io.c,v 1.27.4.2 2004/06/17 16:32:58 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001, 2002, 2003, 2004 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

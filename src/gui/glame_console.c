@@ -1,9 +1,9 @@
 /*
  * glame_console.c
  *
- * $Id: glame_console.c,v 1.6 2001/09/17 11:47:12 nold Exp $
+ * $Id: glame_console.c,v 1.7 2002/04/24 09:41:07 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

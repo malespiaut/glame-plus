@@ -1,9 +1,9 @@
 /*
  * canvasitem.c
  *
- * $Id: glamecanvas.c,v 1.47 2002/07/30 08:51:18 richi Exp $
+ * $Id: glamecanvas.c,v 1.47.2.1 2003/04/19 18:23:20 richi Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002, 2003 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,8 +1,8 @@
 /*
  * mixer.c
- * $Id: mixer.c,v 1.16 2002/12/21 20:57:26 ochonpaul Exp $
+ * $Id: mixer.c,v 1.16.2.1 2003/04/19 18:23:20 richi Exp $
  *
- * Copyright (C) 2002 Laurent Georget
+ * Copyright (C) 2002, 2003 Laurent Georget
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,8 +1,8 @@
 /*
  * glsimd.c
- * $Id: glsimd.c,v 1.3 2001/11/14 10:09:57 richi Exp $
+ * $Id: glsimd.c,v 1.4 2002/02/21 21:59:31 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

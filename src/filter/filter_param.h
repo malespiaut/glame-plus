@@ -3,9 +3,9 @@
 
 /*
  * filter_param.h
- * $Id: filter_param.h,v 1.23 2002/02/17 13:51:46 richi Exp $
+ * $Id: filter_param.h,v 1.24 2002/02/19 09:50:30 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

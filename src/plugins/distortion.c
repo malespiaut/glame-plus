@@ -1,8 +1,8 @@
 /*
  * distortion.c
- * $Id: distortion.c,v 1.10 2002/02/17 13:53:31 richi Exp $ 
+ * $Id: distortion.c,v 1.11 2002/10/02 13:11:21 richi Exp $ 
  *
- * Copyright (C) 2001 Alexander Ehlert
+ * Copyright (C) 2001, 2002 Alexander Ehlert
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,7 +1,7 @@
 ; glame.scm
-; $Id: glame.scm,v 1.79 2002/11/07 12:39:40 richi Exp $
+; $Id: glame.scm,v 1.79.2.1 2003/04/19 18:23:19 richi Exp $
 ;
-; Copyright (C) 2000, 2001 Richard Guenther, Martin Gasbichler
+; Copyright (C) 2000, 2001, 2002, 2003 Richard Guenther, Martin Gasbichler
 ;
 ; This program is free software; you can redistribute it and/or modify
 ; it under the terms of the GNU General Public License as published by

@@ -1,8 +1,8 @@
 /*
  * gldb.c
- * $Id: gldb.c,v 1.7 2000/12/12 17:11:24 richi Exp $
+ * $Id: gldb.c,v 1.8 2001/09/17 11:47:12 nold Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,8 +1,9 @@
 /*
  * file_io.c
- * $Id: file_io.c,v 1.80 2002/03/25 13:26:47 richi Exp $
+ * $Id: file_io.c,v 1.81 2002/03/25 14:09:24 richi Exp $
  *
- * Copyright (C) 1999, 2000 Alexander Ehlert, Richard Guenther, Daniel Kobras
+ * Copyright (C) 1999, 2000, 2001, 2002 Alexander Ehlert, Richard Guenther,
+ * 	Daniel Kobras
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

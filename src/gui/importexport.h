@@ -3,9 +3,9 @@
 
 /*
  * importexport.h
- * $Id: importexport.h,v 1.1 2001/12/07 10:36:47 richi Exp $
+ * $Id: importexport.h,v 1.2 2002/04/12 08:58:20 richi Exp $
  *
- * Copyright (C) 2001 Alexander Ehlert
+ * Copyright (C) 2001, 2002 Alexander Ehlert
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

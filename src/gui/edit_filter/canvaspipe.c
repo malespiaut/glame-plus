@@ -1,9 +1,9 @@
 /*
  * canvaspipe.c
  *
- * $Id: canvaspipe.c,v 1.26 2002/07/14 12:41:19 richi Exp $
+ * $Id: canvaspipe.c,v 1.27 2002/07/29 23:47:35 xwolf Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

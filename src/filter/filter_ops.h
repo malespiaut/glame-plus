@@ -3,9 +3,9 @@
 
 /*
  * filter_ops.h
- * $Id: filter_ops.h,v 1.9 2001/11/11 12:59:33 richi Exp $
+ * $Id: filter_ops.h,v 1.9.6.1 2003/04/19 18:23:19 richi Exp $
  *
- * Copyright (C) 1999, 2000, 2001 Richard Guenther
+ * Copyright (C) 1999, 2000, 2001, 2003 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,7 +1,7 @@
 /*
- * $Id: gtkswapfilebuffer.h,v 1.8 2001/05/13 12:10:17 richi Exp $
+ * $Id: gtkswapfilebuffer.h,v 1.9 2001/08/07 09:14:17 richi Exp $
  *
- * Copyright (c) 2000 Richard Guenther
+ * Copyright (c) 2000, 2001 Richard Guenther
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public

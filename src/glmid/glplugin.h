@@ -3,9 +3,9 @@
 
 /*
  * glplugin.h
- * $Id: glplugin.h,v 1.22 2001/11/19 10:04:27 richi Exp $
+ * $Id: glplugin.h,v 1.23 2001/12/11 09:10:08 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

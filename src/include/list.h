@@ -4,9 +4,9 @@
 /*
  * list.h
  *
- * $Id: list.h,v 1.21 2001/09/17 11:47:12 nold Exp $
+ * $Id: list.h,v 1.21.6.1 2004/04/21 18:11:28 richi Exp $
  * 
- * Copyright (C) 1999, 2000 Richard Guenther
+ * Copyright (C) 1999, 2000, 2001, 2004 Richard Guenther
  *
  * This code was taken from the Linux kernel source which is
  * Copyright (C) by Linus Torvalds and others

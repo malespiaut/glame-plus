@@ -1,9 +1,10 @@
 /*
  * ladspa.c
  *
- * $Id: ladspa.c,v 1.18.4.2 2003/05/19 18:37:54 richi Exp $
+ * $Id: ladspa.c,v 1.18.4.3 2003/06/24 21:21:14 richi Exp $
  * 
- * Copyright (C) 2000-2003 Richard Furse, Alexander Ehlert, Richard Guenther
+ * Copyright (C) 2000, 2001, 2002, 2003 Richard Furse, Alexander Ehlert,
+ * 	Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

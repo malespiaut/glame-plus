@@ -1,8 +1,8 @@
 /*
  * normalize.c
- * $Id: normalize.c,v 1.18 2002/02/17 13:53:31 richi Exp $
+ * $Id: normalize.c,v 1.18.4.1 2003/04/19 18:23:20 richi Exp $
  *
- * Copyright (C) 2001 Alexander Ehlert
+ * Copyright (C) 2001, 2002, 2003 Alexander Ehlert
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

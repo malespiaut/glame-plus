@@ -1,9 +1,9 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.56 2002/07/14 12:41:19 richi Exp $
+ * $Id: canvasfilter.c,v 1.56.2.1 2003/04/13 18:51:02 richi Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002, 2003 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
