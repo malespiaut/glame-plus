@@ -85,7 +85,7 @@ dnl Gnomeui uses gdk_imlib, but it's not folded into gnome-config.
 	    fi
 	    if test "no_imlib_config" = "yes"; then
 	      AC_CHECK_HEADER(gdk_imlib.h)
-	      AC_CHECK_LIB(gdk_imlib)
+	      AC_CHECK_LIB(gdk_imlib, gdk_imlib_init)
 dnl TODO. Some form of error checking here.
 	    fi
 	    if test x$exec_prefix = xNONE; then
