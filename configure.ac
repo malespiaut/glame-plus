@@ -30,13 +30,13 @@ AC_ARG_ENABLE(debug,
   --disable-debug         compile for maximum optimization], glame_debug=$enableval, glame_debug="")
 if test "$swdebug" = "yes" -o "$glame_debug" = "yes"; then
 	AC_DEFINE(DEBUG,, [general debugging])
-	glame_debug_gcc_cflags="-g3 -O0"
+	glame_debug_gcc_cflags="-g3 -O"
 elif test "$glame_debug" = "no"; then
 	AC_DEFINE(NDEBUG,, [disable debugging code])
-	glame_debug_gcc_cflags="-O3 -ffast-math -fstrict-aliasing"
+	glame_debug_gcc_cflags="-O3 -ffast-math -funroll-loops"
 else
 	if test -z "$CFLAGS"; then
-		CFLAGS="-O2"
+		CFLAGS="-g -O2 -ffast-math"
 	fi
 	glame_debug_gcc_cflags="$CFLAGS"
 fi
