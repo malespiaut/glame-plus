@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.19.2.2 2003/06/26 19:51:05 richi Exp $
+ * $Id: importexport.c,v 1.19.2.3 2003/07/08 21:12:21 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -106,6 +106,10 @@ struct imp_s {
 	int mad_err_at_eof;
 	const char *mad_last_err;
 	char *mad_buffer;
+	int mad_channels;
+	swfd_t *mad_swfds;
+	int mad_bufsize;
+	char *mad_buf;
 #endif
 };
 
@@ -259,7 +263,6 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 		     struct mad_pcm *pcm)
 {
 	struct imp_s *ie = data;
-	SAMPLE *buf;
 	int i;
 
 	/* Need to ignore frames with (recovered) error. */
@@ -272,6 +275,8 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 	if (ie->mad_pos == 0) {
 		/* alloc gpsm group, etc. */
 		ie->item = (gpsm_item_t *)gpsm_newgrp(g_basename(ie->filename));
+		ie->mad_swfds = malloc(pcm->channels * sizeof(swfd_t));
+		ie->mad_channels = pcm->channels;
 		for (i=0; i<pcm->channels; ++i) {
 			char label[16];
 			gpsm_swfile_t *swfile;
@@ -284,26 +289,28 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 					   : FILTER_PIPEPOS_RIGHT)
 					: FILTER_PIPEPOS_CENTRE);
 			gpsm_item_place((gpsm_grp_t *)ie->item, (gpsm_item_t *)swfile, 0, i);
+			ie->mad_swfds[i] = sw_open(gpsm_swfile_filename(swfile), O_RDWR);
 		}
 	}
 
-	buf = malloc(SAMPLE_SIZE*pcm->length);
+	if (!ie->mad_buf
+	    || ie->mad_bufsize < pcm->length) {
+		if (ie->mad_buf)
+		free(ie->mad_buf);
+		DPRINTF("mad buffer size %i samples\n", pcm->length);
+		ie->mad_buf = malloc(SAMPLE_SIZE*pcm->length);
+		ie->mad_bufsize = pcm->length;
+	}
 	for (i=0; i<pcm->channels; ++i) {
 		unsigned int nsamples = pcm->length;
 		mad_fixed_t const *data = pcm->samples[i];
-		SAMPLE *b = buf;
-		gpsm_swfile_t *file = gpsm_find_swfile_vposition((gpsm_grp_t *)ie->item, NULL, i);
-		swfd_t fd;
-		fd = sw_open(gpsm_swfile_filename(file), O_RDWR);
-		sw_lseek(fd, 0, SEEK_END);
+		SAMPLE *b = (SAMPLE *)ie->mad_buf;
 
 		while (nsamples--)
 		    *b++ = mad_f_todouble(*data++);
 
-		sw_write(fd, buf, SAMPLE_SIZE*pcm->length);
-		sw_close(fd);
+		sw_write(ie->mad_swfds[i], ie->mad_buf, SAMPLE_SIZE*pcm->length);
 	}
-	free(buf);
 
 	ie->mad_pos += pcm->length;
 
@@ -311,9 +318,8 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 }
 static void ie_import_mp3(struct imp_s *ie)
 {
-	int fd;
+	int fd, i;
 	struct stat s;
-	char *buf;
 	struct mad_decoder decoder;
 	int result;
 
@@ -342,7 +348,12 @@ static void ie_import_mp3(struct imp_s *ie)
 	result = mad_decoder_run(&decoder, MAD_DECODER_MODE_SYNC);
 	mad_decoder_finish(&decoder);
 
-	munmap(buf, s.st_size);
+	for (i=0; i<ie->mad_channels; ++i)
+		sw_close(ie->mad_swfds[i]);
+	if (ie->mad_buf)
+		free(ie->mad_buf);
+
+	munmap(ie->mad_buffer, s.st_size);
 	close(fd);
 
 	if (result == 0) {
