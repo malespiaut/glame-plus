@@ -17,7 +17,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: glame VERSION\n"
-"POT-Creation-Date: 2003-1-7 14:48+0100\n"
+"POT-Creation-Date: 2003-04-15 20:08+0200\n"
 "PO-Revision-Date: 2003-03-02 22:39+0100\n"
 "Last-Translator: Allan Lyckegaard <Allan@lyckegaard.dk>\n"
 "Language-Team: Dansk <dansk@klid.dk>\n"
@@ -26,246 +26,250 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: KBabel 0.9.6\n"
 
-#: src/gui/main.c:74
+#: src/gui/main.c:77
 msgid "_New Project"
 msgstr "_Nyt projekt"
 
-#: src/gui/main.c:74
+#: src/gui/main.c:77
 msgid "Creates a new Project group"
 msgstr "Opret en ny projektgruppe"
 
-#: src/gui/main.c:75
+#: src/gui/main.c:78
 msgid "Edit File..."
 msgstr "Redigér fil..."
 
-#: src/gui/main.c:75
+#: src/gui/main.c:78
 msgid "Imports a file and opens the waveedit window"
 msgstr "Importerer en fil og åbner signalredigeringsvinduet"
 
-#: src/gui/main.c:76 src/gui/swapfilegui.c:102
+#: src/gui/main.c:79 src/gui/swapfilegui.c:108
 msgid "Import..."
 msgstr "Importér..."
 
-#: src/gui/main.c:76
+#: src/gui/main.c:79
 msgid "Imports a file"
 msgstr "Importerer en fil"
 
-#: src/gui/main.c:78
+#: src/gui/main.c:81
 msgid "Empty [deleted]"
 msgstr "Tøm [slettet]"
 
-#: src/gui/main.c:78
+#: src/gui/main.c:81
 msgid "Kills [deleted] folder"
 msgstr "Dræber mappen [slettet]"
 
-#: src/gui/main.c:80
+#: src/gui/main.c:83
 msgid "Show _console"
 msgstr "_Vis konsol"
 
-#: src/gui/main.c:80
+#: src/gui/main.c:83
 msgid "Shows the GLAME console"
 msgstr "Viser GLAME-konsollen "
 
-#: src/gui/main.c:81
+#: src/gui/main.c:84
 msgid "Sync"
 msgstr "Synkronisér"
 
-#: src/gui/main.c:81
+#: src/gui/main.c:84
 msgid "Syncs meta to disk"
 msgstr "Gemmer swapfilinformation på harddisken"
 
-#: src/gui/main.c:91
+#: src/gui/main.c:94
 msgid "New Filternetwork"
 msgstr "Nyt filterkredsløb"
 
-#: src/gui/main.c:91
+#: src/gui/main.c:94
 msgid "Creates a new filternetwork"
 msgstr "Opretter et nyt filterkredsløb"
 
-#: src/gui/main.c:94 src/gui/main.c:261
+#: src/gui/main.c:97 src/gui/main.c:266
 msgid "Load Plugin"
 msgstr "Indlæs udvidelsesmodul"
 
-#: src/gui/main.c:94
+#: src/gui/main.c:97
 msgid "Loads and registers a plugin"
 msgstr "Indlæser og registrerer et udvidelsesmodul"
 
-#: src/gui/edit_filter/canvasfilter.c:1095 src/gui/main.c:100
+#: src/gui/main.c:103 src/gui/waveeditgui.c:1356
+#: src/gui/edit_filter/canvasfilter.c:1091
+#: src/gui/edit_filter/filtereditgui.c:700
 msgid "_Help"
 msgstr "_Hjælp"
 
-#: src/gui/main.c:100
+#: src/gui/main.c:103 src/gui/waveeditgui.c:1356
+#: src/gui/edit_filter/filtereditgui.c:700
 msgid "Opens a gnome help browser"
 msgstr "Åbner GLAME-hjælp"
 
-#: src/gui/main.c:101
+#: src/gui/main.c:104
 msgid "Quick Start Guide"
 msgstr "Kort introduktion"
 
-#: src/gui/main.c:101
+#: src/gui/main.c:104
 msgid "Opens a gnome help browser with the quick start guide"
 msgstr "Kort introduktion til GLAME"
 
-#: src/gui/main.c:102
+#: src/gui/main.c:105 src/gui/waveeditgui.c:1357
+#: src/gui/edit_filter/filtereditgui.c:701
 msgid "List key-bindings"
 msgstr "Vis genvejstater"
 
-#: src/gui/main.c:102
+#: src/gui/main.c:105 src/gui/waveeditgui.c:1357
+#: src/gui/edit_filter/filtereditgui.c:701
 msgid "Lists the current key-bindings"
 msgstr "Viser de nuværende genvejstaster"
 
-#: src/gui/main.c:118
+#: src/gui/main.c:121
 msgid "_Project"
 msgstr "_Projekt"
 
-#: src/gui/main.c:125
+#: src/gui/main.c:128
 msgid "_Filternetwork"
 msgstr "_Filterkredsløb"
 
-#. Create new gpsm group.
-#: src/gui/main.c:175 src/gui/swapfilegui.c:411 src/gui/swapfilegui.c:438
-#: src/gui/swapfilegui.c:499
+#: src/gui/main.c:178 src/gui/swapfilegui.c:425 src/gui/swapfilegui.c:452
+#: src/gui/swapfilegui.c:513
 msgid "Unnamed"
 msgstr "Unavngiven"
 
-#: src/gui/main.c:218 src/gui/swapfilegui.c:565
+#: src/gui/main.c:223 src/gui/swapfilegui.c:579
 msgid "Cannot open wave editor"
 msgstr "Kan ikke åbne signalredigering"
 
-#: src/gui/main.c:250 src/gui/swapfilegui.c:623
+#: src/gui/main.c:255 src/gui/swapfilegui.c:635
 msgid "Cannot place imported wave"
 msgstr "Kan ikke tilføje importeret signal"
 
-#: src/gui/edit_filter/filtereditgui.c:699
-#: src/gui/edit_filter/filtereditgui.c:806 src/gui/main.c:262
+#: src/gui/main.c:267 src/gui/edit_filter/filtereditgui.c:840
+#: src/gui/edit_filter/filtereditgui.c:948
 msgid "Filename"
 msgstr "Filnavn"
 
-#: src/gui/main.c:270
+#: src/gui/main.c:275
 msgid "Error loading plugin"
 msgstr "Fejl under indlæsning af udvidelsesmodul"
 
-#: src/gui/main.c:406
+#: src/gui/main.c:434
+msgid "Audio plugins"
+msgstr "Lydudvidelsesmoduler"
+
+#: src/gui/main.c:468
+msgid "Add"
+msgstr "Tilføj"
+
+#: src/gui/main.c:472 src/gui/apply.c:390
+msgid "Apply"
+msgstr "Anvend"
+
+#: src/gui/main.c:487
 msgid "Property popup timeout [ms]"
 msgstr "Forsinkelse på egenskabsdialog [ms]"
 
-#: src/gui/main.c:413
+#: src/gui/main.c:494
 msgid "Mac mode (one mouse button mode)"
 msgstr "Mac-tilstand (en museknap)"
 
-#: src/gui/main.c:428
+#: src/gui/main.c:509
 msgid "Scroll wave while playing"
 msgstr "Følg med signal under afspilning"
 
-#: src/gui/main.c:443
+#: src/gui/main.c:524
 msgid "You need lots of diskspace available at the swapfile location."
 msgstr "Swapfilen har behov for meget plads på harddisken."
 
-#: src/gui/main.c:445
+#: src/gui/main.c:526
 msgid "GLAME doesnt handle running out of disk space very well."
-msgstr ""
-"For lidt plads på harddisken håndteres ikke særlig godt "
-"af GLAME."
+msgstr "For lidt plads på harddisken håndteres ikke særlig godt af GLAME."
 
-#: src/gui/main.c:447 src/gui/main.c:449
+#: src/gui/main.c:528 src/gui/main.c:530
 msgid "Swapfile Path"
 msgstr "Sti til swapfil"
 
-#: src/gui/main.c:458
+#: src/gui/main.c:539
 msgid "Maximum virtual memory used for caching [MB]"
 msgstr "Maksimum virtuel hukommelse benyttet til mellemlagring [MB]"
 
-#: src/gui/main.c:461
+#: src/gui/main.c:542
 msgid "NOTE: Swapfile settings take effect after restart only"
 msgstr "Indstillingerne for swapfilen træder først i kraft efter genstart"
 
-#: src/gui/main.c:466
+#: src/gui/main.c:547
 msgid "Depth of undo stack"
 msgstr "Antal handlinger der kan fortrydes"
 
-#: src/gui/main.c:503
+#: src/gui/main.c:584
 msgid "Default input plugin (audio_in)"
 msgstr "Standardudvidelsesmodul til inddata (lyd_ind)"
 
-#: src/gui/main.c:509
+#: src/gui/main.c:590
 msgid "Default input device"
 msgstr "Standardenhed til inddata "
 
-#: src/gui/main.c:512
+#: src/gui/main.c:593
 msgid "No audio input plugin"
 msgstr "Intet udvidelsesmodul til lydinddata"
 
-#: src/gui/main.c:516
+#: src/gui/main.c:597
 msgid "Default input sample rate"
 msgstr "Standard samplefrekvens"
 
-#: src/gui/main.c:539
+#: src/gui/main.c:620
 msgid "Default output plugin (audio_out)"
 msgstr "Standardudvidelsesmodul til uddata (lyd_ud)"
 
-#: src/gui/main.c:545
+#: src/gui/main.c:626
 msgid "Default output device"
 msgstr "Standardenhed til uddata"
 
-#: src/gui/main.c:549
+#: src/gui/main.c:630
 msgid "No audio output plugin"
 msgstr "Intet udvidelsesmodul til lyduddata"
 
-#: src/gui/main.c:556
+#: src/gui/main.c:637
 msgid "Size hint for audio buffers [samples]"
 msgstr "Foretrukne størrelse på lydbuffer [samples]"
 
-#. Swapfile with
-#. * - swapfile location
-#: src/gui/main.c:581
+#: src/gui/main.c:662
 msgid "Swapfile"
 msgstr "Swapfil"
 
-#. Edit Filter with
-#. * - popup timeout
-#. * - mac mode
-#: src/gui/main.c:589
+#: src/gui/main.c:670
 msgid "Filternetwork"
 msgstr "Filterkredsløb"
 
-#. Waveedit with
-#. * - scrolling
-#: src/gui/main.c:596
+#: src/gui/main.c:677
 msgid "Waveedit"
 msgstr "Signalredigering"
 
-#. Audio I/O with
-#. * - input device2
-#. * - output device
-#: src/gui/main.c:604
+#: src/gui/main.c:685
 msgid "Audio I/O"
 msgstr "Lyd-ind/uddata"
 
-#: src/gui/main.c:673
+#: src/gui/main.c:754
 msgid "Richard Guenther [Richi]"
 msgstr "Richard Günther [Richi]"
 
-#: src/gui/main.c:674
+#: src/gui/main.c:755
 msgid "Alexander Ehlert [Mag]"
 msgstr "Alexander Ehlert [Mag]"
 
-#: src/gui/main.c:675
+#: src/gui/main.c:756
 msgid "Daniel Kobras [*nold]"
 msgstr "Daniel Kobras [*nold]"
 
-#: src/gui/main.c:676
+#: src/gui/main.c:757
 msgid "Johannes Hirche [XWolf]"
 msgstr "Johannes Hirche [XWolf]"
 
-#: src/gui/main.c:677
+#: src/gui/main.c:758
 msgid "and others"
 msgstr "med flere"
 
-#: src/gui/main.c:687
+#: src/gui/main.c:768
 msgid "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 msgstr "Copyright (C) 1999-2001 R. Günther, A. Ehlert, J. Hirche, D. Kobras"
 
-#: src/gui/main.c:691
+#: src/gui/main.c:772
 msgid ""
 "This program is free software; you can redistribute it and/or modifyit under "
 "the terms of the GNU General Public License as published bythe Free Software "
@@ -279,20 +283,19 @@ msgid ""
 "this program; if not, write to the Free SoftwareFoundation, Inc., 59 Temple "
 "Place, Suite 330, Boston, MA  02111-1307  USA"
 msgstr ""
-"Dette program er frit programmel; du kan distribuere det og/eller ændre det under "
-"de gældende betingelser for den af Free Software Foundation publicerede "
-"GNU General Public License; enten version 2 af Licensen eller (efter eget valg) "
-"hvilken som helst senere version.\n"
-"Dette program er distribueret med håb om at det vil være nyttigt, men "
-"UDEN NOGEN FORM FOR GARANTI; det være sig udtrykte eller underforståede, "
+"Dette program er frit programmel; du kan distribuere det og/eller ændre det "
+"under de gældende betingelser for den af Free Software Foundation "
+"publicerede GNU General Public License; enten version 2 af Licensen eller "
+"(efter eget valg) hvilken som helst senere version.\n"
+"Dette program er distribueret med håb om at det vil være nyttigt, men UDEN "
+"NOGEN FORM FOR GARANTI; det være sig udtrykte eller underforståede, "
 "herunder, men ikke begrænset til, de underforståede garantier vedrørende "
-"SALGSBARHED og SPECIFIK BRUGSEGNETHED. Se GNU General Public "
-"License for flere detaljer. "
-"Med programmet skulle følge en kopi af GNU General Public License; hvis "
-"ikke, så kontakt Free Software Foundation, Inc., 59 Temple Place, Suite 330, "
-"Boston, MA  02111-1307  USA"
+"SALGSBARHED og SPECIFIK BRUGSEGNETHED. Se GNU General Public License for "
+"flere detaljer. Med programmet skulle følge en kopi af GNU General Public "
+"License; hvis ikke, så kontakt Free Software Foundation, Inc., 59 Temple "
+"Place, Suite 330, Boston, MA  02111-1307  USA"
 
-#: src/gui/main.c:747
+#: src/gui/main.c:828
 #, c-format
 msgid ""
 "The GLAME swapfile subsystem is about to commit suicide.\n"
@@ -316,7 +319,7 @@ msgstr ""
 "\n"
 "-- På Gensyn.\n"
 
-#: src/gui/main.c:797
+#: src/gui/main.c:880
 msgid ""
 "Welcome first-time user of GLAME.\n"
 "We need to do some basic setup stuff. Please run through\n"
@@ -328,7 +331,7 @@ msgstr ""
 "angive nogle grundlæggende indstillinger. Kontroller venligst\n"
 "også stien til swapfilen og indstillingerne for lyd-ind/uddata.\n"
 
-#: src/gui/main.c:804
+#: src/gui/main.c:887
 msgid ""
 "You didnt change/check the configuration.\n"
 "GLAME is exiting now.\n"
@@ -336,7 +339,7 @@ msgstr ""
 "Du ændrede/kontrollerede ikke opsætningen.\n"
 "GLAME afsluttes.\n"
 
-#: src/gui/main.c:815
+#: src/gui/main.c:898
 #, c-format
 msgid ""
 "GLAME was unable to create its swapfile\n"
@@ -347,11 +350,11 @@ msgstr ""
 "på grund af \"%s\".\n"
 "Kontrollér venligst opsætningen.\n"
 
-#: src/gui/main.c:885
+#: src/gui/main.c:968
 msgid "    GLAME version "
 msgstr "    GLAME version "
 
-#: src/gui/main.c:885
+#: src/gui/main.c:968
 msgid ""
 ", Copyright (C) 1999-2001 by\n"
 "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
@@ -367,94 +370,96 @@ msgstr ""
 "    redistribueres på visse betingelser\n"
 "\n"
 
-#: src/gui/swapfilegui.c:84 src/gui/swapfilegui.c:116
-#: src/gui/waveeditgui.c:932
+#: src/gui/swapfilegui.c:88 src/gui/swapfilegui.c:131
+#: src/gui/waveeditgui.c:894
 msgid "Edit"
 msgstr "Redigér"
 
-#: src/gui/swapfilegui.c:85 src/gui/swapfilegui.c:117
+#: src/gui/swapfilegui.c:89 src/gui/swapfilegui.c:132
+#: src/gui/edit_filter/filtereditgui.c:677
 msgid "Properties..."
 msgstr "Egenskaber..."
 
-#: src/gui/swapfilegui.c:86
+#: src/gui/swapfilegui.c:91
 msgid "Timeline"
 msgstr "Tidslinje"
 
-#: src/gui/swapfilegui.c:88 src/gui/swapfilegui.c:119
-#: src/gui/waveeditgui.c:198
+#: src/gui/swapfilegui.c:94 src/gui/swapfilegui.c:134
+#: src/gui/waveeditgui.c:202 src/gui/edit_filter/filtereditgui.c:687
 msgid "Delete"
 msgstr "Slet"
 
-#: src/gui/swapfilegui.c:90
+#: src/gui/swapfilegui.c:96
 msgid "Add group"
 msgstr "Tilføj gruppe"
 
-#: src/gui/swapfilegui.c:91
+#: src/gui/swapfilegui.c:97
 msgid "Add clipboard"
 msgstr "Tilføj fra klippebord"
 
-#: src/gui/swapfilegui.c:92
+#: src/gui/swapfilegui.c:98
 msgid "Add mono wave"
 msgstr "Tilføj monosignal"
 
-#: src/gui/swapfilegui.c:93
+#: src/gui/swapfilegui.c:99
 msgid "Add stereo wave"
 msgstr "Tilføj stereosignal"
 
-#: src/gui/swapfilegui.c:94
+#: src/gui/swapfilegui.c:100
 msgid "Link selected"
 msgstr "Sammenkæd markerede"
 
-#: src/gui/swapfilegui.c:95
+#: src/gui/swapfilegui.c:101
 msgid "Copy selected"
 msgstr "Kopiér markerede"
 
-#: src/gui/swapfilegui.c:97
+#: src/gui/swapfilegui.c:103
 msgid "Merge with parent"
 msgstr "Flet med forælder"
 
-#: src/gui/swapfilegui.c:98
+#: src/gui/swapfilegui.c:104
 msgid "Flatten"
 msgstr "Sammenfold"
 
-#: src/gui/swapfilegui.c:100 src/gui/swapfilegui.c:123
-#: src/gui/waveeditgui.c:943
+#: src/gui/swapfilegui.c:106 src/gui/swapfilegui.c:138
+#: src/gui/waveeditgui.c:905
 msgid "Apply operation"
 msgstr "Udfør handling"
 
-#: src/gui/swapfilegui.c:103 src/gui/swapfilegui.c:125
+#: src/gui/swapfilegui.c:109 src/gui/swapfilegui.c:140
+#: src/gui/waveeditgui.c:1349
 msgid "Export..."
 msgstr "Eksportér..."
 
-#: src/gui/swapfilegui.c:121
+#: src/gui/swapfilegui.c:136 src/gui/edit_filter/filtereditgui.c:689
 msgid "Group"
 msgstr "Gruppér"
 
-#: src/gui/swapfilegui.c:196 src/gui/waveeditgui.c:452
+#: src/gui/swapfilegui.c:210 src/gui/waveeditgui.c:417
 msgid "Error executing"
 msgstr "Fejl i udførelsen"
 
-#: src/gui/swapfilegui.c:289 src/gui/swapfilegui.c:333
+#: src/gui/swapfilegui.c:303 src/gui/swapfilegui.c:347
 msgid "Cannot place item into irregular group"
 msgstr "Kan ikke tilføje element i irregulær gruppe"
 
-#: src/gui/swapfilegui.c:439
+#: src/gui/swapfilegui.c:453
 msgid "left"
 msgstr "venstre"
 
-#: src/gui/swapfilegui.c:441
+#: src/gui/swapfilegui.c:455
 msgid "right"
 msgstr "højre"
 
-#: src/gui/swapfilegui.c:525
+#: src/gui/swapfilegui.c:539
 msgid "Clipboard is empty"
 msgstr "Klippebordet er tomt"
 
-#: src/gui/swapfilegui.c:582
+#: src/gui/swapfilegui.c:597
 msgid "Cannot open timeline"
 msgstr "Kan ikke hente tidslinje"
 
-#: src/gui/swapfilegui.c:590
+#: src/gui/swapfilegui.c:605
 msgid ""
 "The timeline is highly experimental\n"
 "and may cause unexpected effects\n"
@@ -465,77 +470,69 @@ msgstr ""
 "uventede bivirkninger kan forekomme\n"
 "andre steder i GLAME."
 
-#: src/gui/swapfilegui.c:730
+#: src/gui/swapfilegui.c:742
 msgid "Drop into hbox"
 msgstr "Put i en hbox"
 
-#: src/gui/swapfilegui.c:736
+#: src/gui/swapfilegui.c:748
 msgid "Drop into vbox"
 msgstr "Put i en vbox"
 
-#: src/gui/apply.c:167
+#: src/gui/apply.c:171
 msgid "Unable to create input node"
 msgstr "Kan ikke oprette inddataknude"
 
-#: src/gui/apply.c:192 src/gui/apply.c:298
+#: src/gui/apply.c:196 src/gui/apply.c:304
 msgid "Unable to launch network"
 msgstr "Kan ikke starte kredsløb"
 
-#: src/gui/apply.c:272
+#: src/gui/apply.c:278
 msgid "Cannot construct network"
 msgstr "Kan ikke konstruere kredsløb"
 
-#: src/gui/apply.c:382
+#: src/gui/apply.c:388
 msgid "Preview"
 msgstr "Forhåndsvisning"
 
-#: src/gui/apply.c:384
-msgid "Apply"
-msgstr "Anvend"
-
-#: src/gui/apply.c:397
+#: src/gui/apply.c:403
 #, c-format
 msgid "Parameters of %s"
 msgstr "Parametre for %s"
 
-#: src/gui/apply.c:411
+#: src/gui/apply.c:417
 msgid "Lock size"
 msgstr "Lås størrelse"
 
-#: src/gui/apply.c:415
+#: src/gui/apply.c:421
 msgid "Loop previewing"
 msgstr "Forhåndsvisning af løkke"
 
-#: src/gui/glame_accelerator.c:187
-msgid "No description"
-msgstr "Ingen beskrivelse"
-
-#: src/gui/edit_filter/filtereditgui.c:670 src/gui/glame_accelerator.c:498
-#: src/gui/waveeditgui.c:1474
+#: src/gui/glame_accelerator.c:497 src/gui/waveeditgui.c:1495
+#: src/gui/edit_filter/filtereditgui.c:799
 msgid "Close"
 msgstr "Luk"
 
-#: src/gui/importexport.c:601
+#: src/gui/importexport.c:607
 msgid "File Information"
 msgstr "Filinformation"
 
-#: src/gui/importexport.c:634
+#: src/gui/importexport.c:640
 msgid "Get RMS & DC-Offset"
 msgstr "Beregn RMS og DC-forskydning"
 
-#: src/gui/importexport.c:658
+#: src/gui/importexport.c:664
 msgid "Resample"
 msgstr "Gentag sampling"
 
-#: src/gui/importexport.c:666
+#: src/gui/importexport.c:672
 msgid "Rate"
 msgstr "Frekvens"
 
-#: src/gui/importexport.c:693
+#: src/gui/importexport.c:699
 msgid "Import"
 msgstr "Importér"
 
-#: src/gui/importexport.c:1155 src/gui/waveeditgui.c:1433
+#: src/gui/importexport.c:1184 src/gui/waveeditgui.c:1459
 msgid "Export"
 msgstr "Eksportér"
 
@@ -543,18 +540,21 @@ msgstr "Eksportér"
 msgid "Zoom to selection"
 msgstr "Forstør markering"
 
-#: src/gui/edit_filter/filtereditgui.c:657 src/gui/waveeditgui.c:69
-#: src/gui/waveeditgui.c:1438
+#: src/gui/waveeditgui.c:69 src/gui/waveeditgui.c:1464
+#: src/gui/edit_filter/filtereditgui.c:694
+#: src/gui/edit_filter/filtereditgui.c:786
 msgid "Zoom in"
 msgstr "Forstør"
 
-#: src/gui/edit_filter/filtereditgui.c:660 src/gui/waveeditgui.c:70
-#: src/gui/waveeditgui.c:1442
+#: src/gui/waveeditgui.c:70 src/gui/waveeditgui.c:1468
+#: src/gui/edit_filter/filtereditgui.c:695
+#: src/gui/edit_filter/filtereditgui.c:789
 msgid "Zoom out"
 msgstr "Formindsk"
 
-#: src/gui/edit_filter/filtereditgui.c:663 src/gui/waveeditgui.c:71
-#: src/gui/waveeditgui.c:1446
+#: src/gui/waveeditgui.c:71 src/gui/waveeditgui.c:1472
+#: src/gui/edit_filter/filtereditgui.c:696
+#: src/gui/edit_filter/filtereditgui.c:792
 msgid "View all"
 msgstr "Vis alt"
 
@@ -562,11 +562,11 @@ msgstr "Vis alt"
 msgid "Goto marker"
 msgstr "Gå til markør"
 
-#: src/gui/waveeditgui.c:126 src/gui/waveeditgui.c:1455
+#: src/gui/waveeditgui.c:126 src/gui/waveeditgui.c:1481
 msgid "Select none"
 msgstr "Markér intet"
 
-#: src/gui/waveeditgui.c:127 src/gui/waveeditgui.c:1451
+#: src/gui/waveeditgui.c:127 src/gui/waveeditgui.c:1477
 msgid "Select all"
 msgstr "Markér alt"
 
@@ -574,160 +574,216 @@ msgstr "Markér alt"
 msgid "Export selection"
 msgstr "Eksportér markering"
 
-#: src/gui/waveeditgui.c:194
+#: src/gui/waveeditgui.c:196
 msgid "Cut"
 msgstr "Klip"
 
-#: src/gui/waveeditgui.c:195
+#: src/gui/waveeditgui.c:197 src/gui/edit_filter/filtereditgui.c:685
 msgid "Copy"
 msgstr "Kopiér"
 
-#: src/gui/edit_filter/filtereditgui.c:212 src/gui/waveeditgui.c:196
+#: src/gui/waveeditgui.c:198 src/gui/edit_filter/filtereditgui.c:686
 msgid "Paste"
 msgstr "Sæt ind"
 
+#: src/gui/waveeditgui.c:199
+#, fuzzy
+msgid "Replace"
+msgstr "Gentag sampling"
+
 #: src/gui/waveeditgui.c:200
+msgid "Mix"
+msgstr ""
+
+#: src/gui/waveeditgui.c:204
 msgid "Undo"
 msgstr "Fortryd"
 
-#: src/gui/waveeditgui.c:201
+#: src/gui/waveeditgui.c:205
 msgid "Redo"
 msgstr "Omgør"
 
-#: src/gui/waveeditgui.c:305
+#: src/gui/waveeditgui.c:367
 msgid "Error during undo"
 msgstr "Fejl ved fortryd"
 
-#: src/gui/waveeditgui.c:319
+#: src/gui/waveeditgui.c:381
 msgid "Error during redo"
 msgstr "Fejl ved omgør"
 
-#: src/gui/waveeditgui.c:893
+#: src/gui/waveeditgui.c:457 src/gui/waveeditgui.c:1489
+#, fuzzy
+msgid "Play/Record"
+msgstr "Optag"
+
+#: src/gui/waveeditgui.c:457
+#, fuzzy
+msgid "PlayRecord"
+msgstr "Optag"
+
+#: src/gui/waveeditgui.c:567
+msgid "No audio output support"
+msgstr "Ingen understøttelse for lyduddata"
+
+#: src/gui/waveeditgui.c:572
+msgid "No audio input support"
+msgstr "Ingen understøttelse for lydinddata"
+
+#: src/gui/waveeditgui.c:670
+msgid "Cannot play/record wave"
+msgstr "Kan ikke afspille/optage signal"
+
+#: src/gui/waveeditgui.c:680 src/gui/edit_filter/filtereditgui.c:928
+msgid "Stop"
+msgstr "Stop"
+
+#: src/gui/waveeditgui.c:733 src/gui/waveeditgui.c:771
+msgid "Nothing selected"
+msgstr "Intet markeret"
+
+#: src/gui/waveeditgui.c:855
 msgid "Failed to create network"
 msgstr "Oprettelse af kredsløb mislykkedes"
 
-#: src/gui/waveeditgui.c:933
+#: src/gui/waveeditgui.c:895
 msgid "View"
 msgstr "Visning"
 
-#: src/gui/waveeditgui.c:934
+#: src/gui/waveeditgui.c:896
 msgid "Select"
 msgstr "Markér"
 
-#: src/gui/waveeditgui.c:936
+#: src/gui/waveeditgui.c:898
 msgid "Play all"
 msgstr "Afspil alle"
 
-#: src/gui/waveeditgui.c:937
+#: src/gui/waveeditgui.c:899
 msgid "Play selection"
 msgstr "Afspil markering"
 
-#: src/gui/waveeditgui.c:938
+#: src/gui/waveeditgui.c:900
 msgid "Play from marker"
 msgstr "Afspil fra markør"
 
-#: src/gui/waveeditgui.c:940
+#: src/gui/waveeditgui.c:902
 msgid "Record at marker"
 msgstr "Optag fra markør"
 
-#: src/gui/waveeditgui.c:941
+#: src/gui/waveeditgui.c:903
 msgid "Record into selection"
 msgstr "Optag på markering"
 
-#: src/gui/waveeditgui.c:944
+#: src/gui/waveeditgui.c:906
 msgid "Apply filter"
 msgstr "Anvend filter"
 
-#: src/gui/waveeditgui.c:945
+#: src/gui/waveeditgui.c:907
 msgid "Apply custom..."
 msgstr "Anvend brugerdefineret..."
 
-#: src/gui/waveeditgui.c:1463
-msgid "Play"
-msgstr "Afspil"
+#: src/gui/waveeditgui.c:1350
+#, fuzzy
+msgid "Export selection..."
+msgstr "Eksportér markering"
 
-#: src/gui/waveeditgui.c:1468
-msgid "Menu"
-msgstr "Menu"
+#: src/gui/waveeditgui.c:1362
+#, fuzzy
+msgid "_File"
+msgstr "Filnavn"
 
-#: src/gui/edit_filter/filtereditgui.c:672 src/gui/waveeditgui.c:1478
+#: src/gui/waveeditgui.c:1369 src/gui/edit_filter/filtereditgui.c:713
+#, fuzzy
+msgid "_Edit"
+msgstr "Redigér"
+
+#: src/gui/waveeditgui.c:1376 src/gui/edit_filter/filtereditgui.c:720
+#, fuzzy
+msgid "_View"
+msgstr "Visning"
+
+#: src/gui/waveeditgui.c:1383
+#, fuzzy
+msgid "_Select"
+msgstr "Markér"
+
+#: src/gui/waveeditgui.c:1499 src/gui/edit_filter/filtereditgui.c:801
 msgid "Help"
 msgstr "Hjælp"
 
-#: src/gui/edit_filter/canvasfilter.c:909
+#: src/gui/edit_filter/canvasfilter.c:905
 msgid "This item does not have a description"
 msgstr "Dette element har ingen beskrivelse"
 
-#: src/gui/edit_filter/canvasfilter.c:913
+#: src/gui/edit_filter/canvasfilter.c:909
 msgid "Description"
 msgstr "Beskrivelse"
 
-#: src/gui/edit_filter/canvasfilter.c:917
-#: src/gui/edit_filter/filtereditgui.c:318
+#: src/gui/edit_filter/canvasfilter.c:913
+#: src/gui/edit_filter/filtereditgui.c:361
 msgid "Ports"
 msgstr "Porte"
 
-#: src/gui/edit_filter/canvasfilter.c:930
-#: src/gui/edit_filter/canvasfilter.c:952
-#: src/gui/edit_filter/canvasfilter.c:957
-#: src/gui/edit_filter/filtereditgui.c:333
-#: src/gui/edit_filter/filtereditgui.c:364
-#: src/gui/edit_filter/filtereditgui.c:369
+#: src/gui/edit_filter/canvasfilter.c:926
+#: src/gui/edit_filter/canvasfilter.c:948
+#: src/gui/edit_filter/canvasfilter.c:953
+#: src/gui/edit_filter/filtereditgui.c:376
+#: src/gui/edit_filter/filtereditgui.c:407
+#: src/gui/edit_filter/filtereditgui.c:412
 msgid "Empty"
 msgstr "Tom"
 
-#: src/gui/edit_filter/canvasfilter.c:937
-#: src/gui/edit_filter/filtereditgui.c:314
-#: src/gui/edit_filter/filtereditgui.c:655
+#: src/gui/edit_filter/canvasfilter.c:933
+#: src/gui/edit_filter/filtereditgui.c:357
+#: src/gui/edit_filter/filtereditgui.c:783
 msgid "Properties"
 msgstr "Egenskaber"
 
-#: src/gui/edit_filter/canvasfilter.c:1016
+#: src/gui/edit_filter/canvasfilter.c:1012
 msgid "Export parameters..."
 msgstr "Eksportér parametre..."
 
-#: src/gui/edit_filter/canvasfilter.c:1036
+#: src/gui/edit_filter/canvasfilter.c:1032
 msgid "Select parameter:"
 msgstr "Udvælg parameter:"
 
-#: src/gui/edit_filter/canvasfilter.c:1037
+#: src/gui/edit_filter/canvasfilter.c:1033
 msgid "External name:"
 msgstr "Eksternt navn:"
 
-#: src/gui/edit_filter/canvasfilter.c:1083
+#: src/gui/edit_filter/canvasfilter.c:1079
 #: src/gui/edit_filter/canvaspipe.c:298
 msgid "_Delete"
 msgstr "_Slet"
 
-#: src/gui/edit_filter/canvasfilter.c:1084
+#: src/gui/edit_filter/canvasfilter.c:1080
 msgid "_Expand"
 msgstr "_Udvid"
 
-#: src/gui/edit_filter/canvasfilter.c:1085
+#: src/gui/edit_filter/canvasfilter.c:1081
 msgid "_Open down"
 msgstr "_Åben"
 
-#: src/gui/edit_filter/canvasfilter.c:1087
+#: src/gui/edit_filter/canvasfilter.c:1083
 msgid "_Redirect parameter"
 msgstr "Omdirigér _parameter"
 
-#: src/gui/edit_filter/canvasfilter.c:1089
+#: src/gui/edit_filter/canvasfilter.c:1085
 msgid "_Group selection"
 msgstr "_Gruppér markering"
 
-#: src/gui/edit_filter/canvasfilter.c:1090
+#: src/gui/edit_filter/canvasfilter.c:1086
 msgid "_Ungroup"
 msgstr "_Degruppér"
 
-#: src/gui/edit_filter/canvasfilter.c:1091
+#: src/gui/edit_filter/canvasfilter.c:1087
 msgid "Cop_y selection"
 msgstr "_Kopiér markering"
 
-#: src/gui/edit_filter/canvasfilter.c:1092
+#: src/gui/edit_filter/canvasfilter.c:1088
 msgid "_Collapse selection"
 msgstr "Sammenfold _markering"
 
-#: src/gui/edit_filter/canvasfilter.c:1094
+#: src/gui/edit_filter/canvasfilter.c:1090
 msgid "_About node..."
 msgstr "_Om..."
 
@@ -739,21 +795,37 @@ msgstr "Egenskaber for _kilde..."
 msgid "D_estination properties..."
 msgstr "Egenskaber for _mål..."
 
-#: src/gui/edit_filter/canvaspipe.c:379
+#: src/gui/edit_filter/canvaspipe.c:381 src/gui/edit_filter/canvaspipe.c:433
+#: src/gui/edit_filter/canvaspipe.c:535
 #, c-format
 msgid "Samplerate: %d"
 msgstr "Samplefrekvens: %d"
 
-#: src/gui/edit_filter/canvaspipe.c:402
+#: src/gui/edit_filter/canvaspipe.c:406 src/gui/edit_filter/canvaspipe.c:458
 #, c-format
 msgid "Hangle: %f"
 msgstr "Vinkel: %f"
 
-#: src/gui/edit_filter/canvaspipe.c:428
+#: src/gui/edit_filter/canvaspipe.c:483
+#, c-format
+msgid "FFT blocksize: %i"
+msgstr ""
+
+#: src/gui/edit_filter/canvaspipe.c:508
+#, c-format
+msgid "FFT oversampling: %i"
+msgstr ""
+
+#: src/gui/edit_filter/canvaspipe.c:560
+#, c-format
+msgid "SSP blocksize: %i"
+msgstr ""
+
+#: src/gui/edit_filter/canvaspipe.c:588
 msgid "Source params:"
 msgstr "Kildeparametre:"
 
-#: src/gui/edit_filter/canvaspipe.c:483
+#: src/gui/edit_filter/canvaspipe.c:643
 msgid "Dest params:"
 msgstr "Målparametre:"
 
@@ -769,78 +841,103 @@ msgstr "Eksportér som..."
 msgid "New port name"
 msgstr "Nyt portnavn"
 
-#: src/gui/edit_filter/filtereditgui.c:245
+#: src/gui/edit_filter/filtereditgui.c:254
+msgid "_Paste"
+msgstr "Sæt _ind"
+
+#: src/gui/edit_filter/filtereditgui.c:287
 msgid "Delete Port"
 msgstr "Slet port"
 
-#: src/gui/edit_filter/filtereditgui.c:253
+#: src/gui/edit_filter/filtereditgui.c:295
 msgid "Delete Parameter"
 msgstr "Slet parameter"
 
-#: src/gui/edit_filter/filtereditgui.c:338
-#: src/gui/edit_filter/filtereditgui.c:374
+#: src/gui/edit_filter/filtereditgui.c:381
+#: src/gui/edit_filter/filtereditgui.c:417
 msgid "Unknown"
 msgstr "Ukendt"
 
-#: src/gui/edit_filter/filtereditgui.c:347
+#: src/gui/edit_filter/filtereditgui.c:390
 msgid "Parameters"
 msgstr "Parametre"
 
-#: src/gui/edit_filter/filtereditgui.c:647
-#: src/gui/edit_filter/filtereditgui.c:751
+#: src/gui/edit_filter/filtereditgui.c:675
+#, fuzzy
+msgid "Save as..."
+msgstr "Gem kredsløb som..."
+
+#: src/gui/edit_filter/filtereditgui.c:676
+#, fuzzy
+msgid "Register..."
+msgstr "Registrér"
+
+#: src/gui/edit_filter/filtereditgui.c:679
+#: src/gui/edit_filter/filtereditgui.c:773
+#: src/gui/edit_filter/filtereditgui.c:892
 msgid "Execute"
 msgstr "Udfør"
 
-#: src/gui/edit_filter/filtereditgui.c:647
-#: src/gui/edit_filter/filtereditgui.c:751
+#: src/gui/edit_filter/filtereditgui.c:690
+#, fuzzy
+msgid "Collapse"
+msgstr "Luk"
+
+#: src/gui/edit_filter/filtereditgui.c:706
+#, fuzzy
+msgid "_Network"
+msgstr "_Filterkredsløb"
+
+#: src/gui/edit_filter/filtereditgui.c:773
+#: src/gui/edit_filter/filtereditgui.c:892
 msgid "Executes Filternetwork"
 msgstr "Udfører filterkredsløb"
 
-#: src/gui/edit_filter/filtereditgui.c:649
+#: src/gui/edit_filter/filtereditgui.c:776
 msgid "Register"
 msgstr "Registrér"
 
-#: src/gui/edit_filter/filtereditgui.c:649
+#: src/gui/edit_filter/filtereditgui.c:776
 msgid "Registers actual filternetwork"
 msgstr "Registrerer det aktuelle filterkredsløb"
 
-#: src/gui/edit_filter/filtereditgui.c:651
+#: src/gui/edit_filter/filtereditgui.c:779
 msgid "Save"
 msgstr "Gem"
 
-#: src/gui/edit_filter/filtereditgui.c:651
+#: src/gui/edit_filter/filtereditgui.c:779
 msgid "Saves Filternetwork"
 msgstr "Gemmer filterkredsløb"
 
-#: src/gui/edit_filter/filtereditgui.c:655
+#: src/gui/edit_filter/filtereditgui.c:783
 msgid "Edit Filternetwork Properties"
 msgstr "Redigér egenskaber for filterkredsløb"
 
-#: src/gui/edit_filter/filtereditgui.c:657
+#: src/gui/edit_filter/filtereditgui.c:786
 msgid "Zooms in"
 msgstr "Forstør"
 
-#: src/gui/edit_filter/filtereditgui.c:660
+#: src/gui/edit_filter/filtereditgui.c:789
 msgid "Zooms out"
 msgstr "Formindsk"
 
-#: src/gui/edit_filter/filtereditgui.c:663
+#: src/gui/edit_filter/filtereditgui.c:792
 msgid "Adjusts scroll region"
 msgstr "Tilpasser vinduet til filterkredsløbet"
 
-#: src/gui/edit_filter/filtereditgui.c:666
+#: src/gui/edit_filter/filtereditgui.c:795
 msgid "Add last"
 msgstr "Tilføj seneste"
 
-#: src/gui/edit_filter/filtereditgui.c:666
+#: src/gui/edit_filter/filtereditgui.c:795
 msgid "Adds last filter"
 msgstr "Tilføjer seneste filter"
 
-#: src/gui/edit_filter/filtereditgui.c:698
+#: src/gui/edit_filter/filtereditgui.c:839
 msgid "Load filternetwork"
 msgstr "Indlæs filterkredsløb"
 
-#: src/gui/edit_filter/filtereditgui.c:713
+#: src/gui/edit_filter/filtereditgui.c:854
 msgid ""
 "Error in loading network\n"
 "Check out the glame-console output for more information"
@@ -848,36 +945,40 @@ msgstr ""
 "Fejl i indlæsning af kredsløb\n"
 "Se GLAME-konsollen for mere information"
 
-#: src/gui/edit_filter/filtereditgui.c:787
-msgid "Stop"
-msgstr "Stop"
-
-#: src/gui/edit_filter/filtereditgui.c:805
+#: src/gui/edit_filter/filtereditgui.c:947
 msgid "Save network as..."
 msgstr "Gem kredsløb som..."
 
-#: src/gui/edit_filter/filtereditgui.c:809
+#: src/gui/edit_filter/filtereditgui.c:951
 msgid "Filter name"
 msgstr "Filternavn"
 
-#: src/gui/edit_filter/filtereditgui.c:811
+#: src/gui/edit_filter/filtereditgui.c:953
 msgid "Category"
 msgstr "Kategori"
 
-#: src/gui/edit_filter/filtereditgui.c:820
+#: src/gui/edit_filter/filtereditgui.c:962
 msgid "Empty file/filter or category name"
 msgstr "Slet fil-, filter- eller kategorinavn"
 
-#: src/gui/edit_filter/filtereditgui.c:845
+#: src/gui/edit_filter/filtereditgui.c:988
 msgid "Filtername"
 msgstr "Filternavn"
+
+#~ msgid "Menu"
+#~ msgstr "Menu"
+
+#~ msgid "No description"
+#~ msgstr "Ingen beskrivelse"
+
+#~ msgid "Play"
+#~ msgstr "Afspil"
 
 #~ msgid "Unable to apply effect node(s)"
 #~ msgstr "Kan ikke anvende effektknude(r)"
 
 #~ msgid "Dont change values below, if you dont know what you are doing."
-#~ msgstr ""
-#~ "Ændr ikke på værdierne herunder hvis du ikke ved hvad du gør."
+#~ msgstr "Ændr ikke på værdierne herunder hvis du ikke ved hvad du gør."
 
 #~ msgid "Maximum number of cached fragment headers"
 #~ msgstr "Maksimum antal fragmenthoveder i mellemlager"
@@ -887,9 +988,6 @@ msgstr "Filternavn"
 
 #~ msgid "Maximum number of cached memory mappings"
 #~ msgstr "Maksimum antal hukommelsesafbildninger i mellemlager"
-
-#~ msgid "_Paste"
-#~ msgstr "Sæt _ind"
 
 #~ msgid "Delete node"
 #~ msgstr "Slet knude"
@@ -936,9 +1034,6 @@ msgstr "Filternavn"
 #~ msgid "Pause"
 #~ msgstr "Pause"
 
-#~ msgid "Record"
-#~ msgstr "Optag"
-
 #~ msgid "Cannot record"
 #~ msgstr "Kan ikke optage"
 
@@ -958,15 +1053,14 @@ msgstr "Filternavn"
 #~ msgstr "Optager på aktuelle markering"
 
 #~ msgid "Creates a filternetwork window for applying it to the selection"
-#~ msgstr ""
-#~ "Opretter et filternetværkvindue til anvendelse på markering"
+#~ msgstr "Opretter et filternetværkvindue til anvendelse på markering"
 
 #~ msgid ""
 #~ "The network You wish to expand is already opened, do You wish to close "
 #~ "the view?"
 #~ msgstr ""
-#~ "Kredsløbet du ønsker at åbne er allerede åbent, ønsker du at lukke"
-#~ "det tilhørende vindue?"
+#~ "Kredsløbet du ønsker at åbne er allerede åbent, ønsker du at lukkedet "
+#~ "tilhørende vindue?"
 
 #~ msgid "Name"
 #~ msgstr "Navn"
@@ -1010,12 +1104,6 @@ msgstr "Filternavn"
 #~ msgid "Failed to create importing network"
 #~ msgstr "Fejl under oprettelse af importeret netværk"
 
-#~ msgid "Audio plugins"
-#~ msgstr "Lydudvidelsesmoduler"
-
-#~ msgid "Add"
-#~ msgstr "Tilføj"
-
 #~ msgid ""
 #~ "GLAME was unable to open/init its swapfile\n"
 #~ "because of \"%s\".\n"
@@ -1027,20 +1115,8 @@ msgstr "Filternavn"
 #~ "Kontroller venligst opsætningen og/eller se.\n"
 #~ "efter GLAME-information i konsollen.\n"
 
-#~ msgid "No audio output support"
-#~ msgstr "Ingen understøttelse for lyduddata"
-
-#~ msgid "No audio input support"
-#~ msgstr "Ingen understøttelse for lydinddata"
-
-#~ msgid "Cannot play/record wave"
-#~ msgstr "Kan ikke afspille/optage signal"
-
 #~ msgid "Cannot play wave"
 #~ msgstr "Kan ikke afspille signal"
-
-#~ msgid "Nothing selected"
-#~ msgstr "Intet markeret"
 
 #~ msgid "Unable to create wavebuffer\n"
 #~ msgstr "Kan ikke oprette signalbuffer\n"
