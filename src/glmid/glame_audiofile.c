@@ -1,5 +1,5 @@
 /*
- * $Id: glame_audiofile.c,v 1.22 2001/12/17 15:23:26 richi Exp $
+ * $Id: glame_audiofile.c,v 1.23 2001/12/17 15:53:40 nold Exp $
  *
  * A minimalist wrapper faking an audiofile API to the rest of the world.
  *
@@ -353,7 +353,7 @@ static void wav_header_fixup(AFfilehandle h)
 	gl_s32 size;
 	
 	end = ftell(h->fp);
-	if (end > 0x7ffffff) {
+	if (end > 0x7fffffff) {
 		DPRINTF("Warning! File size >= 2GB. Exceeds wav limitation.\n");
 		return;
 	}
