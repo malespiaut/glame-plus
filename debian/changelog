@@ -5,7 +5,7 @@ glame (0.6.2-1) unstable; urgency=low
   * Reinstate LADSPA support that got lost between 0.4 and 0.6.  Oops.
     Closes: #137174
 
- -- Daniel Kobras <kobras@debian.org>  Fri, 22 Mar 2002 22:16:36 +0100
+ -- Daniel Kobras <kobras@debian.org>  Sun, 24 Mar 2002 14:57:03 +0100
 
 glame (0.6.1-1) unstable; urgency=low
 
