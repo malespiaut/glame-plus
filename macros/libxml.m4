@@ -54,7 +54,7 @@ main()
 
   system("touch conf.xmltest");
 
-  tmp_version = xmlStrdup("$min_xml_version");
+  tmp_version = (char *)xmlStrdup("$min_xml_version");
   if(sscanf(tmp_version, "%d.%d.%d", &major, &minor, &micro) != 3) {
     printf("%s, bad version string\n", "$min_xml_version");
     exit(1);
