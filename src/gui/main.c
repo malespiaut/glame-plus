@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.97.2.8 2002/03/11 13:02:18 richi Exp $
+ * $Id: main.c,v 1.97.2.9 2002/03/29 18:40:56 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -846,7 +846,7 @@ _("Welcome first-time user of GLAME.\n"
 	gtk_widget_show(scrollview);
 
 	/* Create main window. */
-	app = gnome_app_new ("glame0.5", NULL);
+	app = gnome_app_new ("glame", NULL);
 	gtk_object_set_data (GTK_OBJECT (app), "app", app);
 	dock = GNOME_APP (app)->dock;
 	gtk_widget_ref (dock);

@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.48.2.2 2002/01/22 13:05:15 richi Exp $
+ * $Id: filtereditgui.c,v 1.48.2.3 2002/01/27 15:43:13 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -611,7 +611,7 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 		name = "Untitled";
 
 	window = FILTEREDIT_GUI(gtk_type_new(filteredit_gui_get_type()));
-	gnome_app_construct(GNOME_APP(window), "glame0.5", name);
+	gnome_app_construct(GNOME_APP(window), "glame", name);
 
 	glame_filtereditgui_install_accels(GTK_WIDGET(window));
 	dock = GNOME_DOCK(GNOME_APP(window)->dock);
