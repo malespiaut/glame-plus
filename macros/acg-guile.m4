@@ -7,7 +7,8 @@ AC_DEFUN(ACG_CHECK_GUILE,
 	saved_ldflags="$LDFLAGS"
 	saved_LIBS="$LIBS"
 	saved_cppflags="$CPPFLAGS"
-	LDFLAGS="$LDFLAGS $GNOME_LIBDIR"
+	GUILE_LIBS=""
+	GUILE_INCS=""
 
 	if test "x$cross_compiling" = "xyes" ; then
 	  name_build_guile="$target_alias-guile-config"
@@ -55,8 +56,6 @@ AC_DEFUN(ACG_CHECK_GUILE,
 dnl FIXME - version check missing
 	else
 		AC_MSG_WARN([No guile-config was found, trying to continue anyway.])
-		GUILE_LIBS="$GNOME_LIBDIR"
-		GUILE_INCS="$GNOME_INCLUDEDIR"
 		AC_CHECK_LIB(qthreads,qt_null,[
 			QTTHREADS_LIB="-lqthreads"
 		],[
