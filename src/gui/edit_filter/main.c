@@ -1,7 +1,7 @@
 /*
  * edit_filter.c
  *
- * $Id: main.c,v 1.2 2000/12/08 11:17:38 xwolf Exp $
+ * $Id: main.c,v 1.3 2001/01/29 11:40:01 richi Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -34,7 +34,7 @@
 static void gui_main()
 {
 
-  gui_network_new_wizard();
+  gui_network_new();
   
 //  gtk_signal_connect(GTK_OBJECT(gui->app),"delete-event",GTK_SIGNAL_FUNC(gui_exit),NULL);
   
