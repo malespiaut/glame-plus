@@ -1,6 +1,6 @@
 /*
  * test_sound.c
- * $Id: test_latency.c,v 1.4 2000/01/27 14:28:53 richi Exp $
+ * $Id: test_audio.c,v 1.1 2000/02/01 09:35:55 mag Exp $
  *
  * Copyright (C) 1999, 2000 Alexander Ehlert
  *
@@ -33,7 +33,7 @@
 int main(int argc, char **argv)
 {
 	filter_network_t *net;
-	filter_node_t *audio_out, *sinus;
+	filter_node_t *audio_out, *sinus,*sinus2;
 
 	if (hash_alloc() == -1) {
 		fprintf(stderr, "error in initting global hash\n");
@@ -55,6 +55,11 @@ int main(int argc, char **argv)
 		return -1;
 	}
 
+	if (!(sinus2 = filternode_add(net, "sinus"))) {
+		fprintf(stderr, "error in filternode_add(sinus)\n");
+		return -1;
+	}
+	
 	if (!(audio_out = filternode_add(net,"audio_out"))){
 		fprintf(stderr, "error in filternode_add(audio_out)\n");
 		return -1;
@@ -65,7 +70,11 @@ int main(int argc, char **argv)
 		return -1;
 	}
 
-
+	if (filternode_connect(sinus2, "output", audio_out, "right") == -1) {
+		fprintf(stderr, "error in connecting\n");
+		return -1;
+	}
+	
 	if (filternetwork_launch(net) == -1) {
 		fprintf(stderr, "error in filternetwork_launch()\n");
 	}
