@@ -1,6 +1,6 @@
 /*
  * basic_sample.c
- * $Id: basic_sample.c,v 1.34 2001/04/26 11:56:07 richi Exp $
+ * $Id: basic_sample.c,v 1.35 2001/04/26 13:27:24 mag Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -228,8 +228,6 @@ static int mix(filter_t *n, int drop)
 			timeout.tv_sec = 5;
 			timeout.tv_usec = 0;
 		}
-		if (fifo_full && (!out || !output_ready))
-			DERROR("Duh - broken mix state\n");
 		res = select(maxfd+1,
 			     fifo_full ? NULL : &rset,
 			     (!out || !output_ready) && !fifo_full ? NULL : &wset,
@@ -504,6 +502,11 @@ static int mix_connect_in(filter_t *n, filter_port_t *port,
 static int mix_connect_out(filter_t *n, filter_port_t *port,
 			   filter_pipe_t *p)
 {
+	/* We accept only one output. */
+	if (filterport_get_pipe(port))
+		return -1;
+
+	/* Fixup wrt new pipe. */
 	mix_fixup(n, p);
 
 	return 0;
