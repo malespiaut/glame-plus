@@ -90,3 +90,6 @@ Summary of known bugs and misfeatures in GLAME
   to something suited for Gnome2, like
   info-show=gnome-help "%s"
 
+07-07-03 GLAME refuses to load LADSPA plugins with names of GLAME builtin
+  plugins. There is no way to fix this.
+
