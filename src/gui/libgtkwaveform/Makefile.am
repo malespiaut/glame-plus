@@ -20,6 +20,6 @@ libgtkwaveform_la_SOURCES = \
 
 #test_SOURCES = test.c
 #test_LDADD = ../../swapfile/libswapfile.la libgtkwaveform.la \
-#	$(GLAME_GUI_LIBDIR) $(GLAME_LIBS) $(GLAME_GUI_LIBS)
+#	$(GLAME_GUI_LIBDIR) $(GLAME_GUI_LIBS)
 
 
