@@ -1,0 +1,60 @@
+/* define if you have OSS audio support */
+#undef HAVE_OSS
+
+/* define if OSS headers are in linux/soundcard.h */
+#undef HAVE_OSS_LINUX
+
+/* define if OSS headers are in sys/soundcard.h */
+#undef HAVE_OSS_SYS
+
+/* define if OSS headers are in machine/soundcard.h */
+#undef HAVE_OSS_MACHINE
+
+/* define, if you have esd.h and libesd */
+#undef HAVE_ESD
+
+/* define if SGI/IRIX audio support is available */
+#undef HAVE_SGIAUDIO
+
+/* define if ALSA audio is available */
+#undef HAVE_ALSA
+
+/* define if you have libaudiofile */
+#undef HAVE_AUDIOFILE
+
+/* define if you have libsndfile */
+#undef HAVE_SNDFILE
+
+/* define if you have guile */
+#undef HAVE_GUILE
+
+/* define if we have gcc */
+#undef HAVE_GCC
+
+/* define which cpu you have */
+#undef CPU_X86
+#undef CPU_MIPS
+
+/* define which os you use */
+#undef OS_LINUX
+#undef OS_BSD
+#undef OS_IRIX
+
+/* define if union semun is defined in <sys/sem.h> */
+#undef HAVE_SEMUN
+
+/* define if your libc supports POSIX realtime signals */
+#undef HAVE_POSIX_RTSIG
+
+/* define if your libc supports the madvise system call */
+#undef HAVE_MADVISE
+
+/* define to include additional debugging code */
+#undef DEBUG
+
+/* define to disable default debugging code */
+#undef NDEBUG
+
+/* define if <byteswap.h> is present */
+#undef HAVE_BYTESWAP_H
+
