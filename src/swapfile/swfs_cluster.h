@@ -93,7 +93,7 @@ static int cluster_init(int maxlru, int maxfds,
 			int maxmaps, size_t maxvm);
 
 /* Cleanup from the cluster subsystem. */
-static void cluster_cleanup();
+static void cluster_cleanup(void);
 
 
 /* Gets a reference to the specified cluster, if CLUSTERGET_READFILES
@@ -126,7 +126,7 @@ static int cluster_delfileref(struct swcluster *c, long file);
 
 /* Checks, if the cluster has a reference on the file file. Returns
  * 0 if that is the case, else -1. */
-static int cluster_checkfileref(struct swcluster *c, long file);
+static int cluster_checkfileref(struct swcluster *c, long file) __attribute__((unused));
 
 
 /* Creates a memory map of the cluster c possibly at address

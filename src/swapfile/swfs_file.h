@@ -70,7 +70,7 @@ static void file_put(struct swfile *f, int flags);
 
 
 /* Syncs all hashed and modified file ctrees to disk. */
-static void file_sync();
+static void file_sync(void);
 
 
 /* Get a reference to the cluster containing offset using the

@@ -95,11 +95,11 @@ int swapfile_open(const char *name, int flags);
 
 /* Syncs the in memory caches and metadata to disk. Does not sync
  * exisiting memory mappings. */
-void swapfile_sync();
+void swapfile_sync(void);
 
 /* Closes and updates a previously opened swap file/partition
  * and marks it clean. */
-void swapfile_close();
+void swapfile_close(void);
 
 /* Tries to create an empty swapfile on name of size size. */
 int swapfile_creat(const char *name, size_t size);
@@ -127,7 +127,7 @@ int sw_unlink(long name);
 /* Open the (flat) swapfile directory for reading. The stream
  * is positioned at the first file. Like opendir(3), but w/o
  * directory specification for obvious reason. */
-SWDIR *sw_opendir();
+SWDIR *sw_opendir(void);
 
 /* As the namespace is rather simple the equivalent to readdir(3) is
  * just returning the names, no directory entry. Anything else

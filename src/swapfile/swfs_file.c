@@ -205,7 +205,7 @@ static void file_put(struct swfile *f, int flags)
 	file_check(f);
 }
 
-static void file_sync()
+static void file_sync(void)
 {
 	int i;
 
