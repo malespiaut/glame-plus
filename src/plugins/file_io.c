@@ -465,6 +465,8 @@ int af_read_f(filter_node_t *n)
 	short *b;
 	int cnt;
 
+	/* FIXME! reposition af to start of the file [richi] */
+
 	FILTER_AFTER_INIT;
 
 	while(RWA(n).frameCount){
