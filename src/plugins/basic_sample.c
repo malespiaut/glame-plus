@@ -1,6 +1,6 @@
 /*
  * basic_sample.c
- * $Id: basic_sample.c,v 1.54.2.1 2002/01/27 12:27:46 richi Exp $
+ * $Id: basic_sample.c,v 1.58 2002/02/06 19:31:21 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -43,7 +43,7 @@
 #include "util.h"
 #include "glplugin.h"
 
-PLUGIN_SET(basic_sample, "mix render volume_adjust delay extend repeat")
+PLUGIN_SET(basic_sample, "mix render volume_adjust delay extend repeat pan2")
 
 
 
@@ -758,10 +758,12 @@ static int render_connect_in(filter_port_t *port, filter_pipe_t *p)
 
 	/* We accept any number of inputs. Fixup is done through
 	 * raised GLSIG_PIPE_CHANGED. But we need matching samplerates! */
-	if (!(in = filterport_get_pipe(port)))
-		return 0;
-	if (filterpipe_sample_rate(in) != filterpipe_sample_rate(p))
-		return -1;
+	if ((in = filterport_get_pipe(port))) {
+		if (filterpipe_sample_rate(in) != filterpipe_sample_rate(p))
+			return -1;
+	}
+	glsig_add_handler(filterpipe_emitter(p), GLSIG_PIPE_CHANGED,
+			  render_fixup_pipe, NULL);
 
 	return 0;
 }
@@ -780,6 +782,7 @@ static int render_connect_out(filter_port_t *port, filter_pipe_t *p)
 		rate = filterpipe_sample_rate(pipe);
 	filterpipe_settype_sample(p, rate,
 				  FILTER_PIPEPOS_DEFAULT);
+
 	return 0;
 }
 int render_register(plugin_t *p)
@@ -795,6 +798,7 @@ int render_register(plugin_t *p)
 				   FILTER_PORTFLAG_INPUT,
 				   FILTERPORT_DESCRIPTION, "input stream",
 				   FILTERPORT_END);
+	in->connect = render_connect_in;
 	out = filterportdb_add_port(filter_portdb(f), PORTNAME_OUT,
 				    FILTER_PORTTYPE_SAMPLE,
 				    FILTER_PORTFLAG_OUTPUT,
@@ -804,13 +808,10 @@ int render_register(plugin_t *p)
 				      FILTER_PARAMTYPE_POSITION,
 				      FILTER_PIPEPOS_DEFAULT,
 				      FILTERPARAM_END);
-
-	f->f = render_f;
-	in->connect = render_connect_in;
 	out->connect = render_connect_out;
 
-	glsig_add_handler(filterport_emitter(in), GLSIG_PIPE_CHANGED,
-			  render_fixup_pipe, NULL);
+	f->f = render_f;
+
 	glsig_add_handler(filter_emitter(f), GLSIG_PARAM_CHANGED,
 			  render_fixup_param, NULL);
 
@@ -1131,7 +1132,7 @@ static int repeat_f(filter_t *n)
 	filter_port_t *inp, *outp;
 	filter_buffer_t *buf, *buf2;
 	feedback_fifo_t fifo;
-	int duration;
+	int duration, endless;
 
 	inp = filterportdb_get_port(filter_portdb(n), PORTNAME_IN);
 	outp = filterportdb_get_port(filter_portdb(n), PORTNAME_OUT);
@@ -1139,9 +1140,12 @@ static int repeat_f(filter_t *n)
 	    || !(out = filterport_get_pipe(outp)))
 		FILTER_ERROR_RETURN("no input or no output");
 
+	endless = 0;
 	duration = filterpipe_sample_rate(in)*filterparam_val_float(filterparamdb_get_param(filter_paramdb(n), "duration"));
 	if (duration < 0)
 		FILTER_ERROR_RETURN("weird time");
+	if (duration == 0)
+		endless = 1;
 	INIT_FEEDBACK_FIFO(fifo);
 
 	FILTER_AFTER_INIT;
@@ -1153,11 +1157,12 @@ static int repeat_f(filter_t *n)
 		FILTER_CHECK_STOP;
 		sbuf_ref(buf);
 		add_feedback(&fifo, buf);
-		duration -= sbuf_size(buf);
+		if (!endless)
+			duration -= sbuf_size(buf);
 		sbuf_queue(out, buf);
 	entry1:
 		buf = sbuf_get(in);
-	} while (buf && duration >= sbuf_size(buf));
+	} while (buf && (endless || duration >= sbuf_size(buf)));
 
 	/* too many buffers from input? */
 	if (buf) {
@@ -1182,11 +1187,12 @@ static int repeat_f(filter_t *n)
 		FILTER_CHECK_STOP;
 		sbuf_ref(buf);
 		add_feedback(&fifo, buf);
-		duration -= sbuf_size(buf);
+		if (!endless)
+			duration -= sbuf_size(buf);
 		sbuf_queue(out, buf);
 	entry2:
 		buf = get_feedback(&fifo);
-	} while (buf && duration > sbuf_size(buf));
+	} while (buf && (endless || duration > sbuf_size(buf)));
 
 	/* part left to be sent? */
 	if (buf && duration > 0) {
@@ -1228,7 +1234,7 @@ int repeat_register(plugin_t *p)
 			      FILTERPORT_DESCRIPTION, "repeated stream",
 			      FILTERPORT_END);
 	filterparamdb_add_param_float(filter_paramdb(f), "duration",
-				  FILTER_PARAMTYPE_TIME_S, 1.0,
+				  FILTER_PARAMTYPE_TIME_S, 0.0,
 				  FILTERPARAM_DESCRIPTION, "total duration in seconds",
 				  FILTERPARAM_END);
 
@@ -1236,6 +1242,121 @@ int repeat_register(plugin_t *p)
 		   "repeat an audio stream for the specified time");
 	plugin_set(p, PLUGIN_PIXMAP, "repeat.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Time");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+  
+	return filter_register(f, p);
+}
+
+
+
+
+
+static int pan2_f(filter_t *n)
+{
+	filter_port_t *in_port, *out_port;
+	filter_pipe_t *in, *out;
+	filter_buffer_t *buf;
+
+	in_port = filterportdb_get_port(filter_portdb(n), PORTNAME_IN);
+	out_port = filterportdb_get_port(filter_portdb(n), PORTNAME_OUT);
+	in = filterport_get_pipe(in_port);
+	out = filterport_get_pipe(out_port);
+	if (!in || !out)
+		FILTER_ERROR_RETURN("no input or no output");
+
+	FILTER_AFTER_INIT;
+
+	/* The loop condition is at the end to get and
+	 * forward the EOF mark. */
+	do {
+		FILTER_CHECK_STOP;
+		/* get an input buffer */
+		buf = fbuf_get(in);
+
+		/* just forward every buffer */
+		fbuf_queue(out, buf);
+	} while (buf);
+
+	FILTER_BEFORE_STOPCLEANUP;
+	FILTER_BEFORE_CLEANUP;
+
+	FILTER_RETURN;
+}
+static int pan2_set(filter_param_t *param, const void *val)
+{
+	filter_pipe_t *out;
+	filter_t *n;
+	float pos = *(float *)val;
+
+	if (pos < -M_PI || pos > M_PI)
+		return -1;
+
+	n = filterparam_filter(param);
+	out = filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_OUT));
+	if (!out)
+		return 0;
+	filterpipe_settype_sample(out, filterpipe_sample_rate(out),
+				  *(float *)val);
+	glsig_emit(filterpipe_emitter(out), GLSIG_PIPE_CHANGED, out);
+
+	return 0;
+}
+static void pan2_pipe_changed(glsig_handler_t *h, long sig, va_list va)
+{
+	filter_pipe_t *in, *out;
+	filter_t *n;
+
+	GLSIGH_GETARGS1(va, in);
+	n = filterport_filter(filterpipe_dest(in));
+	out = filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_OUT));
+	if (out && filterpipe_sample_rate(in) != filterpipe_sample_rate(out)) {
+		filterpipe_settype_sample(out, filterpipe_sample_rate(in),
+					  filterpipe_sample_hangle(out));
+		glsig_emit(filterpipe_emitter(out), GLSIG_PIPE_CHANGED, out);
+	}
+}
+static int pan2_connect_in(filter_port_t *port, filter_pipe_t *pipe)
+{
+	if (filterport_nrpipes(port) >= 1)
+		return -1;
+	glsig_add_handler(filterpipe_emitter(pipe), GLSIG_PIPE_CHANGED,
+			  pan2_pipe_changed, NULL);
+	return 0;
+}
+int pan2_register(plugin_t *p)
+{
+	filter_t *f;
+	filter_param_t *param;
+	filter_port_t *port;
+
+	if (!(f = filter_creat(NULL)))
+		return -1;
+	f->f = pan2_f;
+
+	port = filterportdb_add_port(
+		filter_portdb(f), PORTNAME_IN,
+		FILTER_PORTTYPE_SAMPLE,
+		FILTER_PORTFLAG_INPUT,
+		FILTERPORT_DESCRIPTION, "input stream to pan",
+		FILTERPORT_END);
+	port->connect = pan2_connect_in;
+	port = filterportdb_add_port(
+		filter_portdb(f), PORTNAME_OUT,
+		FILTER_PORTTYPE_SAMPLE,
+		FILTER_PORTFLAG_OUTPUT,
+		FILTERPORT_DESCRIPTION, "panned stream",
+		FILTERPORT_END);
+	param = filterparamdb_add_param_float(
+		filter_paramdb(f), "position",
+		FILTER_PARAMTYPE_POSITION, FILTER_PIPEPOS_DEFAULT,
+		FILTERPARAM_DESCRIPTION, "new position in stereo field",
+		FILTERPARAM_END);
+	param->set = pan2_set;
+
+	plugin_set(p, PLUGIN_DESCRIPTION,
+		   "pans the stream to the specified position");
+	plugin_set(p, PLUGIN_PIXMAP, "pan.png");
+	plugin_set(p, PLUGIN_CATEGORY, "Filter");
 	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
   
 	return filter_register(f, p);
