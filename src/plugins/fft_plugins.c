@@ -1,6 +1,6 @@
 /*
  * fft.c
- * $Id: fft_plugins.c,v 1.13.2.1 2002/03/24 18:48:59 richi Exp $
+ * $Id: fft_plugins.c,v 1.13.2.2 2002/05/23 21:50:16 mag Exp $
  *
  * Copyright (C) 2000 Alexander Ehlert
  *
@@ -205,7 +205,7 @@ static int fft_f(filter_t *n){
 	if (!(win=hanning(bsize)))
 		FILTER_ERROR_RETURN("couldn't allocate window buffer");
 
-	init_in_queue(&queue, in, n);
+	in_queue_init(&queue, in, n);
 	
 	FILTER_AFTER_INIT;
 	
@@ -394,7 +394,7 @@ static int ifft_f(filter_t *n){
 	for (j=0; j < bsize; j++)
 		win[j] *= gain;
 	
-	init_out_queue(&queue, out, n);
+	out_queue_init(&queue, out, n);
 
 	FILTER_AFTER_INIT;
 
