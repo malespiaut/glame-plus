@@ -4,7 +4,7 @@
 /*
  * gltreeitem.h
  *
- * $Id: gltreeitem.h,v 1.8 2001/05/29 07:51:18 richi Exp $
+ * $Id: gltreeitem.h,v 1.9 2002/01/01 22:06:39 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -24,6 +24,7 @@
  *
  */
 
+#define GTK_ENABLE_BROKEN
 #include <gtk/gtktree.h>
 #include <gtk/gtktreeitem.h>
 #include "glsignal.h"
