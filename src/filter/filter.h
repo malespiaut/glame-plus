@@ -3,7 +3,7 @@
 
 /*
  * filter.h
- * $Id: filter.h,v 1.65 2000/12/11 13:15:23 richi Exp $
+ * $Id: filter.h,v 1.66 2000/12/18 09:51:55 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -104,6 +104,7 @@ struct filter {
 	int (*set_param)(filter_t *n, filter_param_t *param,
 			 const void *val);
 	void *priv;
+	void *gui_priv;
 
 	/* Port database. */
 	filter_portdb_t ports;

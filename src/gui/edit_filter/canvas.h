@@ -5,7 +5,7 @@
 /*
  * canvas.h
  *
- * $Id: canvas.h,v 1.7 2001/02/28 23:54:32 xwolf Exp $
+ * $Id: canvas.h,v 1.8 2001/03/01 10:54:02 xwolf Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -100,6 +100,7 @@ struct _GlameCanvasItem
 	filter_t *filter;
 
 	double last_x,last_y;
+	GnomeCanvasItem * nameBox;
 	gboolean dragging;
 	gboolean connecting;
 	
