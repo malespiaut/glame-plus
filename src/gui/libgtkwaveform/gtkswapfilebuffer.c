@@ -1,5 +1,5 @@
 /*
- * $Id: gtkswapfilebuffer.c,v 1.5 2001/04/06 09:23:15 richi Exp $
+ * $Id: gtkswapfilebuffer.c,v 1.6 2001/04/09 09:18:48 richi Exp $
  *
  * Copyright (c) 2000 Richard Guenther
  *
@@ -400,6 +400,11 @@ GtkObject *gtk_swapfile_buffer_new(gpsm_item_t *item)
 	free(swfile);
 	free(handler);
 	return NULL;
+}
+
+gpsm_item_t *gtk_swapfile_buffer_get_item(GtkSwapfileBuffer *buffer)
+{
+	return buffer->item;
 }
 
 int gtk_swapfile_buffer_get_swfiles(GtkSwapfileBuffer *buffer,
