@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.11 2001/12/13 14:53:24 richi Exp $
+ * $Id: glame_param.c,v 1.15 2002/02/11 16:21:26 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -30,6 +30,7 @@
 #ifdef HAVE_LIBGLADE
 #include <glade/glade.h>
 #endif
+#include "glame_gui_utils.h"
 #include "glame_param.h"
 
 
@@ -87,19 +88,12 @@ static void handle_param(glsig_handler_t *handler, long sig, va_list va)
 	GlameParam *gparam = GLAME_PARAM(glsig_handler_private(handler));
 
 	if (sig == GLSIG_PARAM_DELETED) {
-		DPRINTF("Got param delete event for %s\n",
-			filterparam_label(gparam->param));
 		gtk_object_destroy(GTK_OBJECT(gparam));
 		return;
 	}
 
-	if (gparam->updating) {
-		DPRINTF("Ignoring param change event for %s\n",
-			filterparam_label(gparam->param));
+	if (gparam->updating)
 		return;
-	}
-	DPRINTF("Got param change event for %s\n",
-		filterparam_label(gparam->param));
 
 	gparam->updating = 1;
 
@@ -263,10 +257,9 @@ static gint optionmenu_cb(GtkMenu *menu, GlameParam *gparam)
 	gparam->updating = 1;
 
 	val = glame_menu_get_active_index(menu);
-	if (val != -1) {
-		DPRINTF("Setting %s to %i\n", filterparam_label(gparam->param), val);
+	if (val != -1)
 		res = filterparam_set(gparam->param, &val);
-	} else
+	else
 		DPRINTF("Illegal value for menu\n");
 	gparam->updating = 0;
 
@@ -307,6 +300,14 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		gparam->u.widget = gparam->widget;
 		if (GTK_IS_OPTION_MENU(gparam->widget)) {
 			gtk_option_menu_set_history(GTK_OPTION_MENU(gparam->u.widget), filterparam_val_int(param));
+		} else if (GTK_IS_RANGE(gparam->widget)) {
+			gparam->u.adj = gtk_range_get_adjustment(GTK_RANGE(gparam->widget));
+			if (FILTER_PARAM_IS_FLOAT(param))
+				gtk_adjustment_set_value(gparam->u.adj, filterparam_val_float(param));
+			else if (FILTER_PARAM_IS_SAMPLE(param))
+				gtk_adjustment_set_value(gparam->u.adj, filterparam_val_sample(param));
+			else if (FILTER_PARAM_IS_INT(param))
+				gtk_adjustment_set_value(gparam->u.adj, filterparam_val_int(param));
 		} else
 			DPRINTF("FIXME - unsupported XML widget\n");
 	} else
@@ -418,6 +419,10 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		DPRINTF("FIXME! - unsupported param type\n");
 
 	/* Build the hbox, connect to the entry. */
+	gtk_box_set_homogeneous(GTK_BOX(gparam), TRUE);
+	gtk_box_set_spacing(GTK_BOX(gparam), 10);
+	if (GTK_IS_MISC(gparam->label))
+		gtk_misc_set_alignment(GTK_MISC(gparam->label), 1.0, 0.5);
 	gtk_box_pack_start(GTK_BOX(gparam), gparam->label, FALSE, TRUE, 10);
 	gtk_box_pack_start(GTK_BOX(gparam), gparam->widget, TRUE, TRUE, 10);
 	if (GTK_IS_ADJUSTMENT(gparam->u.widget))
