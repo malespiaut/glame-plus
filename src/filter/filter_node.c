@@ -1,6 +1,6 @@
 /*
  * filter_node.c
- * $Id: filter_node.c,v 1.4 2000/01/20 12:43:19 richi Exp $
+ * $Id: filter_node.c,v 1.5 2000/01/23 15:15:57 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -26,7 +26,6 @@
 #include <pthread.h>
 #include "util.h"
 #include "filter.h"
-#include "filter_hash.h"
 
 
 filter_node_t *filternode_add(filter_network_t *net, const char *name)
