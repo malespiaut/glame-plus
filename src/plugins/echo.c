@@ -1,6 +1,6 @@
 /*
  * echo.c
- * $Id: echo.c,v 1.15 2001/04/22 14:25:50 richi Exp $
+ * $Id: echo.c,v 1.16 2001/04/24 14:08:06 xwolf Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -184,7 +184,7 @@ int echo_register(plugin_t *p)
 	f->f = echo_f;
 
 	filterparamdb_add_param_float(filter_paramdb(f), "time",
-				      FILTER_PARAMTYPE_TIME_MS, 0.1,
+				      FILTER_PARAMTYPE_TIME_MS, 100,
 				      FILTERPARAM_DESCRIPTION, "echo time in ms",
 				      FILTERPARAM_END);
 	filterparamdb_add_param_float(filter_paramdb(f), "mix",
