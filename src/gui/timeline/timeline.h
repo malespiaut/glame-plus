@@ -3,7 +3,7 @@
 
 /*
  * timeline.h
- * $Id: timeline.h,v 1.2 2001/06/19 09:58:22 richi Exp $
+ * $Id: timeline.h,v 1.3 2001/07/06 12:14:53 mag Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -29,6 +29,7 @@
 
 #include <gtk/gtkwidget.h>
 #include "gpsm.h"
+#include "util/glame_ruler.h"
 #include "timeline_canvas.h"
 
 
@@ -53,7 +54,7 @@ struct _TimelineGui {
 	GnomeApp parent_object;
 
 	TimelineCanvas *canvas;
-	GtkRuler *ruler;
+	GlameRuler *ruler;
 };
 
 
