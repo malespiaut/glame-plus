@@ -1,4 +1,4 @@
-INCLUDES = -I@top_srcdir@/src/include -I@top_srcdir@/src/swapfile -I@top_srcdir@/src/hash -I@top_srcdir@/src/glmid -I@top_srcdir@/src/filter -I@top_srcdir@/src/gui $(GLAME_DCFLAGS) $(GLAME_AUDIO_CFLAGS) $(GUILE_INCS) -D_REENTRANT $(GNOME_INCLUDEDIR) $(GNOMEUI_CFLAGS) $(XML_CFLAGS)
+INCLUDES = -I@top_srcdir@/src/include -I@top_srcdir@/src/swapfile -I@top_srcdir@/src/hash -I@top_srcdir@/src/glmid -I@top_srcdir@/src/filter -I@top_srcdir@/src/gui $(GLAME_DCFLAGS) $(GLAME_AUDIO_CFLAGS) $(GUILE_INCS) -D_REENTRANT $(GLAME_GUI_INCLUDEDIR)
 
 
 EXTRA_DIST = basic.c basic_sample.c arithmetic.c \
@@ -38,7 +38,7 @@ endif
 if HAVE_SGI
 audio_io_irix = audio_io_irix.la
 endif
-if HAVE_GNOME
+if BUILD_GUI
 normalize = normalize.la mixer.la
 endif
 
@@ -91,12 +91,12 @@ audio_io_irix_la_SOURCES = audio_io_irix.c audio_io.h
 endif
 audio_io_irix_la_LDFLAGS = -module -avoid-version $(SGIAUDIO_LIBS)
 
-if HAVE_GNOME
+if BUILD_GUI
 normalize_la_SOURCES = normalize.c
 mixer_la_SOURCES = mixer.c
 endif
-normalize_la_LDFLAGS = -module -avoid-version $(GNOME_LIBDIR) $(GNOME_LIBS) $(GNOMEUI_LIBS)
-mixer_la_LDFLAGS = -module -avoid-version $(GNOME_LIBDIR) $(GNOME_LIBS) $(GNOMEUI_LIBS)
+normalize_la_LDFLAGS = -module -avoid-version $(GLAME_GUI_LIBDIR) $(GLAME_GUI_LIBS)
+mixer_la_LDFLAGS = -module -avoid-version $(GLAME_GUI_LIBDIR) $(GLAME_GUI_LIBS)
 
 
 builtins.c: $(libglamebuiltins_la_SOURCES) Makefile.am

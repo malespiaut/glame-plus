@@ -1,9 +1,9 @@
 INCLUDES = -I@top_srcdir@/src/include -I@top_srcdir@/src/filter -I@top_srcdir@/src/swapfile -I@top_srcdir@/src/glmid -I@top_srcdir@/src/hash -I@top_srcdir@/src/gui \
-	-DPKGPIXMAPSDIR=\"$(pkgpixmapsdir)\" -DPKGDATADIR=\"$(pkgdatadir)\" $(GNOME_INCLUDEDIR) $(GNOMEUI_CFLAGS) $(GNOME_INCLUDEDIR)
+	-DPKGPIXMAPSDIR=\"$(pkgpixmapsdir)\" -DPKGDATADIR=\"$(pkgdatadir)\" $(GLAME_GUI_INCLUDEDIR)
 
 EXTRA_DIST = glame_ruler.c glame_ruler.h glame_hruler.c glame_hruler.h gtknob.xpm
 
-if HAVE_GNOME
+if BUILD_GUI
 noinst_LTLIBRARIES = libglameguiutils.la
 endif
 

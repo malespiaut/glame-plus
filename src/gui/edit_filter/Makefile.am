@@ -1,10 +1,10 @@
-INCLUDES = -I@top_srcdir@/src/include -I@top_srcdir@/src/gui -I@top_srcdir@/src/gui/edit_filter -I@top_srcdir@/src/filter -I@top_srcdir@/src/swapfile -I@top_srcdir@/src/hash -I@top_srcdir@/src/glmid -I@top_srcdir@/src/gui $(GLAME_CFLAGS) -D_REENTRANT -DPKGPIXMAPSDIR=\"$(pkgpixmapsdir)\" $(GNOME_INCLUDEDIR) $(GNOMEUI_CFLAGS)  $(XML_CFLAGS)
+INCLUDES = -I@top_srcdir@/src/include -I@top_srcdir@/src/gui -I@top_srcdir@/src/gui/edit_filter -I@top_srcdir@/src/filter -I@top_srcdir@/src/swapfile -I@top_srcdir@/src/hash -I@top_srcdir@/src/glmid -I@top_srcdir@/src/gui $(GLAME_CFLAGS) -D_REENTRANT -DPKGPIXMAPSDIR=\"$(pkgpixmapsdir)\" $(GLAME_GUI_INCLUDEDIR)
 
 EXTRA_DIST = main.c
 
 Multimediadir = $(datadir)/gnome/apps/Multimedia
 
-if HAVE_GNOME
+if BUILD_GUI
 #bin_PROGRAMS = edit_filter
 noinst_LTLIBRARIES = libeditfilter.la
 endif
@@ -16,6 +16,6 @@ libeditfilter_la_SOURCES = canvasfilter.c canvaspipe.c canvasport.c \
 #edit_filter_SOURCES = main.c 
 #edit_filter_LDADD = ../../plugins/libglamebuiltins.la ../../glmid/libglame.la \
 #	libeditfilter.la ../libglameguiutils.la \
-#	$(GNOME_LIBDIR) $(GLAME_LIBS) $(GNOME_LIBS) $(GNOMEUI_LIBS) $(GLAME_FFT_LIBS)
+#	$(GLAME_GUI_LIBDIR) $(GLAME_LIBS) $(GLAME_GUI_LIBS)
 #edit_filter_LDFLAGS = -export-dynamic
 
