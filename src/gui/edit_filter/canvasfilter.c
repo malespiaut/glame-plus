@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.55.2.4 2002/11/13 01:02:59 xwolf Exp $
+ * $Id: canvasfilter.c,v 1.55.2.5 2002/11/13 23:18:44 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -388,7 +388,7 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 	gItem->label = GNOME_CANVAS_TEXT(gnome_canvas_item_new(gGroup,
 							       gnome_canvas_text_get_type(),
 							       "x",48.0,
-							       "y",67.0,
+							       "y",64.0,
 							       "clip_width",94.0,
 							       "clip_height",19.0,
 							       "fill_color",0x00000000,
@@ -396,12 +396,13 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 							       "justification",GTK_JUSTIFY_CENTER,
 							       "font",glame_gui_get_font(GLAME_CANVAS(GNOME_CANVAS_ITEM(group)->canvas)),
 							       "clip",0,
+							       "scale",1.0,
 							       "text",filter_name(filter),
 							       NULL));
 	
 	item = gnome_canvas_item_new(gGroup,
 				     gnome_canvas_pixbuf_get_type(),
-				     "x",32.0,
+				     "x",16.0,
 				     "y",0.0,
 				     "width",64.0,
 				     "height",64.0,
