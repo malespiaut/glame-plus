@@ -1,6 +1,6 @@
-@comment $Id: filter.texi,v 1.1 2000/02/05 00:01:53 nold Exp $
+@comment $Id: filter.texi,v 1.2 2000/02/06 02:10:45 nold Exp $
 
-@node Filter API, Swapfile API, Copying, Top
+@node Filter API, Filter Tutorial, Copying, Top
 @chapter Filter API
 
 @table @strong

@@ -1,6 +1,6 @@
-@comment $Id: swapfile.texi,v 1.1 2000/02/05 00:01:53 nold Exp $
+@comment $Id: swapfile.texi,v 1.2 2000/02/06 02:10:45 nold Exp $
 
-@node Swapfile API, Function and Type Index, Filter API, Top
+@node Swapfile API, Function and Type Index, Filter Tutorial, Top
 @chapter Swapfile API
 
 @table @strong
