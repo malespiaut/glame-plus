@@ -1,6 +1,6 @@
 /*
  * stretch.c
- * $Id: stretch.c,v 1.2 2002/03/10 22:48:05 mag Exp $
+ * $Id: stretch.c,v 1.3 2002/05/23 21:02:53 mag Exp $
  *
  * Copyright (C) 2002 Alexander Ehlert
  *
@@ -93,10 +93,10 @@ static int stretch_f(filter_t *n)
 
 
 	param = filterparamdb_get_param(filter_paramdb(n), "buffersize");
-	bsize = (int)filterparam_val_long(param);
+	bsize = (int)filterparam_val_int(param);
 
 	param = filterparamdb_get_param(filter_paramdb(n), "oversampling");
-	osamp = (int)filterparam_val_long(param);
+	osamp = (int)filterparam_val_int(param);
 
 	inshift = (int)((float)bsize/(float)osamp);
 
@@ -123,7 +123,7 @@ static int stretch_f(filter_t *n)
 
 	do {
 		FILTER_CHECK_STOP;
-		factor = filterparam_val_double(sparam);
+		factor = filterparam_val_float(sparam);
 		dpos = dfak*factor;
 		if (dpos<=0.0f)
 			dpos = 0.1f;
@@ -181,23 +181,23 @@ int stretch_register(plugin_t *p)
 		FILTERPORT_DESCRIPTION, "stretched stream",
 		FILTERPORT_END);
 
-	param = filterparamdb_add_param_double(
+	param = filterparamdb_add_param_float(
 		filter_paramdb(f), "stretchfactor",
-		FILTER_PARAMTYPE_DOUBLE, 1.0,
+		FILTER_PARAMTYPE_FLOAT, 1.0,
 		FILTERPARAM_LABEL, "stretch factor",
 		FILTERPARAM_DESCRIPTION, "stretch the duration of the stream by this factor",
 		FILTERPARAM_END);
 
-	param = filterparamdb_add_param_long(
+	param = filterparamdb_add_param_int(
 		filter_paramdb(f), "buffersize",
-		FILTER_PARAMTYPE_LONG, 32,
+		FILTER_PARAMTYPE_INT, 64,
 		FILTERPARAM_LABEL, "buffersize",
 		FILTERPARAM_DESCRIPTION, "size of the synthesis window",
 		FILTERPARAM_END);
 
-	param = filterparamdb_add_param_long(
+	param = filterparamdb_add_param_int(
 		filter_paramdb(f), "oversampling",
-		FILTER_PARAMTYPE_LONG, 2,
+		FILTER_PARAMTYPE_INT, 4,
 		FILTERPARAM_LABEL, "oversampling",
 		FILTERPARAM_DESCRIPTION, "determines the overlap of synthesis windows by 1/oversamp*buffersize",
 		FILTERPARAM_END);
@@ -205,7 +205,7 @@ int stretch_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION,
 		   "stretch a stream by a given factor");
 	plugin_set(p, PLUGIN_PIXMAP, "stretch.png");
-	plugin_set(p, PLUGIN_CATEGORY, "Filter");
+	plugin_set(p, PLUGIN_CATEGORY, "Time");
 	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
   
 	return filter_register(f, p);
