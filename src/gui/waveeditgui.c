@@ -334,7 +334,7 @@ static void playtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview);
  */
 struct network_run_s {
 	/* Cleanup part. */
-	filter_t *net;
+	filter_t *net, *ain;
 	gpsm_item_t *item;
 	int invalidate;
 	/* Timeout (marker/progress bar) part. */
@@ -360,6 +360,16 @@ static void network_run_cleanup_cb(struct network_run_s *cs)
 	if (cs->net) {
 		filter_terminate(cs->net);
 		filter_wait(cs->net);
+		if (cs->ain) {
+			int xruns;
+			xruns = filterparam_val_int(filterparamdb_get_param(filter_paramdb(cs->ain), "XRUNs"));
+			if (xruns > 0) {
+				char msg[64];
+				snprintf(msg, 64, "Had %i XRUNs", xruns);
+				gnome_dialog_run_and_close(GNOME_DIALOG(gnome_warning_dialog(msg)));
+			}
+
+		}
 		filter_delete(cs->net);
 		DPRINTF("deleted filternetwork\n");
 	}
@@ -393,11 +403,13 @@ static struct network_run_s *network_run_create(filter_t *net,
 						int invalidate,
 						GtkWaveView *waveview,
 						filter_param_t *pos,
-						long start, long end)
+						long start, long end,
+						filter_t *ain)
 {
 	struct network_run_s *cs;
 	cs = ALLOC(struct network_run_s);
 	cs->net = net;
+	cs->ain = ain;
 	cs->item = item;
 	cs->invalidate = invalidate;
 	cs->waveview = waveview;
@@ -720,7 +732,7 @@ static void recordselection_cb(GtkWidget *bla, GtkWaveView *waveview)
 	glame_gui_play_network(net, FALSE /* FIXME TRUE */,
 			       (GtkFunction)network_run_cleanup_cb,
 			       network_run_create(net, (gpsm_item_t *)grp, TRUE,
-						  NULL, NULL, start, start + length - 1),
+						  NULL, NULL, start, start + length - 1, ain),
 			       "Record", "Pause", "Stop", 1);
 	return;
 
@@ -799,7 +811,7 @@ static void recordmarker_cb(GtkWidget *bla, GtkWaveView *waveview)
 	glame_gui_play_network(net, FALSE /* FIXME TRUE */,
 			       (GtkFunction)network_run_cleanup_cb,
 			       network_run_create(net, (gpsm_item_t *)grp, TRUE,
-						  NULL, NULL, -1, -1),
+						  NULL, NULL, -1, -1, ain),
 			       "Record", "Pause", "Stop", 1);
 	return;
 
