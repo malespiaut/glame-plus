@@ -1,0 +1,83 @@
+glame (0.5.4-1) unstable; urgency=low
+
+  * New upstream version.
+
+ -- Daniel Kobras <kobras@debian.org>  Mon, 10 Dec 2001 13:24:23 +0100
+
+glame (0.4.2-6) unstable; urgency=low
+
+  * Really nailed ia64 build failures finally. Include proper prototype
+    for strdup() in libxml2 check, and all works fine and dandy.
+  * Removed emacs crap from end of changelog. 
+
+ -- Daniel Kobras <kobras@debian.org>  Tue, 20 Nov 2001 17:46:18 +0100
+
+glame (0.4.2-5) unstable; urgency=low
+
+  * Quote dots in libxml version check. This fix is pulled from the
+    upstream devel branch and my best guess at fixing the build
+    failures in ia64. 
+
+ -- Daniel Kobras <kobras@debian.org>  Mon, 19 Nov 2001 17:46:12 +0100
+
+glame (0.4.2-4) unstable; urgency=low
+
+  * Only use fast locking primitives when compiling for a recent enough
+    mips cpu.  The fix mucks with automake stuff, so add the assorted
+    pile of build dependencies, and call autogen.sh before configuring.
+  * Fix autogen.sh to call automake before autoconf. (What the...?)
+  * Add --force option to automake call for the benefit of automake 1.5.
+  * Add DEB_{BUILD,HOST}_GNU_TYPE to debian/rules to ease cross compiling.
+
+ -- Daniel Kobras <kobras@debian.org>  Mon, 15 Oct 2001 10:31:03 +0200
+
+glame (0.4.2-3) unstable; urgency=low
+
+  * Fix crash when importing compressed files.
+  * Remove lintian override, update standards version to
+    a plugin-aware 3.5.6.
+  * Don't clobber upstream config.{guess,sub}.
+
+ -- Daniel Kobras <kobras@debian.org>  Wed, 19 Sep 2001 11:26:47 +0200
+
+glame (0.4.2-2) unstable; urgency=low
+
+  * Look for ladspa plugins in /usr/lib/ladspa and /usr/local/lib/ladspa
+    by default. Added hint to README.Debian to use LADSPA_PATH for further 
+    directories. Closes: #103270
+  * We have a virtual package ladspa-plugin now. Recommend it. Closes: #103268
+  * Add hack to always use latest autotools helpers.
+
+ -- Daniel Kobras <kobras@debian.org>  Tue,  3 Jul 2001 17:51:19 +0200
+
+glame (0.4.2-1) unstable; urgency=low
+
+  * New upstream version. Includes LGPL'ed version of ladspa.h.
+    Closes: #96416
+  * Configure check works with recent libxml2 packages. Closes: #98900
+  * Built with recent autotools. Closes: #96415
+  * Added texinfo and tetex build dependencies to keep generation of
+    docs happy.
+  * Dumped dpkg-shlibdeps call in favour of dh_shlibdeps.
+    
+ -- Daniel Kobras <kobras@debian.org>  Fri,  1 Jun 2001 17:03:43 +0200
+
+glame (0.4.1-2) unstable; urgency=low
+
+  * Added local override for libxml2 shlibs version. Closes: #96218
+
+ -- Daniel Kobras <kobras@debian.org>  Fri,  4 May 2001 18:59:05 +0200
+
+glame (0.4.1-1) unstable; urgency=low
+
+  * New upstream version.
+  * Added BUGS to docs. (The BUGS _file_, that is ;-)
+
+ -- Daniel Kobras <kobras@debian.org>  Thu,  3 May 2001 15:21:18 +0200
+
+glame (0.4.0-1) unstable; urgency=low
+
+  * Initial Debian release. Closes: #93645
+  * Added lintian overrides for plugins.
+
+ -- Daniel Kobras <kobras@debian.org>  Thu, 26 Apr 2001 17:51:57 +0200
