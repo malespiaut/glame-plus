@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.69 2001/12/11 16:27:46 richi Exp $
+ * $Id: swapfilegui.c,v 1.70 2001/12/11 21:12:27 richi Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -509,6 +509,7 @@ static void delete_cb(GtkWidget *menu, GlameTreeItem *item)
 {
 	gpsm_grp_t *deleted;
 
+	deselect_all(active_swapfilegui);
 	if (!(deleted = gpsm_find_grp_label(gpsm_root(), NULL, GPSM_GRP_DELETED_LABEL))) {
 		deleted = gpsm_newgrp(GPSM_GRP_DELETED_LABEL);
 		gpsm_item_place(gpsm_root(), (gpsm_item_t *)deleted,
@@ -519,7 +520,6 @@ static void delete_cb(GtkWidget *menu, GlameTreeItem *item)
 	}
 	gpsm_item_place(deleted, item->item,
 			0, gpsm_item_vsize(deleted));
-	deselect_all(active_swapfilegui);
 }
 
 static void edit_cb(GtkWidget *menu, GlameTreeItem *item)
