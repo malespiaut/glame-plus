@@ -1,6 +1,6 @@
 /*
  * filter.c
- * $Id: filter.c,v 1.10 2000/02/03 18:21:21 richi Exp $
+ * $Id: filter.c,v 1.11 2000/02/05 15:59:26 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -150,6 +150,7 @@ filter_t *filter_alloc(const char *name, const char *description,
 	hash_init_filter(f);
 	INIT_LIST_HEAD(&f->list);
 
+	f->flags = 0;
 	f->name = name;
 	f->description = description;
 
