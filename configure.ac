@@ -375,6 +375,17 @@ if test "$asm" = "yes" -a "x$GCC" = "xyes"; then
 fi
 
 
+dnl
+dnl Enable experimental features (extra plugins, timeline).
+dnl
+
+AC_ARG_ENABLE(experimental,
+[  --enable-experimental   enable experimental features ], experimental=$enableval, experimental=no)
+if test "$experimental" = "yes"; then
+	AC_DEFINE(ENABLE_EXPERIMENTAL,, [experimental features])
+fi
+AM_CONDITIONAL(EXPERIMENTAL, test x$experimental = xyes)
+
 
 dnl
 AM_CONDITIONAL(STATICLIBS, test x$enable_static = xyes)
