@@ -1,0 +1,7 @@
+@comment $Id$
+
+@node Graphical Frontend, Console Frontend, Copying, Top
+@chapter Graphical Frontend (glame)
+
+*** TODO ***
+

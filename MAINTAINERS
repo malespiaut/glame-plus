@@ -1,0 +1,36 @@
+This file is to declare maintainers for the different subsystems.
+Maintainers take final decisions about design and applying patches.
+It is strongly discouraged to hack and cvs commit in a maintained
+area without contacting the maintainer first.
+
+Please add the filenames which are considered to belong to the
+subsystem, too.
+
+swapfile: richi
+	src/swapfile/*
+
+filter: richi
+	src/filter/*
+
+mid-layer: richi
+	src/glmid/*
+
+plugins/filters/testprograms: the filter authors
+	src/plugins/*
+
+hash: richi
+	src/hash/*
+
+doc: nold
+	doc/*.texi
+	doc/* unless covered by other maintainers
+
+glamemath: nold
+	src/glmath/*
+
+midi: garrison
+	src/plugins/midi*
+gui: xwolf
+	src/gui/*
+
+please add your stuff [richi]
