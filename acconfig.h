@@ -84,9 +84,6 @@
 /* define, if you have libglade */
 #undef HAVE_LIBGLADE
 
-/* define, if you have/want libstroke */
-#undef HAVE_LIBSTROKE
-
 #undef ENABLE_NLS
 #undef HAVE_CATGETS
 #undef HAVE_GETTEXT

@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.50 2002/01/11 23:21:30 richi Exp $
+ * $Id: filtereditgui.c,v 1.48.2.1 2002/01/16 21:08:02 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -25,9 +25,6 @@
 #include <stdio.h>
 #include <math.h>
 #include <gnome.h>
-#ifdef HAVE_LIBSTROKE
-#include <stroke.h>
-#endif
 #include "glscript.h"
 #include "util/glame_gui_utils.h"
 #include "glame_accelerator.h"
@@ -72,38 +69,6 @@ add_filter_by_plugin_cb(GtkWidget*wid, plugin_t *plugin)
 	glame_canvas_filter_move(filter,eventx, eventy);
 }
 
-/* static gboolean */
-/* button_on_item_event(GlameCanvas* canvas, GdkEvent* event, GnomeCanvasItem* item) */
-/* { */
-/* 	switch(event->button.button){ */
-/* 	case 1: */
-
-#ifdef HAVE_LIBSTROKE		
-static guint button_down_sighandlerid;
-
-static gboolean 
-button_down_cb(GnomeCanvas * canvas, GdkEvent *event, GlameCanvas* glCanv)
-{
-	char translation[50];
-	switch(event->type){
-	case GDK_BUTTON_RELEASE:
-		if(stroke_trans(translation)){
-			fprintf(stderr,"translation: %s\n",translation);
-		}else{
-			fprintf(stderr,"failed translation: %s\n",translation);
-		}
-		gtk_signal_disconnect(canvas,button_down_sighandlerid);
-		break;
-	case GDK_MOTION_NOTIFY:
-		stroke_record(event->button.x, event->button.y);
-		break;
-	default:
-		break;
-	}
-	return FALSE;
-}
-#endif
-		
 #if 0
 static void group_all(GlameCanvas* canv)
 {
@@ -232,13 +197,6 @@ root_event(GnomeCanvas * canvas, GdkEvent *event, GlameCanvas* glCanv)
 					gtk_signal_connect(GTO(canvas),"event",GTK_SIGNAL_FUNC(glame_canvas_selecting),glCanv);
 					return TRUE;
 				}
-			}
-			break;
-		case 2:
-			if(!onItem){
-#ifdef HAVE_LIBSTROKE			  
-			button_down_sighandlerid = gtk_signal_connect(GTK_OBJECT(canvas),"event",GTK_SIGNAL_FUNC(button_down_cb),glCanv);
-#endif
 			}
 			break;
 		case 3:
@@ -718,9 +676,7 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	gtk_window_set_default_size(GTK_WINDOW(window),400,300);
 	gtk_widget_show_all(GTK_WIDGET(window));
 	gtk_signal_connect(GTK_OBJECT(canvas),"event",GTK_SIGNAL_FUNC(root_event),canvas);
-#ifdef HAVE_LIBSTROKE
-	stroke_init();
-#endif
+
 	return GTK_WIDGET(window);
 }
 
