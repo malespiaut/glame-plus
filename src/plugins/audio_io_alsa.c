@@ -1,6 +1,6 @@
 /*
  * audio_io_alsa.c
- * $Id: audio_io_alsa.c,v 1.5 2001/06/05 15:09:55 richi Exp $
+ * $Id: audio_io_alsa.c,v 1.6 2001/06/06 08:50:28 nold Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -20,7 +20,15 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
+#ifdef ALSA_H_IN_SYS
 #include <sys/asoundlib.h>
+#else
+#include <alsa/asoundlib.h>
+#endif
 
 /* Dispatch to plugin version suitable to ALSA API of the week. This hack
  * sucks but even more so does ALSA. [dk]
