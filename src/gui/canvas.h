@@ -26,11 +26,6 @@
  *
  */
 
-
-
-#include <gnome.h>
-#include <libgnomeui/gnome-canvas.h>
-//#include "filter.h"
 #include "gui.h"
 
 
@@ -72,7 +67,7 @@ struct _GlameCanvasItemClass
 
 
 GtkType glame_canvas_item_get_type(void);
-GnomeCanvasItem* glame_canvas_item_new(GnomeCanvasGroup * group,
+GlameCanvasItem* glame_canvas_item_new(GnomeCanvasGroup * group,
 				       gui_filter * gfilter,
 				       gdouble world_x,
 				       gdouble world_y);
