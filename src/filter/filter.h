@@ -3,7 +3,7 @@
 
 /*
  * filter.h
- * $Id: filter.h,v 1.78 2001/11/19 10:04:27 richi Exp $
+ * $Id: filter.h,v 1.79 2001/11/25 21:33:10 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -54,7 +54,7 @@ extern "C" {
 #endif
 
 
-#define GLAME_PLUGIN_VERSION 0x00050301
+#define GLAME_PLUGIN_VERSION 0x00070001
 
 
 /********************************
