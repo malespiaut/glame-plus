@@ -1,4 +1,305 @@
+2001-05-03  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/debian/changelog: Add new release. [dk]
+
+	* /cvsroot/glame/glame/glame.spec:
+	Incremented version number for 0.4.1 release. [dk]
+	Backport: Updates from HEAD revision. [dk]
+
+	* /cvsroot/glame/glame/README: Increment version number. [dk]
+	Backport: Advertise glame-users. [dk]
+
+	* /cvsroot/glame/glame/Makefile.am:
+	Backport: Distribute BUGS file. [dk]
+
+	* /cvsroot/glame/glame/MAINTAINERS:
+	Backport: Added new entries for debian, rpm, io. Adapted plugins section
+	accordingly. [dk]
+
+	* /cvsroot/glame/glame/BUGS:
+	Backport: Advertise glame-users. Add hints for reporting bugs. [dk]
+
+	* /cvsroot/glame/glame/src/plugins/audio_io_oss.c:
+	Backport: Allow 1% rate skew. [dk]
+
+2001-05-03  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/doc/plugins.texi:
+	merged with HEAD - corrected iir documentation, distortion documentation
+
+	* /cvsroot/glame/glame/src/plugins/distortion.c:
+	merged with HEAD revision
+
+2001-05-03  Alexander Ehlert  <ehlert@linux.de>
+
+	* /cvsroot/glame/glame/src/plugins/distortion.c, /cvsroot/glame/glame/src/plugins/flanger.c:
+	fixed id tags
+	set reasonable default for pregain in distortion
+
+	* /cvsroot/glame/glame/doc/plugins.texi: added distortion doku
+
+2001-05-03  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/TODO: removed done items
+
+	* /cvsroot/glame/glame/BUGS: corrected BUGS
+
+	* /cvsroot/glame/glame/src/plugins/iir.c:
+	backport of iir cutoff frequency parameter change
+
+2001-05-03  Alexander Ehlert  <ehlert@linux.de>
+
+	* /cvsroot/glame/glame/doc/plugins.texi: fixed iir doku
+
+2001-05-03  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/MAINTAINERS:
+	New sections io, debian, rpm. Adapted plugins section accordingly. [dk]
+
+	* /cvsroot/glame/glame/glame.spec:
+	Update to version 0.5.0CVS, kudos to Mandrake. [dk]
+	Changed group to official RPM category. [dk]
+	Build with low-latency, no lame support. [dk]
+	%make appears to be Mandrake-specific, use plain make instead. [dk]
+	Remove menu support. [dk]
+	More generic install-info. [dk]
+	Add BUGS and CREDITS to docs, remove INSTALL from binary distribution. [dk]
+	Add changelog entries. [dk]
+
+2001-05-03  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/plugins/waveform.c:
+	fixed buffer size calculation bug
+
+	* /cvsroot/glame/glame/src/gui/libgtkwaveform/gtkswapfilebuffer.c:
+	fixed wrong assumption about mmap return value... (why does this bite me
+	again and again!?)
+
+2001-05-03  Alexander Ehlert  <ehlert@linux.de>
+
+	* /cvsroot/glame/glame/src/plugins/iir.c:
+	fixed broken frequency parameter
+
+2001-05-03  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/plugins/waveform.c:
+	fixed bogous buffer size calculation
+
+2001-05-03  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/Makefile.am: Distribute BUGS file. [dk]
+
+	* /cvsroot/glame/glame/README: Adjust version to current CVS. [dk]
+	Advertise new mailing list glame-users. [dk]
+
+	* /cvsroot/glame/glame/BUGS: Added hints on how to report bugs. [dk]
+
+	* /cvsroot/glame/glame/configure.in:
+	Added friendly hint to install devel packages if xml or guile checks
+	fail. [dk]
+	Converted obsolete AC_ERROR to AC_MSG_ERROR. [dk]
+
+2001-05-03  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/TODO: TODO update
+
+	* /cvsroot/glame/glame/src/gui/waveeditgui.c: added undo support
+
+	* /cvsroot/glame/glame/src/glmid/gpsm.c, /cvsroot/glame/glame/src/glmid/gpsm.h:
+	added undo/redo support
+
+2001-05-02  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/src/plugins/audio_io_oss.c:
+	Tolerate 1% rate skew. [dk]
+
+2001-05-02  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/plugins/waveform.c: s/pluse/pulse
+
+	* /cvsroot/glame/glame/doc/plugins.texi: updated documentation
+
+	* /cvsroot/glame/glame/macros/acg-alsa.m4:
+	exactly match on alsa minor, too - alsa is totally f*cked up
+
+	* /cvsroot/glame/glame/src/gui/edit_filter/canvas.c, /cvsroot/glame/glame/src/gui/waveeditgui.c:
+	added "close" buttons/menu entries to waveedit and canvas
+
+	* /cvsroot/glame/glame/src/filter/filter_ops.c:
+	fixed two deadlocks in the filter cleanup/stop path
+
+	* /cvsroot/glame/glame/src/plugins/Makefile.am, /cvsroot/glame/glame/src/plugins/basic.c, /cvsroot/glame/glame/src/plugins/distortion.c, /cvsroot/glame/glame/src/plugins/time.c, /cvsroot/glame/glame/src/plugins/waveform.c:
+	- rename time to pulse, rewrote it and put into waveform.c
+	- added distortion
+	- added buffer
+
+	* /cvsroot/glame/glame/src/plugins/basic_sample.c:
+	merged mix & mix2, mode is autodetected now
+
+	* /cvsroot/glame/glame/src/plugins/basic_sample.c: fixes to mix filter:
+	- removed bogous DERROR
+	- accept only one output
+
+2001-05-02  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/debian/glame.docs:
+	Add BUGS to package. Well, the file... ;-) [dk]
+
+2001-05-01  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/plugins/iir.c:
+	example how to use l33t libglade feature - mode is now a gtkoptionmenu
+
+	* /cvsroot/glame/glame/src/gui/edit_filter/gui.c, /cvsroot/glame/glame/src/gui/main.c:
+	as a hack support libglade xml parameter widgets (only gtkoptionmenu for now)
+
+	* /cvsroot/glame/glame/src/filter/filter_param.h:
+	a property label define for providing libglade xml for the parameter widget
+
+	* /cvsroot/glame/glame/acconfig.h, /cvsroot/glame/glame/configure.in:
+	added lame libglade check
+
+	* /cvsroot/glame/glame/src/plugins/basic.c:
+	added buffer filter so you can fix non-working networks (feed forward, f.i.)
+	by hand and with minimum latency overhead
+
+	* /cvsroot/glame/glame/src/plugins/basic_sample.c:
+	mix only accepts one output (REALLY)
+
+2001-04-29  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/gui/waveeditgui.c:
+	fixed typo in generic cleanup handler
+
+	* /cvsroot/glame/glame/src/swapfile/swapfile_fs.c:
+	fixed bug that in conjunction with #DEBUG could lead to SIGSEGV or silent
+	corruption
+
+	* /cvsroot/glame/glame/src/swapfile/swfs_cluster.c:
+	fixed critical bug in lru accounting that can lead to memory corruption
+	and/or SIGSEGVs
+
+	* /cvsroot/glame/glame/src/gui/main.c:
+	fixed bug (slipped in during cleanup) that prevented preferences changes to
+	take effect immediately
+
+	* /cvsroot/glame/glame/TODO: update
+
+	* /cvsroot/glame/glame/src/swapfile/swfs_cluster.h, /cvsroot/glame/glame/src/swapfile/swfs_file.c:
+	some tweaks
+
+	* /cvsroot/glame/glame/src/swapfile/swfs_cluster.c:
+	fixed grave bug, try to be more friendly fd usage wise
+
+	* /cvsroot/glame/glame/src/swapfile/swapfile_fs.c:
+	fixed error wrt clean fsck, fixes due to pmap changes
+
+	* /cvsroot/glame/glame/src/swapfile/pmap.c, /cvsroot/glame/glame/src/swapfile/pmap.h:
+	cleaned up pmap a lot, some optimizations
+
+	* /cvsroot/glame/glame/src/gui/glame_gui_utils.c, /cvsroot/glame/glame/src/gui/glame_gui_utils.h:
+	started to implement generic stuff (async filter, progress indicator)
+
+	* /cvsroot/glame/glame/src/gui/main.c: preferences cleanup and fix
+
+	* /cvsroot/glame/glame/src/gui/libgtkwaveform/gtkswapfilebuffer.c:
+	implemented mmap operation (default on now)
+
+	* /cvsroot/glame/glame/src/filter/filter_ops.c:
+	cured (?) lock-ups on certain terminate/fail conditions
+
+	* /cvsroot/glame/glame/src/plugins/basic_sample.c:
+	removed bogous DERROR
+
+2001-04-28  Alexander Ehlert  <ehlert@linux.de>
+
+	* /cvsroot/glame/glame/src/plugins/Makefile.am, /cvsroot/glame/glame/src/plugins/audio_io_alsa_v090.c, /cvsroot/glame/glame/src/plugins/distortion.c:
+	added guitar distortion filter
+	added audio_io_alsa_v090.c supporting the current alsa api
+
+2001-04-27  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/src/gui/waveeditgui.c:
+	added "Close" entry to rmb
+
+	* /cvsroot/glame/glame/src/gui/edit_filter/canvas.c:
+	added "close" button - closes bug #419138
+
+	* /cvsroot/glame/glame/src/glmid/glmid.c:
+	add _libs to the HACK paths to search
+
+	* /cvsroot/glame/glame/TODO: updated TODO
+
+	* /cvsroot/glame/glame/doc/plugins.texi, /cvsroot/glame/glame/src/plugins/basic_sample.c:
+	merged the two mix variants (now that autodetection is possible)
+
+2001-04-27  Alexander Ehlert  <ehlert@linux.de>
+
+	* /cvsroot/glame/glame/src/gui/waveeditgui.c:
+	added l33t fade support in waveeditgui
+
+2001-04-27  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/doc/plugins.texi, /cvsroot/glame/glame/src/plugins/Makefile.am, /cvsroot/glame/glame/src/plugins/time.c, /cvsroot/glame/glame/src/plugins/waveform.c:
+	Merged the time filter into waveform.c and renamed it to "pluse" - also
+	removed all legacy code.
+
+	* /cvsroot/glame/glame/doc/filter.fig, /cvsroot/glame/glame/doc/glame.texi, /cvsroot/glame/glame/doc/plugin.texi, /cvsroot/glame/glame/doc/swapfile.texi:
+	forgot to update references - updated filter.fig (no distinction between
+	automatic and regular ports anymore)
+
+	* /cvsroot/glame/glame/doc/Makefile.am, /cvsroot/glame/glame/doc/gpsm.texi:
+	added gpsm documentation
+
+	* /cvsroot/glame/glame/src/gui/gltreeitem.c:
+	show hpos/vpos/sizes in items
+
+	* /cvsroot/glame/glame/src/glmid/glmid.c:
+	cleaned up plugin registration process
+
+	* /cvsroot/glame/glame/src/glmid/glplugin.c:
+	mangle plugin names on register from PLUGIN_SET, too
+
+	* /cvsroot/glame/glame/src/plugins/audio_io.c, /cvsroot/glame/glame/src/plugins/audio_io_oss.c, /cvsroot/glame/glame/src/plugins/swapfile_io.c:
+	added support for position hinting to the GUI
+
+	* /cvsroot/glame/glame/src/gui/waveeditgui.c:
+	added l33t moving marker as progress hint
+
+	* /cvsroot/glame/glame/src/gui/edit_filter/gui.c:
+	ignore all unknown parameters in parameter setting dialog
+
+	* /cvsroot/glame/glame/src/filter/filter_param.c, /cvsroot/glame/glame/src/filter/filter_param.h:
+	added position parameter to hint the GUI
+
+	* /cvsroot/glame/glame/src/swapfile/swapfile_fs.c:
+	do minor fsck on each swapfile_open() to check if swap is really clean.
+	[to be backported to 0.4, if all goes well]
+
+	* /cvsroot/glame/glame/acconfig.h, /cvsroot/glame/glame/configure.in, /cvsroot/glame/glame/src/swapfile/swfs_cluster.c, /cvsroot/glame/glame/src/swapfile/swfs_cluster.h, /cvsroot/glame/glame/src/swapfile/swfs_file.c:
+	added --enable-swapfiledebug / --disable-swapfiledebug which can override
+	the --{enable|disable}-debug setting (defaults to this, on only if
+	--enable-debug)
+
 2001-04-26  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/configure.in: it 0.4.0CVS time
+
+	* /cvsroot/glame/glame/configure.in: its now 0.5.0CVS time
+
+2001-04-26  Daniel Kobras  <kobras@linux.de>
+
+	* /cvsroot/glame/glame/debian/changelog, /cvsroot/glame/glame/debian/rules:
+	Permission from lintian maintainers already arrived: install overrides
+	file. [dk]
+	Close ITP bug. [dk]
+
+	* /cvsroot/glame/glame/debian/changelog:
+	Drop earlier entries. First official release. [dk]
+
+2001-04-26  Richard Guenther  <zxmpm11@student.uni-tuebingen.de>
+
+	* /cvsroot/glame/glame/ChangeLog: updated ChangeLog
 
 	* /cvsroot/glame/glame/configure.in:
 	bump version number to 0.4.0, fail if other compiler than gcc
