@@ -1,6 +1,6 @@
 /*
  * audio_io.c
- * $Id: audio_io.c,v 1.36 2001/07/27 08:41:13 richi Exp $
+ * $Id: audio_io.c,v 1.37 2001/08/08 09:15:30 richi Exp $
  *
  * Copyright (C) 1999-2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -247,6 +247,11 @@ int aio_generic_register_input(plugin_t *pl, char *name,
 					       defaultdevice,
 					       FILTERPARAM_END);
 	param->set = aio_generic_set_param;
+
+	filterparamdb_add_param_int(filter_paramdb(filter), "XRUNs",
+				    FILTER_PARAMTYPE_INT, 0,
+				    FILTERPARAM_HIDDEN, "FIXME",
+				    FILTERPARAM_END);
 
 	filter->f = f;
 
