@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2002-01-27 16:49+0100\n"
+"POT-Creation-Date: 2002-04-30 20:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,7 @@ msgstr "Neues Filternetzwerk"
 msgid "Creates a new filternetwork"
 msgstr "Erstellt ein neues Filternetzwerk"
 
-#: src/gui/main.c:94 src/gui/main.c:254
+#: src/gui/main.c:94 src/gui/main.c:261
 msgid "Load Plugin"
 msgstr "Lade Plugin"
 
@@ -116,151 +116,146 @@ msgstr "_Filternetzwerk"
 msgid "Unnamed"
 msgstr "Unbenannt"
 
-#: src/gui/main.c:214 src/gui/swapfilegui.c:560
+#: src/gui/main.c:218 src/gui/swapfilegui.c:560
 msgid "Cannot open wave editor"
 msgstr "Kann Wavebearbeitungsfenster nicht öffnen"
 
-#: src/gui/main.c:243 src/gui/swapfilegui.c:618
+#: src/gui/main.c:250 src/gui/swapfilegui.c:618
 msgid "Cannot place imported wave"
 msgstr "Kann Wellenform nicht einfügen"
 
 #: src/gui/edit_filter/filtereditgui.c:694
-#: src/gui/edit_filter/filtereditgui.c:801 src/gui/main.c:255
+#: src/gui/edit_filter/filtereditgui.c:801 src/gui/main.c:262
 msgid "Filename"
 msgstr "Dateiname"
 
-#: src/gui/main.c:263
+#: src/gui/main.c:270
 msgid "Error loading plugin"
 msgstr "Schwerer Ausnahmefehler beim Laden des Plugins"
 
-#. Swapfile with
-#. * - swapfile location
-#: src/gui/main.c:413
-msgid "Swapfile"
-msgstr "Auslagerungsdatei"
+#: src/gui/main.c:406
+msgid "Property popup timeout [ms]"
+msgstr "Verzögerung Einstellungshinweise [ms]"
 
-#: src/gui/main.c:417
+#: src/gui/main.c:413
+msgid "Mac mode (one mouse button mode)"
+msgstr "Mac-Modus (eine Maustaste)"
+
+#: src/gui/main.c:428
+msgid "Scroll wave while playing"
+msgstr "Mitbewegte Wellenform während dem Abspielen"
+
+#: src/gui/main.c:443
 msgid "You need lots of diskspace available at the swapfile location."
 msgstr "Die Auslagerungsdatei benötigt eine Partition mit viel freiem Speicherplatz"
 
-#: src/gui/main.c:420
+#: src/gui/main.c:445
 msgid "GLAME doesnt handle running out of disk space very well."
 msgstr ""
 "Glame versteht es nicht besonders gut, mit dem Fehlerfall einer komplett "
 "beschriebenen Platte umzugehen"
 
-#: src/gui/main.c:423 src/gui/main.c:424
+#: src/gui/main.c:447 src/gui/main.c:448
 msgid "Swapfile Path"
 msgstr "Pfad zur Auslagerungsdatei"
 
-#: src/gui/main.c:431
-msgid "Dont change values below, if you dont know what you are doing."
-msgstr "Folgende Werte sollten nur geändert werden, wenn Sie wissen, was Sie tun."
-
-#: src/gui/main.c:437
-msgid "Maximum number of cached fragment headers"
-msgstr "Maximale Zahl gecachter Fragmentköpfe"
-
-#: src/gui/main.c:442
-msgid "Maximum number of cached file descriptors"
-msgstr "Maximale Zahl gecachter Dateideskriptoren"
-
-#: src/gui/main.c:447
-msgid "Maximum number of cached memory mappings"
-msgstr "Maximale Zahl gecachter Speicherbereiche"
-
-#: src/gui/main.c:452
-msgid "Maximum virtual memory used for caching"
+#: src/gui/main.c:457
+#, fuzzy
+msgid "Maximum virtual memory used for caching [MB]"
 msgstr "Maximal genutzter Speicher für Caching"
 
-#: src/gui/main.c:454
+#: src/gui/main.c:460
 msgid "NOTE: Swapfile settings take effect after restart only"
 msgstr "Die geänderten Einstellungen für die Auslagerungsdatei werden erst nach einem Neustart aktiv"
 
-#: src/gui/main.c:468
+#: src/gui/main.c:465
 msgid "Depth of undo stack"
 msgstr "Anzahl der Schritte, die rückgängig gemacht werden können"
+
+#: src/gui/main.c:502
+msgid "Default input plugin (audio_in)"
+msgstr "Standard-Audioeingabeplugin (audio_in)"
+
+#: src/gui/main.c:508
+msgid "Default input device"
+msgstr "Standard-Eingabegerät"
+
+#: src/gui/main.c:511
+msgid "No audio input plugin"
+msgstr "Kein Audioeingabeplugin"
+
+#: src/gui/main.c:515
+#, fuzzy
+msgid "Default input sample rate"
+msgstr "Standard-Samplerate"
+
+#: src/gui/main.c:538
+msgid "Default output plugin (audio_out)"
+msgstr "Standard-Audioausgabeplugin (audio_out)"
+
+#: src/gui/main.c:544
+msgid "Default output device"
+msgstr "Standard-Ausgabegerät"
+
+#: src/gui/main.c:548
+msgid "No audio output plugin"
+msgstr "Kein Audioausgabeplugin"
+
+#: src/gui/main.c:555
+msgid "Size hint for audio buffers [samples]"
+msgstr "Bevorzugte Größe der Audiopuffer [Abtastpunkte]"
+
+#. Swapfile with
+#. * - swapfile location
+#: src/gui/main.c:580
+msgid "Swapfile"
+msgstr "Auslagerungsdatei"
 
 #. Edit Filter with
 #. * - popup timeout
 #. * - mac mode
-#: src/gui/main.c:475
+#: src/gui/main.c:588
 msgid "Filternetwork"
 msgstr "Filternetzwerk"
 
-#: src/gui/main.c:482
-msgid "Property popup timeout [ms]"
-msgstr "Verzögerung Einstellungshinweise [ms]"
-
-#: src/gui/main.c:491
-msgid "Mac mode (one mouse button mode)"
-msgstr "Mac-Modus (eine Maustaste)"
+#. Waveedit with
+#. * - scrolling
+#: src/gui/main.c:595
+msgid "Waveedit"
+msgstr "Wellenform-Editor"
 
 #. Audio I/O with
 #. * - input device
 #. * - output device
-#: src/gui/main.c:499
+#: src/gui/main.c:603
 msgid "Audio I/O"
 msgstr "Audio-Ein/Ausgabe"
 
-#: src/gui/main.c:525
-msgid "Default input plugin (audio_in)"
-msgstr "Standard-Audioeingabeplugin (audio_in)"
-
-#: src/gui/main.c:532
-msgid "Default input device"
-msgstr "Standard-Eingabegerät"
-
-#: src/gui/main.c:537
-#, fuzzy
-msgid "Default input sample rate"
-msgstr "Standard-Eingabegerät"
-
-#: src/gui/main.c:539
-msgid "No audio input plugin"
-msgstr "Kein Audioeingabeplugin"
-
-#: src/gui/main.c:573
-msgid "Default output plugin (audio_out)"
-msgstr "Standard-Audioausgabeplugin (audio_out)"
-
-#: src/gui/main.c:580
-msgid "Default output device"
-msgstr "Standard-Ausgabegerät"
-
-#: src/gui/main.c:583
-msgid "No audio output plugin"
-msgstr "Kein Audioausgabeplugin"
-
-#: src/gui/main.c:599
-msgid "Size hint for audio buffers [samples]"
-msgstr "Bevorzugte Größe der Audiopuffer [Abtastpunkte]"
-
-#: src/gui/main.c:669
+#: src/gui/main.c:672
 msgid "Richard Guenther [Richi]"
 msgstr "Richard Günther [Richi]"
 
-#: src/gui/main.c:670
+#: src/gui/main.c:673
 msgid "Alexander Ehlert [Mag]"
 msgstr ""
 
-#: src/gui/main.c:671
+#: src/gui/main.c:674
 msgid "Daniel Kobras [*nold]"
 msgstr ""
 
-#: src/gui/main.c:672
+#: src/gui/main.c:675
 msgid "Johannes Hirche [XWolf]"
 msgstr ""
 
-#: src/gui/main.c:673
+#: src/gui/main.c:676
 msgid "and others"
 msgstr "und andere"
 
-#: src/gui/main.c:683
+#: src/gui/main.c:686
 msgid "Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"
 msgstr "Copyright (C) 1999-2001 R. Günther, A. Ehlert, J. Hirche, D. Kobras"
 
-#: src/gui/main.c:687
+#: src/gui/main.c:690
 msgid ""
 "This program is free software; you can redistribute it and/or modifyit under "
 "the terms of the GNU General Public License as published bythe Free Software "
@@ -275,7 +270,7 @@ msgid ""
 "Place, Suite 330, Boston, MA  02111-1307  USA"
 msgstr ""
 
-#: src/gui/main.c:743
+#: src/gui/main.c:746
 #, c-format
 msgid ""
 "The GLAME swapfile subsystem is about to commit suicide.\n"
@@ -298,7 +293,7 @@ msgstr ""
 "\n"
 "-- BIS ZUM NÄCHSTEN MAL.\n"
 
-#: src/gui/main.c:793
+#: src/gui/main.c:796
 msgid ""
 "Welcome first-time user of GLAME.\n"
 "We need to do some basic setup stuff. Please run through\n"
@@ -310,7 +305,7 @@ msgstr ""
 "grundlegende Einstellungen vornehmen. Bitte überprüfen Sie den\n"
 "Pfad der Auslagerungsdatei und die Audio-Ein/Ausgabeeinstellungen.\n"
 
-#: src/gui/main.c:800
+#: src/gui/main.c:803
 #, fuzzy
 msgid ""
 "You didnt change/check the configuration.\n"
@@ -319,7 +314,7 @@ msgstr ""
 "Sie haben die Konfiguration nicht angepasst.\n"
 "GLAME beendet sich nun.\n"
 
-#: src/gui/main.c:811
+#: src/gui/main.c:814
 #, c-format
 msgid ""
 "GLAME was unable to create its swapfile\n"
@@ -330,11 +325,11 @@ msgstr ""
 "da %s.\n"
 "Bitte überprüfen Sie die Konfiguration.\n"
 
-#: src/gui/main.c:881
+#: src/gui/main.c:884
 msgid "    GLAME version "
 msgstr "    GLAME Version "
 
-#: src/gui/main.c:881
+#: src/gui/main.c:884
 msgid ""
 ", Copyright (C) 1999-2001 by\n"
 "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
@@ -352,7 +347,7 @@ msgstr ""
 "\n"
 
 #: src/gui/swapfilegui.c:82 src/gui/swapfilegui.c:112
-#: src/gui/waveeditgui.c:867
+#: src/gui/waveeditgui.c:879
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -361,7 +356,7 @@ msgid "Timeline"
 msgstr "Zeitlinie"
 
 #: src/gui/swapfilegui.c:85 src/gui/swapfilegui.c:114
-#: src/gui/waveeditgui.c:159
+#: src/gui/waveeditgui.c:160
 msgid "Delete"
 msgstr "Löschen"
 
@@ -398,7 +393,7 @@ msgid "Flatten"
 msgstr "Hierarchie flachen"
 
 #: src/gui/swapfilegui.c:97 src/gui/swapfilegui.c:118
-#: src/gui/waveeditgui.c:878
+#: src/gui/waveeditgui.c:890
 msgid "Apply operation"
 msgstr "Operation durchführen"
 
@@ -410,7 +405,7 @@ msgstr "Exportieren..."
 msgid "Group"
 msgstr "Gruppieren"
 
-#: src/gui/swapfilegui.c:191 src/gui/waveeditgui.c:399
+#: src/gui/swapfilegui.c:191 src/gui/waveeditgui.c:400
 msgid "Error executing"
 msgstr "Fehler bei der Ausführung"
 
@@ -452,172 +447,176 @@ msgstr "In eine hbox droppen"
 msgid "Drop into vbox"
 msgstr "In eine vbox droppen"
 
-#: src/gui/apply.c:118
+#: src/gui/apply.c:167
 msgid "Unable to create input node"
 msgstr "Kann Eingang nicht erzeugen"
 
-#: src/gui/apply.c:122
-msgid "Unable to apply effect node(s)"
-msgstr "Kann Effekt nicht hinzufügen"
-
-#: src/gui/apply.c:133 src/gui/apply.c:217
+#: src/gui/apply.c:192 src/gui/apply.c:298
 msgid "Unable to launch network"
 msgstr "Kann Netzwerk nicht starten"
 
-#: src/gui/apply.c:197
+#: src/gui/apply.c:272
 msgid "Cannot construct network"
 msgstr "Kann Netzwerk nicht erzeugen"
 
-#: src/gui/apply.c:299
+#: src/gui/apply.c:382
 msgid "Preview"
 msgstr "Vorschau"
 
-#: src/gui/apply.c:301
+#: src/gui/apply.c:384
 msgid "Apply"
 msgstr "Ausführen"
 
-#: src/gui/apply.c:314
+#: src/gui/apply.c:397
 #, c-format
 msgid "Parameters of %s"
 msgstr "Parameter von %s"
 
+#: src/gui/apply.c:411
+msgid "Lock size"
+msgstr "Größe Festhalten"
+
+#: src/gui/apply.c:415
+msgid "Loop previewing"
+msgstr "Endlos wiederholen während Vorschau"
+
 #: src/gui/edit_filter/filtereditgui.c:665 src/gui/glame_accelerator.c:489
-#: src/gui/waveeditgui.c:1345
+#: src/gui/waveeditgui.c:1355
 msgid "Close"
 msgstr "Schließen"
 
 #: src/gui/importexport.c:600
 msgid "File Information"
-msgstr ""
+msgstr "Datei-Information"
 
 #: src/gui/importexport.c:633
 msgid "Get RMS & DC-Offset"
-msgstr ""
+msgstr "RMS und DC-Offset berechnen"
 
 #: src/gui/importexport.c:657
 msgid "Resample"
-msgstr ""
+msgstr "Resamplen"
 
 #: src/gui/importexport.c:665
 msgid "Rate"
-msgstr ""
+msgstr "Rate"
 
 #: src/gui/importexport.c:692
 msgid "Import"
-msgstr ""
+msgstr "Importieren"
 
-#: src/gui/importexport.c:1153 src/gui/waveeditgui.c:1341
+#: src/gui/importexport.c:1153 src/gui/waveeditgui.c:1314
 msgid "Export"
 msgstr "Exportieren"
 
-#: src/gui/waveeditgui.c:67
+#: src/gui/waveeditgui.c:68
 msgid "Zoom to selection"
 msgstr "Selektion vergrößern"
 
-#: src/gui/edit_filter/filtereditgui.c:652 src/gui/waveeditgui.c:68
-#: src/gui/waveeditgui.c:1305
+#: src/gui/edit_filter/filtereditgui.c:652 src/gui/waveeditgui.c:69
+#: src/gui/waveeditgui.c:1319
 msgid "Zoom in"
 msgstr "Vergrößern"
 
-#: src/gui/edit_filter/filtereditgui.c:655 src/gui/waveeditgui.c:69
-#: src/gui/waveeditgui.c:1309
+#: src/gui/edit_filter/filtereditgui.c:655 src/gui/waveeditgui.c:70
+#: src/gui/waveeditgui.c:1323
 msgid "Zoom out"
 msgstr "Verkleinern"
 
-#: src/gui/edit_filter/filtereditgui.c:658 src/gui/waveeditgui.c:70
-#: src/gui/waveeditgui.c:1313
+#: src/gui/edit_filter/filtereditgui.c:658 src/gui/waveeditgui.c:71
+#: src/gui/waveeditgui.c:1327
 msgid "View all"
 msgstr "Komplettansicht"
 
-#: src/gui/waveeditgui.c:71
+#: src/gui/waveeditgui.c:72
 msgid "Goto marker"
 msgstr "Zur Markierung springen"
 
-#: src/gui/waveeditgui.c:122 src/gui/waveeditgui.c:1322
+#: src/gui/waveeditgui.c:123 src/gui/waveeditgui.c:1336
 msgid "Select none"
 msgstr "Nichts selektieren"
 
-#: src/gui/waveeditgui.c:123 src/gui/waveeditgui.c:1318
+#: src/gui/waveeditgui.c:124 src/gui/waveeditgui.c:1332
 msgid "Select all"
 msgstr "Alles selektieren"
 
-#: src/gui/waveeditgui.c:155
+#: src/gui/waveeditgui.c:156
 msgid "Cut"
 msgstr "Ausschneiden"
 
-#: src/gui/waveeditgui.c:156
+#: src/gui/waveeditgui.c:157
 msgid "Copy"
 msgstr "Kopieren"
 
-#: src/gui/edit_filter/filtereditgui.c:207 src/gui/waveeditgui.c:157
+#: src/gui/edit_filter/filtereditgui.c:207 src/gui/waveeditgui.c:158
 msgid "Paste"
 msgstr "Einfügen"
 
-#: src/gui/waveeditgui.c:161
+#: src/gui/waveeditgui.c:162
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: src/gui/waveeditgui.c:162
+#: src/gui/waveeditgui.c:163
 msgid "Redo"
 msgstr "Wiederholen"
 
-#: src/gui/waveeditgui.c:264
+#: src/gui/waveeditgui.c:265
 msgid "Error during undo"
-msgstr ""
+msgstr "Fehler beim Rückgängigmachen"
 
-#: src/gui/waveeditgui.c:278
+#: src/gui/waveeditgui.c:279
 msgid "Error during redo"
-msgstr ""
+msgstr "Fehler beim Wiederholen"
 
-#: src/gui/waveeditgui.c:836
+#: src/gui/waveeditgui.c:840
 msgid "Failed to create network"
 msgstr "Kann Netzwerk nicht erzeugen"
 
-#: src/gui/waveeditgui.c:868
+#: src/gui/waveeditgui.c:880
 msgid "View"
 msgstr "Ansicht"
 
-#: src/gui/waveeditgui.c:869
+#: src/gui/waveeditgui.c:881
 msgid "Select"
 msgstr "Selektieren"
 
-#: src/gui/waveeditgui.c:871
+#: src/gui/waveeditgui.c:883
 msgid "Play all"
 msgstr "Alles spielen"
 
-#: src/gui/waveeditgui.c:872
+#: src/gui/waveeditgui.c:884
 msgid "Play selection"
 msgstr "Selektion spielen"
 
-#: src/gui/waveeditgui.c:873
+#: src/gui/waveeditgui.c:885
 msgid "Play from marker"
 msgstr "Spielen ab Markierung"
 
-#: src/gui/waveeditgui.c:875
+#: src/gui/waveeditgui.c:887
 msgid "Record at marker"
 msgstr "Aufnehmen ab Markierung"
 
-#: src/gui/waveeditgui.c:876
+#: src/gui/waveeditgui.c:888
 msgid "Record into selection"
 msgstr "Aufnehmen in Selektion"
 
-#: src/gui/waveeditgui.c:879
+#: src/gui/waveeditgui.c:891
 msgid "Apply filter"
 msgstr "Filter anwenden"
 
-#: src/gui/waveeditgui.c:880
+#: src/gui/waveeditgui.c:892
 msgid "Apply custom..."
 msgstr "Erweitert anwenden..."
 
-#: src/gui/waveeditgui.c:1330
+#: src/gui/waveeditgui.c:1344
 msgid "Play"
 msgstr "Play"
 
-#: src/gui/waveeditgui.c:1335
+#: src/gui/waveeditgui.c:1349
 msgid "Menu"
 msgstr "Menü"
 
-#: src/gui/edit_filter/filtereditgui.c:667 src/gui/waveeditgui.c:1349
+#: src/gui/edit_filter/filtereditgui.c:667 src/gui/waveeditgui.c:1359
 msgid "Help"
 msgstr "Hilfe"
 
@@ -751,7 +750,7 @@ msgstr "Unbekannt"
 
 #: src/gui/edit_filter/filtereditgui.c:342
 msgid "Parameters"
-msgstr ""
+msgstr "Parameter"
 
 #: src/gui/edit_filter/filtereditgui.c:642
 #: src/gui/edit_filter/filtereditgui.c:746
@@ -838,6 +837,21 @@ msgstr "Leerer Datei-/Filter- oder Kategoriename"
 #: src/gui/edit_filter/filtereditgui.c:840
 msgid "Filtername"
 msgstr "Filter Name"
+
+#~ msgid "Unable to apply effect node(s)"
+#~ msgstr "Kann Effekt nicht hinzufügen"
+
+#~ msgid "Dont change values below, if you dont know what you are doing."
+#~ msgstr "Folgende Werte sollten nur geändert werden, wenn Sie wissen, was Sie tun."
+
+#~ msgid "Maximum number of cached fragment headers"
+#~ msgstr "Maximale Zahl gecachter Fragmentköpfe"
+
+#~ msgid "Maximum number of cached file descriptors"
+#~ msgstr "Maximale Zahl gecachter Dateideskriptoren"
+
+#~ msgid "Maximum number of cached memory mappings"
+#~ msgstr "Maximale Zahl gecachter Speicherbereiche"
 
 #~ msgid "_Paste"
 #~ msgstr "Einfügen"
