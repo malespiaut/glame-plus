@@ -577,8 +577,10 @@ static filter_t *waitingnet = NULL;
 void killnet(int sig)
 {
 	DPRINTF("got SIGINT - trying to terminate network\n");
+	/* FIXME?: filter_terminate is not a good idea in a signal handler,
+	 *         so we trigger an "error" in the network. */
 	if (waitingnet)
-		filter_terminate(waitingnet->launch_context);
+		atomic_inc(&waitingnet->launch_context->result);
 }
 static SCM gls_filter_wait(SCM s_net) /* FIXME */
 {
