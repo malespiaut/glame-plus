@@ -1,7 +1,7 @@
 /*
  * canvasitem.c
  *
- * $Id: glamecanvas.c,v 1.45.4.2 2002/06/20 20:30:50 richi Exp $
+ * $Id: glamecanvas.c,v 1.45.4.3 2002/11/13 00:47:18 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -260,7 +260,7 @@ glame_gui_get_font(GlameCanvas* canv)
 GdkPixbuf*
 glame_gui_get_icon_from_filter(filter_t *filter)
 {
-	return glame_load_icon(plugin_query(filter->plugin, PLUGIN_PIXMAP),0,0);
+	return glame_load_icon(plugin_query(filter->plugin, PLUGIN_PIXMAP),64,64);
 
 }
 

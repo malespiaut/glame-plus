@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.55.2.3 2002/11/13 00:47:18 xwolf Exp $
+ * $Id: canvasfilter.c,v 1.55.2.4 2002/11/13 01:02:59 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -401,8 +401,8 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 	
 	item = gnome_canvas_item_new(gGroup,
 				     gnome_canvas_pixbuf_get_type(),
-				     "x",48.0,
-				     "y",32.0,
+				     "x",32.0,
+				     "y",0.0,
 				     "width",64.0,
 				     "height",64.0,
 				     "pixbuf",glame_gui_get_icon_from_filter(filter),

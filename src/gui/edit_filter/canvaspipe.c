@@ -1,7 +1,7 @@
 /*
  * canvaspipe.c
  *
- * $Id: canvaspipe.c,v 1.25.2.2 2002/06/20 20:30:50 richi Exp $
+ * $Id: canvaspipe.c,v 1.25.2.3 2002/11/13 00:47:18 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -140,6 +140,7 @@ static void
 glame_canvas_pipe_reroute(GlameCanvasPipe *p)
 {
 	/* draw connection depending on start and end coords  */
+	int i;
 	double xs, ys, xd,yd;
 	double xOffset, dist;
 	double dy = p->dy;
@@ -150,6 +151,7 @@ glame_canvas_pipe_reroute(GlameCanvasPipe *p)
 	
 
 	dist = xd-xs;
+	xOffset = 25.0;
 	if(dist<50.0)
 		xOffset = dist/2.0;
 	xOffset=(xOffset<5.0)?5.0:xOffset;
@@ -166,6 +168,7 @@ glame_canvas_pipe_reroute(GlameCanvasPipe *p)
 	
 	p->points->coords[8]=xd-25.0-(p->destId*4);
 	p->points->coords[9]=yd;
+	
 	
 	gnome_canvas_item_set(GNOME_CANVAS_ITEM(p->line),
 			      "points",p->points,
