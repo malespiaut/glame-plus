@@ -1,6 +1,6 @@
 dnl Process this file with autoconf to produce a configure script.
 
-AC_INIT(glame, 0.7.1pre1)
+AC_INIT(glame, 1.0.0pre)
 AC_CONFIG_SRCDIR(configure.ac)
 AM_INIT_AUTOMAKE([subdir-objects])
 AM_CONFIG_HEADER(config.h)
