@@ -29,5 +29,6 @@ core
 /Makefile.in
 /Makefile
 /.deps
+/.libs
 /glame
 /cglame
