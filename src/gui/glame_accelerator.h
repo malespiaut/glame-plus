@@ -4,7 +4,7 @@
 /*
  * glame_accelerator.h
  *
- * $Id: glame_accelerator.h,v 1.7 2001/07/30 08:27:08 richi Exp $
+ * $Id: glame_accelerator.h,v 1.8 2001/09/17 11:47:12 nold Exp $
  * 
  * Copyright (C) 2001 Richard Guenther
  *
@@ -25,16 +25,8 @@
  */
 
 #include <gtk/gtk.h>
-#if defined HAVE_LIBXML
-#include <libxml/xmlmemory.h>
-#include <libxml/tree.h>
-#elif defined HAVE_GNOMEXML
-#include <gnome-xml/xmlmemory.h>
-#include <gnome-xml/tree.h>
-#else
 #include <xmlmemory.h>
 #include <tree.h>
-#endif
 #include "list.h"
 
 
