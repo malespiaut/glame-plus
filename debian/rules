@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# $Id: rules,v 1.9.2.3 2001/12/23 18:03:54 nold Exp $
+# $Id: rules,v 1.9.2.4 2002/03/22 21:25:40 nold Exp $
 
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
@@ -27,13 +27,19 @@ configure-stamp:
 	ln -sf /usr/share/misc/config.sub .
 	ln -sf /usr/share/misc/config.guess .
 
+ifeq ($(DEB_BUILD_GNU_TYPE), $(DEB_HOST_GNU_TYPE))
+	confflags = --build $(DEB_HOST_GNU_TYPE)
+else
+	confflags = --build $(DEB_BUILD_GNU_TYPE) --host $(DEB_HOST_GNU_TYPE)
+endif
+
 ifneq (,$(findstring debug,$(DEB_BUILD_OPTIONS)))
-	./configure --build=$(DEB_BUILD_GNU_TYPE) --host=$(DEB_HOST_GNU_TYPE) \
+	./configure $(confflags) \
 		--prefix=$(DEB_GLAME_PREFIX) \
 		--infodir=$(DEB_GLAME_INFODIR) --enable-debug
 else
-	CFLAGS="-O2" ./configure --build=$(DEB_BUILD_GNU_TYPE) \
-		--host=$(DEB_HOST_GNU_TYPE) --prefix=$(DEB_GLAME_PREFIX) \
+	CFLAGS="-O2" ./configure $(confflags) \
+		--prefix=$(DEB_GLAME_PREFIX) \
 		--infodir=$(DEB_GLAME_INFODIR)
 endif
 
