@@ -1,6 +1,8 @@
 /*
  * waveeditgui.c
  *
+ * $Id$
+ *
  * Copyright (C) 2001 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
@@ -140,8 +142,8 @@ static void selectnone_cb(GtkWidget *w, GtkWaveView *waveview)
 /* Menu event - select all. */
 static void selectall_cb(GtkWidget *w, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-
+	GtkWaveBuffer *wavebuffer;
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
 	gtk_wave_view_set_selection(waveview, 0,
 				    gtk_wave_buffer_get_length(wavebuffer));
 }
@@ -217,11 +219,13 @@ static GnomeUIInfo edit_menu[] = {
 /* Menu event - Copy. */
 static void copy_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 start, length;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	gtk_wave_view_get_selection (waveview, &start, &length);
 	if (length <= 0)
 		return;
@@ -234,11 +238,13 @@ static void copy_cb(GtkWidget *bla, GtkWaveView *waveview)
 /* Menu event - Paste. */
 static void paste_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 pos, oldsize;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	pos = gtk_wave_view_get_marker (waveview);
 	if (pos < 0)
 		return;
@@ -256,11 +262,13 @@ static void paste_cb(GtkWidget *bla, GtkWaveView *waveview)
 /* Menu event - Replace. */
 static void replace_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 pos, size;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	pos = gtk_wave_view_get_marker (waveview);
 	if (pos < 0)
 		return;
@@ -278,11 +286,13 @@ static void replace_cb(GtkWidget *bla, GtkWaveView *waveview)
 /* Menu event - Mix. */
 static void mix_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 pos, size;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	pos = gtk_wave_view_get_marker (waveview);
 	if (pos < 0)
 		return;
@@ -292,18 +302,21 @@ static void mix_cb(GtkWidget *bla, GtkWaveView *waveview)
 		return;
 	if (gpsm_op_prepare(item) == -1)
 		DPRINTF("Error preparing for undo\n");
-	/* FIXME */
+	if (clipboard_mix(item, pos) == -1)
+		DPRINTF("Error mixing\n");
 	gtk_wave_view_set_selection(waveview, pos, size);
 }
 
 /* Menu event - Cut. */
 static void cut_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 start, length;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	gtk_wave_view_get_selection (waveview, &start, &length);
 	if (length <= 0)
 		return;
@@ -321,11 +334,13 @@ static void cut_cb(GtkWidget *bla, GtkWaveView *waveview)
 /* Menu event - Delete. */
 static void delete_cb(GtkWidget *bla, GtkWaveView *waveview)
 {
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
+	GtkWaveBuffer *wavebuffer;
+	GtkSwapfileBuffer *swapfile;
 	gint32 start, length;
 	gpsm_item_t *item;
 
+	wavebuffer = gtk_wave_view_get_buffer(waveview);
+	swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
 	gtk_wave_view_get_selection (waveview, &start, &length);
 	if (length <= 0)
 		return;
@@ -441,7 +456,7 @@ static void play_cleanup(glsig_handler_t *handler,
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
 		GTK_CONTAINER(waveedit->toolbar)), 6)->data);
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(waveedit->toolbar),
-				 _("Play"), _("Play"),
+				 _("Play/Record"), _("Play/Record"),
 				 GNOME_STOCK_PIXMAP_FORWARD,
 				 GTK_SIGNAL_FUNC(playrecordtoolbar_cb), waveedit->waveview, 9);
 
@@ -503,7 +518,7 @@ static void play_update_marker(glsig_handler_t *handler,
 						    waveedit->pm_start + pos);
 }
 static void play(GtkWaveView *waveview,
-		 gint32 start, gint32 end,
+		 gint32 start, gint32 end, gint32 rec_start,
 		 gboolean restore_marker, gboolean loop,
 		 gboolean extend, gboolean enable_record)
 {
@@ -618,6 +633,10 @@ static void play(GtkWaveView *waveview,
 			filter_add_node(net, one2n, "one2n");
 			swout = net_add_gpsm_output(net, (gpsm_swfile_t *)item,
 						    start, !extend ? end - start + 1 : -1, 0);
+			if (rec_start > start) {
+				long drop = rec_start - start;
+				filterparam_set_long(filterparamdb_get_param(swout, "drop"), &drop);
+			}
 			if (!filterport_connect(ain_out, filterportdb_get_port(filter_portdb(one2n), PORTNAME_IN)))
 				goto fail_ain;
 			filterport_connect(filterportdb_get_port(filter_portdb(one2n), PORTNAME_OUT), render_in);
@@ -625,6 +644,10 @@ static void play(GtkWaveView *waveview,
 		} else if (flg_mute[i] && flg_rec[i]) {
 			swout = net_add_gpsm_output(net, (gpsm_swfile_t *)item,
 						    start, !extend ? end - start + 1 : -1, 0);
+			if (rec_start > start) {
+				long drop = rec_start - start;
+				filterparam_set_long(filterparamdb_get_param(swout, "drop"), &drop);
+			}
 			if (!filterport_connect(ain_out, filterportdb_get_port(filter_portdb(swout), PORTNAME_IN)))
 				goto fail_ain;
 		}
@@ -686,9 +709,9 @@ static void playrecordtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview)
 	if (end - start <= 0) {
 		start = MAX(0, gtk_wave_view_get_marker (waveview));
 		end = gtk_wave_buffer_get_length(wavebuffer);
-		play(waveview, start, end, FALSE, FALSE, TRUE, TRUE);
+		play(waveview, start, end, start, FALSE, FALSE, TRUE, TRUE);
 	} else
-		play(waveview, start, end, TRUE, FALSE, FALSE, TRUE);
+		play(waveview, start, end, start, TRUE, FALSE, FALSE, TRUE);
 }
 
 static void playmarker_cb(GtkWidget *bla, GtkWaveView *waveview)
@@ -699,7 +722,7 @@ static void playmarker_cb(GtkWidget *bla, GtkWaveView *waveview)
 	/* Play from marker to end, dont restore marker position. */
 	start = MAX(0, gtk_wave_view_get_marker (waveview));
 	end = gtk_wave_buffer_get_length(wavebuffer);
-	play(waveview, start, end, FALSE, FALSE, FALSE, FALSE);
+	play(waveview, start, end, start, FALSE, FALSE, FALSE, FALSE);
 }
 
 static void playselection_cb(GtkWidget *widget, GtkWaveView *waveview)
@@ -714,7 +737,7 @@ static void playselection_cb(GtkWidget *widget, GtkWaveView *waveview)
 			_("Nothing selected"))));
 		return;
 	}
-	play(waveview, start, end, TRUE, FALSE, FALSE, FALSE);
+	play(waveview, start, end, start, TRUE, FALSE, FALSE, FALSE);
 }
 
 static void playall_cb(GtkWidget *widget, GtkWaveView *waveview)
@@ -725,7 +748,7 @@ static void playall_cb(GtkWidget *widget, GtkWaveView *waveview)
 	/* Play whole track, restore marker at stop. */
 	start = 0;
 	end = gtk_wave_buffer_get_length(wavebuffer);
-	play(waveview, start, end, TRUE, FALSE, FALSE, FALSE);
+	play(waveview, start, end, start, TRUE, FALSE, FALSE, FALSE);
 }
 
 static void recordmarker_cb(GtkWidget *widget, GtkWaveView *waveview)
@@ -736,22 +759,28 @@ static void recordmarker_cb(GtkWidget *widget, GtkWaveView *waveview)
 	/* Record from marker, dont restore marker position. */
 	start = MAX(0, gtk_wave_view_get_marker (waveview));
 	end = gtk_wave_buffer_get_length(wavebuffer) - start - 1;
-	play(waveview, start, end, FALSE, FALSE, TRUE, TRUE);
+	play(waveview, start, end, start, FALSE, FALSE, TRUE, TRUE);
 }
 
 static void recordselection_cb(GtkWidget *widget, GtkWaveView *waveview)
 {
-	gint32 start, end;
+	gint32 start, end, marker, rec_start;
 
 	/* Play the current selection, restore marker at stop. */
 	gtk_wave_view_get_selection(waveview, &start, &end);
 	end = start + end;
+	rec_start = start;
 	if (end - start <= 0) {
 		gnome_dialog_run_and_close(GNOME_DIALOG(gnome_error_dialog(
 			_("Nothing selected"))));
 		return;
 	}
-	play(waveview, start, end, TRUE, FALSE, FALSE, TRUE);
+	/* check for play-before-record
+	 * do this if the marker is set before the selection */
+	marker = gtk_wave_view_get_marker (waveview);
+	if (marker >= 0 && marker < start)
+		start = marker;
+	play(waveview, start, end, rec_start, TRUE, FALSE, FALSE, TRUE);
 }
 
 
@@ -991,7 +1020,7 @@ static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 				 && (marker_pos >= 0) ? TRUE : FALSE);
 	gtk_widget_set_sensitive(edit_menu[EDIT_MENU_MIX_INDEX].widget,
 				 clipboard_can_paste(item)
-				 && (marker_pos >= 0) ? FALSE /* TRUE */: FALSE);
+				 && (marker_pos >= 0) ? TRUE : FALSE);
 	gtk_widget_set_sensitive(edit_menu[EDIT_MENU_DELETE_INDEX].widget,
 				 (sel_length > 0) ? TRUE : FALSE);
 	gtk_widget_set_sensitive(edit_menu[EDIT_MENU_UNDO_INDEX].widget,
@@ -1174,6 +1203,7 @@ static SCM gls_waveedit_play(SCM s_start, SCM s_end, SCM s_restore,
 	if (active_waveedit)
 		play(GTK_WAVE_VIEW(active_waveedit->waveview),
 		     gh_scm2long(s_start), gh_scm2long(s_end),
+		     gh_scm2long(s_start) /* FIXME - compatibility */,
 		     gh_scm2bool(s_restore), gh_scm2bool(s_loop),
 		     gh_scm2bool(s_extend), gh_scm2bool(s_enable_record));
 	return SCM_UNSPECIFIED;
@@ -1317,7 +1347,35 @@ GtkType waveedit_gui_get_type(void)
 	return waveedit_gui_type;
 }
 
+static void help_cb(GtkWidget *menu, void *blah)
+{
+	gnome_help_goto(NULL, "info:glame#The_Wave_Editor");
+}
+static void list_keybindings_cb(GtkWidget *menu, void *blah)
+{
+	glame_accel_widget_data_cb(NULL, "list_keybindings_waveview");
+}
+
+static GnomeUIInfo window_file_menu[] = {
+	GNOMEUIINFO_ITEM(N_("Export..."), NULL, wave_export_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Export selection..."), NULL, exportselection_cb, NULL),
+	GNOMEUIINFO_SEPARATOR,
+	GNOMEUIINFO_MENU_CLOSE_ITEM(wave_close_cb, NULL),
+	GNOMEUIINFO_END
+};
+static GnomeUIInfo help_menu[] = {
+	GNOMEUIINFO_ITEM(N_("_Help"),N_("Opens a gnome help browser"), help_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("List key-bindings"), N_("Lists the current key-bindings"), list_keybindings_cb, NULL),
+	GNOMEUIINFO_END
+};
 static GnomeUIInfo window_menu[] = {
+	{
+	    GNOME_APP_UI_SUBTREE, N_("_File"),
+	    NULL,
+	    window_file_menu, NULL, NULL,
+	    GNOME_APP_PIXMAP_NONE, NULL,
+	    0, 0, NULL
+	},
 	{
 	    GNOME_APP_UI_SUBTREE, N_("_Edit"),
 	    NULL,
@@ -1339,6 +1397,7 @@ static GnomeUIInfo window_menu[] = {
 	    GNOME_APP_PIXMAP_NONE, NULL,
 	    0, 0, NULL
 	},
+	GNOMEUIINFO_MENU_HELP_TREE (help_menu),
 	GNOMEUIINFO_END
 };
 
@@ -1362,13 +1421,6 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	window->root = item;
 	window->swfiles = swfiles;
 	window->modified = 0;
-
-	/* Create menubar - FIXME copy all uiinfos, restructure to
-	 * match nice menu layout, etc. */
-#if 0
-	gnome_app_create_menus(GNOME_APP(window), window_menu);
-	gnome_app_install_menu_hints(GNOME_APP(window), window_menu);
-#endif
 
 	/* Create a GtkWaveView widget. */
 	window->waveview = gtk_wave_view_new ();
@@ -1445,27 +1497,39 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
 				 GTK_STOCK_GO_FORWARD,
-				 _("Play"), _("Play"),
-				 playrecordtoolbar_cb, window->waveview,-1);
+				 _("Play/Record"), _("Play/Record"),
+				 playrecordtoolbar_cb, window->waveview, -1);
+#if 0
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Menu"), _("Menu"), _("Menu"),
 				glame_load_icon_widget("dots.png",24,24),
 				waveedit_rmb_cb2, window->waveview);
+#endif
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
 				 GTK_STOCK_CLOSE,
 				 _("Close"), _("Close"),
-				 wave_close_cb, window,-1);
+				 wave_close_cb, window, -1);
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
 				 GTK_STOCK_HELP,
 				 _("Help"), _("Help"),
-				 wave_help_cb, window->waveview,-1);
+				 wave_help_cb, window->waveview, -1);
+
+	/* Create menubar - FIXME copy all uiinfos, restructure to
+	 * match nice menu layout, etc.
+	 * menu hints not w/o status bar */
+	gnome_app_create_menus_with_data(GNOME_APP(window), window_menu, window->waveview);
+	//gnome_app_install_menu_hints(GNOME_APP(window), window_menu);
+
+	gnome_app_set_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar));
+#if 0
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar),
 			      "waveedit::toolbar",
-			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
+			      /*BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|*/BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
 			      BONOBO_DOCK_TOP, 0, 0, 0);
+#endif
 
 	/* Install the rmb menu and enter/leave callbacks. */
 	gtk_signal_connect(GTK_OBJECT(window->waveview), "button_press_event",

@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.54.2.3 2002/11/13 00:47:18 xwolf Exp $
+ * $Id: filtereditgui.c,v 1.59 2002/08/12 13:07:30 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -21,6 +21,11 @@
  *
  *
  */
+
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #include <sys/param.h>
 #include <stdio.h>
 #include <math.h>
@@ -54,13 +59,13 @@ static GlameCanvas *glcanvas;
 
 
 static void glame_canvas_execute_cb(GtkObject*foo, FiltereditGui *gui);
-static void glame_canvas_register_cb(GtkWidget* ignore, GlameCanvas* canv);
-static void glame_canvas_save_as_cb(GtkWidget* ignore, GlameCanvas* canv);
-static void glame_canvas_property_dialog_cb(GtkObject*foo, GlameCanvas* canv);
-static void glame_canvas_zoom_in_cb(GtkObject*foo,GlameCanvas* canv);
-static void glame_canvas_zoom_out_cb(GtkObject*foo, GlameCanvas* canv);
-static void glame_canvas_view_all_cb(GtkObject*foo, GlameCanvas* canv);
-static void glame_canvas_add_last_cb(GtkObject* foo, GlameCanvas* canv);
+static void glame_canvas_register_cb(GtkWidget* ignore, FiltereditGui *gui);
+static void glame_canvas_save_as_cb(GtkWidget* ignore, FiltereditGui *gui);
+static void glame_canvas_property_dialog_cb(GtkObject*foo, FiltereditGui *gui);
+static void glame_canvas_zoom_in_cb(GtkObject*foo, FiltereditGui *gui);
+static void glame_canvas_zoom_out_cb(GtkObject*foo, FiltereditGui *gui);
+static void glame_canvas_view_all_cb(GtkObject*foo, FiltereditGui *gui);
+static void glame_canvas_add_last_cb(GtkObject* foo,  FiltereditGui *gui);
 static void window_close(GtkWidget *dummy, GtkWidget* window);
 static void filteredit_gui_data_received(GtkWidget *widget, GdkDragContext *drag_context,
 					 gint x,gint y, GtkSelectionData *data,
@@ -328,8 +333,9 @@ static void redirection_list_param_cb(GtkCList *list, gint row, gint column,
 
 }
 
-void glame_canvas_property_dialog_cb(GtkObject* foo, GlameCanvas *canvas)
+void glame_canvas_property_dialog_cb(GtkObject* foo, FiltereditGui *window)
 {
+	GlameCanvas *canvas = window->canvas;
 	GtkWidget * dialog;
 	GtkWidget * vbox;
 	GtkWidget * notebook;
@@ -442,22 +448,18 @@ glame_filtereditgui_install_accels(GtkWidget* window)
 
 static SCM gls_editfilter_zoom_in(SCM parms)
 {
-	if(gh_number_p(parms)){
-		glame_canvas_set_zoom(glcanvas,GNOME_CANVAS(glcanvas)->pixels_per_unit*gh_scm2double(parms));
-	} else {
-		/* choosing default */
-		glame_canvas_zoom_in_cb(NULL,glcanvas);
-	}
+	double factor = 1.5;
+	if (gh_number_p(parms))
+		factor = gh_scm2double(parms);
+	glame_canvas_set_zoom(glcanvas,GNOME_CANVAS(glcanvas)->pixels_per_unit*factor);
 	return SCM_UNSPECIFIED;
 }
 static SCM gls_editfilter_zoom_out(SCM parms)
 {
-	if(gh_number_p(parms)){
-		glame_canvas_set_zoom(glcanvas,GNOME_CANVAS(glcanvas)->pixels_per_unit/gh_scm2double(parms));
-	} else {
-		/* choosing default */
-		glame_canvas_zoom_out_cb(NULL,glcanvas);
-	}
+	double factor = 1.5;
+	if (gh_number_p(parms))
+		factor = gh_scm2double(parms);
+	glame_canvas_set_zoom(glcanvas,GNOME_CANVAS(glcanvas)->pixels_per_unit/factor);
 	return SCM_UNSPECIFIED;
 }
 		
@@ -649,6 +651,90 @@ GtkType filteredit_gui_get_type(void)
 	return filteredit_gui_type;
 }	
 
+static void glame_canvas_copy_selected_w_cb(GtkWidget *w, FiltereditGui *gui)
+{
+	glame_accel_widget_data_cb(NULL, "filteredit/y");
+}
+static void glame_canvas_paste_selected_w_cb(GtkWidget *w, FiltereditGui *gui)
+{
+	glame_accel_widget_data_cb(NULL, "filteredit/p");
+}
+static void glame_canvas_delete_selected_w_cb(GtkWidget *w, FiltereditGui *gui)
+{
+	glame_gh_safe_eval_str("(editfilter-delete-selection)");
+}
+static void glame_canvas_group_selected_w_cb(GtkWidget *w, FiltereditGui *gui)
+{
+	glame_gh_safe_eval_str("(editfilter-group-selection)");
+}
+static void glame_canvas_collapse_selected_w_cb(GtkWidget *w, FiltereditGui *gui)
+{
+	glame_gh_safe_eval_str("(editfilter-collapse-selection)");
+}
+static void help_cb(GtkWidget *menu, void *blah)
+{
+	gnome_help_goto(NULL, "info:glame#The_Filternetwork_Editor");
+}
+static void list_keybindings_cb(GtkWidget *menu, void *blah)
+{
+	glame_accel_widget_data_cb(NULL, "list_keybindings_filteredit");
+}
+
+static GnomeUIInfo window_file_menu[] = {
+        GNOMEUIINFO_ITEM(N_("Save as..."), NULL, glame_canvas_save_as_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Register..."), NULL, glame_canvas_register_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Properties..."), NULL, glame_canvas_property_dialog_cb, NULL),
+        GNOMEUIINFO_SEPARATOR,
+        GNOMEUIINFO_ITEM(N_("Execute"), NULL, glame_canvas_execute_cb, NULL),
+        GNOMEUIINFO_SEPARATOR,
+        GNOMEUIINFO_MENU_CLOSE_ITEM(window_close, NULL),
+        GNOMEUIINFO_END
+};
+static GnomeUIInfo window_edit_menu[] = {
+        GNOMEUIINFO_ITEM(N_("Copy"), NULL, glame_canvas_copy_selected_w_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Paste"), NULL, glame_canvas_paste_selected_w_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Delete"), NULL, glame_canvas_delete_selected_w_cb, NULL),
+	GNOMEUIINFO_SEPARATOR,
+        GNOMEUIINFO_ITEM(N_("Group"), NULL, glame_canvas_group_selected_w_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Collapse"), NULL, glame_canvas_collapse_selected_w_cb, NULL),
+        GNOMEUIINFO_END
+};
+static GnomeUIInfo window_view_menu[] = {
+        GNOMEUIINFO_ITEM(N_("Zoom in"), NULL, glame_canvas_zoom_in_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("Zoom out"), NULL, glame_canvas_zoom_out_cb, NULL),
+        GNOMEUIINFO_ITEM(N_("View all"), NULL, glame_canvas_view_all_cb, NULL),
+        GNOMEUIINFO_END
+};
+static GnomeUIInfo window_help_menu[] = {
+	GNOMEUIINFO_ITEM(N_("_Help"),N_("Opens a gnome help browser"), help_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("List key-bindings"), N_("Lists the current key-bindings"), list_keybindings_cb, NULL),
+	GNOMEUIINFO_END
+};
+static GnomeUIInfo window_menu[] = {
+	{
+            GNOME_APP_UI_SUBTREE, N_("_Network"),
+            NULL,
+            window_file_menu, NULL, NULL,
+            GNOME_APP_PIXMAP_NONE, NULL,
+            0, 0, NULL
+        },
+	{
+            GNOME_APP_UI_SUBTREE, N_("_Edit"),
+            NULL,
+            window_edit_menu, NULL, NULL,
+            GNOME_APP_PIXMAP_NONE, NULL,
+            0, 0, NULL
+        },
+	{
+            GNOME_APP_UI_SUBTREE, N_("_View"),
+            NULL,
+            window_view_menu, NULL, NULL,
+            GNOME_APP_PIXMAP_NONE, NULL,
+            0, 0, NULL
+        },
+	GNOMEUIINFO_MENU_HELP_TREE (window_help_menu),
+	GNOMEUIINFO_END
+};
 
 
 GtkWidget * 
@@ -697,38 +783,48 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 
 	gtk_container_add(GTK_CONTAINER(sw),canvas);
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_EXECUTE,_("Execute"),_("Executes Filternetwork"),GTK_SIGNAL_FUNC(glame_canvas_execute_cb),window,-1);
-	
+
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_CONVERT,_("Register"),_("Registers actual filternetwork"),GTK_SIGNAL_FUNC(glame_canvas_register_cb),canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_CONVERT,_("Register"),_("Registers actual filternetwork"),GTK_SIGNAL_FUNC(glame_canvas_register_cb),window,-1);
 	
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Save"),_("Saves Filternetwork"),"foo",
 				glame_load_icon_widget("save.png",24,24),
-				GTK_SIGNAL_FUNC(glame_canvas_save_as_cb),canvas);
+				GTK_SIGNAL_FUNC(glame_canvas_save_as_cb),window);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_PROPERTIES,_("Properties"),_("Edit Filternetwork Properties"),GTK_SIGNAL_FUNC(glame_canvas_property_dialog_cb),canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_PROPERTIES,_("Properties"),_("Edit Filternetwork Properties"),GTK_SIGNAL_FUNC(glame_canvas_property_dialog_cb),window,-1);
 
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom in"),_("Zooms in"),"foo",
 				glame_load_icon_widget("zoom_in.png",24,24),
-				GTK_SIGNAL_FUNC(glame_canvas_zoom_in_cb),canvas);
+				GTK_SIGNAL_FUNC(glame_canvas_zoom_in_cb),window);
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom out"),_("Zooms out"),"foo",
 				glame_load_icon_widget("zoom_out.png",24,24),
 				GTK_SIGNAL_FUNC(glame_canvas_zoom_out_cb),canvas);
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_REFRESH,_("View all"),_("Adjusts scroll region"),GTK_SIGNAL_FUNC(glame_canvas_view_all_cb),canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_REFRESH,_("View all"),_("Adjusts scroll region"),GTK_SIGNAL_FUNC(glame_canvas_view_all_cb),window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_DND_MULTIPLE,_("Add last"),_("Adds last filter"),GTK_SIGNAL_FUNC(glame_canvas_add_last_cb), canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_DND_MULTIPLE,_("Add last"),_("Adds last filter"),GTK_SIGNAL_FUNC(glame_canvas_add_last_cb), window,-1);
 
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_CLOSE,_("Close"),_("Close"),GTK_SIGNAL_FUNC(window_close),window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_HELP,_("Help"),_("Help"),GTK_SIGNAL_FUNC(gnome_help_goto),"info:glame#The_Filternetwork_Editor",-1);
+
+        /* Create menubar - FIXME copy all uiinfos, restructure to
+	 * match nice menu layout, etc.
+	 * menu hints not w/o status bar */
+        gnome_app_create_menus_with_data(GNOME_APP(window), window_menu, window);
+        //gnome_app_install_menu_hints(GNOME_APP(window), window_menu);
+
+	gnome_app_set_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar));
+#if 0
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar),
 			      "canvas::toolbar",
 			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,
 			      BONOBO_DOCK_TOP, 0, 0, 0);
+#endif
 
 	gnome_app_set_contents(GNOME_APP(window),sw);	
 	gtk_widget_show(GTK_WIDGET(dock));
@@ -852,8 +948,9 @@ static void glame_canvas_execute_cb(GtkObject* foo, FiltereditGui *gui)
 				 glame_canvas_execute_cb, gui, 0);
 }
 
-static void glame_canvas_save_as_cb(GtkWidget*ignore,GlameCanvas *canvas)
+static void glame_canvas_save_as_cb(GtkWidget*ignore, FiltereditGui *window)
 {
+	GlameCanvas *canvas = window->canvas;
 	GtkWidget *dialog;
 	GtkWidget *dialogVbox;
 	char filenamebuffer[256] = "";
@@ -887,12 +984,12 @@ static void glame_canvas_save_as_cb(GtkWidget*ignore,GlameCanvas *canvas)
 	outf = fopen(filenamebuffer,"w");
 	buffer = filter_to_string(GLAME_CANVAS(canvas)->net);
 	DPRINTF("Network .scm is:\n%s\n", buffer);
-	fprintf(outf, "(let ((newplugin (glame_plugin_define %s \"%s\")\n)) (if (filter? newplugin) newplugin (plugin_set newplugin PLUGIN_CATEGORY \"%s\")))", buffer, filternamebuffer, categorynamebuffer);
+	fprintf(outf, "(let ((newplugin (glame_plugin_define %s \"%s\")\n)) (if (filter? newplugin) newplugin (plugin-set! newplugin PLUGIN_CATEGORY \"%s\")))", buffer, filternamebuffer, categorynamebuffer);
 	free(buffer);
 	fclose(outf);
 }
 
-static void glame_canvas_register_as_cb(gchar* name, GlameCanvas* glCanv)
+static void glame_canvas_register_as_cb(gchar* name, GlameCanvas *glCanv)
 {
 	plugin_t *newplug;
 	filter_t *copy;
@@ -903,30 +1000,35 @@ static void glame_canvas_register_as_cb(gchar* name, GlameCanvas* glCanv)
 	filter_register(copy,newplug);
 }
 
-static void glame_canvas_register_cb(GtkWidget*ignore, GlameCanvas* canvas)
+static void glame_canvas_register_cb(GtkWidget*ignore, FiltereditGui *window)
 {	
+	GlameCanvas *canvas = window->canvas;
 	gnome_request_dialog(0, _("Filtername"), "filter", 16,
 			     (GnomeStringCallback)glame_canvas_register_as_cb,
 			     canvas, NULL);
 }
 
-static void glame_canvas_zoom_in_cb(GtkObject*foo,GlameCanvas* canv)
+static void glame_canvas_zoom_in_cb(GtkObject*foo, FiltereditGui *window)
 {
+	GlameCanvas *canv = window->canvas;
 	glame_canvas_set_zoom(canv,GNOME_CANVAS(canv)->pixels_per_unit*1.5);
 }
 
-static void glame_canvas_zoom_out_cb(GtkObject*foo, GlameCanvas* canv)
+static void glame_canvas_zoom_out_cb(GtkObject*foo, FiltereditGui *window)
 {
+	GlameCanvas *canv = window->canvas;
 	glame_canvas_set_zoom(canv,GNOME_CANVAS(canv)->pixels_per_unit/1.5);
 }
 
-static void glame_canvas_view_all_cb(GtkObject*foo, GlameCanvas* canv)
+static void glame_canvas_view_all_cb(GtkObject*foo, FiltereditGui *window)
 {
+	GlameCanvas *canv = window->canvas;
 	glame_canvas_view_all(canv);
 }
 
-static void glame_canvas_add_last_cb(GtkObject* foo, GlameCanvas* canv)
+static void glame_canvas_add_last_cb(GtkObject* foo, FiltereditGui *window)
 {
+	GlameCanvas *canv = window->canvas;
 	glame_canvas_add_last(canv);
 }
 

@@ -1,4 +1,4 @@
-SUBDIRS = libltdl macros src doc data intl po
+SUBDIRS = intl libltdl macros src doc data po
 
 ACLOCAL_AMFLAGS = -I macros -I .
 

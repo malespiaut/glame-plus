@@ -1,7 +1,7 @@
 /*
  * canvaspipe.c
  *
- * $Id: canvaspipe.c,v 1.25.2.3 2002/11/13 00:47:18 xwolf Exp $
+ * $Id: canvaspipe.c,v 1.27 2002/07/29 23:47:35 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -22,6 +22,9 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
 
 #include <sys/param.h>
 #include <stdio.h>
@@ -149,12 +152,12 @@ glame_canvas_pipe_reroute(GlameCanvasPipe *p)
 	xd = p->points->coords[10];
 	yd = p->points->coords[11];
 	
-
+	xOffset = 25.0;
 	dist = xd-xs;
 	xOffset = 25.0;
 	if(dist<50.0)
 		xOffset = dist/2.0;
-	xOffset=(xOffset<5.0)?5.0:xOffset;
+	xOffset=(xOffset<12.0)?12.0:xOffset;
 	
 	
 	p->points->coords[2]=xs+xOffset+(p->sourceId*4);
@@ -163,10 +166,10 @@ glame_canvas_pipe_reroute(GlameCanvasPipe *p)
 	p->points->coords[4]=xs+xOffset+(p->sourceId*4);
 	p->points->coords[5]=(ys+yd)/2.0 + dy;
 	
-	p->points->coords[6]=xd-25.0-(p->destId*4);
+	p->points->coords[6]=xd-xOffset-(p->destId*4);
 	p->points->coords[7]=(ys+yd)/2.0+dy;
 	
-	p->points->coords[8]=xd-25.0-(p->destId*4);
+	p->points->coords[8]=xd-xOffset-(p->destId*4);
 	p->points->coords[9]=yd;
 	
 	

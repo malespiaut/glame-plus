@@ -1,7 +1,7 @@
 /*
  * glame_gui_utils.c
  *
- * $Id: glame_gui_utils.c,v 1.26.2.1 2002/06/19 15:44:34 xwolf Exp $
+ * $Id: glame_gui_utils.c,v 1.27 2002/07/30 08:10:02 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -558,8 +558,13 @@ GdkPixbuf* glame_load_icon(const char *filename, int x, int y)
 
 GtkWidget* glame_load_icon_widget(const char* filename,int x, int y)
 {
-	GdkPixbuf* img = glame_load_icon(filename,x,y);
-	if(!img)DPRINTF("Error opening %s\n",filename);
+	GdkPixbuf* img;
+
+	img = glame_load_icon(filename,x,y);
+	if (!img) {
+		DPRINTF("Error opening %s\n", filename);
+		return NULL;
+	}
 	return gtk_image_new_from_pixbuf(img);
 }
 
