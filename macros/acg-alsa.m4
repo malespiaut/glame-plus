@@ -50,7 +50,8 @@ AC_TRY_COMPILE(
 #if SND_LIB_MAJOR != $alsa_min_major_version
 #error wrong major version
 #endif
-#if SND_LIB_MINOR < $alsa_min_minor_version
+/* #if SND_LIB_MINOR < $alsa_min_minor_version */
+#if SND_LIB_MINOR != $alsa_min_minor_version
 #error wrong minor version
 #endif
 #if (SND_LIB_MINOR == $alsa_min_minor_version) && (SND_LIB_SUBMINOR < $alsa_min_subminor_version)
