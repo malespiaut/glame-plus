@@ -27914,3 +27914,469 @@ Members:
 	po/fr.po:1.11.2.1->1.11.2.2 
 	po/it.po:1.3.2.1->1.3.2.2 
 
+---------------------
+PatchSet 2767 
+Date: 2003/06/27 21:15:27
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+changes for 1.0.1
+
+Members: 
+	ChangeLog:1.24.8.1->1.24.8.2 
+
+---------------------
+PatchSet 2768 
+Date: 2003/06/27 21:16:14
+Author: richi
+Branch: v1_0
+Tag: v1_0_1 
+Log:
+glame-1.0.1 release.
+
+Members: 
+	configure.ac:1.5.2.8->1.5.2.9 
+
+---------------------
+PatchSet 2769 
+Date: 2003/06/27 21:19:41
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+back to 1.0CVS
+
+Members: 
+	configure.ac:1.5.2.9->1.5.2.10 
+
+---------------------
+PatchSet 2770 
+Date: 2003/07/02 10:32:26
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix ancient requirements
+
+Members: 
+	INSTALL:1.9->1.9.2.1 
+	README:1.30.2.3->1.30.2.4 
+
+---------------------
+PatchSet 2773 
+Date: 2003/07/03 14:03:03
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+link with guile
+
+Members: 
+	src/Makefile.am:1.29->1.29.4.1 
+	src/gui/Makefile.am:1.60.2.1->1.60.2.2 
+
+---------------------
+PatchSet 2780 
+Date: 2003/07/03 21:26:12
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+mention gnome requires libdb1
+
+Members: 
+	README:1.30.2.4->1.30.2.5 
+
+---------------------
+PatchSet 2782 
+Date: 2003/07/07 21:58:40
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+mention possible name conflicts between glame and ladspa plugins
+
+Members: 
+	BUGS:1.13->1.13.2.1 
+
+---------------------
+PatchSet 2785 
+Date: 2003/07/08 22:12:21
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fixed mp3 importing problems
+
+Members: 
+	src/gui/importexport.c:1.19.2.2->1.19.2.3 
+
+---------------------
+PatchSet 2787 
+Date: 2003/07/28 10:45:50
+Author: nold
+Branch: v1_0
+Tag: (none) 
+Log:
+Backport: Improved vararg test. [dk]
+
+Members: 
+	configure.ac:1.5.2.10->1.5.2.11 
+
+---------------------
+PatchSet 2792 
+Date: 2003/11/09 20:03:11
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+mention NPTL problems and workaround
+
+Members: 
+	BUGS:1.13.2.1->1.13.2.2 
+
+---------------------
+PatchSet 2800 
+Date: 2003/12/31 22:12:32
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+properly prototype swcluster_set_cache [backport from mainline]
+
+Members: 
+	src/cglame.c:1.31.4.1->1.31.4.2 
+
+---------------------
+PatchSet 2801 
+Date: 2003/12/31 22:13:30
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+artificially limit some vm params
+
+Members: 
+	src/gui/main.c:1.114.2.2->1.114.2.3 
+
+---------------------
+PatchSet 2802 
+Date: 2003/12/31 22:14:36
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+initialize cache only, if not already initialized,
+shrink fd lru on every fail of open() [backport from mainline]
+
+Members: 
+	src/swapfile/swfs_cluster.c:1.28->1.28.2.1 
+	src/swapfile/swfs_file.c:1.20->1.20.6.1 
+
+---------------------
+PatchSet 2803 
+Date: 2004/01/04 23:49:22
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix possible strict aliasing problem
+
+Members: 
+	src/filter/filter_ops.c:1.35.2.1->1.35.2.2 
+
+---------------------
+PatchSet 2804 
+Date: 2004/01/04 23:58:47
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix autoconf moaning about invalid use of AC_LANG_CALL
+
+Members: 
+	macros/gnome.m4:1.9.4.2->1.9.4.3 
+
+---------------------
+PatchSet 2806 
+Date: 2004/01/06 15:33:24
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+don't try to join a thread twice (fixes NPTL issues). [backport from HEAD]
+
+Members: 
+	src/filter/filter_ops.c:1.35.2.2->1.35.2.3 
+
+---------------------
+PatchSet 2807 
+Date: 2004/01/06 22:49:09
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+munmap actually mapped pointer, not some random stack value (ugh...),
+optimize mp3 import a little (avoid repeated open/close/malloc/free).
+
+Members: 
+	src/gui/importexport.c:1.19.2.3->1.19.2.4 
+
+---------------------
+PatchSet 2811 
+Date: 2004/01/08 20:25:35
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+show progress in mp3 and ogg import, allow cancel
+
+Members: 
+	src/gui/importexport.c:1.19.2.4->1.19.2.5 
+
+---------------------
+PatchSet 2812 
+Date: 2004/01/08 21:15:43
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+translation update
+
+Members: 
+	po/de.po:1.9.2.2->1.9.2.3 
+
+---------------------
+PatchSet 2815 
+Date: 2004/01/10 15:53:57
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+backport ov_read_float check, intialize bufsize/buf properly.
+
+Members: 
+	configure.ac:1.5.2.11->1.5.2.12 
+	src/gui/importexport.c:1.19.2.5->1.19.2.6 
+
+---------------------
+PatchSet 2816 
+Date: 2004/01/10 16:25:51
+Author: nold
+Branch: v1_0
+Tag: (none) 
+Log:
+Sync with official Debian package. [dk]
+
+Members: 
+	debian/changelog:1.10.4.2->1.10.4.3 
+	debian/control:1.12.4.1->1.12.4.2 
+
+---------------------
+PatchSet 2817 
+Date: 2004/01/10 16:33:11
+Author: nold
+Branch: v1_0
+Tag: (none) 
+Log:
+Do not hardcode number of info pages generated. [Andreas Metzler]
+
+Members: 
+	debian/glame.info:1.2->1.2.6.1 
+
+---------------------
+PatchSet 2819 
+Date: 2004/01/10 16:39:48
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+don't use varargs in macro
+
+Members: 
+	src/include/glame_guile_compat.h:1.2.4.2->1.2.4.3 
+
+---------------------
+PatchSet 2820 
+Date: 2004/01/10 18:09:51
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+remove traces of GNOME
+
+Members: 
+	macros/acg-guile.m4:1.4->1.4.2.1 
+
+---------------------
+PatchSet 2821 
+Date: 2004/01/10 18:10:47
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+link with @LTLIBINTL@
+
+Members: 
+	src/Makefile.am:1.29.4.1->1.29.4.2 
+	src/gui/Makefile.am:1.60.2.2->1.60.2.3 
+
+---------------------
+PatchSet 2822 
+Date: 2004/01/10 18:18:30
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+NPTL issues are fixed, timeline is not active, mention ext3
+
+Members: 
+	BUGS:1.13.2.2->1.13.2.3 
+
+---------------------
+PatchSet 2823 
+Date: 2004/01/11 00:14:22
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix function declarations, remove one bogous parameter
+
+Members: 
+	src/filter/filter.c:1.64->1.64.2.1 
+	src/filter/filter_param.c:1.20.4.1->1.20.4.2 
+	src/filter/filter_port.c:1.13->1.13.4.1 
+
+---------------------
+PatchSet 2824 
+Date: 2004/01/11 00:15:32
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix function declarations
+
+Members: 
+	src/swapfile/swapfile.h:1.17->1.17.6.1 
+	src/swapfile/swapfile_fs.c:1.47.2.1->1.47.2.2 
+	src/swapfile/swfs_cluster.c:1.28.2.1->1.28.2.2 
+	src/swapfile/swfs_cluster.h:1.11->1.11.6.1 
+	src/swapfile/swfs_file.c:1.20.6.1->1.20.6.2 
+	src/swapfile/swfs_file.h:1.5->1.5.6.1 
+
+---------------------
+PatchSet 2825 
+Date: 2004/01/11 00:20:49
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+fix function declarations
+
+Members: 
+	src/glmid/clipboard.c:1.7->1.7.2.1 
+	src/glmid/clipboard.h:1.4->1.4.2.1 
+	src/glmid/glconfig.c:1.3->1.3.4.1 
+	src/glmid/glconfig.h:1.2->1.2.6.1 
+	src/glmid/glscript.c:1.37.4.1->1.37.4.2 
+	src/glmid/glscript.h:1.15->1.15.4.1 
+	src/glmid/glscript_filter.c:1.36.2.3->1.36.2.4 
+	src/glmid/glscript_gpsm.c:1.10->1.10.2.1 
+	src/glmid/glscript_swapfile.c:1.11.2.1->1.11.2.2 
+	src/glmid/gpsm.c:1.53.4.1->1.53.4.2 
+	src/glmid/gpsm.h:1.18->1.18.6.1 
+	src/hash/glame_hash.c:1.17->1.17.6.1 
+	src/hash/glame_hash.h:1.10->1.10.8.1 
+	src/hash/gldb_worm.c:1.5->1.5.8.1 
+	src/hash/gldb_worm.h:1.4->1.4.6.1 
+
+---------------------
+PatchSet 2826 
+Date: 2004/01/11 00:36:15
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+mark fbuf_alloc with attribute malloc
+
+Members: 
+	src/filter/filter_buffer.h:1.9->1.9.4.1 
+
+---------------------
+PatchSet 2827 
+Date: 2004/01/11 14:56:35
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+give hints where to put the swapfile
+
+Members: 
+	doc/gui.texi:1.23->1.23.4.1 
+
+---------------------
+PatchSet 2828 
+Date: 2004/01/11 15:05:54
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+Tweak compile flags a bit
+
+Members: 
+	configure.ac:1.5.2.12->1.5.2.13 
+
+---------------------
+PatchSet 2829 
+Date: 2004/01/11 19:52:24
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+adjustments for 1.0.2 release
+
+Members: 
+	NEWS:1.9.6.3->1.9.6.4 
+	README:1.30.2.5->1.30.2.6 
+
+---------------------
+PatchSet 2830 
+Date: 2004/01/13 20:01:19
+Author: nold
+Branch: v1_0
+Tag: (none) 
+Log:
+Prepare for Debian release of upcoming release. [dk]
+
+Members: 
+	debian/changelog:1.10.4.3->1.10.4.4 
+	debian/control:1.12.4.2->1.12.4.3 
+
+---------------------
+PatchSet 2831 
+Date: 2004/01/13 20:01:39
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+pre-release sync
+
+Members: 
+	po/da.po:1.1.4.2->1.1.4.3 
+	po/de.po:1.9.2.3->1.9.2.4 
+	po/fr.po:1.11.2.2->1.11.2.3 
+	po/it.po:1.3.2.2->1.3.2.3 
+
+---------------------
+PatchSet 2832 
+Date: 2004/01/13 20:09:54
+Author: richi
+Branch: v1_0
+Tag: (none) 
+Log:
+Glame 1.0.2 release.
+
+Members: 
+	configure.ac:1.5.2.13->1.5.2.14 
+
