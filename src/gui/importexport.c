@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.19.2.1 2003/04/19 18:23:19 richi Exp $
+ * $Id: importexport.c,v 1.19.2.2 2003/06/26 19:51:05 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -101,6 +101,10 @@ struct imp_s {
 #ifdef HAVE_LIBMAD
 	int mad_length;
 	int mad_pos;
+	int mad_err;
+	int mad_err_cnt;
+	int mad_err_at_eof;
+	const char *mad_last_err;
 	char *mad_buffer;
 #endif
 };
@@ -206,6 +210,8 @@ static void ie_import_ogg(struct imp_s *ie)
 		gpsm_grp_foreach_item(ie->item, item)
 			gpsm_invalidate_swapfile(gpsm_swfile_filename(item));
 	} else /* if (ret < 0) */ {
+		gnome_dialog_run_and_close(GNOME_DIALOG(
+			gnome_error_dialog(_("Error importing Ogg file."))));
 		gpsm_item_destroy(ie->item);
 		ie->item = NULL;
 	}
@@ -226,6 +232,16 @@ static enum mad_flow
 ie_import_mp3_error(void *data, struct mad_stream *stream,
 		    struct mad_frame *frame)
 {
+	struct imp_s *ie = data;
+	ie->mad_err = 1;
+	ie->mad_err_at_eof = 1;
+	ie->mad_last_err = mad_stream_errorstr(stream);
+	if (ie->mad_pos != 0)
+		ie->mad_err_cnt++;
+	DPRINTF("MAD error pos=%i: %s\n", ie->mad_pos, ie->mad_last_err);
+	/* Ignore recoverable errors. */
+	if (MAD_RECOVERABLE(stream->error))
+		return MAD_FLOW_IGNORE;
 	return MAD_FLOW_BREAK;
 }
 static enum mad_flow
@@ -245,6 +261,13 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 	struct imp_s *ie = data;
 	SAMPLE *buf;
 	int i;
+
+	/* Need to ignore frames with (recovered) error. */
+	if (ie->mad_err) {
+		ie->mad_err = 0;
+		return MAD_FLOW_CONTINUE;
+	}
+	ie->mad_err_at_eof = 0;
 
 	if (ie->mad_pos == 0) {
 		/* alloc gpsm group, etc. */
@@ -298,7 +321,11 @@ static void ie_import_mp3(struct imp_s *ie)
 	if (fd == -1)
 		return;
 	fstat(fd, &s);
+	ie->mad_err = 0;
+	ie->mad_err_at_eof = 0;
+	ie->mad_err_cnt = 0;
 	ie->mad_length = s.st_size;
+	ie->mad_last_err = NULL;
 	ie->mad_buffer = mmap(NULL, s.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
 	if (ie->mad_buffer == MAP_FAILED) {
 		close(fd);
@@ -322,9 +349,19 @@ static void ie_import_mp3(struct imp_s *ie)
 		gpsm_item_t *item;
 		gpsm_grp_foreach_item(ie->item, item)
 			gpsm_invalidate_swapfile(gpsm_swfile_filename(item));
+		if (ie->mad_err_cnt - ie->mad_err_at_eof > 0) {
+			char errmsg[1024];
+			snprintf(errmsg, 1024, _("Had %i recoverable errors, last was: %s"),
+				 ie->mad_err_cnt, ie->mad_last_err);
+			gnome_dialog_run_and_close(GNOME_DIALOG(
+				gnome_warning_dialog(errmsg)));
+		}
 	} else {
+		char errmsg[1024];
+		snprintf(errmsg, 1024, _("Failed importing mp3 file: %s"),
+			 ie->mad_last_err);
 		gnome_dialog_run_and_close(GNOME_DIALOG(
-			gnome_error_dialog("Failed importing mp3 file")));
+			gnome_error_dialog(errmsg)));
 		gpsm_item_destroy(ie->item);
 		ie->item = NULL;
 	}
