@@ -32,9 +32,13 @@ if test "$swdebug" = "yes" -o "$debug" = "yes"; then
 	debug_gcc_cflags="-g -O0"
 elif test "$debug" = "no"; then
 	AC_DEFINE(NDEBUG)
-	debug_gcc_cflags="-O3 -ffast-math -fstrict-aliasing"
+	debug_gcc_cflags="-O2 -ffast-math -fomit-frame-pointer"
 else
-	debug_gcc_cflags="$CFLAGS"
+	if test -z "$CFLAGS"; then
+		debug_gcc_cflags="-g -O2"
+	else
+		debug_gcc_cflags="$CFLAGS"
+	fi
 fi
 
 
