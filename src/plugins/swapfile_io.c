@@ -1,6 +1,6 @@
 /*
  * swapfile_io.c
- * $Id: swapfile_io.c,v 1.24 2001/08/08 09:15:30 richi Exp $
+ * $Id: swapfile_io.c,v 1.25 2001/12/09 16:09:22 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -276,7 +276,7 @@ static int swapfile_out_f(filter_t *n)
 
 	FILTER_AFTER_INIT;
 
-	while ((size != 0) && (buf = sbuf_get(in))) {
+	while ((buf = sbuf_get(in)) && (size != 0)) {
 		FILTER_CHECK_STOP;
 
 		/* Check, if we are allowed to write the full buffer. */
@@ -289,14 +289,10 @@ static int swapfile_out_f(filter_t *n)
 			res = sw_write(fd,
 				       sbuf_buf(buf) + (offset < 0 ? -offset : 0),
 				       (cnt - (offset < 0 ? -offset : 0))*SAMPLE_SIZE);
-			if (res == -1) {
-				sbuf_unref(buf);
+			if (res == -1)
 				FILTER_ERROR_STOP("Error writing to swapfile");
-			}
-			if (res != cnt*SAMPLE_SIZE) {
-				sbuf_unref(buf);
+			if (res != cnt*SAMPLE_SIZE)
 				FILTER_ERROR_STOP("No longer can write (disk full?)");
-			}
 		}
 		pos += cnt;
 		filterparam_val_set_pos(pos_param, pos);
@@ -310,16 +306,14 @@ static int swapfile_out_f(filter_t *n)
 		sbuf_unref(buf);
 	}
 
+	FILTER_BEFORE_STOPCLEANUP;
+
 	/* Rest goes to the bitbucket. */
 	while (buf) {
-		FILTER_CHECK_STOP;
-
+		sbuf_unref(buf);
 		buf = sbuf_get(in);
-		if (buf)
-			sbuf_unref(buf);
 	}
 
-	FILTER_BEFORE_STOPCLEANUP;
 	FILTER_BEFORE_CLEANUP;
 
 	sw_close(fd);

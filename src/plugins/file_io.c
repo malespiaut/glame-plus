@@ -1,6 +1,6 @@
 /*
  * file_io.c
- * $Id: file_io.c,v 1.79 2002/02/17 13:53:31 richi Exp $
+ * $Id: file_io.c,v 1.75.2.1 2002/03/25 14:11:05 richi Exp $
  *
  * Copyright (C) 1999, 2000 Alexander Ehlert, Richard Guenther, Daniel Kobras
  *
@@ -304,11 +304,12 @@ static int read_file_f(filter_t *n)
 			sbuf_queue(track[i].p, track[i].buf);
 	}
 
+	FILTER_BEFORE_STOPCLEANUP;
+
 	/* Queue EOFs. */
 	filterport_foreach_pipe(port, p_out)
 		sbuf_queue(p_out, NULL);
 
-	FILTER_BEFORE_STOPCLEANUP;
 	FILTER_BEFORE_CLEANUP;
 
 	if (buffer!=NULL)
