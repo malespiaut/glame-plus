@@ -3,7 +3,7 @@
 
 /*
  * glplugin.h
- * $Id: glplugin.h,v 1.10 2000/05/22 11:06:45 richi Exp $
+ * $Id: glplugin.h,v 1.11 2000/10/09 16:24:03 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -90,6 +90,7 @@ plugin_t *plugin_next(plugin_t *plugin);
 /* Standard db entry keys. */
 #define PLUGIN_DESCRIPTION "desc"
 #define PLUGIN_PIXMAP "pixmap"
+#define PLUGIN_CATEGORY "category"
 #define PLUGIN_FILTER "filter"
 #define PLUGIN_PARENT "parent"
 
