@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.113 2002/06/02 18:00:18 richi Exp $
+ * $Id: main.c,v 1.114 2002/11/15 18:57:10 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -35,7 +35,9 @@
 #include "glmid.h"
 #include "swapfilegui.h"
 #include "waveeditgui.h"
+#ifdef ENABLE_EXPERIMENTAL
 #include "timeline/timeline.h"
+#endif
 #include "edit_filter/filtereditgui.h"
 #include "util/glame_gui_utils.h"
 #include "util/gtknob.h"
@@ -868,7 +870,9 @@ static void gui_main()
 	glame_swapfilegui_init();
 	glame_waveeditgui_init();
 	glame_filtereditgui_init();
+#ifdef ENABLE_EXPERIMENTAL
 	glame_timeline_init();
+#endif
 
 	/* Update preferences. */
 	if (update_preferences() == -1) {

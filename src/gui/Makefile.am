@@ -14,6 +14,12 @@ endif
 
 pkgdata_DATA = default-accels
 
+if EXPERIMENTAL
+EXPERIMENTAL_SRC = \
+	timeline/timeline_canvas.h timeline/timeline_canvas.c \
+	timeline/timeline.h timeline/timeline.c
+endif
+
 glame_SOURCES = \
 	libgtkwaveform/grange.c libgtkwaveform/grange.h \
 	libgtkwaveform/gwavefile.c libgtkwaveform/gwavefile.h \
@@ -32,8 +38,7 @@ glame_SOURCES = \
 	edit_filter/glamecanvas.c edit_filter/canvasitem.h edit_filter/glamecanvas.h \
 	edit_filter/filtereditgui.c edit_filter/filtereditgui.h \
 	\
-	timeline/timeline_canvas.h timeline/timeline_canvas.c \
-	timeline/timeline.h timeline/timeline.c \
+	$(EXPERIMENTAL_SRC) \
 	\
 	glame_accelerator.c glame_accelerator.h \
 	glame_console.c glame_console.h \

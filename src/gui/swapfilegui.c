@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.87 2002/11/10 14:38:35 richi Exp $
+ * $Id: swapfilegui.c,v 1.88 2003/01/06 12:40:26 nold Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -38,7 +38,9 @@
 #include "filter.h"
 #include "util/glame_gui_utils.h"
 #include "clipboard.h"
+#ifdef ENABLE_EXPERIMENTAL
 #include "timeline/timeline.h"
+#endif
 #include "glscript.h"
 #include "network_utils.h"
 #include "importexport.h"
@@ -63,7 +65,9 @@ static void addclipboard_cb(GtkWidget *menu, GlameTreeItem *item);
 static void addfile_cb(GtkWidget *menu, GlameTreeItem *item);
 static void addstereo_cb(GtkWidget *menu, GlameTreeItem *item);
 static void edit_cb(GtkWidget *menu, GlameTreeItem *item);
+#ifdef ENABLE_EXPERIMENTAL
 static void timeline_cb(GtkWidget *menu, GlameTreeItem *item);
+#endif
 static void import_cb(GtkWidget *menu, GlameTreeItem *item);
 static void export_cb(GtkWidget *menu, GlameTreeItem *item);
 static void delete_cb(GtkWidget *menu, GlameTreeItem *item);
@@ -83,7 +87,9 @@ static GnomeUIInfo group_menu_data[] = {
         GNOMEUIINFO_SEPARATOR,
         GNOMEUIINFO_ITEM(N_("Edit"), NULL, edit_cb, NULL),
 	GNOMEUIINFO_ITEM(N_("Properties..."), NULL, group_property_cb, NULL),
+#ifdef ENABLE_EXPERIMENTAL
         GNOMEUIINFO_ITEM(N_("Timeline"), NULL, timeline_cb, NULL),
+#endif
         GNOMEUIINFO_SEPARATOR,
         GNOMEUIINFO_ITEM(N_("Delete"), NULL, delete_cb, NULL),
         GNOMEUIINFO_SEPARATOR,
@@ -104,12 +110,21 @@ static GnomeUIInfo group_menu_data[] = {
         GNOMEUIINFO_SEPARATOR,
         GNOMEUIINFO_END
 };
+#ifdef ENABLE_EXPERIMENTAL
 #define GROUP_MENU_ADDGROUP_INDEX 7
 #define GROUP_MENU_ADDCLIPBOARD_INDEX 8
 #define GROUP_MENU_ADDMONO_INDEX 9
 #define GROUP_MENU_ADDSTEREO_INDEX 10
 #define GROUP_MENU_APPLYOP_INDEX 17
 #define GROUP_MENU_IMPORT_INDEX 19
+#else
+#define GROUP_MENU_ADDGROUP_INDEX 6
+#define GROUP_MENU_ADDCLIPBOARD_INDEX 7
+#define GROUP_MENU_ADDMONO_INDEX 8
+#define GROUP_MENU_ADDSTEREO_INDEX 9
+#define GROUP_MENU_APPLYOP_INDEX 16
+#define GROUP_MENU_IMPORT_INDEX 18
+#endif
 
 static GnomeUIInfo file_menu_data[] = {
         GNOMEUIINFO_SEPARATOR,
@@ -569,6 +584,7 @@ static void edit_cb(GtkWidget *menu, GlameTreeItem *item)
 	deselect_all(active_swapfilegui);
 }
 
+#ifdef ENABLE_EXPERIMENTAL
 static void timeline_cb(GtkWidget *menu, GlameTreeItem *item)
 {
 	static int warning_shown = 0;
@@ -590,6 +606,7 @@ static void timeline_cb(GtkWidget *menu, GlameTreeItem *item)
 		warning_shown = 1;
 	}
 }
+#endif
 
 static void export_cb(GtkWidget *menu, GlameTreeItem *item)
 {
