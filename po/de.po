@@ -1,0 +1,1297 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: glame CVS\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2005-03-27 15:37+0200\n"
+"PO-Revision-Date: 2005-03-10 22:17+0100\n"
+"Last-Translator: Richard Guenther <richi@glame.de>\n"
+"Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/gui/main.c:77
+msgid "_New Project"
+msgstr "_Neues Projekt"
+
+#: src/gui/main.c:77
+msgid "Creates a new Project group"
+msgstr "Legt eine neue Projektgruppe an"
+
+#: src/gui/main.c:78
+msgid "Edit File..."
+msgstr "Bearbeite Datei..."
+
+#: src/gui/main.c:78
+msgid "Imports a file and opens the waveedit window"
+msgstr "Importiert eine Datei und öffnet das Waveedit-Fenster"
+
+#: src/gui/main.c:79
+msgid "Record Wave..."
+msgstr "Neu Aufnehmen..."
+
+#: src/gui/main.c:79
+msgid "Opens a new waveedit window for recording"
+msgstr "Öffnet ein neues Aufnahmefenster"
+
+#: src/gui/main.c:80 src/gui/tree/gltree.c:319
+msgid "Import..."
+msgstr "Import..."
+
+#: src/gui/main.c:80
+msgid "Imports a file"
+msgstr "Importiert eine Datei"
+
+#: src/gui/main.c:82
+msgid "Empty [deleted]"
+msgstr "Lösche [deleted]"
+
+#: src/gui/main.c:82
+msgid "Kills [deleted] folder"
+msgstr "Leert den Ordner [deleted]"
+
+#: src/gui/main.c:84
+msgid "Show _console"
+msgstr "Zeige _Konsole"
+
+#: src/gui/main.c:84
+msgid "Shows the GLAME console"
+msgstr "Zeigt die GLAME-Console an"
+
+#: src/gui/main.c:85
+msgid "Sync"
+msgstr "Sync"
+
+#: src/gui/main.c:85
+msgid "Syncs meta to disk"
+msgstr "Speichert Metadaten auf Platte"
+
+#: src/gui/main.c:95
+msgid "New Filternetwork"
+msgstr "Neues Filternetzwerk"
+
+#: src/gui/main.c:95
+msgid "Creates a new filternetwork"
+msgstr "Erstellt ein neues Filternetzwerk"
+
+#: src/gui/main.c:98 src/gui/main.c:283
+msgid "Load Plugin"
+msgstr "Lade Plugin"
+
+#: src/gui/main.c:98
+msgid "Loads and registers a plugin"
+msgstr "Lädt und registriert ein Plugin"
+
+#: src/gui/main.c:104 src/gui/waveeditgui.c:1473
+#: src/gui/edit_filter/canvasfilter.c:1078
+#: src/gui/edit_filter/filtereditgui.c:675
+msgid "_Help"
+msgstr "_Hilfe"
+
+#: src/gui/main.c:104 src/gui/waveeditgui.c:1473
+#: src/gui/edit_filter/filtereditgui.c:675
+msgid "Opens a gnome help browser"
+msgstr "Öffnet die Glame-Hilfe"
+
+#: src/gui/main.c:105
+msgid "Quick Start Guide"
+msgstr "Kurzeinführung"
+
+#: src/gui/main.c:105
+msgid "Opens a gnome help browser with the quick start guide"
+msgstr "Öffnet die Glame-Kurzeinführung"
+
+#: src/gui/main.c:106 src/gui/waveeditgui.c:1474
+#: src/gui/edit_filter/filtereditgui.c:676
+msgid "List key-bindings"
+msgstr "Zeige Tastaturbelegung"
+
+#: src/gui/main.c:106 src/gui/waveeditgui.c:1474
+#: src/gui/edit_filter/filtereditgui.c:676
+msgid "Lists the current key-bindings"
+msgstr "Zeigt die aktuelle Tastaturbelegung"
+
+#: src/gui/main.c:122
+msgid "_Project"
+msgstr "_Projekt"
+
+#: src/gui/main.c:129
+msgid "_Filternetwork"
+msgstr "_Filternetzwerk"
+
+#: src/gui/main.c:174
+msgid "New project"
+msgstr "_Neues Projekt"
+
+#: src/gui/main.c:206 src/gui/main.c:240 src/gui/tree/gltree.c:395
+msgid "Cannot open wave editor"
+msgstr "Kann Wavebearbeitungsfenster nicht öffnen"
+
+#: src/gui/main.c:227
+msgid "New wave"
+msgstr "Neu"
+
+#: src/gui/main.c:228 src/gui/tree/gltree.c:683
+msgid "left"
+msgstr "Links"
+
+#: src/gui/main.c:230 src/gui/tree/gltree.c:685
+msgid "right"
+msgstr "Rechts"
+
+#: src/gui/main.c:272 src/gui/tree/gltree.c:833
+msgid "Cannot place imported wave"
+msgstr "Kann Wellenform nicht einfügen"
+
+#: src/gui/main.c:290
+msgid "Error loading plugin"
+msgstr "Schwerer Ausnahmefehler beim Laden des Plugins"
+
+#: src/gui/main.c:428
+msgid "Property popup timeout [ms]"
+msgstr "Verzögerung Einstellungshinweise [ms]"
+
+#: src/gui/main.c:435
+msgid "Mac mode (one mouse button mode)"
+msgstr "Mac-Modus (eine Maustaste)"
+
+#: src/gui/main.c:450
+msgid "Scroll wave while playing"
+msgstr "Wellenform beim Abspielen mitbewegen"
+
+#: src/gui/main.c:465
+msgid "You need lots of diskspace available at the swapfile location."
+msgstr ""
+"Die Auslagerungsdatei benötigt eine Partition mit viel freiem Speicherplatz"
+
+#: src/gui/main.c:467
+msgid "GLAME doesnt handle running out of disk space very well."
+msgstr ""
+"Glame versteht es nicht besonders gut, mit dem Fehlerfall einer komplett "
+"beschriebenen Platte umzugehen"
+
+#: src/gui/main.c:469 src/gui/main.c:471
+msgid "Swapfile Path"
+msgstr "Pfad zur Auslagerungsdatei"
+
+#: src/gui/main.c:480
+msgid "Maximum virtual memory used for caching [MB]"
+msgstr "Maximal genutzter virtueller Speicher für Caching"
+
+#: src/gui/main.c:483
+msgid "NOTE: Swapfile settings take effect after restart only"
+msgstr ""
+"Die geänderten Einstellungen für die Auslagerungsdatei werden erst nach "
+"einem Neustart aktiv"
+
+#: src/gui/main.c:488
+msgid "Depth of undo stack"
+msgstr "Anzahl der Schritte, die rückgängig gemacht werden können"
+
+#: src/gui/main.c:535
+msgid "Default input plugin (audio_in)"
+msgstr "Standard-Audioeingabeplugin (audio_in)"
+
+#: src/gui/main.c:541
+msgid "Default input device"
+msgstr "Standard-Eingabegerät"
+
+#: src/gui/main.c:545
+msgid "Default input sample rate"
+msgstr "Standard-Eingabegerät"
+
+#: src/gui/main.c:565
+msgid "Default output plugin (audio_out)"
+msgstr "Standard-Audioausgabeplugin (audio_out)"
+
+#: src/gui/main.c:571
+msgid "Default output device"
+msgstr "Standard-Ausgabegerät"
+
+#: src/gui/main.c:578
+msgid "Size hint for audio buffers [samples]"
+msgstr "Bevorzugte Größe der Audiopuffer [Abtastpunkte]"
+
+#: src/gui/main.c:608
+msgid "Swapfile"
+msgstr "Auslagerungsdatei"
+
+#: src/gui/main.c:616
+msgid "Filternetwork"
+msgstr "Filternetzwerk"
+
+#: src/gui/main.c:623
+msgid "Waveedit"
+msgstr "Wellenform-Editor"
+
+#: src/gui/main.c:631
+msgid "Audio I/O"
+msgstr "Audio-Ein/Ausgabe"
+
+#: src/gui/main.c:701 src/gui/main.c:709
+msgid "Richard Guenther"
+msgstr "Richard Günther"
+
+#: src/gui/main.c:702 src/gui/main.c:711
+msgid "Alexander Ehlert"
+msgstr ""
+
+#: src/gui/main.c:703 src/gui/main.c:710
+msgid "Daniel Kobras"
+msgstr ""
+
+#: src/gui/main.c:704
+msgid "Johannes Hirche"
+msgstr ""
+
+#: src/gui/main.c:705
+msgid "and others"
+msgstr "und andere"
+
+#: src/gui/main.c:724
+msgid ""
+"Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras and "
+"others"
+msgstr ""
+"Copyright (C) 1999-2004 R. Günther, A. Ehlert, J. Hirche, D. Kobras und "
+"andere"
+
+#: src/gui/main.c:726
+msgid ""
+"This program is free software; you can redistribute it and/or modify it "
+"under the terms of the GNU General Public License as published by the Free "
+"Software Foundation; either version 2 of the License, or (at your option) "
+"any later version.\n"
+"This program is distributed in the hope that it will be useful, but WITHOUT "
+"ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or "
+"FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for "
+"more details.\n"
+"You should have received a copy of the GNU General Public License along with "
+"this program; if not, write to the Free Software Foundation, Inc., 59 Temple "
+"Place, Suite 330, Boston, MA  02111-1307  USA"
+msgstr ""
+
+#: src/gui/main.c:739
+msgid ""
+"Daniel Kobras\n"
+"Laurent Georget\n"
+"Benno Senoner\n"
+"Allan Lyckegaard"
+msgstr ""
+
+#: src/gui/main.c:793
+#, c-format
+msgid ""
+"The GLAME swapfile subsystem is about to commit suicide.\n"
+"The reason for this is:\n"
+"    %s\n"
+"The current pending libc error is:\n"
+"    %s\n"
+"Just restart GLAME after fixing the above (which may be\n"
+"an internal GLAME error, too).\n"
+"\n"
+"-- BYE BYE.\n"
+msgstr ""
+"Im Auslagerungs-Subsystem von GLAME ist ein schwerer Ausnahmefehler "
+"aufgetreten.\n"
+"Der Grund dafür ist:\n"
+"    %s\n"
+"Zuletzt wurde von libc folgender Fehler registriert:\n"
+"    %s\n"
+"Bitte sorgen Sie dafür, dass die Fehlerursache (das kann auch ein GLAME-"
+"interner Fehler sein) behoben wird.\n"
+"\n"
+"-- BIS ZUM NÄCHSTEN MAL.\n"
+
+#: src/gui/main.c:844
+msgid ""
+"Welcome first-time user of GLAME.\n"
+"We need to do some basic setup stuff. Please run through\n"
+"the preferences dialog and check the \"Swapfile Path\" and\n"
+"\"Audio IO\" settings.\n"
+msgstr ""
+"Willkommen bei GLAME.\n"
+"Sie benutzen dieses Programm zum ersten Mal und müssen daher einige\n"
+"grundlegende Einstellungen vornehmen. Bitte überprüfen Sie den\n"
+"Pfad der Auslagerungsdatei und die Audio-Ein/Ausgabeeinstellungen.\n"
+
+#: src/gui/main.c:850
+msgid ""
+"You didnt change/check the configuration.\n"
+"GLAME is exiting now.\n"
+msgstr ""
+"Sie haben die Konfiguration nicht angepasst.\n"
+"GLAME beendet sich nun.\n"
+
+#: src/gui/main.c:861
+#, c-format
+msgid ""
+"GLAME was unable to create its swapfile\n"
+"because of \"%s\".\n"
+"Please check the configuration.\n"
+msgstr ""
+"GLAME hat seine Auslagerungsdatei nicht gefunden\n"
+"da %s.\n"
+"Bitte überprüfen Sie die Konfiguration.\n"
+
+#: src/gui/main.c:936
+msgid "    GLAME version "
+msgstr "    GLAME Version "
+
+#: src/gui/main.c:936
+msgid ""
+", Copyright (C) 1999-2004 by\n"
+"    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
+"    Daniel Kobras and others.\n"
+"    GLAME comes with ABSOLUTELY NO WARRANTY. This is free software,\n"
+"    and you are welcome to redistribute it under certain conditions.\n"
+"\n"
+msgstr ""
+", Copyright (C) 1999-2004 von\n"
+"    Alexander Ehlert, Richard Günther, Johannes Hirche,\n"
+"    Daniel Kobras und andere.\n"
+"    GLAME wird OHNE JEGLICHE GARANTIEN vertrieben.\n"
+"    Dies ist Freie Software und kann unter\n"
+"    bestimmten Bedingungen beliebig weiter vertrieben\n"
+"    werden.\n"
+"\n"
+
+#: src/gui/apply.c:172
+msgid "Unable to create input node"
+msgstr "Kann Eingang nicht erzeugen"
+
+#: src/gui/apply.c:199 src/gui/apply.c:312
+msgid "Unable to launch network"
+msgstr "Kann Netzwerk nicht starten"
+
+#: src/gui/apply.c:282
+msgid "Cannot construct network"
+msgstr "Kann Netzwerk nicht erzeugen"
+
+#: src/gui/apply.c:400
+msgid "Preview"
+msgstr "Vorschau"
+
+#: src/gui/apply.c:402
+msgid "Apply"
+msgstr "Ausführen"
+
+#: src/gui/apply.c:415
+#, c-format
+msgid "Parameters of %s"
+msgstr "Parameter von %s"
+
+#: src/gui/apply.c:429
+msgid "Lock size"
+msgstr "Größe festhalten"
+
+#: src/gui/apply.c:433
+msgid "Loop previewing"
+msgstr "Wiederholen"
+
+#: src/gui/glame_accelerator.c:192
+msgid "No description"
+msgstr "Keine Beschreibung"
+
+#: src/gui/glame_accelerator.c:503 src/gui/waveeditgui.c:1612
+#: src/gui/edit_filter/filtereditgui.c:773
+msgid "Close"
+msgstr "Schließen"
+
+#: src/gui/importexport.c:203 src/gui/importexport.c:391
+#: src/gui/importexport.c:557
+msgid "Importing..."
+msgstr "Importiere..."
+
+#: src/gui/importexport.c:243
+msgid "Error importing Ogg file."
+msgstr "Fehler beim Importieren der Ogg Datei."
+
+#: src/gui/importexport.c:254 src/gui/importexport.c:425
+#: src/gui/importexport.c:580 src/gui/importexport.c:760
+msgid "Done."
+msgstr "Fertig."
+
+#: src/gui/importexport.c:347
+#, c-format
+msgid "Importing... %.3lf ksamples/s"
+msgstr "Importiere... %.3lf ksamples/s"
+
+#: src/gui/importexport.c:410
+#, c-format
+msgid "Had %i recoverable errors, last was: %s"
+msgstr "%i behebbare Fehler, letzter war: %s"
+
+#: src/gui/importexport.c:417
+#, c-format
+msgid "Failed importing mp3 file: %s"
+msgstr "Fehler beim Importieren der mp3 Datei: %s"
+
+#: src/gui/importexport.c:452 src/gui/importexport.c:683
+msgid "Select a file first!"
+msgstr "Erst eine Datei selektieren!"
+
+#: src/gui/importexport.c:459
+msgid ""
+"Sorry, no mp3 support.\n"
+"Install libmad and rebuild."
+msgstr ""
+"Keine mp3 encoding Unterstützung.\n"
+"Installieren Sie die MAD Bibliothek und Übersetzen Sie Glame neu."
+
+#: src/gui/importexport.c:467
+msgid ""
+"Sorry, no ogg support.\n"
+"Install libvorbisfile and rebuild."
+msgstr ""
+"Keine Ogg encoding Unterstützung.\n"
+"Installieren Sie die libvorbisfile Bibliothek und Übersetzen Sie Glame neu."
+
+#: src/gui/importexport.c:599
+msgid "Failed to create importing network"
+msgstr "Das Import-Netzwerk konnte nicht erstellt werden"
+
+#: src/gui/importexport.c:707
+msgid "Couldn't create ssp plugin"
+msgstr "Konnte ssp Plugin nicht erzeugen"
+
+#: src/gui/importexport.c:714
+msgid "Couldn't create maxrms plugin"
+msgstr "Konnte maxrms Plugin nicht erzeugen"
+
+#: src/gui/importexport.c:729
+msgid "Analyzing..."
+msgstr "Analysiere..."
+
+#: src/gui/importexport.c:780
+msgid "Cancelled."
+msgstr "Abgebrochen."
+
+#: src/gui/importexport.c:942
+msgid "Select a file"
+msgstr "Wählen Sie eine Datei"
+
+#: src/gui/importexport.c:972
+msgid "File Information"
+msgstr "Dateiinformation"
+
+#: src/gui/importexport.c:1005
+msgid "Get RMS & DC-Offset"
+msgstr "Mittelwert und Offset bestimmen"
+
+#: src/gui/importexport.c:1029
+msgid "Resample"
+msgstr "Resampeln"
+
+#: src/gui/importexport.c:1037 src/gui/tree/gltree.c:96
+msgid "Rate"
+msgstr "Frequenz"
+
+#: src/gui/importexport.c:1064
+msgid "Import"
+msgstr "Importieren"
+
+#: src/gui/importexport.c:1329
+msgid "Select a filename first!"
+msgstr "Erst eine Datei selektieren!"
+
+#: src/gui/importexport.c:1361
+msgid ""
+"Sorry, no mp3 encoding support.\n"
+"Install Lame encoder and rebuild Glame."
+msgstr ""
+"Keine mp3 encoding Unterstützung.\n"
+"Installieren Sie den Lame Encoder und Übersetzen Sie Glame neu."
+
+#: src/gui/importexport.c:1377
+msgid ""
+"Sorry, no OggVorbis encoding support.\n"
+"Install Ogg and Vorbis libraries rebuild Glame."
+msgstr ""
+"Keine Ogg encoding Unterstützung.\n"
+"Installieren Sie die Ogg und Vorbis Bibliotheken und Übersetzen Sie Glame "
+"neu."
+
+#: src/gui/importexport.c:1543
+msgid "Exporting..."
+msgstr "Exportiere..."
+
+#: src/gui/importexport.c:1582
+msgid "Error!"
+msgstr "Fehler!"
+
+#: src/gui/importexport.c:1652
+msgid "Export as:"
+msgstr "Exportieren als:"
+
+#: src/gui/importexport.c:1682
+msgid "File Format"
+msgstr "Dateiformat"
+
+#: src/gui/importexport.c:1694
+msgid "Main"
+msgstr "Main"
+
+#: src/gui/importexport.c:1704
+msgid "Compression Type"
+msgstr "Kompressionstyp"
+
+#: src/gui/importexport.c:1713
+msgid "Render Options"
+msgstr "Render Optionen"
+
+#: src/gui/importexport.c:1734
+msgid "Sample Format"
+msgstr "Sample Format"
+
+#: src/gui/importexport.c:1779
+msgid "Mp3 (Lame)"
+msgstr "Mp3 (Lame)"
+
+#: src/gui/importexport.c:1923
+msgid "Ogg Vorbis"
+msgstr "Ogg Vorbis"
+
+#: src/gui/importexport.c:2066 src/gui/waveeditgui.c:1576
+msgid "Export"
+msgstr "Exportieren"
+
+#: src/gui/waveeditgui.c:70
+msgid "Zoom to selection"
+msgstr "Selektion vergrößern"
+
+#: src/gui/waveeditgui.c:71 src/gui/waveeditgui.c:1581
+#: src/gui/edit_filter/filtereditgui.c:669
+#: src/gui/edit_filter/filtereditgui.c:765
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+#: src/gui/waveeditgui.c:72 src/gui/waveeditgui.c:1585
+#: src/gui/edit_filter/filtereditgui.c:670
+#: src/gui/edit_filter/filtereditgui.c:766
+msgid "Zoom out"
+msgstr "Verkleinern"
+
+#: src/gui/waveeditgui.c:73 src/gui/waveeditgui.c:1589
+#: src/gui/edit_filter/filtereditgui.c:671
+#: src/gui/edit_filter/filtereditgui.c:767
+msgid "View all"
+msgstr "Komplettansicht"
+
+#: src/gui/waveeditgui.c:74
+msgid "Goto marker"
+msgstr "Zur Markierung springen"
+
+#: src/gui/waveeditgui.c:128 src/gui/waveeditgui.c:1597
+msgid "Select none"
+msgstr "Nichts selektieren"
+
+#: src/gui/waveeditgui.c:129 src/gui/waveeditgui.c:1593
+msgid "Select all"
+msgstr "Alles selektieren"
+
+#: src/gui/waveeditgui.c:131
+msgid "Export selection"
+msgstr "Selektion exportieren"
+
+#: src/gui/waveeditgui.c:199
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#: src/gui/waveeditgui.c:200 src/gui/edit_filter/filtereditgui.c:660
+msgid "Copy"
+msgstr "Kopieren"
+
+#: src/gui/waveeditgui.c:201 src/gui/edit_filter/filtereditgui.c:661
+msgid "Paste"
+msgstr "Einfügen"
+
+#: src/gui/waveeditgui.c:202
+msgid "Replace"
+msgstr "Ersetzen"
+
+#: src/gui/waveeditgui.c:203
+msgid "Mix"
+msgstr "Mischen"
+
+#: src/gui/waveeditgui.c:204
+msgid "Crop to selection"
+msgstr "Auf Selektion verkleinern"
+
+#: src/gui/waveeditgui.c:206 src/gui/edit_filter/filtereditgui.c:662
+#: src/gui/tree/gltree.c:188 src/gui/tree/gltree.c:256
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/gui/waveeditgui.c:208
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/gui/waveeditgui.c:209
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: src/gui/waveeditgui.c:416
+msgid "Error during undo"
+msgstr "Fehler während Rückgängigmachen"
+
+#: src/gui/waveeditgui.c:431
+msgid "Error during redo"
+msgstr "Fehler während Wiederholen"
+
+#: src/gui/waveeditgui.c:471 src/gui/tree/gltree.c:132
+msgid "Error executing"
+msgstr "Fehler bei der Ausführung"
+
+#: src/gui/waveeditgui.c:513 src/gui/waveeditgui.c:1602
+msgid "Play"
+msgstr "Play"
+
+#: src/gui/waveeditgui.c:622
+msgid "No audio output support"
+msgstr "Kein Ausgabegerät"
+
+#: src/gui/waveeditgui.c:626
+msgid "No audio input support"
+msgstr "Kein audio Eingabegerät verfügbar"
+
+#: src/gui/waveeditgui.c:631
+msgid "You did not mark any track for playback?"
+msgstr "Sie haben keine Spur für die Wiedergabe markiert?"
+
+#: src/gui/waveeditgui.c:635
+msgid "You did not mark any track for recording?"
+msgstr "Sie haben keine Spur für die Aufnahme markiert?"
+
+#: src/gui/waveeditgui.c:743
+msgid "Cannot play/record wave"
+msgstr "Kann Wellenform nicht abspielen/aufnehmen"
+
+#: src/gui/waveeditgui.c:753 src/gui/edit_filter/filtereditgui.c:910
+msgid "Stop"
+msgstr "Anhalten"
+
+#: src/gui/waveeditgui.c:763
+msgid "Your audio device cannot record to so much tracks"
+msgstr "Ihr Audiogerät kann nicht soviele Spuren aufnehmen"
+
+#: src/gui/waveeditgui.c:769
+msgid "Error constructing recording/playing network"
+msgstr "Fehler beim Erzeugen des Abspiel-/Aufnahme-Netzwerks"
+
+#: src/gui/waveeditgui.c:829 src/gui/waveeditgui.c:866
+msgid "Nothing selected"
+msgstr "Nichts selektiert"
+
+#: src/gui/waveeditgui.c:951
+msgid "Failed to create network"
+msgstr "Kann Netzwerk nicht erzeugen"
+
+#: src/gui/waveeditgui.c:988
+msgid ""
+"Wave modified.\n"
+"Do you really want to close without saving?"
+msgstr ""
+"Date modifiziert.\\n\n"
+"Wollen Sie die Datei wirklich ohne zu Speichern schließen?"
+
+#: src/gui/waveeditgui.c:1007 src/gui/tree/gltree.c:175
+#: src/gui/tree/gltree.c:241
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: src/gui/waveeditgui.c:1008
+msgid "View"
+msgstr "Ansicht"
+
+#: src/gui/waveeditgui.c:1009
+msgid "Select"
+msgstr "Selektieren"
+
+#: src/gui/waveeditgui.c:1011
+msgid "Play all"
+msgstr "Alles spielen"
+
+#: src/gui/waveeditgui.c:1012
+msgid "Play selection"
+msgstr "Selektion spielen"
+
+#: src/gui/waveeditgui.c:1013
+msgid "Play from marker"
+msgstr "Spielen ab Markierung"
+
+#: src/gui/waveeditgui.c:1015
+msgid "Record at marker"
+msgstr "Aufnehmen ab Markierung"
+
+#: src/gui/waveeditgui.c:1016
+msgid "Record into selection"
+msgstr "Aufnehmen in Selektion"
+
+#: src/gui/waveeditgui.c:1018
+msgid "Apply operation"
+msgstr "Operation durchführen"
+
+#: src/gui/waveeditgui.c:1019
+msgid "Apply filter"
+msgstr "Filter anwenden"
+
+#: src/gui/waveeditgui.c:1020
+msgid "Apply custom..."
+msgstr "Erweitert anwenden..."
+
+#: src/gui/waveeditgui.c:1466 src/gui/tree/gltree.c:210
+#: src/gui/tree/gltree.c:324
+msgid "Export..."
+msgstr "Exportieren..."
+
+#: src/gui/waveeditgui.c:1467
+msgid "Export selection..."
+msgstr "Exportieren als..."
+
+#: src/gui/waveeditgui.c:1479
+msgid "_File"
+msgstr "Dateiname"
+
+#: src/gui/waveeditgui.c:1486 src/gui/edit_filter/filtereditgui.c:688
+msgid "_Edit"
+msgstr "Bearbeiten"
+
+#: src/gui/waveeditgui.c:1493 src/gui/edit_filter/filtereditgui.c:695
+msgid "_View"
+msgstr "Ansicht"
+
+#: src/gui/waveeditgui.c:1500
+msgid "_Select"
+msgstr "Selektieren"
+
+#: src/gui/waveeditgui.c:1605
+msgid "Record"
+msgstr "Aufnehmen"
+
+#: src/gui/waveeditgui.c:1616 src/gui/edit_filter/filtereditgui.c:775
+msgid "Help"
+msgstr "Hilfe"
+
+#: src/gui/edit_filter/canvasfilter.c:888
+msgid "This item does not have a description"
+msgstr "Dieses Element hat keine Beschreibung"
+
+#: src/gui/edit_filter/canvasfilter.c:892
+msgid "Description"
+msgstr "Beschreibung"
+
+#: src/gui/edit_filter/canvasfilter.c:896
+#: src/gui/edit_filter/filtereditgui.c:334
+msgid "Ports"
+msgstr "Anschlüsse"
+
+#: src/gui/edit_filter/canvasfilter.c:909
+#: src/gui/edit_filter/canvasfilter.c:931
+#: src/gui/edit_filter/canvasfilter.c:936
+#: src/gui/edit_filter/filtereditgui.c:349
+#: src/gui/edit_filter/filtereditgui.c:380
+#: src/gui/edit_filter/filtereditgui.c:385
+msgid "Empty"
+msgstr "Leer"
+
+#: src/gui/edit_filter/canvasfilter.c:916
+#: src/gui/edit_filter/filtereditgui.c:330
+#: src/gui/edit_filter/filtereditgui.c:762
+msgid "Properties"
+msgstr "Eigenschaften"
+
+#: src/gui/edit_filter/canvasfilter.c:996
+msgid "Export parameters..."
+msgstr "Parameter exportieren..."
+
+#: src/gui/edit_filter/canvasfilter.c:1019
+msgid "Select parameter:"
+msgstr "Parameter selektieren:"
+
+#: src/gui/edit_filter/canvasfilter.c:1020
+msgid "External name:"
+msgstr "Externer Name:"
+
+#: src/gui/edit_filter/canvasfilter.c:1066
+#: src/gui/edit_filter/canvaspipe.c:300
+msgid "_Delete"
+msgstr "Löschen"
+
+#: src/gui/edit_filter/canvasfilter.c:1067
+msgid "_Expand"
+msgstr "_Expandieren"
+
+#: src/gui/edit_filter/canvasfilter.c:1068
+msgid "_Open down"
+msgstr "_Öffnen"
+
+#: src/gui/edit_filter/canvasfilter.c:1070
+msgid "_Redirect parameter"
+msgstr "Pa_rameter umlenken"
+
+#: src/gui/edit_filter/canvasfilter.c:1072
+msgid "_Group selection"
+msgstr "_Gruppiere Selektion"
+
+#: src/gui/edit_filter/canvasfilter.c:1073
+msgid "_Ungroup"
+msgstr "Gr_uppe auflösen"
+
+#: src/gui/edit_filter/canvasfilter.c:1074
+msgid "Cop_y selection"
+msgstr "Selektion kopieren"
+
+#: src/gui/edit_filter/canvasfilter.c:1075
+msgid "_Collapse selection"
+msgstr "Selektion zusammenfassen"
+
+#: src/gui/edit_filter/canvasfilter.c:1077
+msgid "_About node..."
+msgstr "Information..."
+
+#: src/gui/edit_filter/canvaspipe.c:297
+msgid "_Source properties..."
+msgstr "Eigenschaften der Quelle"
+
+#: src/gui/edit_filter/canvaspipe.c:298
+msgid "D_estination properties..."
+msgstr "Eigenschaften des Ziels"
+
+#: src/gui/edit_filter/canvaspipe.c:383 src/gui/edit_filter/canvaspipe.c:435
+#: src/gui/edit_filter/canvaspipe.c:537
+#, c-format
+msgid "Samplerate: %d"
+msgstr "Samplerate: %d"
+
+#: src/gui/edit_filter/canvaspipe.c:408 src/gui/edit_filter/canvaspipe.c:460
+#, c-format
+msgid "Hangle: %f"
+msgstr "Winkel: %f"
+
+#: src/gui/edit_filter/canvaspipe.c:485
+#, c-format
+msgid "FFT blocksize: %i"
+msgstr "FFT Blockgröße: %i"
+
+#: src/gui/edit_filter/canvaspipe.c:510
+#, c-format
+msgid "FFT oversampling: %i"
+msgstr "FFT Oversampling: %i"
+
+#: src/gui/edit_filter/canvaspipe.c:562
+#, c-format
+msgid "SSP blocksize: %i"
+msgstr "SSP Blockgröße: %i"
+
+#: src/gui/edit_filter/canvaspipe.c:590
+#, c-format
+msgid "Source params:"
+msgstr "Quellparameter:"
+
+#: src/gui/edit_filter/canvaspipe.c:645
+#, c-format
+msgid "Dest params:"
+msgstr "Zielparameter:"
+
+#: src/gui/edit_filter/canvasport.c:255
+msgid "_Redirect port"
+msgstr "Anschluß umlenken"
+
+#: src/gui/edit_filter/canvasport.c:392
+msgid "Export as..."
+msgstr "Exportieren als..."
+
+#: src/gui/edit_filter/canvasport.c:400
+msgid "New port name"
+msgstr "Neuer Anschlußname"
+
+#: src/gui/edit_filter/filtereditgui.c:227
+msgid "_Paste"
+msgstr "Einfügen"
+
+#: src/gui/edit_filter/filtereditgui.c:260
+msgid "Delete Port"
+msgstr "Anschluß löschen"
+
+#: src/gui/edit_filter/filtereditgui.c:268
+msgid "Delete Parameter"
+msgstr "Parameter löschen"
+
+#: src/gui/edit_filter/filtereditgui.c:354
+#: src/gui/edit_filter/filtereditgui.c:390
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: src/gui/edit_filter/filtereditgui.c:363
+msgid "Parameters"
+msgstr "Parameter"
+
+#: src/gui/edit_filter/filtereditgui.c:650
+msgid "Save as..."
+msgstr "Speichern als..."
+
+#: src/gui/edit_filter/filtereditgui.c:651
+msgid "Register..."
+msgstr "Registrieren..."
+
+#: src/gui/edit_filter/filtereditgui.c:652
+msgid "Properties..."
+msgstr "Eigenschaften..."
+
+#: src/gui/edit_filter/filtereditgui.c:654
+#: src/gui/edit_filter/filtereditgui.c:751
+#: src/gui/edit_filter/filtereditgui.c:874
+msgid "Execute"
+msgstr "Ausführen"
+
+#: src/gui/edit_filter/filtereditgui.c:664 src/gui/tree/gltree.c:193
+msgid "Group"
+msgstr "Gruppieren"
+
+#: src/gui/edit_filter/filtereditgui.c:665
+msgid "Collapse"
+msgstr "Schließen"
+
+#: src/gui/edit_filter/filtereditgui.c:681
+msgid "_Network"
+msgstr "_Filternetzwerk"
+
+#: src/gui/edit_filter/filtereditgui.c:751
+#: src/gui/edit_filter/filtereditgui.c:874
+msgid "Executes Filternetwork"
+msgstr "Führt Netzwerk aus"
+
+#: src/gui/edit_filter/filtereditgui.c:754
+msgid "Register"
+msgstr "Registrieren"
+
+#: src/gui/edit_filter/filtereditgui.c:754
+msgid "Registers actual filternetwork"
+msgstr "Registriert das aktuelle Netzwerk"
+
+#: src/gui/edit_filter/filtereditgui.c:758
+msgid "Save"
+msgstr "Speichern"
+
+#: src/gui/edit_filter/filtereditgui.c:758
+msgid "Saves Filternetwork"
+msgstr "Speichert das Netzwerk"
+
+#: src/gui/edit_filter/filtereditgui.c:762
+msgid "Edit Filternetwork Properties"
+msgstr "Netzwerkeigenschaften bearbeiten"
+
+#: src/gui/edit_filter/filtereditgui.c:765
+#: src/gui/edit_filter/filtereditgui.c:766
+#: src/gui/edit_filter/filtereditgui.c:767
+msgid "Adjust scroll region"
+msgstr "Fenster anpassen"
+
+#: src/gui/edit_filter/filtereditgui.c:770
+msgid "Add last"
+msgstr "Letztes hinzufügen"
+
+#: src/gui/edit_filter/filtereditgui.c:770
+msgid "Adds last filter"
+msgstr "Fügt den zuletzt hinzugefügten Filter hinzu"
+
+#: src/gui/edit_filter/filtereditgui.c:816
+msgid "Load filternetwork"
+msgstr "Netzwerk laden"
+
+#: src/gui/edit_filter/filtereditgui.c:833
+msgid ""
+"Error in loading network\n"
+"Check out the glame-console output for more information"
+msgstr ""
+"Das Netzwerk kann nicht geladen werden\\n\n"
+"Sehen Sie auf der Konsole nach, um weitere Informationen zu erhalten"
+
+#: src/gui/edit_filter/filtereditgui.c:929
+msgid "Save network as..."
+msgstr "Netzwerk speichern als..."
+
+#: src/gui/edit_filter/filtereditgui.c:934
+msgid "Filter name"
+msgstr "Filter Name"
+
+#: src/gui/edit_filter/filtereditgui.c:936
+msgid "Category"
+msgstr "Kategorie"
+
+#: src/gui/edit_filter/filtereditgui.c:949
+msgid "Empty file/filter or category name"
+msgstr "Leerer Datei-/Filter- oder Kategoriename"
+
+#: src/gui/edit_filter/filtereditgui.c:976
+msgid "Filtername"
+msgstr "Filter Name"
+
+#: src/gui/tree/gltree.c:76
+msgid "Label"
+msgstr "Bezeichnung"
+
+#: src/gui/tree/gltree.c:81
+msgid "Size"
+msgstr "Grösse"
+
+#: src/gui/tree/gltree.c:86
+msgid "Tracks"
+msgstr "Spuren"
+
+#: src/gui/tree/gltree.c:91
+msgid "Duration"
+msgstr "Dauer"
+
+#: src/gui/tree/gltree.c:180
+msgid "Track Properties..."
+msgstr "Spur-Eigenschaften..."
+
+#: src/gui/tree/gltree.c:201 src/gui/tree/gltree.c:310
+msgid "Apply Operation"
+msgstr "Operation anwenden"
+
+#: src/gui/tree/gltree.c:246
+msgid "Group Properties..."
+msgstr "Gruppen-Eigenschaften..."
+
+#: src/gui/tree/gltree.c:264
+msgid "Add group"
+msgstr "Gruppe einfügen"
+
+#: src/gui/tree/gltree.c:269
+msgid "Add clipboard"
+msgstr "Zwischenablage einfügen"
+
+#: src/gui/tree/gltree.c:274
+msgid "Add mono track"
+msgstr "Mono Spur einfügen"
+
+#: src/gui/tree/gltree.c:279
+msgid "Add stereo track"
+msgstr "Stereo Spur einfügen"
+
+#: src/gui/tree/gltree.c:284
+msgid "Link selected"
+msgstr "Selektierung verlinken"
+
+#: src/gui/tree/gltree.c:289
+msgid "Copy selected"
+msgstr "Selektierung kopieren"
+
+#: src/gui/tree/gltree.c:297
+msgid "Merge with parent"
+msgstr "Mit Vater verschmelzen"
+
+#: src/gui/tree/gltree.c:302
+msgid "Flatten"
+msgstr "Hierarchie flachen"
+
+#: src/gui/tree/gltree.c:488 src/gui/tree/gltree.c:799
+msgid "Cannot place item into irregular group"
+msgstr "Kann das Element nicht in eine irreguläre Gruppe einfügen"
+
+#: src/gui/tree/gltree.c:626
+msgid "Unnamed group"
+msgstr "Unbenannte Gruppe"
+
+#: src/gui/tree/gltree.c:654
+msgid "Unnamed track"
+msgstr "Unbenannte Spur"
+
+#: src/gui/tree/gltree.c:682
+msgid "Unnamed stereo track "
+msgstr "Unbenannte stereo Spur"
+
+#: src/gui/tree/gltree.c:717
+msgid "Clipboard is empty"
+msgstr "Die Zwischenablage ist leer"
+
+#~ msgid "Filename"
+#~ msgstr "Dateiname"
+
+#~ msgid "Play/Record"
+#~ msgstr "Abspielen/Aufnehmen"
+
+#~ msgid "Audio plugins"
+#~ msgstr "Audio plugins"
+
+#~ msgid "Add"
+#~ msgstr "Hinzufügen"
+
+#~ msgid "No audio input plugin"
+#~ msgstr "Kein Audioeingabeplugin"
+
+#~ msgid "No audio output plugin"
+#~ msgstr "Kein Audioausgabeplugin"
+
+#~ msgid "Timeline"
+#~ msgstr "Zeitlinie"
+
+#~ msgid "Cannot open timeline"
+#~ msgstr "Kann die Zeitlinie nicht öffnen"
+
+#~ msgid ""
+#~ "The timeline is highly experimental\n"
+#~ "and may cause unexpected effects\n"
+#~ "within other parts of GLAME.\n"
+#~ "Be warned."
+#~ msgstr ""
+#~ "Die Zeitlinie ist in experimentellem Status und kann unerwartete "
+#~ "Seiteneffekte hervorrufen. Seien Sie gewarnt."
+
+#~ msgid "Drop into hbox"
+#~ msgstr "In eine hbox droppen"
+
+#~ msgid "Drop into vbox"
+#~ msgstr "In eine vbox droppen"
+
+#~ msgid "File name"
+#~ msgstr "Dateiname"
+
+#~ msgid "Uncompressed"
+#~ msgstr "Unkomprimiert"
+
+#~ msgid "Menu"
+#~ msgstr "Menü"
+
+#~ msgid "Zooms in"
+#~ msgstr "Vergrößert die Ansicht"
+
+#~ msgid "Zooms out"
+#~ msgstr "Verkleinert die Ansicht"
+
+#~ msgid "Unable to apply effect node(s)"
+#~ msgstr "Kann Effekt nicht hinzufügen"
+
+#~ msgid "Cannot play wave"
+#~ msgstr "Kann Wellenform nicht abspielen"
+
+#~ msgid "Delete node"
+#~ msgstr "Lösche Node"
+
+#~ msgid "Expand"
+#~ msgstr "Expandieren"
+
+#~ msgid "Open down"
+#~ msgstr "Öffnen"
+
+#~ msgid "Group selection"
+#~ msgstr "Gruppiere Selektion"
+
+#~ msgid "Collapse selection"
+#~ msgstr "Selektion zusammenfassen"
+
+#~ msgid "Show help"
+#~ msgstr "Hilfe"
+
+#~ msgid "Source properties"
+#~ msgstr "Quelleigenschaften"
+
+#~ msgid "Destination properties"
+#~ msgstr "Zieleigenschaften"
+
+#~ msgid "Delete pipe"
+#~ msgstr "Lösche Verbindung"
+
+#~ msgid "Deletes selected redirection"
+#~ msgstr "Selektierte Umlenkung löschen"
+
+#~ msgid "Edit audio file"
+#~ msgstr "Bearbeite Audiodatei"
+
+#~ msgid "GLAME only supports recording of up to two channels"
+#~ msgstr "GLAME kann maximal zwei Kanäle gleichzeitig aufnehmen"
+
+#~ msgid "Pause"
+#~ msgstr "Pause"
+
+#~ msgid "Cannot record"
+#~ msgstr "Kann nicht aufnehmen"
+
+#~ msgid "Plays the whole wave"
+#~ msgstr "Spielt die gesamte Wellenform"
+
+#~ msgid "Plays the actual selection"
+#~ msgstr "Spielt die aktuelle Selektion ab"
+
+#~ msgid "Plays from marker position"
+#~ msgstr "Spielt ab der Markierung ab"
+
+#~ msgid "Records starting at marker position"
+#~ msgstr "Nimmt ab der Markierung auf"
+
+#~ msgid "Records into the actual selection"
+#~ msgstr "Nimmt in die aktuelle selektion auf"
+
+#~ msgid "Creates a filternetwork window for applying it to the selection"
+#~ msgstr ""
+#~ "Erzeugt ein Filternetzwerkeditor um es auf die Markierung anzuwenden"
+
+#~ msgid ""
+#~ "The network You wish to expand is already opened, do You wish to close "
+#~ "the view?"
+#~ msgstr ""
+#~ "Das Netzwerk, daß expandiert werden soll ist schon geöffnet, wollen Sie "
+#~ "daszugehörige Fenster schließen?"
+
+#~ msgid "Name"
+#~ msgstr "Name"
+
+#~ msgid "Type"
+#~ msgstr "Typ"
+
+#~ msgid "Value"
+#~ msgstr "Wert"
+
+#~ msgid "In"
+#~ msgstr "Eingang"
+
+#~ msgid "Out"
+#~ msgstr "Ausgang"
+
+#~ msgid "Remap All"
+#~ msgstr "Alle verknüpfen"
+
+#~ msgid "Source"
+#~ msgstr "Quelle"
+
+#~ msgid "Binding"
+#~ msgstr "Belegung"
+
+#~ msgid "Key"
+#~ msgstr "Taste"
+
+#~ msgid "Scope"
+#~ msgstr "Umgebung"
+
+#~ msgid "Dont change values below, if you dont know what you are doing."
+#~ msgstr ""
+#~ "Folgende Werte sollten nur geändert werden, wenn Sie wissen, was Sie tun."
+
+#~ msgid "Maximum number of cached fragment headers"
+#~ msgstr "Maximale Zahl gecachter Fragmentköpfe"
+
+#~ msgid "Maximum number of cached file descriptors"
+#~ msgstr "Maximale Zahl gecachter Dateideskriptoren"
+
+#~ msgid "Maximum number of cached memory mappings"
+#~ msgstr "Maximale Zahl gecachter Speicherbereiche"
+
+#~ msgid ""
+#~ "GLAME was unable to open/init its swapfile\n"
+#~ "because of \"%s\".\n"
+#~ "Please check the configuration and/or check for\n"
+#~ "GLAME messages on the console.\n"
+#~ msgstr ""
+#~ "GLAME konnte seine Auslagerungsdatei nicht öffnen\n"
+#~ "oder initialisieren weil %s.\n"
+#~ "Bitte überprüfen Sie die Konfiguration.\n"
+
+#~ msgid "Unable to create wavebuffer\n"
+#~ msgstr "Kann wavepuffer nicht erzeugen\n"

@@ -1,0 +1,53 @@
+The following people have unknowingly contributed to GLAME:
+
+All low-level assembler locking and atomic ops code, and the list.h code
+        were copied from the linux kernel source which was written by
+        Linus Torvalds and many many others. hash.h also was largely
+        inspired by the hashing code used in the mm of the linux kernel.
+
+src/gui/libgtkwaveform and src/util/glame_*ruler* were "stolen" from the
+	libgtkwaveform-0.[23].2 packages which are maintained by
+	          David A. Bartold <foxx@mail.utexas.edu>
+        and have contributions from Ben De Rydt <ben.de.rydt@pandora.be>.
+
+And there are even tough folks who knowingly contributed to GLAME:
+
+Richard Furse
+	Initially added LADSPA support.
+
+Stuart Purdie
+	Contributed time filter. (Metamorphed into pulse in the meantime.)
+
+Jesse Duke <darkphotn@yahoo.com>
+	Lots of cool plugin icons.
+
+Kristian Korseby <kristian@korseby.net>
+	Menu and toobar icons.
+
+Laurent Georget <laugeo@free.fr>
+	French translation and the mixer GUI plugin.
+
+Tim <timecop@japan.co.jp>
+	GtkNob widget.
+
+Martin Glaser <xmg01@gmx.de>
+	Lots of feedback and wave widget redraw performace tuning.
+
+Clinton Ebadi <unknown_lamer@unknownlamer.org>
+	Guile upgrading stuff.
+
+Mario Lang <mlang@delysid.org>
+	describe-filter-params code.
+
+Benno Senoner <benno@gardena.net>
+	Italian translation.
+
+Allan Lyckegaard <Allan174@pop.k-net.dk>
+	Danish translation.
+
+Jim Garrison
+	Random stuff (mostly .cvsignores).
+
+Dirk Staneker <jsux@glame.de>
+	Sponsor of the glame.de domain.
+
