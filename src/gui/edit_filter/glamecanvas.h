@@ -1,7 +1,7 @@
 /*
  * glamecanvas.h
  *
- * $Id: glamecanvas.h,v 1.13 2001/07/11 22:51:20 xwolf Exp $
+ * $Id: glamecanvas.h,v 1.14 2001/07/13 09:01:43 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -144,7 +144,7 @@ struct _GlameCanvasGroupClass {
 	GnomeCanvasGroupClass parent_class;
 };
 
-
+GList* glame_canvas_get_selected_items(GlameCanvas* canvas);
 guint glame_canvas_group_root_id(GlameCanvasGroup* group);
 void glame_canvas_group_delete(GlameCanvasGroup* group);
 void glame_canvas_group_select(GlameCanvasGroup* group);
