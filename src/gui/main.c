@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.99 2002/01/08 22:19:35 richi Exp $
+ * $Id: main.c,v 1.100 2002/01/11 23:11:35 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -48,7 +48,6 @@
 #include "importexport.h"
 
 /* HACK */
-extern void blafoobar(int);
 extern void swcluster_set_cache(int, int, int, size_t);
 
 
@@ -747,7 +746,6 @@ static void gui_main()
 {
 	GtkWidget *dock, *scrollview;
 	char *path;
-	int did_splash = 0;
 
 	/* Init GUI dependend subsystems. */
 	glame_accel_init();
@@ -782,12 +780,6 @@ _("Welcome first-time user of GLAME.\n"
 				GNOME_DIALOG(gnome_error_dialog(msg)));
 			goto run_prefs;
 		}
-	}
-
-	/* Pop up splash screen. */
-	if (!did_splash) {
-		glame_splash();
-		did_splash = 1;
 	}
 
 	if (gpsm_init(path) == -1) {
@@ -848,6 +840,9 @@ _("Welcome first-time user of GLAME.\n"
 		glame_accel_install(app, "swapfile", NULL);
 	SWAPFILE_GUI(swapfile)->app = app;
 
+	/* Pop up splash screen. */
+	glame_splash();
+
 	/* Pop up console. */
 	glame_console_init();
 	glame_console_printf("%s%s%s",
@@ -871,9 +866,6 @@ _("    GLAME version "), VERSION, _(", Copyright (C) 1999-2001 by\n"
 
 int main(int argc, char **argv)
 {
-	/* HACK */
-	blafoobar(0);
-
 	textdomain("glame");
 
 	/* setup gnome/gtk  */
