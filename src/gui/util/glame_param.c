@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.21 2002/06/02 18:00:49 richi Exp $
+ * $Id: glame_param.c,v 1.22 2002/06/09 08:26:52 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -210,7 +210,7 @@ static gint curve_cb(GlameCurve* curve, GlameParam *gparam)
 
 static gint adjustment_cb(GtkAdjustment *adj, GlameParam *gparam)
 {
-	int res;
+	int res = -1;
 
 	if (gparam->updating)
 		return TRUE;
