@@ -8,11 +8,10 @@ the HEAD CVS tree for pending items.
 
 Things to fix before 0.6.3
 --------------------------
-- update pos_params in all audio_out filters
 - debug crashes with stopping recording
 - fix/debug gpsm placing/inserting problems
-- report XRUNs on recording
-- fix/debug infinite looping in gtkwaveform redrawing
-- try to backport dont-copy-on-play from unstable
-- fix marker redrawing
+- report XRUNs on recording for alsa v0.5 and oss drivers (and others?)
+- fix/debug infinite looping in gtkwaveform redrawing [worked around]
+- try to backport dont-copy-on-play from unstable [documented in BUGS]
+- fix marker redrawing [documented in BUGS]
 

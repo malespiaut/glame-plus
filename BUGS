@@ -82,3 +82,10 @@ Summary of known bugs and misfeatures in GLAME
 
 07-15-01 Not all parameters of filternetworks show realtime response on
   modification while a network is running.
+
+05-12-02 The marker may show traces during scrolling - these redrawing
+  errors are known (not understood), but they are not going to be fixed.
+
+05-12-02 Starting playing in the waveedit window may take some time, if
+  the wave is large because a (shared) copy is done before playing. This
+  is fixed in the next unstable series 0.7.x but will not in 0.6.x.
