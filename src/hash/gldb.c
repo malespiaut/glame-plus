@@ -101,6 +101,10 @@ int gldb_add_item(gldb_t *db, gldb_item_t *item, const char *label)
 	item->label = label;
 	hash_add_item(item, label, db);
 	list_add_item(item, db);
+	if (db->ops->add(db, item) == -1) {
+		gldb_remove_item(item);
+		return -1;
+	}
 	return 0;
 }
 
