@@ -1,6 +1,6 @@
 /*
  * file_io.c
- * $Id: file_io.c,v 1.53 2001/07/05 13:59:02 mag Exp $
+ * $Id: file_io.c,v 1.54 2001/08/01 15:41:49 nold Exp $
  *
  * Copyright (C) 1999, 2000 Alexander Ehlert, Richard Guenther, Daniel Kobras
  *
@@ -265,7 +265,7 @@ static void read_file_fixup_pipe(glsig_handler_t *h, long sig, va_list va) {
 	
 	GLSIGH_GETARGS1(va, pipe);
 	n = filterport_filter(filterpipe_source(pipe));
-	if (RWPRIV(n)->rw) 
+	if (RWPRIV(n) && RWPRIV(n)->rw) 
 		RWPRIV(n)->rw->connect(n, pipe);
 }
 
