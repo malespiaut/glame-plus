@@ -147,7 +147,8 @@ static void load_plugins_from_directory(const char *dir)
 		    || !(strcmp(ext, ".scm") == 0
 			 || strcmp(ext, ".la") == 0
 			 || strcmp(ext, ".so") == 0)
-		    || strcmp(e->d_name, "glame.scm") == 0)
+		    || strcmp(e->d_name, "glame.scm") == 0
+		    || strcmp(e->d_name, "glame_testsuite.scm") == 0)
 			continue;
 
 		snprintf(fname, 255, "%s/%s", dir, e->d_name);
