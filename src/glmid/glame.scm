@@ -1,5 +1,5 @@
 ; glame.scm
-; $Id: glame.scm,v 1.73 2001/12/09 19:43:47 mainzelm Exp $
+; $Id: glame.scm,v 1.74 2001/12/13 14:39:47 mainzelm Exp $
 ;
 ; Copyright (C) 2000, 2001 Richard Guenther, Martin Gasbichler
 ;
@@ -273,8 +273,10 @@
 
 ; run the net, wait for completion and delete it
 (define net-run
-  (lambda (net)
-    (filter-launch net)
+  (lambda (net . bufsize)
+    (if (null? bufsize)
+	(filter-launch net)
+	(filter-launch net (car bufsize)))
     (filter-start net)
     (filter-wait net)))
 
@@ -704,7 +706,7 @@
     (let* ((net (net-new))
 	   (rf (net-add-node net read-file))
 	   (ao (net-add-node net audio-out)))
-      (filter-set-param rf "filename" fname)
+      (filter-set-param! rf "filename" fname)
       (while-not-false
        (lambda ()
 	 (let* ((eff (apply net-add-nodes net effects))
@@ -760,8 +762,8 @@
     (let* ((net (net-new))
 	   (rf (net-add-node net read-file))
 	   (wf (net-add-node net write-file)))
-      (filter-set-param rf "filename" fname)
-      (filter-set-param wf "filename" oname)
+      (filter-set-param! rf "filename" fname)
+      (filter-set-param! wf "filename" oname)
       (while-not-false
        (lambda ()
 	 (let* ((eff (apply net-add-nodes net effects))
@@ -771,7 +773,7 @@
 	   (if (eq? conn #f)
 	       (begin (apply nodes-delete eff) #f)
 	       (begin (nodes-connect (append eff (list wf))) #t)))))
-      (net-run net))))
+      (net-run net (* 64 1024)))))
 
 (add-help 'save-eff '(input-filename output-filename effect ...)
 	  "apply the effects to the input and write output")
