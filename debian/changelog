@@ -1,3 +1,12 @@
+glame (0.6.2-1) unstable; urgency=low
+
+  * New upstream version.
+  * Build with glade support.
+  * Reinstate LADSPA support that got lost between 0.4 and 0.6.  Oops.
+    Closes: #137174
+
+ -- Daniel Kobras <kobras@debian.org>  Fri, 22 Mar 2002 22:16:36 +0100
+
 glame (0.6.1-1) unstable; urgency=low
 
   * New upstream version.
