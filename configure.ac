@@ -1,6 +1,6 @@
 dnl Process this file with autoconf to produce a configure script.
 
-AC_INIT(glame, 1.0CVS)
+AC_INIT(glame, 1.0.2)
 AC_CONFIG_SRCDIR(configure.ac)
 AM_INIT_AUTOMAKE([subdir-objects])
 AM_CONFIG_HEADER(config.h)
@@ -133,7 +133,6 @@ AC_DEFINE_UNQUOTED(SAMPLE, $sample, [type to use as sample])
 dnl
 dnl Checks for libraries.
 dnl use GLAME_LIBS & GLAME_CFLAGS
-dnl and GLAME_DLIBS & GLAME_DCFLAGS
 dnl
 
 
@@ -493,8 +492,6 @@ AC_SUBST(pkgscriptsdir)
 
 AC_SUBST(GLAME_LIBS)
 AC_SUBST(GLAME_CFLAGS)
-AC_SUBST(GLAME_DLIBS)
-AC_SUBST(GLAME_DCFLAGS)
 AC_SUBST(GLAME_AUDIO_LIBS)
 AC_SUBST(GLAME_AUDIO_CFLAGS)
 AC_SUBST(GLAME_FFT_LIBS)
