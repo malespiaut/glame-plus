@@ -1,5 +1,7 @@
 SUBDIRS = libltdl macros src doc data intl po
 
+ACLOCAL_AMFLAGS = -I macros -I .
+
 EXTRA_DIST = TODO MAINTAINERS CREDITS BUGS autogen.sh glame.spec
 
 update-changelog:
