@@ -8,8 +8,6 @@ plugins/
 	[all]
 	- provide pixmaps for all plugins (missing: echo, fft friends,
           iir, noisegate, pan, rms, time, ...)
-	- merge mix1 & mix2 [richi]
-        - move time (and rename) into waveform
 
 gui/
 	[xwolf]
