@@ -1,6 +1,6 @@
 /*
  * noisegate.c
- * $Id: noisegate.c,v 1.7 2000/05/16 02:11:52 mag Exp $
+ * $Id: noisegate.c,v 1.8 2000/11/06 09:48:08 richi Exp $
  *
  * Copyright (C) 2000 Alexander Ehlert
  *
@@ -158,6 +158,8 @@ int noisegate_register(plugin_t *p)
 
 	plugin_set(p, PLUGIN_DESCRIPTION, "noisegate filters all signals that are below the threshold");
 	plugin_set(p, PLUGIN_PIXMAP, "bitfence.xpm");
+	plugin_set(p, PLUGIN_CATEGORY, "Filters");
+		
 	filter_register(f, p);
 	
 	return 0;

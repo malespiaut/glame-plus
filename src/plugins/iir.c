@@ -1,6 +1,6 @@
 /*
  * iir.c
- * $Id: iir.c,v 1.6 2000/05/16 02:11:52 mag Exp $
+ * $Id: iir.c,v 1.7 2000/11/06 09:48:08 richi Exp $
  *
  * Copyright (C) 2000 Alexander Ehlert
  *
@@ -392,6 +392,8 @@ int iir_register(plugin_t *p)
 	
 	plugin_set(p, PLUGIN_DESCRIPTION, "iir effect");
 	plugin_set(p, PLUGIN_PIXMAP, "iir.xpm");
+	plugin_set(p, PLUGIN_CATEGORY, "Math");
+	
 	filter_register(f, p);
 
 	return 0;
