@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.86 2002/06/11 07:20:29 richi Exp $
+ * $Id: swapfilegui.c,v 1.86.2.1 2002/06/19 15:44:31 xwolf Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -31,7 +31,7 @@
 #include <gnome.h>
 #include <xmlmemory.h>
 #include <parser.h>
-#include <libintl.h>
+//#include <libintl.h>
 #include "glame_types.h"
 #include "swapfile.h"
 #include "gltreeitem.h"
@@ -251,7 +251,7 @@ static int click_cb(GtkWidget *item, GdkEventButton *event,
         } else
 		return TRUE;
 
-	gnome_popup_menu_do_popup(menu, NULL, NULL, event, i);
+	gnome_popup_menu_do_popup(menu, NULL, NULL, event, i,NULL);
 	return TRUE;
 }
 

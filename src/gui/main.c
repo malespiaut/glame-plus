@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.113 2002/06/02 18:00:18 richi Exp $
+ * $Id: main.c,v 1.113.2.1 2002/06/19 15:44:31 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -754,6 +754,18 @@ static GtkWidget* glame_about(void)
 		N_("and others"),
 		NULL
 	};
+	const gchar *documenters[]={
+		N_("Richi"),
+		N_("*nold"),
+		N_("Mag"),
+		N_("XWolf"),
+		NULL
+	};
+	const gchar *translators[]={
+		N_("*nold"),
+		N_("Laurent Georget"),
+		NULL
+	};
 	GtkWidget *about;
 	char *logo;
 
@@ -776,6 +788,8 @@ static GtkWidget* glame_about(void)
 "You should have received a copy of the GNU General Public License"
 "along with this program; if not, write to the Free Software"
 "Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"),
+				 documenters,
+				 translators,
 				 logo);
 	gtk_object_set_data (GTK_OBJECT (about), "about", about);
 	gtk_window_set_modal (GTK_WINDOW (about), FALSE);
