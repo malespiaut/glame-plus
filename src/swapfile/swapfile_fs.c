@@ -493,9 +493,10 @@ int swapfile_fsck(const char *name, int force)
 	long nm;
 
 	/* Can we open the swapfile w/o check? */
-	if (swapfile_open(name, 0) == 0 && !force) {
+	if (swapfile_open(name, 0) == 0) {
 		swapfile_close();
-		return 0;
+		if (!force)
+			return 0;
 	}
 
 	/* No swapfile? */
@@ -508,7 +509,10 @@ int swapfile_fsck(const char *name, int force)
 
 	/* Try to recover - clear stale lock. */
 	snprintf(str, 255, "%s/.lock", name);
-	if (!(f = fopen(str, "r+")) && !force)
+	f = fopen(str, "r+");
+	if (!f && force)
+		f = fopen(str, "w+");
+	if (!f)
 		return -1;
 	if (fscanf(f, "%i", &pid) == 1) {
 		if (kill(pid, 0) == -1 && errno != ESRCH) {
@@ -538,6 +542,7 @@ int swapfile_fsck(const char *name, int force)
 	/* We are now ready for a few checks of the filesystems
 	 * integrity. */
 	swap.fsck = 1;
+	unclean = 0;
 
 	/* Loop over all cluster data/meta files and check if they
 	 * are valid clusters. Try to fix clusters without metadata. */
