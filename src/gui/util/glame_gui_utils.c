@@ -1,7 +1,7 @@
 /*
  * glame_gui_utils.c
  *
- * $Id: glame_gui_utils.c,v 1.26 2002/06/02 18:00:18 richi Exp $
+ * $Id: glame_gui_utils.c,v 1.26.2.1 2002/06/19 15:44:34 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -512,7 +512,6 @@ GdkPixbuf* glame_load_icon(const char *filename, int x, int y)
 	GdkPixbuf* imagetmp = NULL;
 	const char * file;
 	char * filepath;
-	GError *err;
 
 	/* no filename given, ->default */
 	if(!filename)
@@ -522,7 +521,7 @@ GdkPixbuf* glame_load_icon(const char *filename, int x, int y)
 
 	/* check if stock gnome */
 	if ((filepath = gnome_pixmap_file(file))) {
-		imagetmp = gdk_pixbuf_new_from_file(filepath,&err);
+		imagetmp = gdk_pixbuf_new_from_file(filepath,NULL);
 		g_free(filepath);
 	}
 	if(!imagetmp){
@@ -541,11 +540,15 @@ GdkPixbuf* glame_load_icon(const char *filename, int x, int y)
 		if(!filepath)
 			filepath = g_concat_dir_and_file("../data/pixmaps", GLAME_DEFAULT_ICON);
 		
-		imagetmp = gdk_pixbuf_new_from_file(filepath,&err);
+		imagetmp = gdk_pixbuf_new_from_file(filepath,NULL);
+		if(!imagetmp)
+			DPRINTF("Failed to load image %s to pixbuf\n",filepath);
 		g_free(filepath);
 	}
 	if(x && y){
-		gdk_pixbuf_scale(imagetmp,image,0,0,x,y,0.0,0.0,0.0,0.0,GDK_INTERP_BILINEAR);
+		if(!imagetmp)
+			DPRINTF("pixbuf == NULL\n");
+		image = gdk_pixbuf_scale_simple(imagetmp,x,y,GDK_INTERP_BILINEAR);
 		g_object_unref(imagetmp);
 		return image;
 	}else{
@@ -555,7 +558,9 @@ GdkPixbuf* glame_load_icon(const char *filename, int x, int y)
 
 GtkWidget* glame_load_icon_widget(const char* filename,int x, int y)
 {
-	return gtk_image_new_from_pixbuf(glame_load_icon(filename,x,y));
+	GdkPixbuf* img = glame_load_icon(filename,x,y);
+	if(!img)DPRINTF("Error opening %s\n",filename);
+	return gtk_image_new_from_pixbuf(img);
 }
 
 

@@ -1,6 +1,6 @@
 /*
  * timeline.c
- * $Id: timeline.c,v 1.19.2.1 2002/06/19 15:44:33 xwolf Exp $
+ * $Id: timeline.c,v 1.19.2.2 2002/06/20 20:30:50 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -697,14 +697,14 @@ GtkWidget *glame_timeline_new_with_window(const char *caption,
 				glame_load_icon_widget("zoom_out.png",24,24),
 				zoom_out_cb, window);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),
-				"Close", "Close", "Close",
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CLOSE),
-				close_cb, window);
-	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),
-				"Help", "Help", "Help",
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_HELP),
-				help_cb, NULL);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),
+				 "Close", "Close", 
+				 GNOME_STOCK_PIXMAP_CLOSE,
+				 close_cb, window,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),
+				 "Help", "Help", 
+				 GNOME_STOCK_PIXMAP_HELP,
+				 help_cb, NULL,-1);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar),
 			      "timeline::toolbar",
 			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,

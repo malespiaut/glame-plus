@@ -244,7 +244,7 @@ installed, usually called libxml-dev, libxmld, or similar.])
 
 elif test x$gui = xyes -a x$gnome2 = xyes; then
 dnl GNOME2 check
-  packages="libgnome-2.0 libgnomeui-2.0 libgnomecanvas-2.0 libglade-2.0"
+  packages="libgnome-2.0 libgnomeui-2.0 libgnomecanvas-2.0 libglade-2.0 gobject-2.0 glib-2.0"
   AC_PATH_PROG(PKG_CONFIG, pkg-config, no)
   if test x$PKG_CONFIG = xno; then
     AC_MSG_ERROR([You need pkg-config installed to use gnome2 libraries])

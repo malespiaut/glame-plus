@@ -1,7 +1,7 @@
 /*
  * glame_curve.c
  *
- * $Id: glame_curve.c,v 1.7 2001/11/14 10:09:56 richi Exp $
+ * $Id: glame_curve.c,v 1.7.4.1 2002/06/19 15:44:33 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -82,7 +82,7 @@ static void glame_curve_class_init(GlameCurveClass* klass)
 		gtk_signal_new ("curve_changed", GTK_RUN_LAST, GTK_CLASS_TYPE(object_class),
 				GTK_SIGNAL_OFFSET (GlameCurveClass, curve_changed),
 				gtk_marshal_NONE__NONE, GTK_TYPE_NONE, 0);
-	gtk_object_class_add_signals (object_class, &curve_changed_signal, 1);
+	//	gtk_object_class_add_signals (object_class, &curve_changed_signal, 1);
 	widget_class->button_release_event = glame_curve_event;
 	widget_class->button_press_event = glame_curve_event;
 	widget_class->motion_notify_event = glame_curve_event;

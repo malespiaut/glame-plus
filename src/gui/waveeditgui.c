@@ -440,10 +440,10 @@ static void play_cleanup(glsig_handler_t *handler,
 	/* restore normal play button -- wheee, gtk suxx. */
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
 		GTK_CONTAINER(waveedit->toolbar)), 6)->data);
-	gtk_toolbar_insert_item(GTK_TOOLBAR(waveedit->toolbar),
-				_("Play"), _("Play"), _("Play"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
-				playrecordtoolbar_cb, waveedit->waveview, 9);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(waveedit->toolbar),
+				 _("Play"), _("Play"),
+				 GNOME_STOCK_PIXMAP_FORWARD,
+				 GTK_SIGNAL_FUNC(playrecordtoolbar_cb), waveedit->waveview, 9);
 
         /* Scan network for swapfile_out nodes and issue gpsm invalidate
          * signals. */
@@ -657,9 +657,9 @@ static void play(GtkWaveView *waveview,
 	/* exchange play for stop button -- wheee, gtk suxx. */
 	gtk_widget_destroy(g_list_nth(gtk_container_children(
 		GTK_CONTAINER(active_waveedit->toolbar)), 6)->data);
-	gtk_toolbar_insert_item(GTK_TOOLBAR(active_waveedit->toolbar),
-				_("Stop"), _("Stop"), _("Stop"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_STOP),
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(active_waveedit->toolbar),
+				 _("Stop"), _("Stop"), 
+				 GNOME_STOCK_PIXMAP_STOP,
 				playrecordtoolbar_cb, active_waveedit->waveview, 9);
 	active_waveedit->locked = 1;
 
@@ -1413,10 +1413,10 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 
 	/* Add the toolbar. */
 	window->toolbar = gtk_toolbar_new();
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Export"), _("Export"), _("Export"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_SAVE),
-				wave_export_cb, window);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 _("Export"), _("Export"),
+				 GNOME_STOCK_PIXMAP_SAVE,
+				 wave_export_cb, window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Zoom in"), _("Zoom in"), _("Zoom in"),
@@ -1426,10 +1426,10 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				_("Zoom out"), _("Zoom out"), _("Zoom out"),
 				glame_load_icon_widget("zoom_out.png",24,24),
 				zoomout_cb, window->waveview);
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("View all"), _("View all"), _("View all"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_REFRESH),
-				zoomfull_cb, window->waveview);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 _("View all"), _("View all"), 
+				 GNOME_STOCK_PIXMAP_REFRESH,
+				 zoomfull_cb, window->waveview,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Select all"), _("Select all"), _("Select all"),
@@ -1443,10 +1443,10 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	 * callback than "Play all"/"Play selection" - play from marker.
 	 * FIXME. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Play"), _("Play"), _("Play"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
-				playrecordtoolbar_cb, window->waveview);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 _("Play"), _("Play"),
+				 GNOME_STOCK_PIXMAP_FORWARD,
+				 playrecordtoolbar_cb, window->waveview,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
 				_("Menu"), _("Menu"), _("Menu"),
@@ -1454,14 +1454,14 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				waveedit_rmb_cb2, window->waveview);
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Close"), _("Close"), _("Close"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CLOSE),
-				wave_close_cb, window);
-	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				_("Help"), _("Help"), _("Help"),
-				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_HELP),
-				wave_help_cb, window->waveview);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 _("Close"), _("Close"),
+				 GNOME_STOCK_PIXMAP_CLOSE,
+				 wave_close_cb, window,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 _("Help"), _("Help"),
+				 GNOME_STOCK_PIXMAP_HELP,
+				 wave_help_cb, window->waveview,-1);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar),
 			      "waveedit::toolbar",
 			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,

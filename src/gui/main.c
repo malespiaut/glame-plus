@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.113.2.1 2002/06/19 15:44:31 xwolf Exp $
+ * $Id: main.c,v 1.113.2.2 2002/06/20 10:06:20 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -746,6 +746,7 @@ static GtkWidget* glame_about(void)
 	 * issue by allocating dynamically. But it sucks. Leave it
 	 * untranslated for now.
 	 */
+	GdkPixbuf* log;
 	const gchar *authors[]={
 		N_("Richard Guenther [Richi]"),
 		N_("Alexander Ehlert [Mag]"),
@@ -768,14 +769,16 @@ static GtkWidget* glame_about(void)
 	};
 	GtkWidget *about;
 	char *logo;
-
+	
 	logo = GLAME_LOGO;
+
 	if (access(logo, R_OK) == -1)
 		logo = "../data/pixmaps/glame-logo.jpg";
+	log = gdk_pixbuf_new_from_file(logo,NULL);
 	about = gnome_about_new ("GLAME", VERSION, 
 				 _("Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"),
-				 authors,
-
+				 
+				 
 				 _(
 "This program is free software; you can redistribute it and/or modify"
 "it under the terms of the GNU General Public License as published by"
@@ -788,9 +791,10 @@ static GtkWidget* glame_about(void)
 "You should have received a copy of the GNU General Public License"
 "along with this program; if not, write to the Free Software"
 "Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"),
+				 authors,
 				 documenters,
 				 translators,
-				 logo);
+				 log);
 	gtk_object_set_data (GTK_OBJECT (about), "about", about);
 	gtk_window_set_modal (GTK_WINDOW (about), FALSE);
 	gtk_window_set_wmclass (GTK_WINDOW (about), "Glameabout", "Glame");

@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.17 2002/06/02 18:00:17 richi Exp $
+ * $Id: importexport.c,v 1.17.2.1 2002/06/19 15:44:31 xwolf Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -258,7 +258,7 @@ static void ie_import_cb(GtkWidget *bla, struct imp_s *ie)
 		percentage = (float)filterparam_val_long(pos_param)/(float)ie->frames;
 		if(percentage>1.0)
 			percentage = 1.0;
-		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar),
+		gnome_appbar_set_progress_percentage(GNOME_APPBAR(ie->appbar),
 					  percentage);
 	}
 	filter_wait(ie->net);
@@ -266,7 +266,7 @@ static void ie_import_cb(GtkWidget *bla, struct imp_s *ie)
 	ie->net = NULL;
 	
 	gnome_appbar_set_status(GNOME_APPBAR(ie->appbar), "Done.");
-	gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar),
+	gnome_appbar_set_progress_percentage(GNOME_APPBAR(ie->appbar),
 				  0.0);
 
 	if (ie->cancelled==0) {
@@ -438,7 +438,7 @@ static void ie_stats_cb(GtkWidget *bla, struct imp_s *ie)
 		percentage = (float)filterparam_val_long(param)/(float)ie->frames;
 		if(percentage>1.0)
 			percentage = 1.0;
-		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar),
+		gnome_appbar_set_progress_percentage(GNOME_APPBAR(ie->appbar),
 					  percentage);
 	}
 
@@ -452,7 +452,7 @@ static void ie_stats_cb(GtkWidget *bla, struct imp_s *ie)
 
 
 		gnome_appbar_set_status(GNOME_APPBAR(ie->appbar), "Done.");
-		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar), 0.0);
+		gnome_appbar_set_progress_percentage(GNOME_APPBAR(ie->appbar), 0.0);
 		
 		mrms = 0.0;
 		
@@ -472,7 +472,7 @@ static void ie_stats_cb(GtkWidget *bla, struct imp_s *ie)
 		ie_update_plabels(ie);
 	} else if (ie->destroyed!=1) {
 		gnome_appbar_set_status(GNOME_APPBAR(ie->appbar), "Cancelled.");
-		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar), 0.0);
+		gnome_appbar_set_progress_percentage(GNOME_APPBAR(ie->appbar), 0.0);
 	}
 	
  _ie_stats_cleanup:
@@ -998,7 +998,7 @@ static void export_cb(GtkWidget *bla, struct exp_s *exp)
 		percentage = (float)filterparam_val_long(param)/(float)totalframes;
 		if(percentage>1.0)
 			percentage = 1.0;
-		gnome_appbar_set_progress(GNOME_APPBAR(exp->appbar),
+		gnome_appbar_set_progress_percentage(GNOME_APPBAR(exp->appbar),
 					  percentage);
 	}
 	exp->running = 0;

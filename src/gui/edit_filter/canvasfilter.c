@@ -1,7 +1,7 @@
 /*
  * canvasfilter.c
  *
- * $Id: canvasfilter.c,v 1.55.2.2 2002/06/20 20:30:50 richi Exp $
+ * $Id: canvasfilter.c,v 1.55.2.3 2002/11/13 00:47:18 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -405,7 +405,7 @@ GlameCanvasFilter* glame_canvas_filter_new(GnomeCanvasGroup *group,
 				     "y",32.0,
 				     "width",64.0,
 				     "height",64.0,
-				     "image",glame_gui_get_icon_from_filter(filter),
+				     "pixbuf",glame_gui_get_icon_from_filter(filter),
 				     NULL);
 	gItem->selbox = GNOME_CANVAS_RECT(gnome_canvas_item_new(gGroup,
 					      gnome_canvas_rect_get_type(),

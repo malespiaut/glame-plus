@@ -1,7 +1,7 @@
 /*
  * gtknob.c
  *
- * $Id: gtknob.c,v 1.13 2002/04/25 21:17:34 richi Exp $
+ * $Id: gtknob.c,v 1.13.2.1 2002/06/19 15:44:34 xwolf Exp $
  *
  * Copyright (C) 2000 timecop@japan.co.jp
  * Copyright (C) 2002 Richard Guenther, Laurent Georget
@@ -498,7 +498,7 @@ static gint gtk_knob_focus_in(GtkWidget * widget, GdkEventFocus * event)
     g_return_val_if_fail(GTK_IS_KNOB(widget), FALSE);
 
     GTK_WIDGET_SET_FLAGS(widget, GTK_HAS_FOCUS);
-    gtk_widget_draw_focus(widget);
+    //FIXME    gtk_widget_draw_focus(widget);
 
     return FALSE;
 }
@@ -509,7 +509,7 @@ static gint gtk_knob_focus_out(GtkWidget * widget, GdkEventFocus * event)
     g_return_val_if_fail(GTK_IS_KNOB(widget), FALSE);
 
     GTK_WIDGET_UNSET_FLAGS(widget, GTK_HAS_FOCUS);
-    gtk_widget_draw_focus(widget);
+    //FIXME gtk_widget_draw_focus(widget);
 
     return FALSE;
 }
