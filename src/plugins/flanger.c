@@ -1,6 +1,6 @@
 /*
  * flanger.c
- * $Id: flanger.c,v 1.13 2001/07/31 17:08:30 mag Exp $
+ * $Id: flanger.c,v 1.14 2001/08/08 09:15:30 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -32,7 +32,7 @@
 #include "glplugin.h"
 #include "math.h"
 
-PLUGIN_SET(reverbs,"flanger")
+PLUGIN(flanger)
 
 
 void rek_fbm(int *lfo, int l, int r, int swpd, int iter)
