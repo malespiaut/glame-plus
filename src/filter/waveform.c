@@ -1,6 +1,6 @@
 /*
  * waveform.c
- * $Id: 
+ * $Id$
  *
  * Copyright (C) 1999, 2000 Alexander Ehlert
  *
