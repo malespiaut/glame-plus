@@ -1,6 +1,6 @@
 dnl Process this file with autoconf to produce a configure script.
 
-AC_INIT(glame, 1.0CVS)
+AC_INIT(glame, 1.0.3)
 AC_CONFIG_SRCDIR(configure.ac)
 AM_INIT_AUTOMAKE([subdir-objects])
 AM_CONFIG_HEADER(config.h)
@@ -88,12 +88,12 @@ AC_MSG_ERROR([GLAME needs a C preprocessor that can handle macros with a variabl
 
 AC_PROG_INSTALL
 AC_LIBLTDL_CONVENIENCE
+AC_LIBTOOL_DLOPEN
+AC_PROG_LIBTOOL
 dnl libtool pre-1.4 used INCLTDL, but LTDLINCL is the proper namespace.
 if test -z "${LTDLINCL}" -a ! -z "${INCLTDL}"; then
 	LTDLINCL="${INCLTDL}"
 fi
-AC_LIBTOOL_DLOPEN
-AM_PROG_LIBTOOL
 
 
 dnl Translations so far
