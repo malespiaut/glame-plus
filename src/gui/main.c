@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.43 2001/04/25 15:37:59 richi Exp $
+ * $Id: main.c,v 1.44 2001/04/26 12:07:34 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -395,6 +395,7 @@ preferences_cb(GtkWidget * wid, void * bla)
 	gnome_config_set_string("audio_io/input_plugin", ainplugin);
 	gnome_config_set_string("audio_io/output_dev", aoutdev);
 	gnome_config_set_string("audio_io/output_plugin", aoutplugin);
+	gnome_config_sync();
 
 	/* Update config derived stuff. */
 	update_preferences();
