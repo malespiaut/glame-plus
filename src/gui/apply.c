@@ -1,7 +1,7 @@
 /*
  * apply.c
  *
- * $Id: apply.c,v 1.13.2.2 2002/03/04 19:37:27 richi Exp $
+ * $Id: apply.c,v 1.13.2.3 2002/03/24 12:33:36 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -141,7 +141,7 @@ static void preview_start(struct apply_plugin_s *a)
 {
 	gpsm_item_t *swfile;
 	const char *errmsg;
-	filter_t *swin, *e = NULL;
+	filter_t *swin, *e = NULL, *ec = NULL;
 	filter_port_t *port;
 	int nrin, currin, i;
 
@@ -153,6 +153,7 @@ static void preview_start(struct apply_plugin_s *a)
 
 	/* Create the preview network. */
 	a->net = filter_creat(NULL);
+	ec = filter_creat(a->effect);
 	currin = nrin;
 	gpsm_grp_foreach_item(a->item, swfile) {
 		swin = net_add_gpsm_input(a->net, (gpsm_swfile_t *)swfile, a->start, a->length, 0);
@@ -161,7 +162,7 @@ static void preview_start(struct apply_plugin_s *a)
 			goto err;
 		}
 		if (currin >= nrin) {
-			e = filter_creat(a->effect);
+			e = filter_creat(ec);
 			filter_add_node(a->net, e, "effect");
 			net_link_params(e, a->effect);
 			currin = 0;
@@ -178,6 +179,7 @@ static void preview_start(struct apply_plugin_s *a)
 		currin++;
 	}
 	a->pos = net_apply_audio_out(a->net);
+	filter_delete(ec);
 
 	if (filter_launch(a->net, _GLAME_WBUFSIZE) == -1) {
 		errmsg = _("Unable to launch network");
