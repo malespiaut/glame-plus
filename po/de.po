@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2002-04-30 20:50+0200\n"
+"POT-Creation-Date: 2002-05-25 17:22+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,7 +30,7 @@ msgstr "Bearbeite Datei..."
 msgid "Imports a file and opens the waveedit window"
 msgstr "Importiert eine Datei und öffnet das Waveedit-Fenster"
 
-#: src/gui/main.c:76 src/gui/swapfilegui.c:99
+#: src/gui/main.c:76 src/gui/swapfilegui.c:102
 msgid "Import..."
 msgstr "Import..."
 
@@ -111,16 +111,16 @@ msgid "_Filternetwork"
 msgstr "_Filternetzwerk"
 
 #. Create new gpsm group.
-#: src/gui/main.c:175 src/gui/swapfilegui.c:406 src/gui/swapfilegui.c:433
-#: src/gui/swapfilegui.c:494
+#: src/gui/main.c:175 src/gui/swapfilegui.c:411 src/gui/swapfilegui.c:438
+#: src/gui/swapfilegui.c:499
 msgid "Unnamed"
 msgstr "Unbenannt"
 
-#: src/gui/main.c:218 src/gui/swapfilegui.c:560
+#: src/gui/main.c:218 src/gui/swapfilegui.c:565
 msgid "Cannot open wave editor"
 msgstr "Kann Wavebearbeitungsfenster nicht öffnen"
 
-#: src/gui/main.c:250 src/gui/swapfilegui.c:618
+#: src/gui/main.c:250 src/gui/swapfilegui.c:623
 msgid "Cannot place imported wave"
 msgstr "Kann Wellenform nicht einfügen"
 
@@ -346,90 +346,95 @@ msgstr ""
 "    werden.\n"
 "\n"
 
-#: src/gui/swapfilegui.c:82 src/gui/swapfilegui.c:112
-#: src/gui/waveeditgui.c:879
+#: src/gui/swapfilegui.c:84 src/gui/swapfilegui.c:116
+#: src/gui/waveeditgui.c:932
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: src/gui/swapfilegui.c:83
+#: src/gui/swapfilegui.c:85 src/gui/swapfilegui.c:117
+#, fuzzy
+msgid "Properties..."
+msgstr "Eigenschaften"
+
+#: src/gui/swapfilegui.c:86
 msgid "Timeline"
 msgstr "Zeitlinie"
 
-#: src/gui/swapfilegui.c:85 src/gui/swapfilegui.c:114
-#: src/gui/waveeditgui.c:160
+#: src/gui/swapfilegui.c:88 src/gui/swapfilegui.c:119
+#: src/gui/waveeditgui.c:198
 msgid "Delete"
 msgstr "Löschen"
 
-#: src/gui/swapfilegui.c:87
+#: src/gui/swapfilegui.c:90
 msgid "Add group"
 msgstr "Gruppe einfügen"
 
-#: src/gui/swapfilegui.c:88
+#: src/gui/swapfilegui.c:91
 msgid "Add clipboard"
 msgstr "Zwischenablage einfügen"
 
-#: src/gui/swapfilegui.c:89
+#: src/gui/swapfilegui.c:92
 msgid "Add mono wave"
 msgstr "Mono Spur einfügen"
 
-#: src/gui/swapfilegui.c:90
+#: src/gui/swapfilegui.c:93
 msgid "Add stereo wave"
 msgstr "Stereo Spur einfügen"
 
-#: src/gui/swapfilegui.c:91
+#: src/gui/swapfilegui.c:94
 msgid "Link selected"
 msgstr "Selektierung verlinken"
 
-#: src/gui/swapfilegui.c:92
+#: src/gui/swapfilegui.c:95
 msgid "Copy selected"
 msgstr "Selektierung kopieren"
 
-#: src/gui/swapfilegui.c:94
+#: src/gui/swapfilegui.c:97
 msgid "Merge with parent"
 msgstr "Mit Vater verschmelzen"
 
-#: src/gui/swapfilegui.c:95
+#: src/gui/swapfilegui.c:98
 msgid "Flatten"
 msgstr "Hierarchie flachen"
 
-#: src/gui/swapfilegui.c:97 src/gui/swapfilegui.c:118
-#: src/gui/waveeditgui.c:890
+#: src/gui/swapfilegui.c:100 src/gui/swapfilegui.c:123
+#: src/gui/waveeditgui.c:943
 msgid "Apply operation"
 msgstr "Operation durchführen"
 
-#: src/gui/swapfilegui.c:100 src/gui/swapfilegui.c:120
+#: src/gui/swapfilegui.c:103 src/gui/swapfilegui.c:125
 msgid "Export..."
 msgstr "Exportieren..."
 
-#: src/gui/swapfilegui.c:116
+#: src/gui/swapfilegui.c:121
 msgid "Group"
 msgstr "Gruppieren"
 
-#: src/gui/swapfilegui.c:191 src/gui/waveeditgui.c:400
+#: src/gui/swapfilegui.c:196 src/gui/waveeditgui.c:452
 msgid "Error executing"
 msgstr "Fehler bei der Ausführung"
 
-#: src/gui/swapfilegui.c:284 src/gui/swapfilegui.c:328
+#: src/gui/swapfilegui.c:289 src/gui/swapfilegui.c:333
 msgid "Cannot place item into irregular group"
 msgstr "Kann das Element nicht in eine irreguläre Gruppe einfügen"
 
-#: src/gui/swapfilegui.c:434
+#: src/gui/swapfilegui.c:439
 msgid "left"
 msgstr "Links"
 
-#: src/gui/swapfilegui.c:436
+#: src/gui/swapfilegui.c:441
 msgid "right"
 msgstr "Rechts"
 
-#: src/gui/swapfilegui.c:520
+#: src/gui/swapfilegui.c:525
 msgid "Clipboard is empty"
 msgstr "Die Zwischenablage ist leer"
 
-#: src/gui/swapfilegui.c:577
+#: src/gui/swapfilegui.c:582
 msgid "Cannot open timeline"
 msgstr "Kann die Zeitlinie nicht öffnen"
 
-#: src/gui/swapfilegui.c:585
+#: src/gui/swapfilegui.c:590
 msgid ""
 "The timeline is highly experimental\n"
 "and may cause unexpected effects\n"
@@ -439,11 +444,11 @@ msgstr ""
 "Die Zeitlinie ist in experimentellem Status und kann unerwartete "
 "Seiteneffekte hervorrufen. Seien Sie gewarnt."
 
-#: src/gui/swapfilegui.c:651
+#: src/gui/swapfilegui.c:730
 msgid "Drop into hbox"
 msgstr "In eine hbox droppen"
 
-#: src/gui/swapfilegui.c:656
+#: src/gui/swapfilegui.c:736
 msgid "Drop into vbox"
 msgstr "In eine vbox droppen"
 
@@ -481,7 +486,7 @@ msgid "Loop previewing"
 msgstr "Endlos wiederholen während Vorschau"
 
 #: src/gui/edit_filter/filtereditgui.c:665 src/gui/glame_accelerator.c:489
-#: src/gui/waveeditgui.c:1355
+#: src/gui/waveeditgui.c:1474
 msgid "Close"
 msgstr "Schließen"
 
@@ -505,7 +510,7 @@ msgstr "Rate"
 msgid "Import"
 msgstr "Importieren"
 
-#: src/gui/importexport.c:1153 src/gui/waveeditgui.c:1314
+#: src/gui/importexport.c:1153 src/gui/waveeditgui.c:1433
 msgid "Export"
 msgstr "Exportieren"
 
@@ -514,17 +519,17 @@ msgid "Zoom to selection"
 msgstr "Selektion vergrößern"
 
 #: src/gui/edit_filter/filtereditgui.c:652 src/gui/waveeditgui.c:69
-#: src/gui/waveeditgui.c:1319
+#: src/gui/waveeditgui.c:1438
 msgid "Zoom in"
 msgstr "Vergrößern"
 
 #: src/gui/edit_filter/filtereditgui.c:655 src/gui/waveeditgui.c:70
-#: src/gui/waveeditgui.c:1323
+#: src/gui/waveeditgui.c:1442
 msgid "Zoom out"
 msgstr "Verkleinern"
 
 #: src/gui/edit_filter/filtereditgui.c:658 src/gui/waveeditgui.c:71
-#: src/gui/waveeditgui.c:1327
+#: src/gui/waveeditgui.c:1446
 msgid "View all"
 msgstr "Komplettansicht"
 
@@ -532,91 +537,96 @@ msgstr "Komplettansicht"
 msgid "Goto marker"
 msgstr "Zur Markierung springen"
 
-#: src/gui/waveeditgui.c:123 src/gui/waveeditgui.c:1336
+#: src/gui/waveeditgui.c:126 src/gui/waveeditgui.c:1455
 msgid "Select none"
 msgstr "Nichts selektieren"
 
-#: src/gui/waveeditgui.c:124 src/gui/waveeditgui.c:1332
+#: src/gui/waveeditgui.c:127 src/gui/waveeditgui.c:1451
 msgid "Select all"
 msgstr "Alles selektieren"
 
-#: src/gui/waveeditgui.c:156
+#: src/gui/waveeditgui.c:129
+#, fuzzy
+msgid "Export selection"
+msgstr "Selektion kopieren"
+
+#: src/gui/waveeditgui.c:194
 msgid "Cut"
 msgstr "Ausschneiden"
 
-#: src/gui/waveeditgui.c:157
+#: src/gui/waveeditgui.c:195
 msgid "Copy"
 msgstr "Kopieren"
 
-#: src/gui/edit_filter/filtereditgui.c:207 src/gui/waveeditgui.c:158
+#: src/gui/edit_filter/filtereditgui.c:207 src/gui/waveeditgui.c:196
 msgid "Paste"
 msgstr "Einfügen"
 
-#: src/gui/waveeditgui.c:162
+#: src/gui/waveeditgui.c:200
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: src/gui/waveeditgui.c:163
+#: src/gui/waveeditgui.c:201
 msgid "Redo"
 msgstr "Wiederholen"
 
-#: src/gui/waveeditgui.c:265
+#: src/gui/waveeditgui.c:305
 msgid "Error during undo"
 msgstr "Fehler beim Rückgängigmachen"
 
-#: src/gui/waveeditgui.c:279
+#: src/gui/waveeditgui.c:319
 msgid "Error during redo"
 msgstr "Fehler beim Wiederholen"
 
-#: src/gui/waveeditgui.c:840
+#: src/gui/waveeditgui.c:893
 msgid "Failed to create network"
 msgstr "Kann Netzwerk nicht erzeugen"
 
-#: src/gui/waveeditgui.c:880
+#: src/gui/waveeditgui.c:933
 msgid "View"
 msgstr "Ansicht"
 
-#: src/gui/waveeditgui.c:881
+#: src/gui/waveeditgui.c:934
 msgid "Select"
 msgstr "Selektieren"
 
-#: src/gui/waveeditgui.c:883
+#: src/gui/waveeditgui.c:936
 msgid "Play all"
 msgstr "Alles spielen"
 
-#: src/gui/waveeditgui.c:884
+#: src/gui/waveeditgui.c:937
 msgid "Play selection"
 msgstr "Selektion spielen"
 
-#: src/gui/waveeditgui.c:885
+#: src/gui/waveeditgui.c:938
 msgid "Play from marker"
 msgstr "Spielen ab Markierung"
 
-#: src/gui/waveeditgui.c:887
+#: src/gui/waveeditgui.c:940
 msgid "Record at marker"
 msgstr "Aufnehmen ab Markierung"
 
-#: src/gui/waveeditgui.c:888
+#: src/gui/waveeditgui.c:941
 msgid "Record into selection"
 msgstr "Aufnehmen in Selektion"
 
-#: src/gui/waveeditgui.c:891
+#: src/gui/waveeditgui.c:944
 msgid "Apply filter"
 msgstr "Filter anwenden"
 
-#: src/gui/waveeditgui.c:892
+#: src/gui/waveeditgui.c:945
 msgid "Apply custom..."
 msgstr "Erweitert anwenden..."
 
-#: src/gui/waveeditgui.c:1344
+#: src/gui/waveeditgui.c:1463
 msgid "Play"
 msgstr "Play"
 
-#: src/gui/waveeditgui.c:1349
+#: src/gui/waveeditgui.c:1468
 msgid "Menu"
 msgstr "Menü"
 
-#: src/gui/edit_filter/filtereditgui.c:667 src/gui/waveeditgui.c:1359
+#: src/gui/edit_filter/filtereditgui.c:667 src/gui/waveeditgui.c:1478
 msgid "Help"
 msgstr "Hilfe"
 
@@ -870,9 +880,6 @@ msgstr "Filter Name"
 
 #~ msgid "Ungroup"
 #~ msgstr "Gruppe auflösen"
-
-#~ msgid "Copy selection"
-#~ msgstr "Selektion kopieren"
 
 #~ msgid "Collapse selection"
 #~ msgstr "Selektion zusammenfassen"
