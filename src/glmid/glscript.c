@@ -156,7 +156,7 @@ static void _glscript_init (void* unused)
 }
 
 #if !NEW_GUILE
-static void _gl_init_wrap ()
+static void _gl_init_wrap (void)
 {
 	/* scm_register_module_xxx wants a procedure that takes no args, 
 	   scm_c_define_module wants one that takes a void* */
@@ -164,7 +164,7 @@ static void _gl_init_wrap ()
 }
 #endif
 
-int glscript_init()
+int glscript_init(void)
 {
 #if NEW_GUILE
 	SCM glame_user_module;

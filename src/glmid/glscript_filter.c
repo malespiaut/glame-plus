@@ -984,7 +984,7 @@ static SCM gls_glame_plugin_define(SCM s_net, SCM s_name)
 }
 
 
-int glscript_init_filter()
+int glscript_init_filter(void)
 {
 	/* Register the filter SMOB to guile. */
 	filter_smob_tag = scm_make_smob_type("filter",

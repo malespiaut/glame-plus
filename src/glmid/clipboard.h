@@ -34,20 +34,20 @@
 
 
 /* If the clipboard does contain data, 1 is returned, else 0. */
-int clipboard_is_empty();
+int clipboard_is_empty(void);
 
 /* Empties the clipboard. Useful for cleanup. */
-void clipboard_empty();
+void clipboard_empty(void);
 
 /* Returns the hsize of the clipboard. */
-long clipboard_hsize();
+long clipboard_hsize(void);
 
 /* Returns the vsize of the clipboard. */
-long clipboard_vsize();
+long clipboard_vsize(void);
 
 /* Returns a COW copy of the current contents of the clipboard or
  * NULL, if it was empty. */
-gpsm_grp_t *clipboard_get();
+gpsm_grp_t *clipboard_get(void);
 
 
 /* Returns 1, if the clipboard can paste into the provided subtree.

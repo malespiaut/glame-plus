@@ -1,7 +1,7 @@
 /*
  * glconfig.c
  *
- * $Id: glconfig.c,v 1.2 2001/11/02 09:23:23 richi Exp $
+ * $Id: glconfig.c,v 1.3 2002/04/24 09:41:06 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -29,7 +29,7 @@
 
 
 
-void glame_config_load()
+void glame_config_load(void)
 {
 	glame_gh_safe_eval_str(
 "(map (lambda (file)"
@@ -43,7 +43,7 @@ void glame_config_load()
 "    ,(string-append (getenv \"HOME\") \"/.glamerc\")))");
 }
 
-void glame_config_sync()
+void glame_config_sync(void)
 {
 	glame_gh_safe_eval_str(
 "(with-output-to-file (string-append (getenv \"HOME\") \"/.glamerc\")"

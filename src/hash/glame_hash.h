@@ -91,10 +91,10 @@ extern "C" {
 
 /* initialize global hashtable.
  * returns -1 on error */
-int hash_alloc();
+int hash_alloc(void);
 
 /* dump hashtable statistics. */
-void hash_dump();
+void hash_dump(void);
 
 
 /* With the following primitives you can lock the hash against
@@ -104,10 +104,10 @@ void hash_dump();
  */
 
 /* lock the hash against modification */
-void hash_lock();
+void hash_lock(void);
 
 /* unlock the hash */
-void hash_unlock();
+void hash_unlock(void);
 
 
 

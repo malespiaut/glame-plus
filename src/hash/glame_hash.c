@@ -47,7 +47,7 @@ static pthread_mutex_t hash_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 
 
-int hash_alloc()
+int hash_alloc(void)
 {
 	if (!(hash_table = (struct hash_head **)calloc(HASH_SIZE+1, sizeof(void *))))
 		return -1;
@@ -57,7 +57,7 @@ int hash_alloc()
 }
 
 #define STEP 16
-void hash_dump()
+void hash_dump(void)
 {
 	struct hash_head *h;
 	int i, j, cnt;
@@ -83,12 +83,12 @@ void hash_dump()
 }
 
 
-void hash_lock()
+void hash_lock(void)
 {
 	_lock_w();
 }
 
-void hash_unlock()
+void hash_unlock(void)
 {
 	_unlock_w();
 }

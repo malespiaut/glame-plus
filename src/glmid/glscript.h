@@ -36,13 +36,13 @@
 
 /* Initializes the guile scripting subsystem. Returns 0 on success,
  * -1 on error. */
-int glscript_init();
+int glscript_init(void);
 
 
 /* Private init functions - for internal use only. */
-int glscript_init_swapfile();
-int glscript_init_filter();
-int glscript_init_gpsm();
+int glscript_init_swapfile(void);
+int glscript_init_filter(void);
+int glscript_init_gpsm(void);
 
 
 /* HACK to allow switching between register(0)/instantiate(1) mode */

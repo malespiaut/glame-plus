@@ -32,25 +32,25 @@
 static gpsm_grp_t *root = NULL;
 
 
-void clipboard_empty()
+void clipboard_empty(void)
 {
 	gpsm_item_destroy((gpsm_item_t *)root);
 	root = NULL;
 }
 
-int clipboard_is_empty()
+int clipboard_is_empty(void)
 {
 	return root == NULL;
 }
 
-long clipboard_hsize()
+long clipboard_hsize(void)
 {
 	if (!root)
 		return 0;
 	return gpsm_item_hsize(root);
 }
 
-long clipboard_vsize()
+long clipboard_vsize(void)
 {
 	if (!root)
 		return 0;
@@ -58,7 +58,7 @@ long clipboard_vsize()
 }
 
 
-gpsm_grp_t *clipboard_get()
+gpsm_grp_t *clipboard_get(void)
 {
 	gpsm_grp_t *grp;
 	gpsm_item_t *item;

@@ -707,7 +707,7 @@ static SCM gls_gpsm_op_forget(SCM s_item)
 
 
 
-int glscript_init_gpsm()
+int glscript_init_gpsm(void)
 {
 	/* Register gpsmitem, gpsmgrp and gpsmswfile SMOBs to guile. */
 	gpsmitem_smob_tag = scm_make_smob_type("gpsmitem",

@@ -340,7 +340,7 @@ static SCM gls_is_swdir(SCM s_dir)
 	return SCM_BOOL_F;
 }
 
-int glscript_init_swapfile()
+int glscript_init_swapfile(void)
 {
 	/* Register swdir and swfd SMOBs to guile. */
 	swdir_smob_tag = scm_make_smob_type("swdir",

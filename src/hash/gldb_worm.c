@@ -1,6 +1,6 @@
 /*
  * gldb_worm.c
- * $Id: gldb_worm.c,v 1.4 2000/10/03 13:38:35 richi Exp $
+ * $Id: gldb_worm.c,v 1.5 2000/12/12 17:11:25 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -53,7 +53,7 @@ void glwdb_init(gldb_t *db)
 	gldb_init(db, &worm_ops);
 }
 
-glworm_t *glworm_alloc()
+glworm_t *glworm_alloc(void)
 {
 	glworm_t *w;
 

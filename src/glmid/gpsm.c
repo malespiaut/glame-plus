@@ -373,7 +373,7 @@ static void insert_node_op(xmlNodePtr node)
 
 /* Scan the swapfile and add all non-xmled files to a seperate
  * group. */
-static void scan_swap()
+static void scan_swap(void)
 {
 	gpsm_swfile_t *swfile;
 	gpsm_grp_t *grp;
@@ -530,7 +530,7 @@ int gpsm_set_max_saved_ops(int max)
 	return op_max_listsize;
 }
 
-void gpsm_sync()
+void gpsm_sync(void)
 {
 	xmlDocPtr doc;
 	xmlNodePtr docroot;
@@ -555,7 +555,7 @@ void gpsm_sync()
 	xmlFreeDoc(doc);
 }
 
-void gpsm_close()
+void gpsm_close(void)
 {
 	if (!root)
 		return;

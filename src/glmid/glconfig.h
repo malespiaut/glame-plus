@@ -4,7 +4,7 @@
 /*
  * glconfig.h
  *
- * $Id: glconfig.h,v 1.1 2001/10/29 22:36:35 richi Exp $
+ * $Id: glconfig.h,v 1.2 2001/11/02 09:23:23 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -38,10 +38,10 @@
 
 /* Initialize the GLAME config space from its on-disk representation.
  * This does not fail as at least a default configuration is created. */
-void glame_config_load();
+void glame_config_load(void);
 
 /* Syncs the in-memory GLAME config space with the on-disk representation. */
-void glame_config_sync();
+void glame_config_sync(void);
 
 
 /* Get the config SCM pair associated with the provided key (key . value).
