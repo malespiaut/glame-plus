@@ -12,8 +12,8 @@ glame_dev_TEXINFOS = filter.texi filter-tutorial.texi swapfile.texi \
 
 $(srcdir)/version-dev.texi:	$(srcdir)/version.texi
 	cp -f $< $@
-	
+
 clean-local:
 	-test -L pix && rm -f pix
+	-rm -f $(srcdir)/version-dev.texi
 	rm -f glame.html glame-dev.html
-	rm -f $(srcdir)/version-dev.texi
