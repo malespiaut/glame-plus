@@ -1,8 +1,8 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.36 2004/03/20 21:32:50 ochonpaul Exp $
+ * $Id: importexport.c,v 1.37 2004/03/21 11:58:45 richi Exp $
  *
- * Copyright (C) 2001 Alexander Ehlert
+ * Copyright (C) 2001, 2002, 2003, 2004 Alexander Ehlert
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -1,11 +1,13 @@
 /*
 	<glame_audiofile.h>
-	$Id$
+	$Id: glame_audiofile.h,v 1.6 2001/11/11 17:25:41 nold Exp $
 
 	This file is (mostly) a copy of audiofile.h from the audiofile
 	distribution, containing the public interfaces to the Audio File
 	Library.  We use it to provide a minimalist libaudiofile to the rest of
 	GLAME unless the full-featured library is installed.
+
+	Copyright (C) 2001 Daniel Kobras
 */
 
 /*

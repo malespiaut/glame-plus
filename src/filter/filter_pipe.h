@@ -3,9 +3,9 @@
 
 /*
  * filter_pipe.h
- * $Id: filter_pipe.h,v 1.8 2001/09/17 11:47:12 nold Exp $
+ * $Id: filter_pipe.h,v 1.9 2001/11/18 19:11:25 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

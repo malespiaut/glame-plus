@@ -1,9 +1,9 @@
 /*
  * gltreeitem.c
  *
- * $Id: gltreeitem.c,v 1.23 2003/04/20 21:56:01 richi Exp $
+ * $Id: gltreeitem.c,v 1.24 2004/06/30 21:31:29 richi Exp $
  *
- * Copyright (C) 2001 Richard Guenther
+ * Copyright (C) 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

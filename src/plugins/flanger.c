@@ -1,9 +1,9 @@
 /*
  * flanger.c
  *
- * $Id: flanger.c,v 1.22 2003/04/11 20:10:33 richi Exp $
+ * $Id: flanger.c,v 1.23 2003/06/09 21:07:51 richi Exp $
  *
- * Copyright (C) 2001 Alexander Ehlert
+ * Copyright (C) 2001, 2002 Alexander Ehlert
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

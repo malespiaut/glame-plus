@@ -1,8 +1,8 @@
 /*
  * filter_port.c
- * $Id: filter_port.c,v 1.14 2003/05/19 20:32:01 richi Exp $
+ * $Id: filter_port.c,v 1.15 2004/05/05 22:11:58 richi Exp $
  *
- * Copyright (C) 2000 Richard Guenther
+ * Copyright (C) 2000, 2001, 2002, 2004 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

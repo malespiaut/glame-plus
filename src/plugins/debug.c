@@ -1,8 +1,8 @@
 /*
  * debug.c
- * $Id: debug.c,v 1.13 2001/05/29 07:52:45 richi Exp $
+ * $Id: debug.c,v 1.14 2002/02/17 13:53:31 richi Exp $
  *
- * Copyright (C) 1999, 2000 Richard Guenther
+ * Copyright (C) 1999, 2000, 2001, 2002 Richard Guenther
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

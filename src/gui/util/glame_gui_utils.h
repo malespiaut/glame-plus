@@ -4,9 +4,9 @@
 /*
  * glame_gui_utils.h
  *
- * $Id: glame_gui_utils.h,v 1.15 2003/04/21 12:16:07 richi Exp $
+ * $Id: glame_gui_utils.h,v 1.16 2003/05/18 19:09:23 xwolf Exp $
  *
- * Copyright (C) 2001 Johannes Hirche
+ * Copyright (C) 2001, 2002 Johannes Hirche
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
