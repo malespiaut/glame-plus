@@ -1,7 +1,7 @@
 /*
  * glame_param.c
  *
- * $Id: glame_param.c,v 1.22 2002/06/09 08:26:52 richi Exp $
+ * $Id: glame_param.c,v 1.22.4.1 2003/04/13 18:51:03 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
@@ -25,7 +25,7 @@
 #include <config.h>
 #endif
 
-#include <values.h>
+#include <limits.h>
 #include <gnome.h>
 #ifdef HAVE_LIBGLADE
 #include <glade/glade.h>
@@ -318,7 +318,7 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		gparam->label = gtk_label_new(label);
 		gparam->u.adj = GTK_ADJUSTMENT(gtk_adjustment_new(
 			filterparam_val_long(param),
-			-MAXINT, MAXINT, 1.0, 10.0, 0.0));
+			-INT_MAX, INT_MAX, 1.0, 10.0, 0.0));
 		gparam->widget = gtk_spin_button_new(gparam->u.adj, 1, 0);
 		gtk_spin_button_set_numeric(GTK_SPIN_BUTTON(gparam->widget),
 					    TRUE);
@@ -332,7 +332,7 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		}
 		gparam->u.adj = GTK_ADJUSTMENT(gtk_adjustment_new(
 			filterparam_val_double(param),
-			0.0, MAXFLOAT, 1.0, 10.0, 0.0));
+			0.0, FLT_MAX, 1.0, 10.0, 0.0));
 		gparam->widget = gtk_spin_button_new(gparam->u.adj, 1.0, 0);
 		gtk_spin_button_set_numeric(GTK_SPIN_BUTTON(gparam->widget),
 					    TRUE);
@@ -346,7 +346,7 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		}
 		gparam->u.adj = GTK_ADJUSTMENT(gtk_adjustment_new(
 			filterparam_val_double(param),
-			0.0, MAXFLOAT, 0.1, 1.0, 0.0));
+			0.0, FLT_MAX, 0.1, 1.0, 0.0));
 		gparam->widget = gtk_spin_button_new(gparam->u.adj, 0.1, 3);
 		gtk_spin_button_set_numeric(GTK_SPIN_BUTTON(gparam->widget),
 					    TRUE);
@@ -378,7 +378,7 @@ GtkWidget *glame_param_new(filter_param_t *param)
 		gparam->label = gtk_label_new(label);
 		gparam->u.adj = GTK_ADJUSTMENT(gtk_adjustment_new(
 			filterparam_val_double(param),
-			-MAXFLOAT, MAXFLOAT, 0.1, 10.0, 0.0));
+			-FLT_MAX, FLT_MAX, 0.1, 10.0, 0.0));
 		gparam->widget = gtk_spin_button_new(gparam->u.adj, 0.1, 3);
 		gtk_spin_button_set_numeric(GTK_SPIN_BUTTON(gparam->widget),
 					    TRUE);

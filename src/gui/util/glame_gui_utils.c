@@ -1,7 +1,7 @@
 /*
  * glame_gui_utils.c
  *
- * $Id: glame_gui_utils.c,v 1.27 2002/07/30 08:10:02 richi Exp $
+ * $Id: glame_gui_utils.c,v 1.27.2.1 2003/04/19 18:23:20 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -22,7 +22,6 @@
  */
 
 #include <sys/param.h>
-#include <values.h>
 #ifdef HAVE_CONFIG_H
 #include <config.h>
 #endif
