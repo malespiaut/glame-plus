@@ -103,13 +103,13 @@ static void swapfile_in_fixup_param(glsig_handler_t *h, long sig, va_list va)
 	glsig_emit(&out->emitter, GLSIG_PIPE_CHANGED, out);
 	return;
 }
-static int swapfile_in_connect_out(filter_node_t *n, const char *port,
+static int swapfile_in_connect_out(filter_node_t *n, filter_port_t *outp,
 				   filter_pipe_t *p)
 {
 	long fname;
 	swfd_t fd;
 
-	if (filternode_nroutputs(n) > 0)
+	if (filterport_nrpipes(outp) > 0)
 		return -1;
 	fname = filterparam_val_int(filternode_get_param(n, "filename"));
 	if (fname != -1) {
