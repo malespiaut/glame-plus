@@ -1,6 +1,6 @@
 /*
  * file_io.c
- * $Id: file_io.c,v 1.41 2001/03/20 16:28:56 mag Exp $
+ * $Id: file_io.c,v 1.42 2001/03/30 22:23:54 mag Exp $
  *
  * Copyright (C) 1999, 2000 Alexander Ehlert, Richard Guenther, Daniel Kobras
  *
@@ -401,8 +401,8 @@ int read_file_register(plugin_t *pl)
 			  read_file_fixup_param, NULL);
 
 	plugin_set(pl, PLUGIN_DESCRIPTION, "read a file");
-	plugin_set(pl, PLUGIN_PIXMAP, "default.png");
-	plugin_set(pl, PLUGIN_CATEGORY, "InOut");
+	plugin_set(pl, PLUGIN_PIXMAP, "input.png");
+	plugin_set(pl, PLUGIN_CATEGORY, "Input");
 	
 	filter_register(f, pl);
 
@@ -429,8 +429,8 @@ int write_file_register(plugin_t *pl)
 			  write_file_fixup_param, NULL);
 
 	plugin_set(pl, PLUGIN_DESCRIPTION, "write a file");
-	plugin_set(pl, PLUGIN_PIXMAP, "default.xpm");
-	plugin_set(pl, PLUGIN_CATEGORY, "InOut");
+	plugin_set(pl, PLUGIN_PIXMAP, "output.png");
+	plugin_set(pl, PLUGIN_CATEGORY, "Output");
 	
 	filter_register(f, pl);
 
