@@ -437,7 +437,7 @@ static void play_cleanup(glsig_handler_t *handler,
 		GTK_CONTAINER(waveedit->toolbar)), 5)->data);
 	gtk_toolbar_insert_item(GTK_TOOLBAR(waveedit->toolbar),
 				"Play", "Play", "Play",
-				glame_load_icon_widget("play.png",24,24),
+				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
 				playtoolbar_cb, waveedit->waveview, 7);
 }
 static void play_update_marker(glsig_handler_t *handler,
