@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.21 2001/06/19 12:09:01 richi Exp $
+ * $Id: filtereditgui.c,v 1.22 2001/06/22 10:34:43 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -354,10 +354,7 @@ void glame_canvas_property_dialog_cb(GtkObject* foo, GlameCanvas *canvas)
 void
 glame_filtereditgui_install_accels(GtkWidget* window)
 {
-	if (glame_accel_install(window, "filteredit", NULL) == -1){
-                DPRINTF("accel install failed\n");
-		return;
-	}
+	glame_accel_install(window, "filteredit", NULL);
 }
 
 
