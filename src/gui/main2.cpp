@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.117 2003/04/22 21:46:51 richi Exp $
+ * $Id: main2.cpp,v 1.1 2003/05/18 19:24:29 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -1022,7 +1022,9 @@ int main(int argc, char **argv)
 	textdomain("glame");
 
 	/* setup gnome/gtk  */
-	gnome_init("glame0.7", VERSION, argc, argv);
+	gnome_program_init("glame2", VERSION, LIBGNOMEUI_MODULE,
+			   argc, argv, GNOME_PARAM_NONE);
+
 
 #ifdef HAVE_LIBGLADE
 	glade_init();
