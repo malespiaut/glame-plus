@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# $Id: rules,v 1.10 2001/12/20 21:53:20 nold Exp $
+# $Id: rules,v 1.9.2.1 2001/12/21 14:18:33 nold Exp $
 
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
@@ -75,6 +75,9 @@ install: build
 	dh_installdirs
 
 	$(MAKE) install DESTDIR=`pwd`/debian/glame/
+	# Kludge. The .sh suffix makes for a rather undesirable name of
+	# the man page. Furthermore, it's really not needed.
+	mv `pwd`/debian/glame/usr/bin/glame-convert.sh `pwd`/debian/glame/usr/bin/glame-convert
 	# Clean up unwanted static lib + lib metadata. Waaaay
 	# easier than teaching libtool about it. :/
 	-find `pwd`/debian/glame/usr/lib -name "*.a" -exec rm {} \;
