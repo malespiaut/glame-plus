@@ -1321,30 +1321,21 @@ gtk_wave_view_motion_notify_event (GtkWidget *widget,
 static void
 gtk_wave_view_init (GtkWaveView *waveview)
 {
-	GtkWidget *hbox, *vbox1, *vbox2;
-
-	hbox = gtk_hbox_new(FALSE, 0);
-	waveview->vbox1 = vbox1 = gtk_vbox_new(FALSE, 0);
-	vbox2 = gtk_vbox_new(FALSE, 0);
-	gtk_box_pack_start(GTK_BOX(waveview), hbox, TRUE, TRUE, 0);
-	gtk_box_pack_start(GTK_BOX(hbox), vbox1, FALSE, FALSE, 0);
-	gtk_box_pack_start(GTK_BOX(hbox), vbox2, TRUE, TRUE, 0);
-
   waveview->hruler = glame_hruler_new();
   glame_ruler_set_metric(GLAME_RULER(waveview->hruler),
 			 &time_metric);
-  gtk_box_pack_start (GTK_BOX (vbox2), waveview->hruler, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (waveview), waveview->hruler, FALSE, FALSE, 0);
   gtk_widget_show (waveview->hruler);
 
   waveview->area = gtk_drawing_area_new ();
   gtk_drawing_area_size (GTK_DRAWING_AREA (waveview->area), 150, 100);
   gtk_widget_show (waveview->area);
-  gtk_box_pack_start (GTK_BOX (vbox2), waveview->area, TRUE, TRUE, 0);
+  gtk_box_pack_start (GTK_BOX (waveview), waveview->area, TRUE, TRUE, 0);
   gtk_widget_show (waveview->area);
 
   waveview->adjust = gtk_adjustment_new (0.0, 0.0, 10.0, 1.0, 1.0, 5.0);
   waveview->hscroll = gtk_hscrollbar_new (GTK_ADJUSTMENT (waveview->adjust));
-  gtk_box_pack_start (GTK_BOX (vbox2), waveview->hscroll, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (waveview), waveview->hscroll, FALSE, FALSE, 0);
   gtk_widget_show (waveview->hscroll);
 
   gtk_signal_connect (GTK_OBJECT (waveview->adjust),
