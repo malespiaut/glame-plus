@@ -1,3 +1,12 @@
+GLAME version 1.0.2:
+====================
+Minor improvements and NPTL fixing release:
+- NPTL should make no problems anymore
+- mmap leak with possible segfault fixed in mp3 importer
+- actually use user configured swapfile tuning parameters
+- progress reporting for mp3 and ogg import and the ability
+  to cancel importing here
+
 GLAME version 1.0.1:
 ====================
 Feature backport release for LinuxTag 2003:

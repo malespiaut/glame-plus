@@ -1,4 +1,4 @@
-This is GLAME 1.0.1 - GNU/Linux Audio Mechanics stable release.
+This is GLAME 1.0.2 - GNU/Linux Audio Mechanics stable release.
 
 GLAME is meant to be the GIMP of audio processing. It is designed to be
 a powerful, fast, stable, and easily extensible sound editor for Linux
@@ -21,7 +21,7 @@ GLAME, join the mailing list <glame-users@lists.sourceforge.net>.
 Subscription information can be found at 
 http://lists.sourceforge.net/mailman/listinfo/glame-users
 
-Tuebingen 27.06.2003
+Tuebingen 08.01.2004
 
 
 Quick Start for the impatient
@@ -90,7 +90,7 @@ Requirements
   and search for workarounds for some problems there.
 
 
-Current Status (as of version 1.0.1):
+Current Status (as of version 1.0.2):
 =====================================
 - usable GUI - src/gui/glame
   * wave editor
