@@ -1,0 +1,18 @@
+Source: glame
+Section: sound
+Priority: extra
+Maintainer: Daniel Kobras <kobras@debian.org>
+Build-Depends: debhelper (>= 4.0), docbook-to-man, sfftw-dev (>= 2.1.3-10), libaudiofile-dev, libesd0-dev, libasound2-dev (>= 0.9.0rc5), libgnome-dev, libguile-dev, libglade0-dev, libxml2-dev | libxml-dev (>= 1.8.0), texinfo, tetex-bin, libltdl3-dev, autotools-dev, ladspa-sdk
+Standards-Version: 3.5.7
+
+Package: glame
+Architecture: any
+Depends: ${shlibs:Depends}
+Recommends: ladspa-plugin, ${shlibs:Recommends}
+Suggests: gnome-help
+Description: A versatile audio processor.
+ GLAME provides a powerful and extensible framework for processing
+ audio files similar to what GIMP offers in the graphics area.  GLAME so
+ far features a graphical frontend to set up filter networks and perform
+ basic audio editing tasks.  A flexible Scheme-based command line editor
+ offers low-level access for scripting purposes.
