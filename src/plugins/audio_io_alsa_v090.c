@@ -1,6 +1,6 @@
 /*
- * audio_io_alsa.c
- * $Id: audio_io_alsa_v090.c,v 1.3 2001/05/16 14:45:50 nold Exp $
+ * audio_io_alsa_v090.c
+ * $Id: audio_io_alsa_v090.c,v 1.4 2001/06/05 15:09:55 richi Exp $
  *
  * Copyright (C) 2001 Richard Guenther, Alexander Ehlert, Daniel Kobras
  *
@@ -24,7 +24,6 @@
 #include <config.h>
 #endif
 
-#include <sys/asoundlib.h>
 #include <string.h>
 #include "audio_io.h"
 
