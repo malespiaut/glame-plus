@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.19.2.4 2004/01/06 22:49:09 richi Exp $
+ * $Id: importexport.c,v 1.19.2.5 2004/01/08 20:25:35 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -200,7 +200,14 @@ static void ie_import_ogg(struct imp_s *ie)
 	while (1) {
 		SAMPLE **ssbuf;
 		int current_section;
-		ret = ov_read_float(&vf, &ssbuf, GLAME_BULK_BUFSIZE, &current_section);
+		/* Vorbis folks, read my lips. Changing calling convention
+		 * without changing the function name is calling for trouble.
+		 */
+		ret = ov_read_float(&vf, &ssbuf,
+#if (GL_OV_READ_FLOAT_ARGS == 4)
+				    GLAME_BULK_BUFSIZE,
+#endif
+				    &current_section);
 		if (ret <= 0) /* error or EOF */
 			break;
 
@@ -366,6 +373,8 @@ static void ie_import_mp3(struct imp_s *ie)
 		close(fd);
 		return;
 	}
+	ie->mad_bufsize = 0;
+	ie->mad_buf = NULL;
 
 	mad_decoder_init(&decoder, ie,
 			 ie_import_mp3_input, 0, 0,
