@@ -1,10 +1,10 @@
-#ifndef _CANVAS_TYPES_H
-#define _CANVAS_TYPES_H
+#ifndef _TIMELINE_CANVAS_H
+#define _TIMELINE_CANVAS_H
 
 /*
- * canvas_types.h
+ * timeline_canvas.h
  *
- * $Id: canvas_types.h,v 1.8 2001/07/03 11:14:12 richi Exp $
+ * $Id: timeline_canvas.h,v 1.1 2001/07/06 12:14:53 mag Exp $
  *
  * Copyright (C) 2001 Richard Guenther
  *
