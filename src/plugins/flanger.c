@@ -1,6 +1,6 @@
 /*
  * flanger.c
- * $Id$
+ * $Id: flanger.c,v 1.6 2001/05/03 12:34:47 mag Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -19,6 +19,10 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
+
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
 
 #include <sys/types.h>
 #include <unistd.h>

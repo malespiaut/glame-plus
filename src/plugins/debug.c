@@ -1,6 +1,6 @@
 /*
  * debug.c
- * $Id: debug.c,v 1.11 2001/05/25 09:55:34 xwolf Exp $
+ * $Id: debug.c,v 1.12 2001/05/28 11:58:01 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -19,6 +19,10 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
+
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
 
 #include <sys/time.h>
 #include <unistd.h>
