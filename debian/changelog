@@ -1,8 +1,11 @@
-glame (1.0.2-2) unstable; urgency=low
+glame (1.0.3-1) unstable; urgency=low
 
+  * New upstream release.
+    + Updated autoconf macro groks recent Alsa versions. Closes: #253675
   * debian/control: Suggest yelp instead of gnome-help. Closes: #229249
+  * debian/copyright: Sync copyright notice with upstream files.
 
- -- Daniel Kobras <kobras@debian.org>  Thu, 17 Jun 2004 14:52:35 +0200
+ -- Daniel Kobras <kobras@debian.org>  Thu, 28 Oct 2004 20:02:07 +0200
 
 glame (1.0.2-1) unstable; urgency=low
 
