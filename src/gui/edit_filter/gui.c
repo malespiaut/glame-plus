@@ -1,7 +1,7 @@
 /*
  * gui.c
  *
- * $Id: gui.c,v 1.16 2001/03/21 00:59:05 xwolf Exp $
+ * $Id: gui.c,v 1.17 2001/04/06 22:38:07 xwolf Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -339,6 +339,7 @@ update_params(GnomePropertyBox *propertybox, param_callback_t* callback)
 		}
 		list = g_list_next(list);
 	}
+	DPRINTF("Finished with update_params\n");
 	return TRUE;
 }
 
