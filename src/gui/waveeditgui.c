@@ -64,11 +64,11 @@ static void zoomsel_cb(GtkWidget *bla, GtkWaveView *waveview);
 static void gotomarker_cb(GtkWidget *bla, GtkWaveView *waveview);
 
 static GnomeUIInfo view_menu[] = {
-	GNOMEUIINFO_ITEM("Zoom to selection", "zommsel", zoomsel_cb, NULL),
-	GNOMEUIINFO_ITEM("Zoom in", "zommin", zoomin_cb, NULL),
-	GNOMEUIINFO_ITEM("Zoom out", "zommout", zoomout_cb, NULL),
-	GNOMEUIINFO_ITEM("View all", "zommfull", zoomfull_cb, NULL),
-	GNOMEUIINFO_ITEM("Goto marker", "gotomarker", gotomarker_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Zoom to selection"), NULL, zoomsel_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Zoom in"), NULL, zoomin_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Zoom out"), NULL, zoomout_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("View all"), NULL, zoomfull_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Goto marker"), NULL, gotomarker_cb, NULL),
 	GNOMEUIINFO_END
 };
 
@@ -119,8 +119,8 @@ static void selectnone_cb(GtkWidget *w, GtkWaveView *waveview);
 static void selectall_cb(GtkWidget *w, GtkWaveView *waveview);
 
 static GnomeUIInfo select_menu[] = {
-	GNOMEUIINFO_ITEM("Select none", "selectnone", selectnone_cb, NULL),
-	GNOMEUIINFO_ITEM("Select all", "selectall", selectall_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Select none"), NULL, selectnone_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Select all"), NULL, selectall_cb, NULL),
 	GNOMEUIINFO_END
 };
 
@@ -152,14 +152,14 @@ static void undo_cb(GtkWidget *bla, GtkWaveView *waveview);
 static void redo_cb(GtkWidget *bla, GtkWaveView *waveview);
 
 static GnomeUIInfo edit_menu[] = {
-	GNOMEUIINFO_ITEM("Cut", "cut", cut_cb, NULL),
-	GNOMEUIINFO_ITEM("Copy", "copy", copy_cb, NULL),
-	GNOMEUIINFO_ITEM("Paste", "paste", paste_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Cut"), NULL, cut_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Copy"), NULL, copy_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Paste"), NULL, paste_cb, NULL),
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_ITEM("Delete", "delete", delete_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Delete"), NULL, delete_cb, NULL),
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_ITEM("Undo", "undo", undo_cb, NULL),
-	GNOMEUIINFO_ITEM("Redo", "redo", redo_cb, NULL),	
+	GNOMEUIINFO_ITEM(N_("Undo"), NULL, undo_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Redo"), NULL, redo_cb, NULL),	
 	GNOMEUIINFO_END
 };
 #define EDIT_MENU_CUT_INDEX 0
@@ -261,7 +261,7 @@ static void undo_cb(GtkWidget *bla, GtkWaveView *waveview)
 
 	if (gpsm_op_undo(item) == -1)
 		gnome_dialog_run_and_close(
-			GNOME_DIALOG(gnome_error_dialog("Error during undo")));
+			GNOME_DIALOG(gnome_error_dialog(_("Error during undo"))));
 }
 
 /* Menu event - Redo. */
@@ -275,7 +275,7 @@ static void redo_cb(GtkWidget *bla, GtkWaveView *waveview)
 
 	if (gpsm_op_redo(item) == -1)
 		gnome_dialog_run_and_close(
-			GNOME_DIALOG(gnome_error_dialog("Error during redo")));
+			GNOME_DIALOG(gnome_error_dialog(_("Error during redo"))));
 }
 
 
@@ -396,7 +396,7 @@ static void applyop_cb(GtkWidget *bla, plugin_t *plugin)
 
 	if (operation((gpsm_item_t *)grp, start, length) == -1)
 		gnome_dialog_run_and_close(GNOME_DIALOG(
-			gnome_error_dialog("Error executing")));
+			gnome_error_dialog(_("Error executing"))));
 
 	DPRINTF("%s finished.\n", plugin_name(plugin));
 }
@@ -833,7 +833,7 @@ static void apply_custom_cb(GtkWidget * foo, GtkWaveView *waveview)
 
  fail:
 	gnome_dialog_run_and_close(GNOME_DIALOG(
-		gnome_error_dialog("Failed to create network")));
+		gnome_error_dialog(_("Failed to create network"))));
 	filter_delete(net);
 }
 
@@ -863,20 +863,20 @@ static GnomeUIInfo dummy2_menu[] = {
 
 static GnomeUIInfo rmb_menu[] = {
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_SUBTREE("Edit", edit_menu),
-	GNOMEUIINFO_SUBTREE("View", view_menu),
-	GNOMEUIINFO_SUBTREE("Select", select_menu),
+	GNOMEUIINFO_SUBTREE(N_("Edit"), edit_menu),
+	GNOMEUIINFO_SUBTREE(N_("View"), view_menu),
+	GNOMEUIINFO_SUBTREE(N_("Select"), select_menu),
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_ITEM("Play all", "Plays the whole wave", playall_cb, NULL),
-	GNOMEUIINFO_ITEM("Play selection", "Plays the actual selection", playselection_cb, NULL),	
-	GNOMEUIINFO_ITEM("Play from marker", "Plays from marker position", playmarker_cb, NULL),	
+	GNOMEUIINFO_ITEM(N_("Play all"), NULL, playall_cb, NULL),
+	GNOMEUIINFO_ITEM(N_("Play selection"), NULL, playselection_cb, NULL),	
+	GNOMEUIINFO_ITEM(N_("Play from marker"), NULL, playmarker_cb, NULL),	
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_ITEM("Record at marker", "Records starting at marker position", recordmarker_cb, NULL),	
-	GNOMEUIINFO_ITEM("Record into selection", "Records into the actual selection", recordselection_cb, NULL),	
+	GNOMEUIINFO_ITEM(N_("Record at marker"), NULL, recordmarker_cb, NULL),	
+	GNOMEUIINFO_ITEM(N_("Record into selection"), NULL, recordselection_cb, NULL),	
 	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_SUBTREE("Apply operation", dummy1_menu),
-	GNOMEUIINFO_SUBTREE("Apply filter", dummy2_menu),
-	GNOMEUIINFO_ITEM("Apply custom...", "Creates a filternetwork window for applying it to the selection", apply_custom_cb, NULL),
+	GNOMEUIINFO_SUBTREE(N_("Apply operation"), dummy1_menu),
+	GNOMEUIINFO_SUBTREE(N_("Apply filter"), dummy2_menu),
+	GNOMEUIINFO_ITEM(N_("Apply custom..."), NULL, apply_custom_cb, NULL),
 	GNOMEUIINFO_SEPARATOR,
 	GNOMEUIINFO_END
 };
@@ -1301,24 +1301,24 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	window->toolbar = gtk_toolbar_new(GTK_ORIENTATION_VERTICAL,
 					  GTK_TOOLBAR_ICONS);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Zoom in", "Zoom in", "Zoom in",
+				_("Zoom in"), _("Zoom in"), _("Zoom in"),
 				glame_load_icon_widget("zoom_in.png",24,24),
 				zoomin_cb, window->waveview);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Zoom out", "Zoom out", "Zoom out",
+				_("Zoom out"), _("Zoom out"), _("Zoom out"),
 				glame_load_icon_widget("zoom_out.png",24,24),
 				zoomout_cb, window->waveview);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"View all", "View all", "View all",
+				_("View all"), _("View all"), _("View all"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_REFRESH),
 				zoomfull_cb, window->waveview);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Select all", "Select all", "Select all",
+				_("Select all"), _("Select all"), _("Select all"),
 				glame_load_icon_widget("select_all.png",24,24),
 				selectall_cb, window->waveview);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Select none", "Select none", "Select none",
+				_("Select none"), _("Select none"), _("Select none"),
 				glame_load_icon_widget("select_none.png",24,24),
 				selectnone_cb, window->waveview);
 	/* Play button that should change to Stop if pressed, different
@@ -1326,26 +1326,26 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	 * FIXME. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Play", "Play", "Play",
+				_("Play"), _("Play"), _("Play"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_FORWARD),
 				playtoolbar_cb, window->waveview);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Menu", "Menu", "Menu",
+				_("Menu"), _("Menu"), _("Menu"),
 				glame_load_icon_widget("dots.png",24,24),
 				waveedit_rmb_cb2, window->waveview);
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Export", "Export", "Export",
+				_("Export"), _("Export"), _("Export"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_SAVE),
 				wave_export_cb, window);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Close", "Close", "Close",
+				_("Close"), _("Close"), _("Close"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_CLOSE),
 				wave_close_cb, window);
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
-				"Help", "Help", "Help",
+				_("Help"), _("Help"), _("Help"),
 				gnome_stock_new_with_icon(GNOME_STOCK_PIXMAP_HELP),
 				wave_help_cb, window->waveview);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar),
