@@ -1,4 +1,4 @@
-This is GLAME 1.0.2 - GNU/Linux Audio Mechanics stable release.
+This is GLAME 1.0.3 - GNU/Linux Audio Mechanics stable release.
 
 GLAME is meant to be the GIMP of audio processing. It is designed to be
 a powerful, fast, stable, and easily extensible sound editor for Linux
@@ -21,7 +21,7 @@ GLAME, join the mailing list <glame-users@lists.sourceforge.net>.
 Subscription information can be found at 
 http://lists.sourceforge.net/mailman/listinfo/glame-users
 
-Tuebingen 08.01.2004
+Tuebingen October 28th, 2004
 
 
 Quick Start for the impatient
@@ -70,7 +70,7 @@ Requirements
   With most distributions GNOME requires an ancient version of libdb.
   Be sure to install its development package or you will get linking
   failures complaining about missing -ldb1 or such.
-  Note that Gtk+-2.0 and GNOME-2.0 are not supported in this release.
+  Note that Gtk+-2.0 and GNOME-2.0 or later are not supported in this release.
   configure --disable-gui is your friend...
 - The scripting part makes use of guile; upgrading to the lastest and 
   greatest here is a good idea too, in case anything doesn't work as 
@@ -90,7 +90,7 @@ Requirements
   and search for workarounds for some problems there.
 
 
-Current Status (as of version 1.0.2):
+Current Status (as of version 1.0.3):
 =====================================
 - usable GUI - src/gui/glame
   * wave editor
