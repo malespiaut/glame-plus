@@ -6,3 +6,13 @@ Stable, localized features/changes from the 0.7 tree may be
 backported to 0.6.x at later stages. See the TODO list from
 the HEAD CVS tree for pending items.
 
+Things to fix before 0.6.3
+--------------------------
+- update pos_params in all audio_out filters
+- debug crashes with stopping recording
+- fix/debug gpsm placing/inserting problems
+- report XRUNs on recording
+- fix/debug infinite looping in gtkwaveform redrawing
+- try to backport dont-copy-on-play from unstable
+- fix marker redrawing
+
