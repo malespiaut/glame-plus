@@ -1,6 +1,6 @@
 /*
  * filter.c
- * $Id: filter.c,v 1.12 2000/02/06 02:10:45 nold Exp $
+ * $Id: filter.c,v 1.13 2000/02/07 00:09:07 mag Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -311,6 +311,7 @@ int filter_init()
 	
 	/* initialize echo filter */
 	if (echo_register() == -1)
+		return -1;
 	
 	if (!(f = filter_alloc("volume_adjust", "scale samples",
 			       volume_adjust))
