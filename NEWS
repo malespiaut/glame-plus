@@ -1,3 +1,11 @@
+GLAME version 1.0.1:
+====================
+Feature backport release for LinuxTag 2003:
+- mp3 import
+- ogg import
+- LADSPA v1.1 hint support
+- bugfixes
+
 GLAME version 1.0.0:
 ====================
 Famous last Gnome 1.x based release, features all of CVS HEAD

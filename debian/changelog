@@ -1,3 +1,9 @@
+glame (1.0.1-0.0) unstable; urgency=low
+
+  * New upstream version.
+
+ -- Richard Guenther <richi@users.sf.net>  Fri, 27 Jun 2003 16:11:02 +0200
+
 glame (1.0.0-2) unstable; urgency=low
 
   * debian/rules: Remove superfluous /usr/include/
