@@ -1,0 +1,7 @@
+@comment $Id$
+
+@node Console Frontend, Plugin Collection, Graphical Frontend, Top
+@chapter Console Frontend (cglame)
+
+*** TODO ***
+

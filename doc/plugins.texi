@@ -1,0 +1,7 @@
+@comment $Id$
+
+@node Plugin Collection, Filter API, Console Frontend, Top
+@chapter Plugin Collection
+
+*** TODO ***
+
