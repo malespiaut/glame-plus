@@ -1,4 +1,4 @@
-# $Id: glame.spec,v 1.6 2001/07/03 14:59:41 richi Exp $
+# $Id: glame.spec,v 1.7 2001/11/09 11:12:31 nold Exp $
 # RPM spec file for GLAME.
 #
 # This file is adapted from the Mandrake spec for their GLAME rpms.
@@ -6,7 +6,7 @@
 # Renaud Chaillat <rchaillat@mandrakesoft.com>.
 #
 %define name glame
-%define version   0.5.3CVS
+%define version   0.6.0
 %define release   1
 
 Summary:   A sound editor and synthesis tool
@@ -60,6 +60,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_infodir}/glame*
 
 %changelog
+* Sun Dec 23 2001 Daniel Kobras <kobras@linux.de> 0.6.0
+
+- New stable release.
+
 * Fri Nov 09 2001 Daniel Kobras <kobras@linux.de> 0.5.3CVS
 
 - New upstream version.
