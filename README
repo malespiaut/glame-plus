@@ -66,8 +66,11 @@ Requirements
 - You may need glibc2.x on Linux, other versions were not tested.
 - For the GUI part, it's best to try with recent versions of the
   Gtk+ and GNOME libs (those from the gnome distributions starting at
-  version 1.4 should suffice). Note that Gtk+-2.0 and GNOME-2.0 are
-  not supported in this release.
+  version 1.4 should suffice).
+  With most distributions GNOME requires an ancient version of libdb.
+  Be sure to install its development package or you will get linking
+  failures complaining about missing -ldb1 or such.
+  Note that Gtk+-2.0 and GNOME-2.0 are not supported in this release.
   configure --disable-gui is your friend...
 - The scripting part makes use of guile; upgrading to the lastest and 
   greatest here is a good idea too, in case anything doesn't work as 
