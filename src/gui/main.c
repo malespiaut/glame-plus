@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.97.2.9 2002/03/29 18:40:56 richi Exp $
+ * $Id: main.c,v 1.97.2.10 2002/04/12 18:40:08 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -205,7 +205,7 @@ static void edit_file_cb(GtkWidget *menu, void *data)
 	WaveeditGui *we;
 
 	/* Run the import dialog. */
-	file = glame_import_dialog(NULL);
+	file = glame_import_dialog(GTK_WINDOW(app));
 	if (!file)
 		return;
 
@@ -235,7 +235,7 @@ static void import_cb(GtkWidget *menu, void *data)
 	int res;
 
 	/* Run the import dialog. */
-	file = glame_import_dialog(NULL);
+	file = glame_import_dialog(GTK_WINDOW(app));
 	if (!file)
 		return;
 

@@ -1,7 +1,7 @@
 /*
  * swapfilegui.c
  *
- * $Id: swapfilegui.c,v 1.77 2002/01/11 23:21:30 richi Exp $
+ * $Id: swapfilegui.c,v 1.70.2.5 2002/01/16 21:08:02 richi Exp $
  * 
  * Copyright (C) 2001 Richard Guenther, Johannes Hirche, Alexander Ehlert
  *
@@ -593,7 +593,7 @@ void changeString_cb(GtkEditable *wid, char *returnbuffer)
 }
 static void export_cb(GtkWidget *menu, GlameTreeItem *item)
 {
-	glame_export_dialog(item->item, NULL);
+	gnome_dialog_run_and_close(glame_export_dialog(item->item, GTK_WINDOW(active_swapfilegui->app)));
 	deselect_all(active_swapfilegui);
 }
 
@@ -601,7 +601,7 @@ static void import_cb(GtkWidget *menu, GlameTreeItem *item)
 {
 	gpsm_item_t *imported;
 
-	imported = glame_import_dialog(NULL);
+	imported = glame_import_dialog(GTK_WINDOW(active_swapfilegui->app));
 	if (!imported)
 		return;
 
