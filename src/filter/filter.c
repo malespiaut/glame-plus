@@ -1,6 +1,6 @@
 /*
  * filter.c
- * $Id: filter.c,v 1.51 2001/06/18 08:22:04 richi Exp $
+ * $Id: filter.c,v 1.52 2001/07/05 14:22:05 mag Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -39,7 +39,7 @@
 
 
 /* Global buffer size hint - can be runtime configured. */
-int GLAME_WBUFSIZE = 1042;
+int GLAME_WBUFSIZE = 1024;
 
 
 /* helper to create automagically unique node names. */
