@@ -1,7 +1,7 @@
 /*
  * ladspa.c
  *
- * $Id: ladspa.c,v 1.18.4.1 2003/05/18 21:39:35 richi Exp $
+ * $Id: ladspa.c,v 1.18.4.2 2003/05/19 18:37:54 richi Exp $
  * 
  * Copyright (C) 2000-2003 Richard Furse, Alexander Ehlert, Richard Guenther
  *
@@ -28,6 +28,8 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #include <string.h>
+#include <ctype.h>
+#include <limits.h>
 #include <ladspa.h>
 #include "filter.h"
 #include "util.h"
@@ -137,9 +139,12 @@ static int ladspa_f(filter_t * n)
 	if (psParam != NULL) {
 		/* ok, we have a sound generator there
 		 * give it some time to rumble */
-		glame_timer = TIME2CNT(unsigned long, 
+		glame_timer = TIME2CNT(long,
 				       filterparam_val_double(psParam)*1000.0,
 				       lSampleRate);
+		/* 0 means infinity. */
+		if (glame_timer == 0)
+			glame_timer = LONG_MAX;
 	}
 	else 
 		glame_timer = 1;
@@ -546,57 +551,70 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 			fBound1 = 0;
 			fBound2 = 0;
 			if (LADSPA_IS_HINT_BOUNDED_BELOW
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor)) {
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
 				bound_below = 1;
 				fBound1 =
-				    psDescriptor->
-				    PortRangeHints[lPortIndex].LowerBound;
-				if (LADSPA_IS_HINT_SAMPLE_RATE
-				    (psDescriptor->PortRangeHints[lPortIndex].
-				     HintDescriptor))
-					fBound1 *= GLAME_DEFAULT_SAMPLERATE;
+				    psDescriptor->PortRangeHints[lPortIndex].LowerBound;
 			}
 			if (LADSPA_IS_HINT_BOUNDED_ABOVE
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor)) {
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
 				bound_above = 1;
 				fBound2 =
-				    psDescriptor->
-				    PortRangeHints[lPortIndex].UpperBound;
-				if (LADSPA_IS_HINT_SAMPLE_RATE
-				    (psDescriptor->PortRangeHints[lPortIndex].
-				     HintDescriptor))
-					fBound1 *= GLAME_DEFAULT_SAMPLERATE;
+				    psDescriptor->PortRangeHints[lPortIndex].UpperBound;
 			}
 			if (LADSPA_IS_HINT_SAMPLE_RATE
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor)) {
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
 				fBound1 *= lSampleRate;
 				fBound2 *= lSampleRate;
 			}
 			if (fBound1 > 0
 			    && fBound2 > 0
 			    && LADSPA_IS_HINT_LOGARITHMIC
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor))
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor))
 				fRecommendation = 0.0; /* -- assume db, 0 is sane default, then. (was: sqrt(fBound1 * fBound2);) */
 			else
 				fRecommendation =
 				    0.5 * (fBound1 + fBound2);
 			if (LADSPA_IS_HINT_INTEGER
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor)) {
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
 				isint = 1;
 				fRecommendation =
 				    (LADSPA_Data) (long) (fRecommendation +
 							  0.5);
 			}
 			if (LADSPA_IS_HINT_TOGGLED
-			    (psDescriptor->PortRangeHints[lPortIndex].
-			     HintDescriptor)) {
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
 				toggled = 1;
 				fRecommendation = 0.0;
+			}
+			if (LADSPA_IS_HINT_HAS_DEFAULT
+			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
+				const LADSPA_PortRangeHintDescriptor *d;
+				d = &psDescriptor->PortRangeHints[lPortIndex].HintDescriptor;
+				if (LADSPA_IS_HINT_DEFAULT_MINIMUM(*d))
+					fRecommendation = fBound1;
+				else if (LADSPA_IS_HINT_DEFAULT_MAXIMUM(*d))
+					fRecommendation = fBound2;
+				else if (LADSPA_IS_HINT_DEFAULT_LOW(*d))
+					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
+						? exp(log(fBound1)*0.75 + log(fBound2)*0.25)
+						: fBound1*0.75 + fBound2*0.25;
+				else if (LADSPA_IS_HINT_DEFAULT_MIDDLE(*d))
+					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
+						? exp(0.5*(log(fBound1) + log(fBound2)))
+						: 0.5*(fBound1+fBound2);
+				else if (LADSPA_IS_HINT_DEFAULT_HIGH(*d))
+					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
+						? exp(log(fBound1)*0.25 + log(fBound2)*0.75)
+						: fBound1*0.25 + fBound2*0.75;
+				else if (LADSPA_IS_HINT_DEFAULT_0(*d))
+					fRecommendation = 0.0;
+				else if (LADSPA_IS_HINT_DEFAULT_1(*d))
+					fRecommendation = 1.0;
+				else if (LADSPA_IS_HINT_DEFAULT_100(*d))
+					fRecommendation = 100.0;
+				else if (LADSPA_IS_HINT_DEFAULT_440(*d))
+					fRecommendation = 440.0;
 			}
 			if  (isint || toggled) {
 				param = filterparamdb_add_param_long(
@@ -620,6 +638,16 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 			if (bound_below && bound_above && !isint) {
 				/* Use GtkHScale */
 				char xml[1024];
+				float step, page;
+				int lrange, lstep, lpage;
+				/* optimize step/page dependend on min-max range */
+				lrange = floor(log10(fBound2-fBound1));
+				lstep = MIN(0, lrange-2);
+				lpage = (lrange + lstep) / 2;
+				if (lstep == lpage)
+					lpage++;
+				step = pow(10.0, lstep);
+				page = pow(10.0, lpage);
 #if 1
 				snprintf(xml, 1023,
 "<?xml version=\"1.0\"?><GTK-Interface>"
@@ -639,7 +667,7 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 "    <page_size>%.3f</page_size>"
 "  </widget>"
 "</GTK-Interface>",
-					 fRecommendation, fBound1, fBound2, 0.01, 0.1, 0.0);
+					 fRecommendation, fBound1, fBound2, step, page, 0.0);
 #else
 				snprintf(xml, 1023,
 "<?xml version=\"1.0\"?><GTK-Interface>"
@@ -784,7 +812,7 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 		filterparamdb_add_param_double(filter_paramdb(psFilter),
 					    "GLAME Duration",
 					    FILTER_PARAMTYPE_TIME_S,
-					    5.0,
+					    0.0,
 					    FILTERPARAM_END);
 	}
 
