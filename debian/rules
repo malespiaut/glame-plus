@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# $Id: rules,v 1.9.2.2 2001/12/23 17:51:51 nold Exp $
+# $Id: rules,v 1.9.2.3 2001/12/23 18:03:54 nold Exp $
 
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
@@ -30,13 +30,11 @@ configure-stamp:
 ifneq (,$(findstring debug,$(DEB_BUILD_OPTIONS)))
 	./configure --build=$(DEB_BUILD_GNU_TYPE) --host=$(DEB_HOST_GNU_TYPE) \
 		--prefix=$(DEB_GLAME_PREFIX) \
-		--infodir=$(DEB_GLAME_INFODIR) --enable-debug \
-		--enable-low-latency --disable-mp3lame
+		--infodir=$(DEB_GLAME_INFODIR) --enable-debug
 else
 	CFLAGS="-O2" ./configure --build=$(DEB_BUILD_GNU_TYPE) \
 		--host=$(DEB_HOST_GNU_TYPE) --prefix=$(DEB_GLAME_PREFIX) \
-		--infodir=$(DEB_GLAME_INFODIR) --enable-low-latency \
-		--disable-mp3lame
+		--infodir=$(DEB_GLAME_INFODIR)
 endif
 
 	touch configure-stamp
