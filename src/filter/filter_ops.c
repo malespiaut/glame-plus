@@ -1,6 +1,6 @@
 /*
  * filter_ops.c
- * $Id: filter_ops.c,v 1.7 2000/03/14 14:29:26 richi Exp $
+ * $Id: filter_ops.c,v 1.8 2000/03/20 09:42:44 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -34,6 +34,8 @@ static int init_node(filter_node_t *n)
 		return 0;
 	if (n->state != STATE_UNDEFINED)
 		return -1;
+	if (filternode_has_error(n))
+	        return -1;
 
 	filternode_foreach_output(n, p) {
 		if (pipe(fds) == -1)
