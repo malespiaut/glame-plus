@@ -1,0 +1,8 @@
+TODOs of the various subsystems, [] tells about the person who is
+supposed to fix it.
+
+
+Stable, localized features/changes from the 0.7 tree may be
+backported to 0.6.x at later stages. See the TODO list from
+the HEAD CVS tree for pending items.
+
