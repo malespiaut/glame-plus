@@ -6,8 +6,8 @@ Stable, localized features/changes from the 0.7 tree may be
 backported to 0.6.x at later stages. See the TODO list from
 the HEAD CVS tree for pending items.
 
-Things to fix before 0.6.3
---------------------------
+Things to fix in 0.6.x:
+-----------------------
 - debug crashes with stopping recording
 - fix/debug gpsm placing/inserting problems
 - report XRUNs on recording for alsa v0.5 and oss drivers (and others?)

@@ -1,4 +1,4 @@
-This is GLAME 0.6.2 - GNU/Linux Audio Mechanics stable release.
+This is GLAME 0.6.3 - GNU/Linux Audio Mechanics stable release.
 
 GLAME is meant to be the GIMP of audio processing. It is designed to be
 a powerful, fast, stable, and easily extensible sound editor for Linux
@@ -81,7 +81,7 @@ Requirements
   OSS may suffice, too
 
 
-Current Status (as of version 0.6.2):
+Current Status (as of version 0.6.3):
 =====================================
 - usable GUI - glame
   * unlimited channel wave editor

@@ -21417,6 +21417,18 @@ Members:
 	src/plugins/basic_sample.c:1.54.2.3->1.54.2.4 [v0_6]
 
 ---------------------
+PatchSet 2261
+Date: 2002/03/10 22:48:05
+Author: mag
+Log:
+stretch factor is now realtime capable
+set defaults to something more sensible
+fixed stretch duration, stretching is done exactly by the given factor
+
+Members: 
+	src/plugins/stretch.c:1.1->1.2 
+
+---------------------
 PatchSet 2263
 Date: 2002/03/11 13:02:18
 Author: richi
@@ -21516,4 +21528,691 @@ backported fix to take files starting with ; as .scm plugins, too
 
 Members: 
 	src/glmid/glmid.c:1.51.2.1->1.51.2.2 [v0_6]
+
+---------------------
+PatchSet 2278
+Date: 2002/03/24 13:56:22
+Author: richi
+Log:
+again a usable ChangeLog thanx to cvsps which knows how to log a specific
+branch only...
+
+Members: 
+	ChangeLog:1.24->1.24.4.1 [v0_6]
+
+---------------------
+PatchSet 2279
+Date: 2002/03/24 14:01:16
+Author: nold
+Log:
+Toto, we have an 0.6.2 release. [dk]
+
+Members: 
+	configure.in:1.140.2.9->1.140.2.10 [v0_6]
+	glame.spec:1.7.2.2->1.7.2.3 [v0_6]
+	debian/changelog:1.8.2.4->1.8.2.5 [v0_6]
+
+---------------------
+PatchSet 2280
+Date: 2002/03/24 14:02:30
+Author: nold
+Log:
+Bump version number to post-release. [dk]
+
+Members: 
+	configure.in:1.140.2.10->1.140.2.11 [v0_6]
+
+---------------------
+PatchSet 2281
+Date: 2002/03/24 18:48:59
+Author: richi
+Log:
+fixed missing connect_in methods for fft/ifft (caused SIGSEGV for resample)
+
+Members: 
+	src/plugins/fft_plugins.c:1.13->1.13.2.1 [v0_6]
+
+---------------------
+PatchSet 2283
+Date: 2002/03/24 19:16:19
+Author: richi
+Log:
+fixed missing methods/fixups for ssp_streamer plugin
+
+Members: 
+	src/plugins/ssp.c:1.13->1.13.2.1 [v0_6]
+
+---------------------
+PatchSet 2286
+Date: 2002/03/24 19:20:50
+Author: richi
+Log:
+backported fix for multi output-ports
+
+Members: 
+	src/filter/filter_port.c:1.8.2.1->1.8.2.2 [v0_6]
+
+---------------------
+PatchSet 2290
+Date: 2002/03/25 13:01:55
+Author: richi
+Log:
+backported cleanup to managed port setup
+
+Members: 
+	src/filter/filter_port.c:1.8.2.2->1.8.2.3 [v0_6]
+
+---------------------
+PatchSet 2291
+Date: 2002/03/25 13:02:11
+Author: richi
+Log:
+be less verbose in debug mode
+
+Members: 
+	src/filter/filter_pipe.c:1.12.2.1->1.12.2.2 [v0_6]
+
+---------------------
+PatchSet 2298
+Date: 2002/03/25 13:52:22
+Author: richi
+Log:
+backported race fix
+
+Members: 
+	src/gui/importexport.c:1.9.2.1->1.9.2.2 [v0_6]
+
+---------------------
+PatchSet 2300
+Date: 2002/03/25 14:11:05
+Author: richi
+Log:
+backported big file_io cleanup
+
+Members: 
+	src/plugins/file_io.c:1.75->1.75.2.1 [v0_6]
+
+---------------------
+PatchSet 2301
+Date: 2002/03/25 14:14:07
+Author: richi
+Log:
+killed debugging f(!)printfs
+
+Members: 
+	src/gui/edit_filter/canvasport.c:1.27.2.1->1.27.2.2 [v0_6]
+	src/gui/util/glame_curve.c:1.7->1.7.2.1 [v0_6]
+	src/gui/util/glame_param.c:1.12.2.2->1.12.2.3 [v0_6]
+
+---------------------
+PatchSet 2302
+Date: 2002/03/25 14:37:45
+Author: richi
+Log:
+backported tell-me-more-about-lost-buffers
+
+Members: 
+	src/filter/filter_buffer.c:1.32->1.32.2.1 [v0_6]
+	src/filter/filter_ops.c:1.30->1.30.2.1 [v0_6]
+
+---------------------
+PatchSet 2303
+Date: 2002/03/25 15:49:57
+Author: richi
+Log:
+made filter cleanup match specs exactly (should work without cleanup "hacks"
+at filter thread exit)
+
+Members: 
+	src/plugins/file_io.c:1.75.2.1->1.75.2.2 [v0_6]
+	src/plugins/swapfile_io.c:1.25->1.25.2.1 [v0_6]
+
+---------------------
+PatchSet 2309
+Date: 2002/03/29 18:40:56
+Author: richi
+Log:
+backported fix for missing ENTER/LEAVE events (fixes SIGSEGVs)
+
+Members: 
+	src/gui/main.c:1.97.2.8->1.97.2.9 [v0_6]
+
+---------------------
+PatchSet 2312
+Date: 2002/03/30 14:48:21
+Author: richi
+Log:
+backported new pthread check - fixes Solaris/SunOS build/link issues
+
+Members: 
+	macros/acx-pthread.m4:1.4->1.4.2.1 [v0_6]
+
+---------------------
+PatchSet 2314
+Date: 2002/04/02 10:10:18
+Author: richi
+Log:
+backported fix for SIGSEGV for applying filter to > 2 tracks
+
+Members: 
+	src/gui/apply.c:1.13.2.3->1.13.2.4 [v0_6]
+
+---------------------
+PatchSet 2317
+Date: 2002/04/10 17:51:16
+Author: richi
+Log:
+backported fix for bug #542039
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.4->1.15.2.5 [v0_6]
+
+---------------------
+PatchSet 2327
+Date: 2002/04/12 13:12:08
+Author: nold
+Log:
+Resync with Debian changelog. [dk]
+
+Members: 
+	debian/changelog:1.8.2.5->1.8.2.6 [v0_6]
+
+---------------------
+PatchSet 2336
+Date: 2002/04/12 19:36:12
+Author: richi
+Log:
+backported memleak fix
+
+Members: 
+	src/gui/importexport.c:1.9.2.2->1.9.2.3 [v0_6]
+
+---------------------
+PatchSet 2337
+Date: 2002/04/12 19:40:08
+Author: richi
+Log:
+changed .gnome/glame + .gnome/glame0.5 to both .gnome/glame
+
+Members: 
+	src/gui/main.c:1.97.2.9->1.97.2.10 [v0_6]
+	src/gui/waveeditgui.c:1.98.2.8->1.98.2.9 [v0_6]
+	src/gui/edit_filter/filtereditgui.c:1.48.2.3->1.48.2.4 [v0_6]
+	src/gui/timeline/timeline.c:1.18->1.18.2.1 [v0_6]
+
+---------------------
+PatchSet 2341
+Date: 2002/04/16 19:24:34
+Author: richi
+Log:
+backported fix for broken LADSPA plugins
+
+Members: 
+	src/glmid/ladspa.c:1.12.2.2->1.12.2.3 [v0_6]
+
+---------------------
+PatchSet 2342
+Date: 2002/04/16 20:44:02
+Author: richi
+Log:
+fixed old redrawing issue
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.5->1.15.2.6 [v0_6]
+
+---------------------
+PatchSet 2346
+Date: 2002/04/21 18:47:30
+Author: richi
+Log:
+use audio out for marker scrolling
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.9->1.98.2.10 [v0_6]
+
+---------------------
+PatchSet 2349
+Date: 2002/04/23 13:32:31
+Author: richi
+Log:
+use GLAME_BULK_BUFSIZE for recording
+
+Members: 
+	src/gui/util/glame_gui_utils.c:1.20.2.1->1.20.2.2 [v0_6]
+
+---------------------
+PatchSet 2350
+Date: 2002/04/23 13:37:22
+Author: richi
+Log:
+fixed multi-line string literals
+
+Members: 
+	src/plugins/distortion.c:1.9->1.9.2.1 [v0_6]
+	src/plugins/flanger.c:1.17.2.1->1.17.2.2 [v0_6]
+
+---------------------
+PatchSet 2351
+Date: 2002/04/23 14:15:52
+Author: richi
+Log:
+fixed wrong end calculation of play from marker
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.10->1.98.2.11 [v0_6]
+
+---------------------
+PatchSet 2355
+Date: 2002/04/23 14:53:26
+Author: richi
+Log:
+backported memleak fix
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.6->1.15.2.7 [v0_6]
+
+---------------------
+PatchSet 2376
+Date: 2002/04/28 17:53:23
+Author: richi
+Log:
+update - things to fix before 0.6.3
+
+Members: 
+	TODO:1.79.2.2->1.79.2.3 [v0_6]
+
+---------------------
+PatchSet 2385
+Date: 2002/04/30 11:08:11
+Author: richi
+Log:
+added prototype for create_label_long_pair
+
+Members: 
+	src/gui/util/glame_gui_utils.h:1.8.2.1->1.8.2.2 [v0_6]
+
+---------------------
+PatchSet 2386
+Date: 2002/04/30 11:10:36
+Author: richi
+Log:
+Backported glame_export_dialog returns dialog and needs to be
+gnome_dialog_run_and_close'd.
+Backported specification of parent windows to import/export dialogs (make
+history work).
+
+Members: 
+	src/gui/importexport.c:1.9.2.3->1.9.2.4 [v0_6]
+	src/gui/importexport.h:1.1->1.1.2.1 [v0_6]
+	src/gui/main.c:1.97.2.10->1.97.2.11 [v0_6]
+	src/gui/swapfilegui.c:1.70.2.5->1.70.2.6 [v0_6]
+	src/gui/waveeditgui.c:1.98.2.11->1.98.2.12 [v0_6]
+
+---------------------
+PatchSet 2387
+Date: 2002/04/30 13:21:15
+Author: richi
+Log:
+backported new play accelerators (Space/Ctrl-Space/Shift-Space)
+
+Members: 
+	src/gui/default-accels:1.18.2.1->1.18.2.2 [v0_6]
+
+---------------------
+PatchSet 2388
+Date: 2002/04/30 13:22:52
+Author: richi
+Log:
+backported loop on previewing option
+
+Members: 
+	src/gui/apply.c:1.13.2.4->1.13.2.5 [v0_6]
+
+---------------------
+PatchSet 2389
+Date: 2002/04/30 13:23:46
+Author: richi
+Log:
+backported Ctrl-LeftClick changing selection
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.7->1.15.2.8 [v0_6]
+
+---------------------
+PatchSet 2390
+Date: 2002/04/30 13:24:11
+Author: richi
+Log:
+backported documentation update
+
+Members: 
+	doc/gui.texi:1.19.2.3->1.19.2.4 [v0_6]
+
+---------------------
+PatchSet 2392
+Date: 2002/04/30 13:34:15
+Author: richi
+Log:
+backported marker position fix if looping
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.12->1.98.2.13 [v0_6]
+	src/gui/waveeditgui.h:1.8.2.1->1.8.2.2 [v0_6]
+
+---------------------
+PatchSet 2394
+Date: 2002/05/01 19:58:11
+Author: richi
+Log:
+backported readline activation on startup
+
+Members: 
+	src/cglame.c:1.29.2.1->1.29.2.2 [v0_6]
+
+---------------------
+PatchSet 2395
+Date: 2002/05/01 19:58:47
+Author: richi
+Log:
+backported select pasted wave snippet
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.13->1.98.2.14 [v0_6]
+
+---------------------
+PatchSet 2396
+Date: 2002/05/01 19:59:29
+Author: richi
+Log:
+backported create_label_double_pair helper
+
+Members: 
+	src/gui/util/glame_gui_utils.c:1.20.2.2->1.20.2.3 [v0_6]
+	src/gui/util/glame_gui_utils.h:1.8.2.2->1.8.2.3 [v0_6]
+
+---------------------
+PatchSet 2397
+Date: 2002/05/01 20:04:19
+Author: richi
+Log:
+backported keyboard accelerators for edit operations
+
+Members: 
+	src/gui/default-accels:1.18.2.2->1.18.2.3 [v0_6]
+	src/gui/waveeditgui.c:1.98.2.14->1.98.2.15 [v0_6]
+
+---------------------
+PatchSet 2398
+Date: 2002/05/01 20:07:27
+Author: richi
+Log:
+backported property dialogs, double clicking to edit wave
+
+Members: 
+	src/gui/swapfilegui.c:1.70.2.6->1.70.2.7 [v0_6]
+
+---------------------
+PatchSet 2399
+Date: 2002/05/01 20:12:38
+Author: richi
+Log:
+backported redrawing speedups
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.8->1.15.2.9 [v0_6]
+
+---------------------
+PatchSet 2400
+Date: 2002/05/01 20:14:08
+Author: richi
+Log:
+backported version.texi clash fix
+
+Members: 
+	doc/Makefile.am:1.20.2.6->1.20.2.7 [v0_6]
+	doc/glame-dev.texi:1.2->1.2.2.1 [v0_6]
+
+---------------------
+PatchSet 2401
+Date: 2002/05/01 20:17:20
+Author: richi
+Log:
+backported dont-loose-files-on-startup fix (workaround gpsm placement bugs)
+
+Members: 
+	src/glmid/gpsm.c:1.46.2.2->1.46.2.3 [v0_6]
+
+---------------------
+PatchSet 2402
+Date: 2002/05/01 20:25:35
+Author: richi
+Log:
+backported d&d in place of a group
+
+Members: 
+	src/gui/swapfilegui.c:1.70.2.7->1.70.2.8 [v0_6]
+
+---------------------
+PatchSet 2403
+Date: 2002/05/01 20:29:01
+Author: richi
+Log:
+backported fix for filter API conformance bugs
+
+Members: 
+	src/plugins/audio_io_alsa_v050.c:1.1->1.1.2.1 [v0_6]
+	src/plugins/audio_io_alsa_v090.c:1.13.2.1->1.13.2.2 [v0_6]
+	src/plugins/audio_io_esd.c:1.8->1.8.2.1 [v0_6]
+	src/plugins/audio_io_oss.c:1.15.2.1->1.15.2.2 [v0_6]
+
+---------------------
+PatchSet 2404
+Date: 2002/05/01 20:29:44
+Author: richi
+Log:
+backported position parameter update, API conformance bug fix
+
+Members: 
+	src/plugins/audio_io_irix.c:1.4->1.4.2.1 [v0_6]
+
+---------------------
+PatchSet 2405
+Date: 2002/05/01 20:32:45
+Author: richi
+Log:
+backported redrawing limiting to window
+
+Members: 
+	src/gui/libgtkwaveform/gtkwaveview.c:1.15.2.9->1.15.2.10 [v0_6]
+
+---------------------
+PatchSet 2406
+Date: 2002/05/01 20:41:13
+Author: richi
+Log:
+backported exporting selection & accelerator
+
+Members: 
+	src/glmid/clipboard.c:1.4->1.4.2.1 [v0_6]
+	src/gui/default-accels:1.18.2.3->1.18.2.4 [v0_6]
+	src/gui/waveeditgui.c:1.98.2.15->1.98.2.16 [v0_6]
+
+---------------------
+PatchSet 2409
+Date: 2002/05/09 14:10:02
+Author: richi
+Log:
+fixed save-eff/play-eff, allow bufsize specified for net-run [backport]
+
+Members: 
+	src/glmid/glame.scm:1.74->1.74.2.1 [v0_6]
+
+---------------------
+PatchSet 2410
+Date: 2002/05/12 18:37:44
+Author: richi
+Log:
+work around possible bugs in get_samples()
+
+Members: 
+	src/gui/libgtkwaveform/gtkswapfilebuffer.c:1.14->1.14.2.1 [v0_6]
+
+---------------------
+PatchSet 2413
+Date: 2002/05/12 18:52:55
+Author: richi
+Log:
+backported XRUNs parameter, use in alsa v090 driver
+
+Members: 
+	src/plugins/audio_io.c:1.37->1.37.2.1 [v0_6]
+	src/plugins/audio_io_alsa_v090.c:1.13.2.2->1.13.2.3 [v0_6]
+
+---------------------
+PatchSet 2414
+Date: 2002/05/12 18:53:23
+Author: richi
+Log:
+backport report of XRUNs after recording
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.16->1.98.2.17 [v0_6]
+
+---------------------
+PatchSet 2415
+Date: 2002/05/13 21:21:23
+Author: richi
+Log:
+updates - release in nearing
+
+Members: 
+	BUGS:1.10.2.3->1.10.2.4 [v0_6]
+	TODO:1.79.2.3->1.79.2.4 [v0_6]
+
+---------------------
+PatchSet 2418
+Date: 2002/05/18 14:54:32
+Author: richi
+Log:
+backported fix for missing 1:n automatic connection handling (the ladspa support
+relied on that)
+
+Members: 
+	src/filter/filter_port.c:1.8.2.3->1.8.2.4 [v0_6]
+
+---------------------
+PatchSet 2421
+Date: 2002/05/21 10:00:12
+Author: richi
+Log:
+backported mags fix
+
+Members: 
+	src/gui/waveeditgui.c:1.98.2.17->1.98.2.18 [v0_6]
+
+---------------------
+PatchSet 2424
+Date: 2002/05/22 19:47:06
+Author: richi
+Log:
+backported obvious(?) off by one error from unstable
+
+Members: 
+	src/glmid/gpsm.c:1.46.2.3->1.46.2.4 [v0_6]
+
+---------------------
+PatchSet 2425
+Date: 2002/05/22 20:01:04
+Author: richi
+Log:
+updated german translation for 0.6.3 release
+
+Members: 
+	po/de.po:1.1.2.2->1.1.2.3 [v0_6]
+
+---------------------
+PatchSet 2426
+Date: 2002/05/22 22:01:14
+Author: ochonpaul
+Log:
+Updated french translation
+
+Members: 
+	po/fr.po:1.2.2.2->1.2.2.3 [v0_6]
+
+---------------------
+PatchSet 2427
+Date: 2002/05/22 22:09:09
+Author: richi
+Log:
+re-build
+
+Members: 
+	po/fr.po:1.2.2.3->1.2.2.4 [v0_6]
+
+---------------------
+PatchSet 2428
+Date: 2002/05/22 22:50:37
+Author: ochonpaul
+Log:
+Updated french translation
+
+Members: 
+	po/fr.po:1.2.2.4->1.2.2.5 [v0_6]
+
+---------------------
+PatchSet 2430
+Date: 2002/05/23 22:02:53
+Author: mag
+Log:
+pending fix
+
+Members: 
+	src/plugins/stretch.c:1.2->1.3 
+
+---------------------
+PatchSet 2431
+Date: 2002/05/23 22:50:15
+Author: mag
+Log:
+backported in/out queue
+
+Members: 
+	src/filter/filter_tools.h:1.32->1.32.2.1 [v0_6]
+	src/plugins/fft_plugins.c:1.13.2.1->1.13.2.2 [v0_6]
+
+---------------------
+PatchSet 2432
+Date: 2002/05/23 23:25:28
+Author: mag
+Log:
+- backported stretch
+- added docu to stretch
+
+Members: 
+	doc/plugins.texi:1.31.2.6->1.31.2.7 [v0_6]
+	src/plugins/Makefile.am:1.54.2.2->1.54.2.3 [v0_6]
+	src/plugins/stretch.c:1.3->1.3.2.1 [v0_6]
+
+---------------------
+PatchSet 2435
+Date: 2002/05/25 14:34:29
+Author: richi
+Log:
+fixed issues with LADSPA plugins (again...)
+
+Members: 
+	src/filter/filter_port.c:1.8.2.4->1.8.2.5 [v0_6]
+
+---------------------
+PatchSet 2438
+Date: 2002/05/25 16:08:40
+Author: richi
+Log:
+backported in/out queue cleanups
+
+Members: 
+	src/filter/filter_tools.h:1.32.2.1->1.32.2.2 [v0_6]
+	src/plugins/fft_plugins.c:1.13.2.2->1.13.2.3 [v0_6]
+	src/plugins/stretch.c:1.3.2.1->1.3.2.2 [v0_6]
 

@@ -1,3 +1,17 @@
+GLAME version 0.6.3:
+====================
+Bug fixes and (minor) feature backports:
+- fixed some rare SIGSEGVs
+- fixed a memleak in wave redrawing and other minor memleaks
+- faster wave redrawing
+- can now export the current selection
+- new keybindings for editing operations and playing
+- can now loop on previewing a filter
+- show XRUNs after recording (alsa only)
+- new stretch filter
+- cglame now uses readline, if available
+- be more friendly to GLAME bugs (dont loose data)
+
 GLAME version 0.6.2:
 ====================
 Bugs and feature enhancements include:
