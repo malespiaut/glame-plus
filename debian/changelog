@@ -1,0 +1,23 @@
+glame (0.4.1-2) unstable; urgency=low
+
+  * Added local override for libxml2 shlibs version. Closes: #96218
+
+ -- Daniel Kobras <kobras@debian.org>  Fri,  4 May 2001 18:59:05 +0200
+
+glame (0.4.1-1) unstable; urgency=low
+
+  * New upstream version.
+  * Added BUGS to docs. (The BUGS _file_, that is ;-)
+
+ -- Daniel Kobras <kobras@debian.org>  Thu,  3 May 2001 15:21:18 +0200
+
+glame (0.4.0-1) unstable; urgency=low
+
+  * Initial Debian release. Closes: #93645
+  * Added lintian overrides for plugins.
+
+ -- Daniel Kobras <kobras@debian.org>  Thu, 26 Apr 2001 17:51:57 +0200
+
+Local variables:
+mode: debian-changelog
+End:
