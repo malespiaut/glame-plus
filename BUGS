@@ -93,3 +93,7 @@ Summary of known bugs and misfeatures in GLAME
 07-07-03 GLAME refuses to load LADSPA plugins with names of GLAME builtin
   plugins. There is no way to fix this.
 
+11-09-03 There are problems with the NPTL threading library used in RedHat
+  8.0 and up. Set the environment $LD_ASSUME_KERNEL to 2.4.1 to work around
+  this problem.
+
