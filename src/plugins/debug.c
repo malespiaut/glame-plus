@@ -1,6 +1,6 @@
 /*
  * debug.c
- * $Id: debug.c,v 1.6 2000/08/14 08:48:07 richi Exp $
+ * $Id: debug.c,v 1.7 2000/11/06 09:48:08 richi Exp $
  *
  * Copyright (C) 1999, 2000 Richard Guenther
  *
@@ -117,7 +117,7 @@ int ping_register(plugin_t *p)
 	filterparamdb_add_param_int(filter_paramdb(f), "size",
 				FILTER_PARAMTYPE_INT, 128,
 				FILTERPARAM_END);
-
+	plugin_set(p, PLUGIN_CATEGORY, "Basic");
 	filter_register(f, p);
 
 	return 0;
