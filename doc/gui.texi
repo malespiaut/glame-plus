@@ -1,4 +1,4 @@
-@comment $Id: gui.texi,v 1.22 2002/02/17 18:00:22 richi Exp $
+@comment $Id: gui.texi,v 1.23 2002/04/27 12:44:13 richi Exp $
 
 @node Graphical Frontend, Console Frontend, Quick Start Guide, Top
 @chapter Graphical Frontend (glame)
@@ -560,6 +560,9 @@ entries:
 Here you can configure where GLAME should place its internal representation
 of the audio data. Note that GLAME uses this as a permanent storage to save
 the complete application state. The swapfile's contents survive a restart.
+You should use a location with a lot of free space and preferably located
+on a not journalled filesystem for performance reasons. Ideally your GLAME
+swapfile resides on a separate fast disk with an ext2 filesystem.
 Changes of the swapfile path take place after a GLAME restart only.
 
 @item Depth of undo stack
