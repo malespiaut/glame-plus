@@ -1,7 +1,7 @@
 /*
  * filtereditgui.c
  *
- * $Id: filtereditgui.c,v 1.54.2.2 2002/06/20 20:30:50 richi Exp $
+ * $Id: filtereditgui.c,v 1.54.2.3 2002/11/13 00:47:18 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche
  *
@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <gnome.h>
+#include <gtk/gtkstock.h>
 #include <bonobo.h>
 #ifdef HAVE_LIBSTROKE
 #include <stroke.h>
@@ -649,6 +650,7 @@ GtkType filteredit_gui_get_type(void)
 }	
 
 
+
 GtkWidget * 
 glame_filtereditgui_new(filter_t *net, gboolean protected)
 {
@@ -705,7 +707,7 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 				glame_load_icon_widget("save.png",24,24),
 				GTK_SIGNAL_FUNC(glame_canvas_save_as_cb),canvas);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Properties"),_("Edit Filternetwork Properties"),GNOME_STOCK_PIXMAP_PROPERTIES,GTK_SIGNAL_FUNC(glame_canvas_property_dialog_cb),canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_PROPERTIES,_("Properties"),_("Edit Filternetwork Properties"),GTK_SIGNAL_FUNC(glame_canvas_property_dialog_cb),canvas,-1);
 
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom in"),_("Zooms in"),"foo",
@@ -714,15 +716,15 @@ glame_filtereditgui_new(filter_t *net, gboolean protected)
 	gtk_toolbar_append_item(GTK_TOOLBAR(toolbar),_("Zoom out"),_("Zooms out"),"foo",
 				glame_load_icon_widget("zoom_out.png",24,24),
 				GTK_SIGNAL_FUNC(glame_canvas_zoom_out_cb),canvas);
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("View all"),_("Adjusts scroll region"),GNOME_STOCK_PIXMAP_REFRESH,GTK_SIGNAL_FUNC(glame_canvas_view_all_cb),canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_REFRESH,_("View all"),_("Adjusts scroll region"),GTK_SIGNAL_FUNC(glame_canvas_view_all_cb),canvas,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
 	
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Add last"),_("Adds last filter"),GNOME_STOCK_PIXMAP_MULTIPLE,GTK_SIGNAL_FUNC(glame_canvas_add_last_cb), canvas,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_DND_MULTIPLE,_("Add last"),_("Adds last filter"),GTK_SIGNAL_FUNC(glame_canvas_add_last_cb), canvas,-1);
 
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Close"),_("Close"),GNOME_STOCK_PIXMAP_CLOSE,GTK_SIGNAL_FUNC(window_close),window,-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_CLOSE,_("Close"),_("Close"),GTK_SIGNAL_FUNC(window_close),window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(toolbar));
-	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),_("Help"),_("Help"),GNOME_STOCK_PIXMAP_HELP,GTK_SIGNAL_FUNC(gnome_help_goto),"info:glame#The_Filternetwork_Editor",-1);
+	gtk_toolbar_insert_stock(GTK_TOOLBAR(toolbar),GTK_STOCK_HELP,_("Help"),_("Help"),GTK_SIGNAL_FUNC(gnome_help_goto),"info:glame#The_Filternetwork_Editor",-1);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(toolbar),
 			      "canvas::toolbar",
 			      BONOBO_DOCK_ITEM_BEH_EXCLUSIVE|BONOBO_DOCK_ITEM_BEH_NEVER_FLOATING,

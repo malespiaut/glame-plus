@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.113.2.2 2002/06/20 10:06:20 xwolf Exp $
+ * $Id: main.c,v 1.113.2.3 2002/11/13 01:02:58 xwolf Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -775,25 +775,24 @@ static GtkWidget* glame_about(void)
 	if (access(logo, R_OK) == -1)
 		logo = "../data/pixmaps/glame-logo.jpg";
 	log = gdk_pixbuf_new_from_file(logo,NULL);
-	about = gnome_about_new ("GLAME", VERSION, 
+	about = gnome_about_new ("GLAME", 
+				 VERSION, 
 				 _("Copyright (C) 1999-2001 R. Guenther, A. Ehlert, J. Hirche, D. Kobras"),
-				 
-				 
 				 _(
-"This program is free software; you can redistribute it and/or modify"
-"it under the terms of the GNU General Public License as published by"
-"the Free Software Foundation; either version 2 of the License, or"
-"(at your option) any later version.\n"
-"This program is distributed in the hope that it will be useful,"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the"
-"GNU General Public License for more details.\n"
-"You should have received a copy of the GNU General Public License"
-"along with this program; if not, write to the Free Software"
-"Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"),
+				   "This program is free software; you can redistribute it and/or modify"
+				   "it under the terms of the GNU General Public License as published by"
+				   "the Free Software Foundation; either version 2 of the License, or"
+				   "(at your option) any later version.\n"
+				   "This program is distributed in the hope that it will be useful,"
+				   "but WITHOUT ANY WARRANTY; without even the implied warranty of"
+				   "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the"
+				   "GNU General Public License for more details.\n"
+				   "You should have received a copy of the GNU General Public License"
+				   "along with this program; if not, write to the Free Software"
+				   "Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"),
 				 authors,
 				 documenters,
-				 translators,
+				 _("*nold, Laurent Georget"),
 				 log);
 	gtk_object_set_data (GTK_OBJECT (about), "about", about);
 	gtk_window_set_modal (GTK_WINDOW (about), FALSE);

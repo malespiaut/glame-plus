@@ -1414,8 +1414,8 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	/* Add the toolbar. */
 	window->toolbar = gtk_toolbar_new();
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 GTK_STOCK_SAVE,
 				 _("Export"), _("Export"),
-				 GNOME_STOCK_PIXMAP_SAVE,
 				 wave_export_cb, window,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
@@ -1427,8 +1427,8 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 				glame_load_icon_widget("zoom_out.png",24,24),
 				zoomout_cb, window->waveview);
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 GTK_STOCK_REFRESH,
 				 _("View all"), _("View all"), 
-				 GNOME_STOCK_PIXMAP_REFRESH,
 				 zoomfull_cb, window->waveview,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
@@ -1444,8 +1444,8 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	 * FIXME. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 GTK_STOCK_GO_FORWARD,
 				 _("Play"), _("Play"),
-				 GNOME_STOCK_PIXMAP_FORWARD,
 				 playrecordtoolbar_cb, window->waveview,-1);
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_append_item(GTK_TOOLBAR(window->toolbar),
@@ -1455,12 +1455,12 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	/* Keep last. */
 	gtk_toolbar_append_space(GTK_TOOLBAR(window->toolbar));
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 GTK_STOCK_CLOSE,
 				 _("Close"), _("Close"),
-				 GNOME_STOCK_PIXMAP_CLOSE,
 				 wave_close_cb, window,-1);
 	gtk_toolbar_insert_stock(GTK_TOOLBAR(window->toolbar),
+				 GTK_STOCK_HELP,
 				 _("Help"), _("Help"),
-				 GNOME_STOCK_PIXMAP_HELP,
 				 wave_help_cb, window->waveview,-1);
 	gnome_app_add_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar),
 			      "waveedit::toolbar",
