@@ -1,6 +1,6 @@
 /*
  * importexport.c
- * $Id: importexport.c,v 1.19.2.3 2003/07/08 21:12:21 richi Exp $
+ * $Id: importexport.c,v 1.19.2.4 2004/01/06 22:49:09 richi Exp $
  *
  * Copyright (C) 2001 Alexander Ehlert
  *
@@ -159,7 +159,7 @@ static void ie_import_ogg(struct imp_s *ie)
         FILE *fd;
 	gpsm_swfile_t *swfile[2];
 	swfd_t swfd[2];
-	long ret;
+	long ret, pos;
 	int i;
 
 	fd = fopen(ie->filename, "r");
@@ -196,6 +196,7 @@ static void ie_import_ogg(struct imp_s *ie)
 
 	/* process file */
 	ie->importing = 1;
+	pos = 0;
 	while (1) {
 		SAMPLE **ssbuf;
 		int current_section;
@@ -206,13 +207,31 @@ static void ie_import_ogg(struct imp_s *ie)
 		/* append to swapfile */
 		for (i=0; i<vi->channels; ++i)
 			sw_write(swfd[i], ssbuf[i], SAMPLE_SIZE*ret);
+
+		/* show progress and check for user input */
+		if (pos/(1152*32) < (pos+ret)/(1152*32)) {
+			double percentage;
+			percentage = (pos % (1152*1024)) / (double)(1152*1024);
+			gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar),
+						  percentage); 
+			while (gtk_events_pending())
+				gtk_main_iteration();
+			if (ie->cancelled)
+				break;
+		}
+		pos += ret;
 	}
+	while (gtk_events_pending())
+		gtk_main_iteration();
 
 	/* finish gpsm, if no error */
-	if (ret == 0) {
+	if (ret == 0 && !ie->cancelled) {
 		gpsm_item_t *item;
 		gpsm_grp_foreach_item(ie->item, item)
 			gpsm_invalidate_swapfile(gpsm_swfile_filename(item));
+	} else if (ie->cancelled) {
+		gpsm_item_destroy(ie->item);
+		ie->item = NULL;
 	} else /* if (ret < 0) */ {
 		gnome_dialog_run_and_close(GNOME_DIALOG(
 			gnome_error_dialog(_("Error importing Ogg file."))));
@@ -296,7 +315,7 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 	if (!ie->mad_buf
 	    || ie->mad_bufsize < pcm->length) {
 		if (ie->mad_buf)
-		free(ie->mad_buf);
+			free(ie->mad_buf);
 		DPRINTF("mad buffer size %i samples\n", pcm->length);
 		ie->mad_buf = malloc(SAMPLE_SIZE*pcm->length);
 		ie->mad_bufsize = pcm->length;
@@ -312,6 +331,16 @@ ie_import_mp3_output(void *data, struct mad_header const *header,
 		sw_write(ie->mad_swfds[i], ie->mad_buf, SAMPLE_SIZE*pcm->length);
 	}
 
+	/* all 32 frames show some progress and check for user input */
+	if (ie->mad_pos/(1152*32) < (ie->mad_pos+pcm->length)/(1152*32)) {
+		double percentage;
+		percentage = (ie->mad_pos % (1152*1024)) / (double)(1152*1024);
+		gnome_appbar_set_progress(GNOME_APPBAR(ie->appbar), percentage); 
+		while (gtk_events_pending())
+			gtk_main_iteration();
+		if (ie->cancelled)
+			return MAD_FLOW_BREAK;
+	}
 	ie->mad_pos += pcm->length;
 
 	return MAD_FLOW_CONTINUE;
@@ -356,6 +385,9 @@ static void ie_import_mp3(struct imp_s *ie)
 	munmap(ie->mad_buffer, s.st_size);
 	close(fd);
 
+	while (gtk_events_pending())
+		gtk_main_iteration();
+
 	if (result == 0) {
 		gpsm_item_t *item;
 		gpsm_grp_foreach_item(ie->item, item)
@@ -367,6 +399,9 @@ static void ie_import_mp3(struct imp_s *ie)
 			gnome_dialog_run_and_close(GNOME_DIALOG(
 				gnome_warning_dialog(errmsg)));
 		}
+	} else if (ie->cancelled) {
+		gpsm_item_destroy(ie->item);
+		ie->item = NULL;
 	} else {
 		char errmsg[1024];
 		snprintf(errmsg, 1024, _("Failed importing mp3 file: %s"),
@@ -771,6 +806,8 @@ static void ie_filename_cb(GtkEditable *edit, struct imp_s *ie)
 	if (ie->filename)
 		g_free(ie->filename);
 	ie->filename = gtk_editable_get_chars(edit, 0, -1);
+	if (access(ie->filename, R_OK) == -1)
+		return;
 
 	/* Basic checks. Mimetype is a "hack", we dont want to introduce
 	 * another build dependency during 1.0.x. */
