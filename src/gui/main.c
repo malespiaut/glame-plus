@@ -1,7 +1,7 @@
 /*
  * main.c
  *
- * $Id: main.c,v 1.96 2001/12/16 16:14:31 richi Exp $
+ * $Id: main.c,v 1.97 2001/12/16 22:27:20 richi Exp $
  *
  * Copyright (C) 2001 Johannes Hirche, Richard Guenther
  *
@@ -369,81 +369,6 @@ toggle_cb(GtkWidget*foo, gboolean *bar)
 	*bar = (*bar)?FALSE:TRUE;
 }
 
-/* This widget should build a widget with a list of the current
- * (configured) audio I/O plugins and allow to add custom ones
- * and configure existing ones. */
-static GtkWidget *audio_io_preferences_widget_new()
-{
-	GtkWidget *vbox;
-	GtkWidget *hbox1;
-	GtkWidget *vbox2;
-	GtkWidget *label1;
-	GtkWidget *list1;
-	GtkWidget *vbox1;
-	GtkWidget *hbox2;
-	GtkWidget *entry1;
-	GtkWidget *combo_entry2;
-	GtkWidget *combo1;
-	GtkWidget *combo_entry1;
-	GtkWidget *hbox3;
-	GtkWidget *button1;
-	GtkWidget *button2;
-
-	vbox = gtk_vbox_new(FALSE, 0);
-
-	hbox1 = gtk_hbox_new (FALSE, 0);
-	gtk_widget_show (hbox1);
-	gtk_container_add (GTK_CONTAINER (vbox), hbox1);
-
-	vbox2 = gtk_vbox_new (FALSE, 0);
-	gtk_widget_show (vbox2);
-	gtk_box_pack_start (GTK_BOX (hbox1), vbox2, TRUE, TRUE, 0);
-
-	label1 = gtk_label_new (_("Audio plugins"));
-	gtk_widget_show (label1);
-	gtk_box_pack_start (GTK_BOX (vbox2), label1, FALSE, FALSE, 0);
-
-	list1 = gtk_list_new ();
-	gtk_widget_show (list1);
-	gtk_box_pack_start (GTK_BOX (vbox2), list1, TRUE, TRUE, 0);
-
-	vbox1 = gtk_vbox_new (FALSE, 0);
-	gtk_widget_show (vbox1);
-	gtk_box_pack_start (GTK_BOX (hbox1), vbox1, TRUE, TRUE, 0);
-
-	hbox2 = gtk_hbox_new (FALSE, 0);
-	gtk_widget_show (hbox2);
-	gtk_box_pack_start (GTK_BOX (vbox1), hbox2, TRUE, TRUE, 0);
-
-	entry1 = gnome_entry_new (NULL);
-	gtk_widget_show (entry1);
-	gtk_box_pack_start (GTK_BOX (hbox2), entry1, TRUE, TRUE, 0);
-
-	combo_entry2 = gnome_entry_gtk_entry (GNOME_ENTRY (entry1));
-	gtk_widget_show (combo_entry2);
-
-	combo1 = gtk_combo_new ();
-	gtk_widget_show (combo1);
-	gtk_box_pack_start (GTK_BOX (hbox2), combo1, TRUE, TRUE, 0);
-
-	combo_entry1 = GTK_COMBO (combo1)->entry;
-	gtk_widget_show (combo_entry1);
-
-	hbox3 = gtk_hbox_new (FALSE, 0);
-	gtk_widget_show (hbox3);
-	gtk_box_pack_start (GTK_BOX (vbox1), hbox3, TRUE, TRUE, 0);
-
-	button1 = gtk_button_new_with_label (_("Add"));
-	gtk_widget_show (button1);
-	gtk_box_pack_start (GTK_BOX (hbox3), button1, TRUE, TRUE, 0);
-
-	button2 = gtk_button_new_with_label (_("Apply"));
-	gtk_widget_show (button2);
-	gtk_box_pack_start (GTK_BOX (hbox3), button2, TRUE, TRUE, 0);
-
-	return vbox;
-}
-
 static int
 preferences_cb(GtkWidget * wid, void * bla)
 {
@@ -747,7 +672,6 @@ static void glame_splash(void)
 	guint tid;
 
 	about = glame_about();
-	gtk_object_destroy(GTK_OBJECT((GNOME_DIALOG(about))->action_area));
 
 #ifdef DEBUG
 	tid = gtk_timeout_add(1000, (GtkFunction)glame_splash_timeout, about);
@@ -808,6 +732,7 @@ static void gui_main()
 {
 	GtkWidget *dock, *scrollview;
 	char *path;
+	int did_splash = 0;
 
 	/* Init GUI dependend subsystems. */
 	glame_accel_init();
@@ -843,6 +768,13 @@ _("Welcome first-time user of GLAME.\n"
 			goto run_prefs;
 		}
 	}
+
+	/* Pop up splash screen. */
+	if (!did_splash) {
+		glame_splash();
+		did_splash = 1;
+	}
+
 	if (gpsm_init(path) == -1) {
 		char msg[256];
 		char *errmsg = strerror(errno);
@@ -900,9 +832,6 @@ _("Welcome first-time user of GLAME.\n"
 	SWAPFILE_GUI(swapfile)->accel_handler =
 		glame_accel_install(app, "swapfile", NULL);
 	SWAPFILE_GUI(swapfile)->app = app;
-
-	/* Pop up splash screen. */
-	glame_splash();
 
 	/* Pop up console. */
 	glame_console_init();
