@@ -4,7 +4,7 @@
 /*
  * gltree.h
  *
- * $Id: gltree.h,v 1.3 2004/04/05 20:15:57 ochonpaul Exp $
+ * $Id: gltree.h,v 1.4 2004/05/21 20:22:56 richi Exp $
  *
  * Copyright (C) 2003 Johannes Hirche, Richard Guenther
  *
@@ -49,8 +49,9 @@ struct glTree
 
 	gpsm_grp_t *root;
 
-	static GtkWidget *tree;
+	static GtkTreeView *tree;
 	static GtkTreeStore *store;
+	static GtkTreeIter iter;
 };
 
 
