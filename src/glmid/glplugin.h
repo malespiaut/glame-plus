@@ -3,7 +3,7 @@
 
 /*
  * glplugin.h
- * $Id: glplugin.h,v 1.13 2000/12/11 10:44:41 richi Exp $
+ * $Id: glplugin.h,v 1.14 2001/01/31 11:59:25 richi Exp $
  *
  * Copyright (C) 2000 Richard Guenther
  *
@@ -98,7 +98,7 @@ plugin_t *plugin_next(plugin_t *plugin);
 #define PLUGIN_CATEGORY "!category"
 #define PLUGIN_FILTER "!filter"
 #define PLUGIN_PARENT "!parent"
-
+#define PLUGIN_GUI_HELP_PATH "!guihelppath"
 
 #ifdef __cplusplus
 }
