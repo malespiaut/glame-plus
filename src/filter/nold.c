@@ -1,7 +1,6 @@
 /*
- * <nold.c>
- *
- * $Id: nold.c,v 1.5 2000/02/13 12:18:42 nold Exp $
+ * nold.c
+ * $Id: nold.c,v 1.6 2000/02/14 13:24:29 richi Exp $
  *
  * Copyright (C) 2000 Daniel Kobras
  *
