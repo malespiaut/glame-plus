@@ -1,7 +1,7 @@
 /*
  * canvas_types.c
  *
- * $Id: canvas_types.c,v 1.3 2000/12/11 15:57:33 xwolf Exp $
+ * $Id: canvas_types.c,v 1.4 2000/12/11 17:35:32 xwolf Exp $
  *
  * Copyright (C) 2000 Johannes Hirche
  *
@@ -175,7 +175,7 @@ glame_canvas_item_init (GlameCanvasItem *item)
 {
 	item->filter=NULL;
 	item->dragging = FALSE;
-	
+	item->property_texts=NULL;
 	item->output_ports=NULL;
 	item->input_ports=NULL;
 }
