@@ -362,7 +362,7 @@ filter_port_t *filterportdb_add_port(filter_portdb_t *db, const char *label,
 	if (!db || FILTER_IS_PLUGIN(db->node) || !label)
 		return NULL;
 
-	if (!(p = portdb_alloc_item(db->node)))
+	if (!(p = portdb_alloc_item()))
 		return NULL;
 	p->type = type;
 	p->flags = flags;

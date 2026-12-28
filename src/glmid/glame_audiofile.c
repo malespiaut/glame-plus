@@ -518,7 +518,7 @@ static int to_float(void *in, float *out, int ifmt, int width, int ch,
 				for (i=0; i < ch; i++, src++)
 					*out++ = SHORT2SAMPLE((gl_s16)
 						(__gl_le16_to_cpup(src)));
-				((char *)src) += skip;
+				src = (void *)((char *)src + skip);
 			}
 			break;
 		}
@@ -545,7 +545,7 @@ static int to_float(void *in, float *out, int ifmt, int width, int ch,
 				for (i=0; i < ch; i++, src++)
 					*out++ = USHORT2SAMPLE((gl_u16)
 						(__gl_le16_to_cpup(src)));
-				((char *)src) += skip;
+				src = (void *)((char *)src + skip);
 			}
 			break;
 		}
@@ -562,7 +562,7 @@ static int to_float(void *in, float *out, int ifmt, int width, int ch,
 		for (j=0; j < frames; j++) {
 			for (i=0; i < ch; i++)
 				*out++ = *src++;
-			((char *)src) += skip;
+			src = (void *)((char *)src + skip);
 		}
 		}
 		break;
@@ -576,7 +576,7 @@ static int to_float(void *in, float *out, int ifmt, int width, int ch,
 		for (j=0; j < frames; j++) {
 			for (i=0; i < ch; i++)
 				*out++ = (float) *src++;
-			((char *)src) += skip;
+			src = (void *)((char *)src + skip);
 		}
 		}
 		break;
@@ -631,7 +631,7 @@ int afReadFrames (AFfilehandle file, int track, void *buffer, int frameCount)
 			DPRINTF("Conversion to float failed.\n");
 			goto out;
 		}
-		((float *)buffer) += frames*file->ch;
+		buffer = (float *)buffer + frames*file->ch;
 	}
 	
 out:
@@ -718,7 +718,7 @@ int afWriteFrames (AFfilehandle file, int track, const void *buffer, int frameCo
 		              frames, file->fp);
 		frameCount -= done;
 		total += done;
-		((float *)buffer) += done*file->ch;
+		buffer = (float *)buffer + done*file->ch;
 
 		if (done < frames)
 			goto err;
