@@ -1,45 +1,41 @@
 				GLAME - Installation
 				====================
 
-If you just checked out the CVS tree (which is recommended if you
-can cope with the usual report bug - wait for the fix - update cvs
-cycle and want to be bleeding edge) you first need to initialize the
-build system by doing
-> ./autogen.sh
+The Requirements section in the README file lists the tools and libraries
+that you need. To build GLAME, do
+> meson setup build
+> meson compile -C build
 
-If this fails somehow you probably need to update your autoconf, automake,
-libtool and/or gettext packages to more recent versions. See the requirements
-section in the README file for more information.
+This creates everything in the new directory 'build'. The output of 'meson
+setup' shows which optional libraries were found.
 
-If you got the source package or have already initialized the build
-system you can install glame by doing (usually you want to specify
-a prefix for the install directory, you can do this via ./configure
---prefix=/my/install/location, default is /usr/local)
-> ./configure
-> make
-> make install
+To run the tests, do
+> meson test -C build
 
-If you are using a debian system you may even use
-> dpkg-buildpackage
-to get a .deb package build which you may then install using dpkg.
+To install GLAME, do
+> meson install -C build
+The default place is /usr/local. To specify another one, do
+> meson setup build --prefix=/my/install/location
+for a new build directory, or
+> meson configure build --prefix=/my/install/location
+for one that you already have.
+
+If you do not want to install GLAME, you can run it from the build directory:
+> meson devenv -C build src/cglame
 
 
-Note that there are quite a lot of configure options (./configure --help)
-of which the following may come handy if the build process is failing:
-- --disable-gui disables the use of gnome - and thus the generation of
-  the graphical user interface binary
+'meson configure build' lists all options. GLAME's own are in the file
+meson_options.txt. The following may come in handy:
+- -Dalsa=disabled builds without ALSA, even if it is there, and
+  -Dalsa=enabled fails if it is not there. The other optional libraries have
+  the same kind of option.
+- -Dasm=false and -Dsimd=false use plain C instead of the fast routines.
+- -Ddebugging=true includes lots of debugging output.
 
-If you experience bugs with glame, we encourage you to report them via
-the bugtracking system of sourceforge or the development mailinglist.
+If you experience bugs with glame, we encourage you to report them at
+https://github.com/malespiaut/glame-plus/issues
 Please try to be verbose about the failure, enabling extra debugging
-output via the --enable-debug option is encouraged.
-
-
-If you do not want to install the package, you can execute the generated
-executables as (you _have_ to be in the src/ directory)
-> cd src
-> ./gui/glame
-> ./cglame
+output via the -Ddebugging=true option is encouraged.
 
 
 For more about GLAME have a look into the README file and the current

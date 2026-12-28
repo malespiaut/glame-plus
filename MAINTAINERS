@@ -36,13 +36,7 @@ doc: nold
 native language support: nold
 	po/*
 
-debian: nold
-	debian/*
-
-rpm: nold
-	glame.spec
-
 build: richi, nold
-        configure.in, macros/*
+        meson.build, meson_options.txt
 
 please add your stuff [richi]

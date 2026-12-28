@@ -26,14 +26,14 @@ Tuebingen Sun, 09 Jan 2005
 
 Quick Start for the impatient
 =============================
-If you got a glame tarball just do the usual
-> ./configure && make && make install
-and you will get the programs 'glame' and 'cglame' installed.
+In the source directory do
+> meson setup build
+> meson compile -C build
+> meson install -C build
+and you will get the program 'cglame' installed. See INSTALL for more.
 
-If you checked out the glame cvs first do
-> ./autogen.sh
-If you do not want to install glame, you can find 'glame' in
-'src/gui/glame' and 'cglame' in 'src/cglame'.
+The graphical program 'glame' is being ported from GTK 2 to GTK 4. Its old
+source is in src/gui, but it is not built.
 
 There is a command line interface to glame (with some extended
 features and with some features missing) called 'cglame'. You will end
@@ -55,34 +55,27 @@ Requirements
 ============
 - The only supported platform so far is GNU/Linux, but Glame may
   compile and run on any sufficiently POSIX compatible system.
-  Supported (tested) architectures are Intel x86 compatible and PowerPC.
-  On all platforms gcc is required to compile GLAME, using version
-  3.3 or later is highly recommended.
-- You need glibc-2.x on Linux.
-- For the GUI part, you need recent versions of the Gtk+-2.6 and GNOME-2.6
-  libraries with deprecated features built in.
-- The scripting part makes use of guile; upgrading to the lastest and 
-  greatest here is a good idea too, in case anything doesn't work as 
-  expected.  At least version 1.6.7 is required.
-- Another requirement is a recent libxml2 which is used by the midlayer.
-- For developing you need autoconf version 2.59 or later and automake
-  of the 1.9 series as well as recent libtool and gettext at least
-  version 0.11.3.
-- For full-featured I/O to files a recent version of libaudiofile is
-  needed (at least 0.2.2 is required for libaudiofile support to be
-  included).
-- To enable Mp3 and Ogg import and export support you need to have libmad and
-  libvorbisfile and libvorbisenc of at least version 1.0 installed.
-- For full-featured I/O to your soundcard use ALSA version 1.0, though
-  OSS may suffice, too.
+- GCC, Meson 1.1 or later and Ninja, to build GLAME.
+- Guile 3.0, for the scripting part.
+- libxml2 and libltdl (part of libtool), which are used by the midlayer.
+- GNU gettext for the translations and GNU Texinfo for the manuals.
+
+The rest is optional. Meson leaves out what it does not find:
+- libaudiofile, for full-featured I/O to files.
+- libmp3lame, for Mp3 export. Mp3 import runs the program mpg123.
+- libvorbis with libvorbisfile and libvorbisenc, for Ogg export.
+- ALSA (alsa-lib 0.9.0 or later), for full-featured I/O to your soundcard.
+  OSS may suffice, too. ESD 0.2.0 or later is supported for output.
+- FFTW 2 in single precision (libsfftw and libsrfftw), for the FFT plugins.
+- ladspa.h, to use LADSPA plugins.
 
 
 Current Status (as of version 2.0.1):
 =====================================
-- usable GUI - src/gui/glame
+- GUI, being ported to GTK 4 - old source in src/gui
   * wave editor
   * filter network editor for customizing filters
-- usable console UI - src/cglame
+- usable console UI - cglame
   * scripting of GLAME via the Scheme language
 - user and development documentation
 - on-line help

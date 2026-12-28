@@ -61,7 +61,7 @@ Summary of known bugs and misfeatures in GLAME
   should not happen" things) - we're interested in reports of such
   occasions, especially if its reproducable. Please include a description
   on how to reproduce it and the output from glame or cglame (preferrably
-  compiled with --enable-debug). In case the panicing location is inside
+  compiled with -Ddebugging=true). In case the panicing location is inside
   the swapfile code there may be an external source corrupting the swapfile
   - just restart glame in this case and it will try to recover (can you
   say fsck?).

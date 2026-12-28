@@ -26,8 +26,3 @@ _$*
 *.ln
 core
 # CVS default ignores end
-/Makefile.in
-/Makefile
-/.deps
-/.libs
-/main
