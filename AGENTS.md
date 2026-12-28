@@ -1,0 +1,111 @@
+# Guide for agents
+
+GLAME is a GNU/Linux audio editor from 2000–2007, being ported to GTK 4 and
+libadwaita. The engine and `cglame`, the Scheme console, already run on Guile 3.
+The GUI in `src/gui/` still needs GTK 2 and GNOME 2, so it does not build on a
+current system. The new GUI goes in `src/ui/`.
+
+The tag `archive` is the last original version. It is the reference for how
+the GUI must behave, together with `doc/gui.texi`.
+
+## Picking work
+
+- Take the lowest open issue whose blockers are all closed. Assign yourself.
+- One issue per agent, one agent per issue.
+- `needs-human`: do your part, then ask the owner in the issue.
+- Found something outside the issue? File a new issue. Do not fix it on the way.
+- An issue is wrong or unclear? Say so in the issue before writing code.
+
+## Branches and pull requests
+
+- Branch `issue-N-short-name` from `master`. One pull request per issue, with
+  `Closes #N`.
+- Report what you tested and what you did not.
+- The owner merges, by rebase only.
+
+## Commits
+
+- Each commit builds and passes all tests on its own, so `git bisect` works.
+- Bug fix: write a failing test first, then the fix. Commit them together.
+- Subject: imperative, capitalized, no period, at most 50 characters. Body:
+  what and why, wrapped at 72 characters.
+
+## Architecture
+
+    src/ui/        GTK 4 application (new)
+    src/plugins/   filters, audio input and output
+    src/glmid/     projects (gpsm), Scheme API, configuration, plugin loading
+    src/filter/    filter networks
+    src/swapfile/  audio storage
+    src/hash/      hash tables, signals
+
+- The engine (everything but `src/ui/`) never includes GTK.
+- The GUI edits audio through `gpsm`, not through swapfile calls.
+- Logic found in old dialogs moves to the engine, with tests.
+- `src/gui/` is reference only. Delete the parts your issue replaces.
+
+## GTK rules
+
+- C, GTK 4.14, libadwaita 1.5. No Blueprint. No deprecated API.
+- `G_DECLARE_FINAL_TYPE`, `.ui` templates in a GResource, `GAction` for every
+  command, `GListModel` with `GtkColumnView`, `snapshot()` for drawing, event
+  controllers, `GtkFileDialog`, `AdwDialog`.
+- No nested main loops, and no waiting on the main thread.
+- Same features as the old GUI, in modern form: separate windows for the
+  project, the wave editor and the network editor.
+- Scheme stays a feature. Keep the `waveedit-*` and `editfilter-*` procedures
+  and the format of `~/.glame-accels`.
+
+## Code style
+
+- Follow `doc/coding-style.txt`. Always use braces. Return early.
+- Function names under 30 characters. Enums, not boolean parameters.
+- Short comments that say what a block does and why.
+- Do not touch unrelated lines.
+
+## Traps
+
+- GLAME locks its swapfile and reads `~/.glamerc`. Give each test its own HOME.
+- SMOB finalizers must run on the main thread. See `glscript_init()`.
+- `LC_NUMERIC` must stay `C`, or saved numbers break in some languages.
+- Load Scheme files with `primitive-load`, not `load`, which writes compiled
+  copies to the user's cache.
+- Engine signals run in the thread that emits them.
+- Three `glame-error` lines at startup are normal without FFTW 2.
+
+## Commands
+
+Work in a copy: the current build system writes into the source tree.
+
+    B=~/.cache/glame-dev
+    mkdir -p $B/src
+    rsync -a --exclude .git ./ $B/src/
+    cd $B/src
+    sh autogen.sh
+    ./configure --disable-gui --enable-maintainer-mode --prefix=$B/inst
+    make -j8
+    make install
+
+Test. All 43 must pass:
+
+    export HOME=$(mktemp -d ~/.cache/glame-home.XXXX)
+    echo '(begin (swapfile-creat (string-append (getenv "HOME") "/.glameswap") 0) (quit))' | $B/inst/bin/cglame
+    echo '(begin (test-glame) (quit))' | $B/inst/bin/cglame > $HOME/log 2>&1
+    grep -c 'passed\.' $HOME/log
+    grep -ci 'failed' $HOME/log
+
+For AddressSanitizer, use another `B`, and set these for `configure` and for
+running:
+
+    export CFLAGS="-O1 -g -fsanitize=address -fno-omit-frame-pointer"
+    export ASAN_OPTIONS=detect_leaks=0:suppressions=$B/asan.supp
+    echo interceptor_via_lib:libguile-3.0 > $B/asan.supp
+
+The original GUI runs in a Debian 5 (lenny) container. The owner's machine has
+the image `glame-installed`:
+
+    Xvfb -displayfd 3 -screen 0 1280x1024x24 -ac 3> $B/display &
+    sleep 1
+    podman run --rm -e DISPLAY=:$(cat $B/display) -v /tmp/.X11-unix:/tmp/.X11-unix glame-installed glame
+
+Temporary files go in `~/.cache` or `~/tmp`, not in `/tmp` or the repository.
