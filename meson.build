@@ -4,6 +4,7 @@ project('glame', 'c',
   meson_version: '>=1.1',
   default_options: ['buildtype=debugoptimized'])
 
+fs = import('fs')
 cc = meson.get_compiler('c')
 is_gcc = cc.get_argument_syntax() == 'gcc'
 fast_math = is_gcc ? ['-ffast-math'] : []
@@ -137,4 +138,15 @@ subdir('data/pixmaps')
 subdir('doc')
 subdir('po')
 subdir('src')
+
+
+# Run from the build directory, without installing
+
+build_src = meson.current_build_dir() / 'src'
+uninstalled_env = environment({
+  'GLAME_PLUGIN_PATH': build_src / 'plugins',
+  'GLAME_SCRIPT_PATH': [build_src / 'glmid', build_src / 'plugins'],
+})
+meson.add_devenv(uninstalled_env)
+
 subdir('tests')

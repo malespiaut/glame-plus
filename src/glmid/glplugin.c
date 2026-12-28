@@ -44,7 +44,7 @@ typedef struct {
 static struct glame_list_head plugin_path_list = GLAME_LIST_HEAD_INIT(plugin_path_list);
 static struct glame_list_head plugin_list = GLAME_LIST_HEAD_INIT(plugin_list);
 
-#define glame_list_add_plugin_path(p) glame_list_add(&(p)->list, &plugin_path_list)
+#define glame_list_add_plugin_path(p) glame_list_add_tail(&(p)->list, &plugin_path_list)
 #define plugin_foreach_path(p) glame_list_foreach(&plugin_path_list, plugin_path_t, \
         list, p)
 #define glame_list_add_plugin(p) glame_list_add(&(p)->list, &plugin_list)

@@ -35,6 +35,12 @@ file. You can add customisations via your @file{~/.glame.scm} file or
 by loading appropriate scheme files at the appropriate time using
 @code{(load 'filename)}.
 
+@file{cglame} looks for plugins and for scheme files, such as
+@file{glame.scm}, in the directories where GLAME was installed. To search
+other directories first, list them, separated by colons, in the environment
+variables @env{GLAME_PLUGIN_PATH} and @env{GLAME_SCRIPT_PATH}. Of several
+files with the same name, only the first one is used.
+
 As command line option to @file{cglame} you may specify the swapfile to
 be used like @code{-s path-to-swapfile}.  A swapfile is necessary if you
 want to use any of the swapfile API procedures. To make @file{cglame}
