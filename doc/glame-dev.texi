@@ -21,9 +21,7 @@
 @title GNU/Linux Audio Mechanics Development Manual
 @subtitle Documenting GLAME's design and programming API
 @ifset VERSION
-@ifset UPDATED
-@subtitle Version @value{VERSION} (@value{UPDATED})
-@end ifset
+@subtitle Version @value{VERSION}
 @end ifset
 @author by Richard G@"unther and Daniel Kobras
 @page
@@ -54,13 +52,12 @@ translation approved by the Free Software Foundation.
 @top The GLAME Development Manual
 
 This text documents the internals of GNU/Linux Audio Mechanics 
-@comment Assuming that UPDATED will always be set if VERSION is set.
 @ifclear VERSION
 (GLAME), 
 @end ifclear
 @ifset VERSION
 (GLAME) Version 
-@value{VERSION} (@value{UPDATED}), 
+@value{VERSION},
 @end ifset
 a capable and easily extensible free sound editor. This manual 
 describes GLAME's internal design programming API for the benefit
