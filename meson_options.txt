@@ -1,0 +1,15 @@
+option('alsa', type: 'feature', description: 'ALSA audio input and output')
+option('audiofile', type: 'feature', description: 'File reading and writing with libaudiofile')
+option('esd', type: 'feature', description: 'ESD audio output')
+option('fftw', type: 'feature', description: 'FFT plugins, need single precision FFTW 2')
+option('ladspa', type: 'feature', description: 'LADSPA plugins')
+option('lame', type: 'feature', description: 'MP3 output')
+option('oss', type: 'feature', description: 'OSS audio input and output')
+option('sgi', type: 'feature', description: 'IRIX audio output')
+option('vorbis', type: 'feature', description: 'Ogg Vorbis output')
+
+option('asm', type: 'boolean', value: true, description: 'Fast assembler routines')
+option('simd', type: 'boolean', value: true, description: 'Fast SIMD routines')
+option('debugging', type: 'boolean', value: false, description: 'Lots of debugging code')
+option('swapfiledebug', type: 'boolean', value: false,
+  description: 'Time-consuming swapfile checks, implies debugging')
