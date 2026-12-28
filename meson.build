@@ -133,4 +133,5 @@ pkglibdir = get_option('prefix') / get_option('libdir') / 'glame'
 pkgscriptsdir = get_option('prefix') / get_option('datadir') / 'glame/scripts'
 
 subdir('doc')
+subdir('po')
 subdir('src')
