@@ -24,7 +24,6 @@ gui: xwolf, richi
 	src/gui/edit_filter/*
      richi
         src/gui/libgtkwaveform/*
-        src/gui/timeline/*
 
 plugins: mag
 	src/plugins/* (unless listed elsewhere)
