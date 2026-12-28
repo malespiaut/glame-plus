@@ -135,13 +135,11 @@ long scm2long(SCM long_smob, long smob_tag)
 	return SCM2LONGSMOB(long_smob)->val;
 }
 
-#if SCM_MAJOR_VERSION >= 2
 static SCM run_finalizers()
 {
 	scm_run_finalizers();
 	return SCM_UNSPECIFIED;
 }
-#endif
 
 static void _glscript_init (void* unused)
 {
@@ -163,7 +161,6 @@ int glscript_init()
 {
 	SCM glame_user_module;
 
-#if SCM_MAJOR_VERSION >= 2
 	/* Guile frees SMOBs from a separate thread by default. Freeing ours
 	 * calls into the swapfile and filter subsystems, so do it from the
 	 * main thread instead, after each garbage collection. */
@@ -171,13 +168,9 @@ int glscript_init()
 	scm_add_hook_x(scm_after_gc_hook,
 		       scm_c_make_gsubr("glame-run-finalizers", 0, 0, 0,
 					run_finalizers), SCM_BOOL_F);
-#endif
 
 #ifdef DEBUG
 	scm_eval_string(scm_str2string("(debug-enable 'backtrace)\n"
-#if SCM_MAJOR_VERSION < 2
-				       "(debug-enable 'debug)\n"
-#endif
 				       "(read-enable 'positions)\n"));
 #endif /* DEBUG */
 
