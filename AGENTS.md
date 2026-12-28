@@ -85,6 +85,15 @@ Build and test with Meson, normal and with AddressSanitizer:
 `tests/run-test.sh` gives each test its own HOME. Add a test as `tests/NAME.scm`
 and a line in `tests/meson.build`.
 
+`tests/ci.sh` does all of this in a Fedora container, for every pull request.
+Add the packages that a change needs to its list. To run it here, without
+writing to the clone:
+
+    podman run --rm -v .:/glame:O -w /glame registry.fedoraproject.org/fedora:45 sh tests/ci.sh
+
+The workflow in `.github/workflows/` only calls this script. Agents never change
+that directory: post the change in the issue for the owner to commit.
+
 For Autotools, work in a copy: this build system writes into the source tree.
 
     B=~/.cache/glame-dev
