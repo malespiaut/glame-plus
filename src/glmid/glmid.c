@@ -45,8 +45,8 @@
 #include <lrdf.h>
 #endif
 
-/* auto-generated builtin register function */
-#include "../plugins/builtins.c"
+/* auto-generated builtin register function, from plugins/builtins.c */
+void register_builtins();
 
 /* global atomic mx */
 pthread_mutex_t glame_atomic_mx;

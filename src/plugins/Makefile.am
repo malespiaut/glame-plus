@@ -9,7 +9,7 @@ EXTRA_DIST = basic.c basic_sample.c arithmetic.c \
 	iir.c flanger.c distortion.c\
 	audio_io_oss.c audio_io_esd.c audio_io_alsa.c \
 	audio_io_irix.c \
-	fader.c builtins.c stretch.c resample.c \
+	fader.c gen-builtins.sh stretch.c resample.c \
 	echo2.scm resample.scm bassboost.scm read_mp3.scm \
 	write_mp3.scm
 
@@ -55,8 +55,8 @@ libglamebuiltins_la_SOURCES = basic.c basic_sample.c \
 	arithmetic.c waveform.c ssp.c echo.c noisegate.c \
 	pan.c pipe.c iir.c flanger.c distortion.c \
 	fader.c stretch.c
+nodist_libglamebuiltins_la_SOURCES = builtins.c
 libglamebuiltins_la_LDFLAGS = -export-dynamic $(GLAME_LIBDIR) $(GLAME_LIBS) $(AUDIOFILE_LIBS)
-libglamebuiltins_la_DEPENDENCIES = builtins.c
 
 # real plugins (depending on optional stuff)
 pkglib_LTLIBRARIES = \
@@ -116,14 +116,8 @@ mixer_la_LDFLAGS = -module -avoid-version $(GLAME_GUI_LIBDIR) $(GLAME_GUI_LIBS)
 resample_la_LDFLAGS = -module -avoid-version $(GLAME_GUI_LIBDIR) $(GLAME_GUI_LIBS)
 
 
-builtins.c: $(libglamebuiltins_la_SOURCES) Makefile.am
-	rm -f builtins.c
-	echo '#include "glplugin.h"' > builtins.c
-	for i in $(libglamebuiltins_la_SOURCES); do grep '^int .*_register(' $$i | sed -e 's/int \(.*\)_register(.*)/int \1_register(plugin_t *p);/' >> builtins.c; done
-	echo 'void register_builtins() {' >> builtins.c
-	echo '	plugin_t *p;' >> builtins.c
-	for i in $(libglamebuiltins_la_SOURCES); do grep '^int .*_register(' $$i | sed -e 's/int \(.*\)_register(.*)/	if ((p = plugin_add("\1"))) if (\1_register(p) == -1) _plugin_delete(p);/' >> builtins.c; done
-	echo '}' >> builtins.c
+builtins.c: $(libglamebuiltins_la_SOURCES) gen-builtins.sh Makefile.am
+	sh $(srcdir)/gen-builtins.sh $(libglamebuiltins_la_SOURCES) > $@
 
 maintainer-clean-local:
 	rm -f builtins.c
