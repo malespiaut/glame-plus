@@ -45,13 +45,14 @@ if oss_header != ''
   plugins += {'audio_io_oss': []}
 endif
 
+plugin_modules = []
 foreach name, deps : plugins
   found = true
   foreach dep : deps
     found = found and dep.found()
   endforeach
   if found
-    shared_module(name, name + '.c',
+    plugin_modules += shared_module(name, name + '.c',
       name_prefix: '',
       include_directories: inc,
       dependencies: [deps, guile, libxml, threads, libm],

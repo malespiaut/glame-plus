@@ -75,7 +75,17 @@ the GUI must behave, together with `doc/gui.texi`.
 
 ## Commands
 
-Work in a copy: the current build system writes into the source tree.
+Build and test with Meson, normal and with AddressSanitizer:
+
+    meson setup build
+    meson test -C build
+    meson setup build-asan -Db_sanitize=address
+    meson test -C build-asan --setup=asan
+
+`tests/run-test.sh` gives each test its own HOME. Add a test as `tests/NAME.scm`
+and a line in `tests/meson.build`.
+
+For Autotools, work in a copy: this build system writes into the source tree.
 
     B=~/.cache/glame-dev
     mkdir -p $B/src
@@ -98,8 +108,7 @@ For AddressSanitizer, use another `B`, and set these for `configure` and for
 running:
 
     export CFLAGS="-O1 -g -fsanitize=address -fno-omit-frame-pointer"
-    export ASAN_OPTIONS=detect_leaks=0:suppressions=$B/asan.supp
-    echo interceptor_via_lib:libguile-3.0 > $B/asan.supp
+    export ASAN_OPTIONS=detect_leaks=0
 
 The original GUI runs in a Debian 5 (lenny) container. The owner's machine has
 the image `glame-installed`:
