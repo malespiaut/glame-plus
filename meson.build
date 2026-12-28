@@ -132,4 +132,5 @@ configure_file(output: 'config.h', configuration: conf)
 pkglibdir = get_option('prefix') / get_option('libdir') / 'glame'
 pkgscriptsdir = get_option('prefix') / get_option('datadir') / 'glame/scripts'
 
+subdir('doc')
 subdir('src')
