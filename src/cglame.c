@@ -176,7 +176,6 @@ void sc_main()
 		gh_eval_str_with_catch(
 "(use-modules (ice-9 readline))"
 "(activate-readline)", scm_handle_by_message_noexit);
-#if SCM_MAJOR_VERSION >= 2
 		/* Not top-repl: it resets LC_NUMERIC, which we need as "C". */
 		gh_eval_str(
 "(use-modules (system repl repl) (system repl common))"
@@ -184,13 +183,6 @@ void sc_main()
 "(sigaction SIGINT"
 "  (lambda (sig) (scm-error 'signal #f \"User interrupt\" '() (list sig))))"
 "(apply exit (start-repl))");
-#else
-		gh_eval_str(
-"(let ((guile-user (resolve-module '(guile-user))))"
-"  (module-use! guile-user (resolve-interface '(glame)))"
-"  (set-repl-prompt! \"glame> \")"
-"  (top-repl))");
-#endif
 		/* not reached. */
 
 	/* Non-interactive mode. FIXME - somehow arguments dont
