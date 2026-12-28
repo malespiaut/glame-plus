@@ -111,15 +111,27 @@ filter_launchcontext_t *scm2launchcontext(SCM launchcontext_smob)
 
 long filter_smob_tag = 0;
 struct filter_smob {
-	filter_t *filter;
+	filter_t *filter;		/* NULL once deleted */
+	glsig_handler_t *on_delete;
 };
 #define SCM2FILTERSMOB(s) ((struct filter_smob *)SCM_SMOB_DATA(s))
 SCM filter2scm(filter_t *filter);
 filter_t *scm2filter(SCM filter_smob);
 
+/* The filter goes away, maybe along with its network: forget it. */
+static void filter_deleted_cb(glsig_handler_t *h, long sig, va_list va)
+{
+	struct filter_smob *smob = glsig_handler_private(h);
+
+	smob->filter = NULL;
+}
+
 static size_t free_filter(SCM filter_smob)
 {
 	struct filter_smob *filter = SCM2FILTERSMOB(filter_smob);
+
+	if (filter->filter)
+		glsig_delete_handler(filter->on_delete);
 
 	/* Delete the filter, if it is neither plugin, nor part
 	 * of a network and not running. */
@@ -141,6 +153,11 @@ static int print_filter(SCM filter_smob, SCM port, scm_print_state *pstate)
 	struct filter_smob *filter = SCM2FILTERSMOB(filter_smob);
 	filter_t *n;
 	char buf[256];
+
+	if (!filter->filter) {
+		scm_puts("#<deleted filter>", port);
+		return 1;
+	}
 
 	snprintf(buf, 255, "#<filter %s %s",
 		 filter_name(filter->filter)
@@ -182,6 +199,10 @@ SCM filter2scm(filter_t *filter)
 
 	smob = (struct filter_smob *)malloc(sizeof(struct filter_smob));
 	smob->filter = filter;
+	smob->on_delete = glsig_add_handler(&filter->emitter,
+					    GLSIG_FILTER_DELETED,
+					    filter_deleted_cb, smob);
+	glsig_dont_copy_handler(smob->on_delete);
 
 	SCM_NEWSMOB(filter_smob, filter_smob_tag, smob);
 
@@ -192,6 +213,8 @@ filter_t *scm2filter(SCM filter_smob)
 {
 	SCM_ASSERT(filter_p(filter_smob),
 		   filter_smob, SCM_ARG1, "scm2filter");
+	if (!SCM2FILTERSMOB(filter_smob)->filter)
+		GLAME_THROW();
 	return SCM2FILTERSMOB(filter_smob)->filter;
 }
 

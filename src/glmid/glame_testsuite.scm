@@ -357,8 +357,23 @@
 	   (lambda args
 	     (display " - failed (") (display (symbol->string (car args))) (display ").") (newline)))))
 
+; Deleting a network deletes its nodes. Handles to those nodes must notice,
+; else the garbage collector frees the nodes a second time.
+(define test-filter-stale-handle
+  (lambda ()
+    (let* ((net (net-new))
+	   (node (net-add-node net "null")))
+      (filter-delete net)
+      (gc)
+      (display "testing stale node handle")
+      (display (catch 'glame-error
+		      (lambda () (filter-name node) " - failed.")
+		      (lambda args " - passed.")))
+      (newline))))
+
 (define test-filter-all
   (lambda ()
+    (test-filter-stale-handle)
     (test-filter "null" test-filter-rate test-filter-position)
     (test-filter "one2n" test-filter-rate test-filter-position)
     (test-filter "buffer" test-filter-rate test-filter-position)
