@@ -26,7 +26,6 @@
 #include <config.h>
 #endif
 
-#include <guile/gh.h>
 #include <glame_guile_compat.h>
 #include "filter.h"
 #include "gpsm.h"
@@ -34,7 +33,7 @@
 
 /* Check if we have guile of at least version 1.8 */
 #undef HAVE_GUILE18
-#if SCM_MAJOR_VERSION == 1 && SCM_MINOR_VERSION >= 8
+#if SCM_MAJOR_VERSION > 1 || SCM_MINOR_VERSION >= 8
 #define HAVE_GUILE18 1
 #endif
 

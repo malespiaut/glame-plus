@@ -23,7 +23,7 @@
 #include <config.h>
 #endif
 
-#include <guile/gh.h>
+#include <glame_guile_compat.h>
 #include "swapfile.h"
 #include "filter.h"
 #include "glplugin.h"
@@ -135,6 +135,14 @@ long scm2long(SCM long_smob, long smob_tag)
 	return SCM2LONGSMOB(long_smob)->val;
 }
 
+#if SCM_MAJOR_VERSION >= 2
+static SCM run_finalizers()
+{
+	scm_run_finalizers();
+	return SCM_UNSPECIFIED;
+}
+#endif
+
 static void _glscript_init (void* unused)
 {
 	/* Tell scheme about installation directory of GLAME
@@ -154,18 +162,33 @@ static void _glscript_init (void* unused)
 int glscript_init()
 {
 	SCM glame_user_module;
+
+#if SCM_MAJOR_VERSION >= 2
+	/* Guile frees SMOBs from a separate thread by default. Freeing ours
+	 * calls into the swapfile and filter subsystems, so do it from the
+	 * main thread instead, after each garbage collection. */
+	scm_set_automatic_finalization_enabled(0);
+	scm_add_hook_x(scm_after_gc_hook,
+		       scm_c_make_gsubr("glame-run-finalizers", 0, 0, 0,
+					run_finalizers), SCM_BOOL_F);
+#endif
+
 #ifdef DEBUG
 	scm_eval_string(scm_str2string("(debug-enable 'backtrace)\n"
+#if SCM_MAJOR_VERSION < 2
 				       "(debug-enable 'debug)\n"
+#endif
 				       "(read-enable 'positions)\n"));
 #endif /* DEBUG */
 
 	/* Redirect output/error to console - redirected again after
-	 * gui/glame_console init. */
+	 * gui/glame_console init.
+	 * Unbuffered like guiles own ports, else a terminal shows nothing. */
 	scm_set_current_output_port(
-		scm_fdes_to_port(dup(1), "w", scm_makfrom0str("stdout")));
+		scm_fdes_to_port(dup(1), isatty(1) ? "w0" : "w",
+				 scm_makfrom0str("stdout")));
 	scm_set_current_error_port(
-		scm_fdes_to_port(dup(2), "w", scm_makfrom0str ("stderr")));
+		scm_fdes_to_port(dup(2), "w0", scm_makfrom0str ("stderr")));
 
 	/* define the glame module */
 	scm_c_define_module ("glame", _glscript_init, NULL);

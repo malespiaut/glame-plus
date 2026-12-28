@@ -80,14 +80,9 @@ dnl FIXME - version check missing
 	AC_MSG_CHECKING(whether guile works)
 	AC_TRY_LINK([
 #include <libguile.h>
-#include <guile/gh.h>
 	],[
-		float *d;
-		SCM foo;
-		gh_floats2fvect(d, 5);
 		scm_make_smob_type("Blah", 50);
-		gh_eval_str("(newline)");
-		SCM_NEWCELL(foo);
+		scm_c_define_module("blah", NULL, NULL);
 		scm_boot_guile(0,NULL,NULL,NULL);
 	],[
 		ac_cv_guile_found=yes

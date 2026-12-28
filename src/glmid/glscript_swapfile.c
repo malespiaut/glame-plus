@@ -23,7 +23,7 @@
 #include <config.h>
 #endif
 
-#include <guile/gh.h>
+#include <glame_guile_compat.h>
 #include "swapfile.h"
 #include "glscript.h"
 
@@ -289,7 +289,7 @@ static SCM gls_sw_read_string(SCM s_fd, SCM s_length)
 		GLAME_THROW_ERRNO();
 	}
 	m[length] = '\0';
-	return scm_makfrom0str(m);
+	return glame_bytes2scm(m);
 }
 
 static SCM gls_sw_write(SCM s_fd, SCM s_buf)
@@ -312,7 +312,7 @@ static SCM gls_sw_write(SCM s_fd, SCM s_buf)
 	} else /* if (gh_string_p(s_buf)) */ {
 		char *str;
 		int strlen;
-		str = gh_scm2newstr(s_buf, &strlen);
+		str = glame_scm2bytes(s_buf, &strlen);
 		res = sw_write(scm2swfd(s_fd), str, strlen);
 		free(str);
 	}

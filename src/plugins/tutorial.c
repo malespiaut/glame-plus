@@ -34,7 +34,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <stdlib.h>
-#include <guile/gh.h>
+#include <glame_guile_compat.h>
 #include "filter.h"
 #include "util.h"
 #include "gpsm.h"

@@ -24,7 +24,7 @@
 #endif
 
 #include <signal.h>
-#include <guile/gh.h>
+#include <glame_guile_compat.h>
 #include "filter.h"
 #include "glplugin.h"
 #include "glmid.h"

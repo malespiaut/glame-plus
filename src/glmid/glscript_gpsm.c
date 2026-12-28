@@ -23,7 +23,7 @@
 #include <config.h>
 #endif
 
-#include <guile/gh.h>
+#include <glame_guile_compat.h>
 #include "gpsm.h"
 #include "glscript.h"
 
