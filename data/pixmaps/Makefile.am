@@ -23,7 +23,7 @@ pkgpixmaps_DATA = glame-logo.jpg default.png \
 	ping.png pipe.png fade.png pulse.png \
 	statistics.png zoom_in.png zoom_out.png \
 	play.png save.png pan.png bandpass.png \
-	extend.png echo.png iir.png noisegate.png \
+	echo.png iir.png noisegate.png \
 	resample.png flanger.png distortion.png \
 	select_all.png select_none.png dots.png  \
 	play-button.png stop-button.png record_stopped.png scroll.png
