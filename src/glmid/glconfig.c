@@ -38,7 +38,7 @@ void glame_config_load()
 #ifdef DEBUG
 "              (display (string-append \"loading \" file)) (newline)"
 #endif
-"              (load file))))"
+"              (primitive-load file))))"
 "  `("
 "    ,(string-append (getenv \"HOME\") \"/.glamerc\")))");
 }

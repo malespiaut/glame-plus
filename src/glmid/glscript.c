@@ -188,7 +188,7 @@ int glscript_init()
 #ifdef DEBUG
 "              (display (string-append \"loading \" file)) (newline)"
 #endif
-"              (load file))))"
+"              (primitive-load file))))"
 "  `(\"" PKGSCRIPTSDIR "/glame.scm\""
 "    \"glmid/glame.scm\""
 "    ,(string-append (getenv \"HOME\") \"/.glame.scm\")))");

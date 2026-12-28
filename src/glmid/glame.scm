@@ -109,8 +109,8 @@
 ; GLAME config
 
 ;(define glame-config '((blah . (define x 'x)) (test . (display 'done))))
-(if (not (defined? 'glame-config)) 
-    (define glame-config '()))
+(define glame-config
+  (if (defined? 'glame-config) glame-config '()))
 
 ; set the cdr of the key . value pair to the provided key or create
 ; a new pair of the both

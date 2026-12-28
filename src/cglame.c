@@ -188,7 +188,7 @@ void sc_main()
 	} else {
 		char command[1024];
 		snprintf(command, 1023,
-			 "(load \"%s\")", cmd_argv[0]);
+			 "(primitive-load \"%s\")", cmd_argv[0]);
 		gh_eval_str(command);
 	}
 }
