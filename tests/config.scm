@@ -1,0 +1,44 @@
+; Configuration written to and read back from ~/.glamerc.
+; The C API is not exported to Scheme, so call it through the FFI.
+
+(use-modules (rnrs bytevectors) (system foreign) (system foreign-library))
+
+(define (config-proc name return-type . arg-types)
+  (foreign-library-function #f name
+			    #:return-type return-type #:arg-types arg-types))
+(define config-load (config-proc "glame_config_load" void))
+(define config-sync (config-proc "glame_config_sync" void))
+(define config-set-string
+  (config-proc "glame_config_set_string" void '* '*))
+(define config-set-long (config-proc "glame_config_set_long" void '* long))
+(define config-set-double
+  (config-proc "glame_config_set_double" void '* double))
+(define config-get-string (config-proc "glame_config_get_string" int '* '*))
+(define config-get-long (config-proc "glame_config_get_long" int '* '*))
+(define config-get-double (config-proc "glame_config_get_double" int '* '*))
+
+(define (config-get proc size key)
+  (let ((value (make-bytevector size)))
+    (and (= 0 (proc (string->pointer key) (bytevector->pointer value)))
+	 value)))
+
+(define (test-config)
+  (config-set-string (string->pointer "test/string")
+		     (string->pointer "/some where/file"))
+  (config-set-long (string->pointer "test/long") -1234567)
+  (config-set-double (string->pointer "test/double") 0.625)
+  (config-sync)
+  (set! glame-config '())
+  (config-load)
+  (list (pointer->string (dereference-pointer
+			  (bytevector->pointer
+			   (config-get config-get-string (sizeof '*)
+				       "test/string"))))
+	(bytevector-sint-ref (config-get config-get-long (sizeof long)
+					 "test/long")
+			     0 (native-endianness) (sizeof long))
+	(bytevector-ieee-double-native-ref
+	 (config-get config-get-double (sizeof double) "test/double") 0)
+	(config-get config-get-long (sizeof long) "test/missing")))
+
+(swtest "Configuration" test-config '("/some where/file" -1234567 0.625 #f))
