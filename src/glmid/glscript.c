@@ -200,21 +200,21 @@ int glscript_init()
 	scm_c_use_module ("ice-9 session");
 
 	/* Load glame scheme libraries (if existent):
-	 * 1. installed glame.scm
-	 * 2. glmid/glame.scm
-	 * 3. ~/.glame.scm
+	 * 1. the first glame.scm in GLAME_SCRIPT_PATH, or the installed one
+	 * 2. ~/.glame.scm
 	 */
 	glame_gh_safe_eval_str(
 "(map (lambda (file)"
-"        (if (file-exists? file)"
+"        (if (and file (file-exists? file))"
 "           (begin"
 #ifdef DEBUG
 "              (display (string-append \"loading \" file)) (newline)"
 #endif
 "              (primitive-load file))))"
-"  `(\"" PKGSCRIPTSDIR "/glame.scm\""
-"    \"glmid/glame.scm\""
-"    ,(string-append (getenv \"HOME\") \"/.glame.scm\")))");
+"  (list (search-path (delete \"\" (parse-path (getenv \"GLAME_SCRIPT_PATH\")"
+"                                            '(\"" PKGSCRIPTSDIR "\")))"
+"                     \"glame.scm\")"
+"        (string-append (getenv \"HOME\") \"/.glame.scm\")))");
 
 	return 0;
 }

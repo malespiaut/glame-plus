@@ -14,9 +14,15 @@ tests = {
 foreach name, results : tests
   test(name, find_program('run-test.sh'),
     args: [cglame, files(name + '.scm'), results],
-    depends: plugin_modules,
+    env: uninstalled_env,
+    depends: uninstalled_files,
     protocol: 'tap')
 endforeach
+
+test('search paths', find_program('search-paths.sh'),
+  args: cglame.full_path(),
+  env: uninstalled_env,
+  depends: uninstalled_files)
 
 # For build directories configured with -Db_sanitize=address. The leak checker is
 # off because GLAME does not free everything at exit.

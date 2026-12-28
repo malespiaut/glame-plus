@@ -18,4 +18,7 @@ libglmid = static_library('glmid',
   include_directories: inc,
   dependencies: [guile, libxml, threads, ltdl, audiofile, libm])
 
-install_data('glame.scm', 'glame_testsuite.scm', install_dir: pkgscriptsdir)
+foreach script : ['glame.scm', 'glame_testsuite.scm']
+  uninstalled_files += fs.copyfile(script,
+    install: true, install_dir: pkgscriptsdir)
+endforeach

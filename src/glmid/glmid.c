@@ -26,6 +26,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <limits.h>
 #include <signal.h>
 #include <unistd.h>
 #include <string.h>
@@ -132,63 +133,97 @@ static void add_plugin_path(const char *path)
 	free(tmp);
 }
 
-static void load_plugins_from_directory(const char *dir)
+typedef enum {
+	PLUGIN_SHARED_OBJECT,
+	PLUGIN_SCRIPT
+} plugin_type_t;
+
+static const char *next_in_path(const char *dir)
 {
+	const char *p = strchr(dir, ':');
+
+	return p ? p + 1 : NULL;
+}
+
+/* Finds the first directory in path with a readable file called name.
+ * Returns its position in path and stores the full filename in fname. */
+static const char *find_in_path(const char *path, const char *name,
+				char *fname, size_t size)
+{
+	const char *dir;
+	struct stat st;
+
+	for (dir = path; dir; dir = next_in_path(dir)) {
+		int len = strcspn(dir, ":");
+
+		if (len == 0 || snprintf(fname, size, "%.*s/%s",
+					 len, dir, name) >= (int)size) {
+			continue;
+		}
+		if (stat(fname, &st) == 0
+		    && S_ISREG(st.st_mode) && (st.st_mode & S_IRUSR)) {
+			return dir;
+		}
+	}
+
+	return NULL;
+}
+
+/* Loads the plugins of the directory at position dir in path. */
+static void load_plugins_from_directory(const char *path, const char *dir,
+					plugin_type_t type)
+{
+	char fname[PATH_MAX];
 	DIR *d;
 	struct dirent *e;
 
 	/* Try to open the directory. */
-	if (!(d = opendir(dir)))
+	snprintf(fname, sizeof(fname), "%.*s", (int)strcspn(dir, ":"), dir);
+	if (!(d = opendir(fname))) {
 		return;
+	}
 
 	/* Try to load every file as plugin. */
 	while ((e = readdir(d))) {
-	    	char fname[256];
-		struct stat st;
 		char *ext;
 
-		/* Only take .so and .scm, but not glame.scm */
-		if (!(ext = strrchr(e->d_name, '.'))
-		    || !(strcmp(ext, ".scm") == 0
-			 || strcmp(ext, ".la") == 0
-			 || strcmp(ext, ".so") == 0)
-		    || strcmp(e->d_name, "glame.scm") == 0)
+		if (!(ext = strrchr(e->d_name, '.'))) {
 			continue;
+		}
+		if (type == PLUGIN_SHARED_OBJECT
+		    && strcmp(ext, ".la") != 0 && strcmp(ext, ".so") != 0) {
+			continue;
+		}
+		/* glscript_init() loads glame.scm. */
+		if (type == PLUGIN_SCRIPT
+		    && (strcmp(ext, ".scm") != 0
+			|| strcmp(e->d_name, "glame.scm") == 0)) {
+			continue;
+		}
 
-		snprintf(fname, 255, "%s/%s", dir, e->d_name);
-		if (stat(fname, &st) == -1)
-		    	continue;
-		if (!S_ISREG(st.st_mode) || !(st.st_mode & S_IRUSR))
-		    	continue;
+		/* A file of the same name in an earlier directory wins. */
+		if (find_in_path(path, e->d_name, fname, sizeof(fname)) != dir) {
+			continue;
+		}
 		glame_load_plugin(fname);
 	}
 
 	closedir(d);
 }
 
-static void load_plugins_from_path(const char *path)
+static void load_plugins_from_path(const char *path, plugin_type_t type)
 {
-	char *tmp, *dir, *p;
+	const char *dir;
 
-	if (!path || !(tmp = p = strdup(path)))
-		return;
-
-	dir = p;
-	do {
-		if ((p = strchr(p, ':')))
-			*p++ = '\0';
-		load_plugins_from_directory(dir);
-		dir = p;
-	} while (dir);
-
-	free(tmp);
+	for (dir = path; dir; dir = next_in_path(dir)) {
+		load_plugins_from_directory(path, dir, type);
+	}
 }
 
 static int plugins_register()
 {
 	/* Add plugin paths. */
-	if (!access("cglame.c", F_OK))
-		add_plugin_path("./plugins/.libs");
+	add_plugin_path(getenv("GLAME_PLUGIN_PATH"));
 	add_plugin_path(PKGLIBDIR);
 #ifdef HAVE_LADSPA
 	add_plugin_path(getenv("LADSPA_PATH"));
@@ -199,17 +234,34 @@ static int plugins_register()
 	/* First initialize the builtin plugins */
 	register_builtins();
 
-	/* Plugins from default paths - and "debug path" (first) */
-	if (!access("cglame.c", F_OK))
-		load_plugins_from_path("./plugins/.libs");
-	load_plugins_from_path(PKGLIBDIR);
+	/* Plugins from the user's path first, then from default paths. */
+	load_plugins_from_path(getenv("GLAME_PLUGIN_PATH"), PLUGIN_SHARED_OBJECT);
+	load_plugins_from_path(PKGLIBDIR, PLUGIN_SHARED_OBJECT);
 #ifdef HAVE_LADSPA
-	load_plugins_from_path(getenv("LADSPA_PATH"));
-	load_plugins_from_path("/usr/lib/ladspa");
-	load_plugins_from_path("/usr/local/lib/ladspa");
+	load_plugins_from_path(getenv("LADSPA_PATH"), PLUGIN_SHARED_OBJECT);
+	load_plugins_from_path("/usr/lib/ladspa", PLUGIN_SHARED_OBJECT);
+	load_plugins_from_path("/usr/local/lib/ladspa", PLUGIN_SHARED_OBJECT);
 #endif
 
 	return 0;
+}
+
+/* Loads the .scm plugins, from the user's path before the installed ones. */
+static void scripts_register()
+{
+	const char *user = getenv("GLAME_SCRIPT_PATH");
+	char *path;
+
+	if (!user) {
+		user = "";
+	}
+	if (!(path = malloc(strlen(user) + sizeof(":" PKGSCRIPTSDIR)))) {
+		return;
+	}
+	sprintf(path, "%s:" PKGSCRIPTSDIR, user);
+	add_plugin_path(path);
+	load_plugins_from_path(path, PLUGIN_SCRIPT);
+	free(path);
 }
 
 static void glame_cleanup()
@@ -247,10 +299,7 @@ static void init_after_guile(int argc, char **argv)
 	/* Init scripting. */
 	if (glscript_init() == -1)
 		exit(1);
-	add_plugin_path(PKGSCRIPTSDIR);
-	if (!access("cglame.c", F_OK))
-		load_plugins_from_path("./plugins"); /* for .scm */
-	load_plugins_from_path(PKGSCRIPTSDIR);
+	scripts_register();
 
 	/* Load configuration. */
 	glame_config_load();

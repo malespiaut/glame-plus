@@ -30,6 +30,9 @@ libglamebuiltins = static_library('glamebuiltins', builtin_sources, builtins_c,
   dependencies: [guile, libxml, threads, audiofile, libm])
 
 
+# What cglame loads when it runs from the build directory
+uninstalled_files = []
+
 # Loadable plugins, by name, with the libraries that each one needs.
 plugins = {
   'debug': [],
@@ -45,14 +48,13 @@ if oss_header != ''
   plugins += {'audio_io_oss': []}
 endif
 
-plugin_modules = []
 foreach name, deps : plugins
   found = true
   foreach dep : deps
     found = found and dep.found()
   endforeach
   if found
-    plugin_modules += shared_module(name, name + '.c',
+    uninstalled_files += shared_module(name, name + '.c',
       name_prefix: '',
       include_directories: inc,
       dependencies: [deps, guile, libxml, threads, libm],
@@ -62,6 +64,8 @@ foreach name, deps : plugins
 endforeach
 
 # Macro filters
-install_data('echo2.scm', 'resample.scm', 'bassboost.scm', 'read_mp3.scm',
-  'write_mp3.scm',
-  install_dir: pkgscriptsdir)
+foreach script : ['echo2.scm', 'resample.scm', 'bassboost.scm', 'read_mp3.scm',
+    'write_mp3.scm']
+  uninstalled_files += fs.copyfile(script,
+    install: true, install_dir: pkgscriptsdir)
+endforeach
