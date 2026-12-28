@@ -94,36 +94,17 @@ writing to the clone:
 The workflow in `.github/workflows/` only calls this script. Agents never change
 that directory: post the change in the issue for the owner to commit.
 
-For Autotools, work in a copy: this build system writes into the source tree.
+Run Scheme code in `cglame` from the build directory, with its own HOME:
 
-    B=~/.cache/glame-dev
-    mkdir -p $B/src
-    rsync -a --exclude .git ./ $B/src/
-    cd $B/src
-    sh autogen.sh
-    ./configure --disable-gui --enable-maintainer-mode --prefix=$B/inst
-    make -j8
-    make install
-
-Test. All 43 must pass:
-
-    export HOME=$(mktemp -d ~/.cache/glame-home.XXXX)
-    echo '(begin (swapfile-creat (string-append (getenv "HOME") "/.glameswap") 0) (quit))' | $B/inst/bin/cglame
-    echo '(begin (test-glame) (quit))' | $B/inst/bin/cglame > $HOME/log 2>&1
-    grep -c 'passed\.' $HOME/log
-    grep -ci 'failed' $HOME/log
-
-For AddressSanitizer, use another `B`, and set these for `configure` and for
-running:
-
-    export CFLAGS="-O1 -g -fsanitize=address -fno-omit-frame-pointer"
-    export ASAN_OPTIONS=detect_leaks=0
+    H=$(mktemp -d ~/.cache/glame-home.XXXX)
+    echo '(begin (test-glame) (quit))' | HOME=$H meson devenv -C build src/cglame -c $H/.glameswap
 
 The original GUI runs in a Debian 5 (lenny) container. The owner's machine has
 the image `glame-installed`:
 
-    Xvfb -displayfd 3 -screen 0 1280x1024x24 -ac 3> $B/display &
+    D=$(mktemp ~/.cache/glame-display.XXXX)
+    Xvfb -displayfd 3 -screen 0 1280x1024x24 -ac 3> $D &
     sleep 1
-    podman run --rm -e DISPLAY=:$(cat $B/display) -v /tmp/.X11-unix:/tmp/.X11-unix glame-installed glame
+    podman run --rm -e DISPLAY=:$(cat $D) -v /tmp/.X11-unix:/tmp/.X11-unix glame-installed glame
 
 Temporary files go in `~/.cache` or `~/tmp`, not in `/tmp` or the repository.
