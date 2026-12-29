@@ -621,8 +621,29 @@ char *filterparam_to_string(const filter_param_t *param)
 	return strdup(buf);
 }
 
+static void copy_property(filter_param_t *dest, filter_param_t *source,
+			  const char *key)
+{
+	const char *value = filterparam_get_property(source, key);
+
+	if (value) {
+		filterparam_set_property(dest, key, value);
+	}
+}
+
 int filterparam_redirect(filter_param_t *source, filter_param_t *dest)
 {
+	static const char *const hints[] = {
+		FILTERPARAM_WIDGET,
+		FILTERPARAM_MIN,
+		FILTERPARAM_MAX,
+		FILTERPARAM_STEP,
+		FILTERPARAM_PAGE,
+		FILTERPARAM_CHOICES,
+		FILTERPARAM_FORMAT,
+	};
+	size_t i;
+
 	if (!source || !dest || !filterparam_filter(dest)
 	    || filterparam_type(source) != filterparam_type(dest))
 		return -1;
@@ -632,6 +653,15 @@ int filterparam_redirect(filter_param_t *source, filter_param_t *dest)
 	filterparam_set_property(source, FILTERPARAM_MAP_LABEL,
 				 filterparam_label(dest));
 	source->set = redirect_set;
+
+	for (i = 0; i < sizeof(hints)/sizeof(*hints); i++) {
+		copy_property(source, dest, hints[i]);
+	}
+	/* The GUI shows this title instead of the label, so it would hide
+	 * a new name. */
+	if (strcmp(filterparam_label(source), filterparam_label(dest)) == 0) {
+		copy_property(source, dest, FILTERPARAM_LABEL);
+	}
 
 	return 0;
 }

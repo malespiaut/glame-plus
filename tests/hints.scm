@@ -89,3 +89,70 @@ Sinusoider</property>    </widget></glade-interface>")))
 	    (cons (param-value mode)
 		  (hints mode FILTERPARAM_WIDGET FILTERPARAM_CHOICES))))
 	'(2 "choice" "Half Wave rectifier\nFull Wave rectifier\nSinusoider"))
+
+; A parameter of a network gets the hints of the parameter that it sets.
+(define (reload network)
+  (eval (call-with-input-string (filter->string network) read)
+	(current-module)))
+(define (all-hints network label)
+  (map (lambda (key)
+	 (catch 'glame-error
+	   (lambda () (get-property (node-param network label) key))
+	   (lambda args #f)))
+       (cons* FILTERPARAM_CHOICES "_showlabel" (map car knob-hints))))
+(define inner-net (net-new))
+(define inner-node (net-add-node inner-net "distortion"))
+(for-each (lambda (h) (set-property! (node-param inner-node "pregain")
+				     (car h) (cdr h)))
+	  knob-hints)
+(filternetwork-add-param inner-net inner-node "mode" "shape" "a choice")
+(filternetwork-add-param inner-net inner-node "pregain" "gain" "a knob")
+(define choice-hints
+  '("Half Wave rectifier\nFull Wave rectifier\nSinusoider" #f
+    "choice" #f #f #f #f #f))
+(define gain-hints (cons* #f #f (map cdr knob-hints)))
+(define (inner-hints network)
+  (list (all-hints network "shape") (all-hints network "gain")))
+(swtest "Hints of redirected parameters"
+	(lambda () (inner-hints inner-net))
+	(list choice-hints gain-hints))
+(define loaded-inner (reload inner-net))
+(swtest "Hints of redirected parameters in a saved network"
+	(lambda () (inner-hints loaded-inner))
+	(list choice-hints gain-hints))
+
+; A network in a network, with the parameter redirected twice.
+(define outer-net (net-new))
+(filter-add-node outer-net inner-net "inner")
+(filternetwork-add-param outer-net inner-net "shape" "outer shape" "twice")
+(define loaded-outer (reload outer-net))
+(swtest "Hints of a parameter redirected twice"
+	(lambda ()
+	  (param-set! (node-param loaded-outer "outer shape") 2)
+	  (list (all-hints outer-net "outer shape")
+		(all-hints loaded-outer "outer shape")
+		(param-value (node-param (car (filter-nodes loaded-outer))
+					 "shape"))))
+	(list choice-hints choice-hints 2))
+
+; The title of the parameter would hide another name of the network.
+(define title-net (net-new))
+(define title-node (net-add-node title-net "volume-adjust"))
+(filternetwork-add-param title-net title-node "factor" "factor" "same name")
+(filternetwork-add-param title-net title-node "dbgain" "level" "new name")
+(define (titles network)
+  (map (lambda (label) (cadr (all-hints network label))) '("factor" "level")))
+(swtest "Titles of redirected parameters"
+	(lambda () (titles title-net))
+	'("Gain" #f))
+
+; Hints of the network itself.
+(set-property! (node-param title-net "level") "_showlabel" "Level")
+(set-property! (node-param title-net "level") FILTERPARAM_MAX "6")
+(define loaded-titles (reload title-net))
+(swtest "Own hints of a network in a saved network"
+	(lambda ()
+	  (cons (get-property (node-param loaded-titles "level")
+			      FILTERPARAM_MAX)
+		(titles loaded-titles)))
+	'("6" "Gain" "Level"))

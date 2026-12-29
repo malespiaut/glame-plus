@@ -701,9 +701,18 @@ char *filter_to_string(filter_t *net)
 			if (strcmp(n->name, filterparam_get_property(param, FILTERPARAM_MAP_NODE)) != 0
 			    || !filterparamdb_get_param(filter_paramdb(n), filterparam_get_property(param, FILTERPARAM_MAP_LABEL)))
 				continue;
-			fprintf(f, "   (filternetwork_add_param net %s \"%s\" \"%s\" \"%s\")\n",
+			/* The network can have hints of its own. */
+			tmp = glsdb_to_list_of_pairs(filterparam_propertydb(param));
+			fprintf(f,
+"   (let ((param (filternetwork_add_param net %s \"%s\" \"%s\" \"%s\")))\n"
+"     (for-each\n"
+"       (lambda (p)\n"
+"         (set-property! param (car p) (cdr p)))\n"
+"       %s))\n",
 				       n->name, filterparam_get_property(param, FILTERPARAM_MAP_LABEL),
-				       filterparam_label(param), filterparam_get_property(param, FILTERPARAM_DESCRIPTION));
+				       filterparam_label(param), filterparam_get_property(param, FILTERPARAM_DESCRIPTION),
+				       tmp);
+			free(tmp);
 		}
 	}
 
