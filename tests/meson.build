@@ -17,7 +17,7 @@ endif
 tests = {
   'swapfile': ['18'],
   'filter': ['22'],
-  'gpsm': ['3'],
+  'gpsm': ['7'],
   'operations': [srfftw.found() and sfftw.found() ? '26' : '20'],
   'undo': ['6'],
   'config': ['2'],

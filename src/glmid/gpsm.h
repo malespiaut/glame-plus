@@ -337,8 +337,9 @@ int gpsm_grp_is_vbox(gpsm_grp_t *group);
 
 /* Checks, if the item can be placed at the specified position
  * without overlapping with existing ones. Handles pre-removal
- * of the specified item transparently. Returns 1 if the item
- * could be placed, 0 if not. */
+ * of the specified item transparently. A group does not fit into
+ * itself or a group below it. Returns 1 if the item could be
+ * placed, 0 if not. */
 int gpsm_item_can_place(gpsm_grp_t *grp, gpsm_item_t *item,
 			long hpos, long vpos);
 
