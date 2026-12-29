@@ -188,6 +188,15 @@
 		  (equal? (gpsm-item-parent mix) (gpsm-root)))))
 	(list (list (list rate #t)) "Mixed: group" #t))
 
+; Each of these letters takes two bytes.
+(define long-name (string-append "x" (make-string 200 #\xe9)))
+(swtest "Mix a group with a long name"
+	(lambda ()
+	  (let ((group (new-group '(0) (new-track quiet))))
+	    (gpsm-item-set-label! group long-name)
+	    (gpsm-item-label (gpsm-mix group 0 frames 'mono))))
+	(string-append "Mixed: " long-name))
+
 ; One track moves to the left and gets quieter, the other one to the right.
 (swtest "Mix to stereo with gain and position"
 	(lambda ()

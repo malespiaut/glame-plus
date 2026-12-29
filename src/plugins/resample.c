@@ -84,83 +84,91 @@ static int must_convert(gpsm_grp_t *tracks, gpsm_item_t *track, long rate)
 	return 0;
 }
 
-static int resample_tracks(gpsmop_job_t *job, gpsm_grp_t *tracks,
-			   gpsm_swfile_t **copies, long rate)
+typedef struct {
+	gpsmop_task_t task;
+	gpsm_swfile_t **copies;	/* of the source */
+	long rate;
+} resample_t;
+
+static int run_resample(gpsmop_task_t *task, gpsmop_job_t *job)
 {
+	resample_t *op = (resample_t *)task;
+	gpsm_grp_t *tracks = task->source;
 	gpsm_item_t *track;
-	int files = 0, i = 0;
+	int i = 0;
 
 	gpsm_grp_foreach_item(tracks, track) {
-		if (must_convert(tracks, track, rate)) {
+		if (must_convert(tracks, track, op->rate)) {
 			job->total += gpsm_item_hsize(track);
-			files++;
+			task->changed = 1;
 		}
 	}
-	if (files == 0) {
-		return 0;
-	}
 
 	gpsm_grp_foreach_item(tracks, track) {
-		gpsm_swfile_t *copy = copies[i++];
+		gpsm_swfile_t *copy = op->copies[i++];
 		/* An empty track only gets the new samplerate. */
-		if (must_convert(tracks, track, rate)
+		if (must_convert(tracks, track, op->rate)
 		    && gpsm_item_hsize(track) > 0
-		    && convert(job, track, copy, rate) == -1) {
+		    && convert(job, track, copy, op->rate) == -1) {
 			return -1;
 		}
-	}
-	if (gpsmop_commit(tracks, copies) == -1) {
-		return -1;
-	}
-	gpsm_grp_foreach_item(tracks, track) {
-		gpsm_swapfile_set_samplerate(gpsm_swfile_filename(track), rate);
 	}
 
 	return 0;
 }
 
+static int commit_resample(gpsmop_task_t *task)
+{
+	resample_t *op = (resample_t *)task;
+	gpsm_item_t *track;
+
+	if (gpsmop_commit(task->tracks, op->copies) == -1) {
+		return -1;
+	}
+	gpsm_grp_foreach_item(task->tracks, track) {
+		gpsm_swapfile_set_samplerate(gpsm_swfile_filename(track),
+					     op->rate);
+	}
+
+	return 0;
+}
+
+static void cleanup_resample(gpsmop_task_t *task)
+{
+	gpsmop_free_copies(task->source, ((resample_t *)task)->copies);
+}
+
+gpsmop_task_t *gpsmop_resample_task(gpsm_item_t *item, long rate)
+{
+	resample_t *op;
+
+	if (rate < GPSMOP_MIN_RATE || rate > GPSMOP_MAX_RATE
+	    || !(op = gpsmop_task_new(sizeof(*op), item))) {
+		return NULL;
+	}
+	op->task.run = run_resample;
+	op->task.commit = commit_resample;
+	op->task.cleanup = cleanup_resample;
+	op->rate = rate;
+	if (!(op->copies = gpsmop_copy_tracks(op->task.source))) {
+		gpsmop_task_free(&op->task);
+		return NULL;
+	}
+
+	return &op->task;
+}
+
 int gpsmop_resample(gpsm_item_t *item, long rate,
 		    gpsmop_progress_t progress, void *data)
 {
-	gpsmop_job_t job = { progress, data, 0, 0 };
-	gpsm_grp_t *tracks;
-	gpsm_swfile_t **copies;
-	int res = -1;
-
-	if (rate < GPSMOP_MIN_RATE || rate > GPSMOP_MAX_RATE) {
-		return -1;
-	}
-	if (!(tracks = gpsm_collect_swfiles(item))) {
-		return -1;
-	}
-	if ((copies = gpsmop_copy_tracks(tracks))) {
-		res = resample_tracks(&job, tracks, copies, rate);
-	}
-	gpsmop_free_copies(tracks, copies);
-	gpsm_item_destroy((gpsm_item_t *)tracks);
-
-	return res;
+	return gpsmop_task_finish(gpsmop_resample_task(item, rate),
+				  progress, data);
 }
 
 
-/* Without a choice, all tracks get the samplerate of the first one. */
-static int resample_gpsm(gpsm_item_t *item, long start, long length)
-{
-	gpsm_grp_t *tracks;
-	long rate;
-
-	if (!(tracks = gpsm_collect_swfiles(item))) {
-		return -1;
-	}
-	rate = gpsm_swfile_samplerate(gpsm_grp_first(tracks));
-	gpsm_item_destroy((gpsm_item_t *)tracks);
-
-	return gpsmop_resample(item, rate, NULL, NULL);
-}
-
+/* Without PLUGIN_GPSMOP, because it needs input: see gpsmop_resample(). */
 int resample_register(plugin_t *p)
 {
-	plugin_set(p, PLUGIN_GPSMOP, resample_gpsm);
 	plugin_set(p, PLUGIN_DESCRIPTION, "resample a gpsm subtree");
 	plugin_set(p, PLUGIN_CATEGORY, "Frequency");
 	plugin_set(p, PLUGIN_LABEL, "Resample");

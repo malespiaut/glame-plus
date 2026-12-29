@@ -18,7 +18,7 @@ tests = {
   'swapfile': ['18'],
   'filter': ['22'],
   'gpsm': ['43'],
-  'operations': [srfftw.found() and sfftw.found() ? '32' : '20'],
+  'operations': [srfftw.found() and sfftw.found() ? '33' : '21'],
   'undo': ['9'],
   'config': ['2'],
   'networks': ['1'],
@@ -295,14 +295,14 @@ test('import thread', find_program('run-test.sh'),
   protocol: 'tap')
 
 # Exports its symbols for the plugins, like cglame.
-mix_thread = executable('mix-thread', 'mix-thread.c',
+operation_thread = executable('operation-thread', 'operation-thread.c',
   include_directories: inc,
   dependencies: [guile, libxml, threads],
   link_with: engine,
   link_args: fast_math,
   export_dynamic: true)
-test('mix thread', find_program('run-test.sh'),
-  args: [mix_thread, '/dev/null', '2'],
+test('operation thread', find_program('run-test.sh'),
+  args: [operation_thread, '/dev/null', '13'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
