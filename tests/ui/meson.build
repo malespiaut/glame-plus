@@ -22,14 +22,20 @@ ui_link_args = {
   'import': ['-Wl,--wrap=import_file'],
   'peaks': ['-Wl,--wrap=sw_read,--wrap=sw_open,--wrap=sw_close'],
 }
+ui_test_sources = ['ui_test.c']
+ui_test_link_args = fast_math
+if get_option('b_sanitize').contains('thread')
+  ui_test_sources += 'tsan_glib.c'
+  ui_test_link_args += '-Wl,--wrap=g_mutex_lock,--wrap=g_mutex_unlock,--wrap=g_idle_add_full'
+endif
 foreach name, locale : ui_tests
-  program = executable('test-' + name, name + '.c', 'ui_test.c',
+  program = executable('test-' + name, name + '.c', ui_test_sources,
     c_args: ui_args,
     include_directories: [inc, include_directories('../../src/ui', '../../src/plugins')],
     dependencies: ui_deps,
     link_whole: libglameui,
     link_with: engine,
-    link_args: [fast_math, ui_link_args.get(name, [])],
+    link_args: [ui_test_link_args, ui_link_args.get(name, [])],
     export_dynamic: true)
   ui_env = uninstalled_env
   ui_env.set('LC_ALL', locale)
