@@ -182,6 +182,19 @@ test('undo rate', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame.
+import_thread = executable('import-thread', 'import-thread.c',
+  include_directories: inc,
+  dependencies: [guile, libxml, threads],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('import thread', find_program('run-test.sh'),
+  args: [import_thread, '/dev/null', '1'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,

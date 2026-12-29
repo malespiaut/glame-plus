@@ -298,6 +298,12 @@ gpsm_grp_t *gpsm_root(void);
  * or NULL on error. */
 gpsm_swfile_t *gpsm_newswfile(const char *label);
 
+/* The same with this samplerate, instead of the one from the configuration, and
+ * position. Reading the configuration runs Scheme code, so outside of the main
+ * thread use only this function. */
+gpsm_swfile_t *gpsm_newswfile_with(const char *label, int samplerate,
+				   float position);
+
 /* Creates a new swapfile with contents from the swapfile
  * specified by the gpsm-swfile. Returns a gpsm-swfile or
  * NULL on error. */

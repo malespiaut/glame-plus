@@ -232,8 +232,11 @@ notifying gpsm and its users about changes to the swapfile file data.
 
 @tindex gpsm_swfile_t
 @deftypefun {gpsm_swfile_t *} gpsm_newswfile (const char *@var{label})
+@deftypefunx {gpsm_swfile_t *} gpsm_newswfile_with (const char *@var{label}, int @var{samplerate}, float @var{position})
 Creates a new spare swapfile to operate with. You have to insert it into
 a gpsm group yourself. Returns a gpsm-swfile or NULL on error.
+@code{gpsm_newswfile} reads the samplerate from the configuration, which
+is only possible in the main thread.
 @end deftypefun
 
 @tindex gpsm_swfile_t
