@@ -243,15 +243,22 @@ filter_t *filter_instantiate(plugin_t *p)
 
 void filter_delete(filter_t *f)
 {
+	filter_t *net;
+
 	if (!f || FILTER_IS_PLUGIN(f) || FILTER_IS_LAUNCHED(f))
 		return;
 
-	if (FILTER_IS_PART_OF_NETWORK(f)) {
+	net = f->net;
+	if (net) {
 		glame_list_remove_node(f);
 		hash_remove_node(f);
-		f->net->nr_nodes--;
+		net->nr_nodes--;
 	}
 	_filter_free(f);
+
+	if (net) {
+		glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
+	}
 }
 
 

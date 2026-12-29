@@ -178,7 +178,7 @@ filter_changed = executable('filter-changed', 'filter-changed.c',
   link_with: engine,
   export_dynamic: true)
 test('filter changed', find_program('run-test.sh'),
-  args: [filter_changed, '/dev/null', '9'],
+  args: [filter_changed, '/dev/null', '13'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

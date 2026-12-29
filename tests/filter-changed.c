@@ -81,8 +81,9 @@ static void run_tests(void)
 	/* Scheme deletes the network along with its last handle. */
 	SCM handle = scm_gc_protect_object(filter2scm(net));
 	filter_t *nodes[] = { filter_creat(NULL), NULL };
-	filter_t *sub;
+	filter_t *sub, *source;
 	filter_port_t *port, *external;
+	filter_pipe_t *pipe;
 	watch_t net_watch, sub_watch;
 	SCM set_property = scm_c_eval_string("set-property!");
 	SCM label = scm_from_utf8_string("label");
@@ -111,9 +112,21 @@ static void run_tests(void)
 	/* Crash here, not at random, if nothing protects the network. */
 	scm_gc();
 
-	filter_add_node(net, filter_creat(NULL), "other");
+	source = filter_instantiate(plugin_get("sine"));
+	filter_add_node(net, source, "other");
+	net_watch.nr_nodes = -1;
+	pipe = filterport_connect(filterportdb_get_port(filter_portdb(source),
+							"out"), port);
+	check("Connect two nodes", &net_watch, 2);
+	filterpipe_delete(pipe);
+	check("Delete a pipe", &net_watch, 2);
+
+	pipe = filterport_connect(filterportdb_get_port(filter_portdb(source),
+							"out"), port);
 	sub = filter_collapse("sub", nodes);
 	check("Collapse a node", &net_watch, 2);
+	filterpipe_delete(pipe);
+	check("Delete a pipe to a node of a node", &net_watch, 2);
 
 	watch_filter(&sub_watch, sub);
 	filter_expand(sub);
@@ -122,6 +135,8 @@ static void run_tests(void)
 
 	filter_remove(nodes[0]);
 	check("Remove a node", &net_watch, 2);
+	filter_delete(source);
+	check("Delete a node without pipes", &net_watch, 1);
 
 	test_context();
 

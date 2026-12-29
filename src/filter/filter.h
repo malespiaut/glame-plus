@@ -70,10 +70,10 @@ extern "C" {
  * GLSIG_FILTER_DELETED - filter_t
  * GLSIG_FILTER_CHANGED - filter_t
  *
- * A filter changes when it gets or loses a port, a parameter or a node, when
- * one of its ports is redirected, and when Scheme code sets a property of the
- * filter or a port. filter_set_property() and filterport_set_property() do not
- * signal it.
+ * A filter changes when it gets or loses a port, a parameter, a node or a pipe
+ * between its nodes, when one of its ports is redirected, and when Scheme code
+ * sets a property of the filter or a port. filter_set_property() and
+ * filterport_set_property() do not signal it.
  */
 #define GLSIG_PARAM_CHANGED 1
 #define GLSIG_PARAM_DELETED 2

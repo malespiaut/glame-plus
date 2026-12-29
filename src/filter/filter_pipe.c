@@ -149,6 +149,24 @@ static filter_refusal_t _pipe_setup(filter_pipe_t *p)
 	return FILTER_REFUSAL_NONE;
 }
 
+/* The network that contains the connection. The ends of the pipe can be nodes
+ * of networks inside of it. */
+static filter_t *_pipe_network(filter_pipe_t *p)
+{
+	filter_t *net, *other;
+
+	for (net = filterport_filter(p->source)->net; net; net = net->net) {
+		for (other = filterport_filter(p->dest)->net; other;
+		     other = other->net) {
+			if (other == net) {
+				return net;
+			}
+		}
+	}
+
+	return NULL;
+}
+
 
 /* Connection management API.
  */
@@ -223,6 +241,8 @@ filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest)
 
 	/* signal pipe changes */
 	glsig_emit(filterpipe_emitter(p), GLSIG_PIPE_CHANGED, p);
+	glsig_emit(filter_emitter(filterport_filter(source)->net),
+		   GLSIG_FILTER_CHANGED, filterport_filter(source)->net);
 
 	return p;
 }
@@ -236,9 +256,13 @@ int filterpipe_can_delete(filter_pipe_t *p)
 
 void filterpipe_delete(filter_pipe_t *p)
 {
+	filter_t *net;
+
 	if (!filterpipe_can_delete(p)) {
 		return;
 	}
+
+	net = _pipe_network(p);
 
 	/* disconnect the pipe */
 	glame_list_remove_pipe_source(p);
@@ -246,6 +270,10 @@ void filterpipe_delete(filter_pipe_t *p)
 
 	/* kill the pipe */
 	_pipe_free(p);
+
+	if (net) {
+		glsig_emit(filter_emitter(net), GLSIG_FILTER_CHANGED, net);
+	}
 }
 
 
