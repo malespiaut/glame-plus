@@ -10,6 +10,7 @@
 #include "filter.h"
 #include "glame_properties.h"
 #include "glame_tree_actions.h"
+#include "glame_wave_window.h"
 
 typedef struct {
 	GtkWidget *widget;
@@ -48,6 +49,11 @@ static gboolean is_normal(context_t *context)
 	gpsm_item_t *gpsm = get_gpsm(context->item);
 
 	return gpsm && !gpsm_item_is_special(gpsm);
+}
+
+static gboolean is_in_tree(context_t *context)
+{
+	return get_gpsm(context->item) != NULL;
 }
 
 static gboolean is_track(context_t *context)
@@ -178,9 +184,9 @@ static void add_mono(context_t *context)
 	add_item(context, context->item, gpsm_newswfile(_("Unnamed track")));
 }
 
-static void add_stereo(context_t *context)
+gpsm_grp_t *glame_new_stereo_group(const char *label)
 {
-	gpsm_grp_t *group = gpsm_newgrp(_("Unnamed stereo track"));
+	gpsm_grp_t *group = gpsm_newgrp(label);
 	gpsm_swfile_t *left = gpsm_newswfile(_("left"));
 	gpsm_swfile_t *right = gpsm_newswfile(_("right"));
 
@@ -188,7 +194,14 @@ static void add_stereo(context_t *context)
 	gpsm_swfile_set_position(right, FILTER_PIPEPOS_RIGHT);
 	gpsm_grp_append(group, (gpsm_item_t *)left);
 	gpsm_grp_append(group, (gpsm_item_t *)right);
-	add_item(context, context->item, group);
+
+	return group;
+}
+
+static void add_stereo(context_t *context)
+{
+	add_item(context, context->item,
+		 glame_new_stereo_group(_("Unnamed stereo track")));
 }
 
 static void add_clipboard(context_t *context)
@@ -220,6 +233,11 @@ static void copy_selected(context_t *context)
 		add_item(context, context->target,
 			 gpsm_swfile_cow((gpsm_swfile_t *)source));
 	}
+}
+
+static void edit(context_t *context)
+{
+	glame_wave_window_open(context->widget, get_gpsm(context->item));
 }
 
 static void group(context_t *context)
@@ -310,6 +328,7 @@ static void sync_all(context_t *context)
 
 static const operation_t operations[] = {
 	{ "new-project", is_open, new_project },
+	{ "edit", is_in_tree, edit },
 	{ "add-group", is_vbox, add_group },
 	{ "add-mono", is_vbox, add_mono },
 	{ "add-stereo", is_vbox, add_stereo },

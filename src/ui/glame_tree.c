@@ -7,6 +7,7 @@
 #include <glib/gi18n.h>
 #include "glame_tree.h"
 #include "glame_tree_actions.h"
+#include "glame_wave_window.h"
 
 struct _GlameTree {
 	AdwBin parent_instance;
@@ -696,6 +697,38 @@ static void popup_action(GtkWidget *widget, const char *name,
 }
 
 
+/* Takes the reference to item, which can be NULL. */
+static void edit_item(GlameTree *self, GlameItem *item)
+{
+	gpsm_item_t *gpsm = item ? glame_item_get_gpsm(item) : NULL;
+
+	if (gpsm) {
+		glame_wave_window_open(GTK_WIDGET(self), gpsm);
+	} else {
+		gtk_widget_error_bell(GTK_WIDGET(self));
+	}
+	g_clear_object(&item);
+}
+
+/* From src/gui/default-accels. A text field uses the key itself. */
+static gboolean edit_pressed(GtkWidget *widget, GVariant *args, gpointer data)
+{
+	edit_item(GLAME_TREE(widget),
+		  glame_tree_get_selected(GLAME_TREE(widget)));
+
+	return GDK_EVENT_STOP;
+}
+
+/* Double click or Enter */
+static void row_activated(GlameTree *self, guint position)
+{
+	GtkTreeListRow *row = g_list_model_get_item(
+		G_LIST_MODEL(self->selection), position);
+
+	edit_item(self, gtk_tree_list_row_get_item(row));
+	g_object_unref(row);
+}
+
 /* GTK keeps the focus in a removed row until it has drawn the next frame, and
  * crashes if the window becomes active before that. */
 static void leave_removed_row(GlameTree *self)
@@ -772,6 +805,7 @@ static void glame_tree_class_init(GlameTreeClass *class)
 					     item_menu);
 	gtk_widget_class_bind_template_callback(widget_class, row_focused);
 	gtk_widget_class_bind_template_callback(widget_class, right_pressed);
+	gtk_widget_class_bind_template_callback(widget_class, row_activated);
 
 	gtk_widget_class_install_action(widget_class, "menu.popup", NULL,
 					popup_action);
@@ -779,6 +813,8 @@ static void glame_tree_class_init(GlameTreeClass *class)
 					    GDK_SHIFT_MASK, "menu.popup", NULL);
 	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_Menu, 0,
 					    "menu.popup", NULL);
+	gtk_widget_class_add_binding(widget_class, GDK_KEY_w, 0, edit_pressed,
+				     NULL);
 }
 
 static void glame_tree_init(GlameTree *self)

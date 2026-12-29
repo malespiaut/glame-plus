@@ -10,6 +10,7 @@
 #include <string.h>
 #include <libguile.h>
 #include "glame_console.h"
+#include "glame_window.h"
 
 #define PROMPT "glame> "
 #define MAX_HISTORY 128
@@ -209,15 +210,19 @@ static void *evaluate_command(void *command)
 	return NULL;
 }
 
-/* Quits like the user does. Guile would exit without saving the project. */
-static void close_windows(void)
+/* Quits like the user does. Guile would exit without saving the project. The
+ * main window closes the others, or lets them ask. */
+static void close_main_window(void)
 {
 	GtkApplication *app = GTK_APPLICATION(g_application_get_default());
-	GList *windows = g_list_copy_deep(gtk_application_get_windows(app),
-					  (GCopyFunc)g_object_ref, NULL);
+	GList *item = gtk_application_get_windows(app);
 
-	g_list_foreach(windows, (GFunc)gtk_window_close, NULL);
-	g_list_free_full(windows, g_object_unref);
+	while (item && !GLAME_IS_WINDOW(item->data)) {
+		item = item->next;
+	}
+	if (item) {
+		gtk_window_close(item->data);
+	}
 }
 
 struct code {
@@ -248,7 +253,7 @@ static void *show_error(void *data)
 	struct code *code = data;
 
 	if (scm_is_eq(code->key, scm_from_utf8_symbol("quit"))) {
-		close_windows();
+		close_main_window();
 	} else {
 		scm_internal_catch(SCM_BOOL_T, print_error, code,
 				   print_failed, code);

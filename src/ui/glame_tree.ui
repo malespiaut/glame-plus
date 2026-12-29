@@ -27,6 +27,7 @@
                     <accessibility>
                       <property name="label" translatable="yes">Projects</property>
                     </accessibility>
+                    <signal name="activate" handler="row_activated" swapped="yes"/>
                     <child>
                       <object class="GtkGestureClick">
                         <property name="button">3</property>
@@ -313,6 +314,10 @@
   </template>
   <menu id="item_menu">
     <section>
+      <item>
+        <attribute name="label" translatable="yes">_Edit</attribute>
+        <attribute name="action">tree.edit</attribute>
+      </item>
       <item>
         <attribute name="label" translatable="yes">_Properties…</attribute>
         <attribute name="action">tree.properties</attribute>

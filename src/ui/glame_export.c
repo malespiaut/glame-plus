@@ -97,6 +97,9 @@ struct _GlameExport {
 	gboolean cancelled;
 };
 
+static guint started_signal;
+static guint exported_signal;
+
 G_DEFINE_FINAL_TYPE(GlameExport, glame_export, ADW_TYPE_DIALOG)
 
 
@@ -452,6 +455,7 @@ static void job_finished(GlameExport *self)
 	if (error) {
 		show_error(self, error);
 	} else if (!self->cancelled) {
+		g_signal_emit(self, exported_signal, 0);
 		adw_dialog_close(ADW_DIALOG(self));
 	}
 }
@@ -478,6 +482,7 @@ void glame_export_run(GlameExport *self, const char *filename)
 		return;
 	}
 	save_settings(&settings, filename);
+	g_signal_emit(self, started_signal, 0);
 
 	self->cancelled = FALSE;
 	self->work = g_new0(work_t, 1);
@@ -599,6 +604,13 @@ static void glame_export_class_init(GlameExportClass *class)
 
 	G_OBJECT_CLASS(class)->finalize = glame_export_finalize;
 	ADW_DIALOG_CLASS(class)->closed = glame_export_closed;
+
+	started_signal = g_signal_new("started", GLAME_TYPE_EXPORT,
+				      G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+				      G_TYPE_NONE, 0);
+	exported_signal = g_signal_new("exported", GLAME_TYPE_EXPORT,
+				       G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+				       G_TYPE_NONE, 0);
 
 	gtk_widget_class_set_template_from_resource(widget_class,
 		"/io/github/malespiaut/Glame/glame_export.ui");

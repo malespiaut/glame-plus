@@ -51,6 +51,16 @@
         <attribute name="action">win.import-into-group</attribute>
       </item>
     </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Edit _File…</attribute>
+        <attribute name="action">win.edit-file</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Record _Wave</attribute>
+        <attribute name="action">win.record-wave</attribute>
+      </item>
+    </section>
     <section id="project_section">
       <item>
         <attribute name="label" translatable="yes">_Rename</attribute>

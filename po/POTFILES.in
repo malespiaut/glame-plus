@@ -28,6 +28,8 @@ src/ui/glame_tree.c
 src/ui/glame_tree.ui
 src/ui/glame_tree_actions.c
 src/ui/glame_wave_view.c
+src/ui/glame_wave_window.c
+src/ui/glame_wave_window.ui
 src/ui/glame_window.c
 src/ui/glame_window.ui
 src/plugins/distortion.c

@@ -11,7 +11,11 @@
 #include "glame_item.h"
 
 /* Writes a group or a track to an audio file. Starts with the settings of the
- * last export. Closing the dialog cancels a running export. */
+ * last export. Closing the dialog cancels a running export.
+ *
+ * The signal "started" comes when the export has its own copy of the tracks.
+ * The file does not get later changes. The signal "exported" comes when the
+ * file is complete. */
 #define GLAME_TYPE_EXPORT (glame_export_get_type())
 G_DECLARE_FINAL_TYPE(GlameExport, glame_export, GLAME, EXPORT, AdwDialog)
 
