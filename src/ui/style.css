@@ -1,0 +1,10 @@
+/* AdwApplication loads this file by its name. */
+
+knob, curve {
+  border-radius: 6px;
+}
+
+knob:focus-visible, curve:focus-visible {
+  outline: 2px solid alpha(@accent_color, 0.5);
+  outline-offset: 1px;
+}

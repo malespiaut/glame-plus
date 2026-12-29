@@ -30,9 +30,7 @@
 #endif
 #include "glmid.h"
 #include "gpsm.h"
-#include "glame_curve.h"
 #include "edit_filter/filtereditgui.h"
-#include "glame_param.h"
 #include "glame_gui_utils.h"
 
 

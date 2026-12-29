@@ -3,6 +3,7 @@ ui_tests = {
   'window': 'C.UTF-8',
   'swapfile': 'C.UTF-8',
   'preferences': 'C.UTF-8',
+  'param': 'C.UTF-8',
   'finalizers': 'C.UTF-8',
   'forward': 'C.UTF-8',
   'item': 'C.UTF-8',

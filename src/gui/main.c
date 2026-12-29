@@ -38,7 +38,6 @@
 #include "waveeditgui.h"
 #include "edit_filter/filtereditgui.h"
 #include "util/glame_gui_utils.h"
-#include "util/gtknob.h"
 #include "gpsm.h"
 #include "clipboard.h"
 #include "glame_accelerator.h"
