@@ -595,6 +595,22 @@ operation back. A silent range stays as it is, and there is nothing to
 undo.
 @end defun
 
+@defun gpsm-mix item start length mode [channels [progress]]
+Mixes all tracks of the item to one or two new tracks, if @var{mode} is
+@code{'mono} or @code{'stereo}. Evaluates to a new group with these tracks
+at the end of the project. The item stays as it is. The tracks need the
+same samplerate.
+
+@var{channels} is a list with one element for each track, from left to
+right and from top to bottom. It is empty if the tracks keep their gain
+and position. An element is
+@code{(gain position low mid high)}, with the gain in dB and the position
+as for @code{gpsm-swfile-position}. The last three elements are optional
+bands of an equalizer, each @code{(frequency gain)}, in Hz and dB. A band
+with a gain other than 0 needs a frequency of at most 0.49 times the
+samplerate. The equalizer is the LADSPA plugin @code{triplePara}.
+@end defun
+
 
 
 @node Scheme GUI interaction, , Scheme GPSM API, Wrapped API
