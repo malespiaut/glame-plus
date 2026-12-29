@@ -116,17 +116,19 @@ int copy_one(gpsm_swfile_t *dest, gpsm_swfile_t *source,
 	if (dest)
 		if (sw_lseek(dfd, -MIN(0, pos)*SAMPLE_SIZE, SEEK_SET) == -1)
 			res = -1;
+	/* Negative if source ends before the range, or starts behind it. */
 	length = MIN(gpsm_item_hsize(source) - MAX(0, pos),
 		     (size + MIN(0, pos)));
+	length = MAX(0, length);
 	res |= sw_sendfile(dest ? dfd : SW_NOFILE, sfd, length*SAMPLE_SIZE,
 			   SWSENDFILE_INSERT|extra_flags);
-	if (dest)
-		gpsm_invalidate_swapfile(gpsm_swfile_filename(dest));
-	if (extra_flags == SWSENDFILE_CUT && res == 0)
+	if (extra_flags == SWSENDFILE_CUT && res == 0 && length > 0)
 		gpsm_notify_swapfile_cut(gpsm_swfile_filename(source),
 					 start, length);
-	if (dest)
+	if (dest) {
 		res |= sw_ftruncate(dfd, size*SAMPLE_SIZE);
+		gpsm_invalidate_swapfile(gpsm_swfile_filename(dest));
+	}
 	if (res != 0)
 		goto err;
 	if (dest)

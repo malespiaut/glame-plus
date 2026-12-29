@@ -185,6 +185,19 @@ test('insert before', find_program('run-test.sh'),
   protocol: 'tap')
 
 # Exports its symbols for the plugins, like cglame.
+clipboard = executable('clipboard', 'clipboard.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('clipboard', find_program('run-test.sh'),
+  args: [clipboard, '/dev/null', '5'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
+# Exports its symbols for the plugins, like cglame.
 tree_operations = executable('tree-operations', 'tree-operations.c',
   include_directories: inc,
   dependencies: [guile, libxml],
