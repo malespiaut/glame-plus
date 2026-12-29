@@ -36,6 +36,9 @@ static const float track_value[NR_TRACKS] = { 0.5, 0.25, 0.125 };
 static const float input_value = 0.0625;
 #define ENDLESS_INPUT 3000
 
+/* If not 0, the input grows by this with each sample. */
+static float input_step;
+
 
 static void check(const char *name, int success)
 {
@@ -108,6 +111,7 @@ static int fake_in_f(filter_t *n)
 	long rate = filterparam_val_long(filterparamdb_get_param(params, "rate"));
 	long left = (int)(rate * filterparam_val_double(
 		filterparamdb_get_param(params, "duration")));
+	long pos = 0;
 	long size, i;
 
 	if (left == 0) {
@@ -117,13 +121,14 @@ static int fake_in_f(filter_t *n)
 
 	FILTER_AFTER_INIT;
 
-	for (; left > 0; left -= size) {
+	for (; left > 0; left -= size, pos += size) {
 		FILTER_CHECK_STOP;
 		size = MIN(left, GLAME_WBUFSIZE);
 		filterport_foreach_pipe(out, pipe) {
 			buf = sbuf_make_private(sbuf_alloc(size, n));
 			for (i = 0; i < size; i++) {
-				sbuf_buf(buf)[i] = input_value;
+				sbuf_buf(buf)[i] = input_value
+					+ input_step * (pos + i);
 			}
 			sbuf_queue(pipe, buf);
 		}
@@ -305,9 +310,11 @@ static gpsm_item_t *get_track(gpsm_grp_t *grp, int nr)
 	return track;
 }
 
-static int all_equal(const float *buf, long start, long end, float value)
+/* Checks samples that grow by step, from value at start. */
+static int is_ramp(const float *buf, long start, long end, float value,
+		   float step)
 {
-	for (; start < end; start++) {
+	for (; start < end; start++, value += step) {
 		if (buf[start] < value - 1e-5 || buf[start] > value + 1e-5) {
 			fprintf(stderr, "sample %li is %f, expected %f\n",
 				start, buf[start], value);
@@ -318,8 +325,14 @@ static int all_equal(const float *buf, long start, long end, float value)
 	return 1;
 }
 
+static int all_equal(const float *buf, long start, long end, float value)
+{
+	return is_ramp(buf, start, end, value, 0.0);
+}
+
 /* Checks that the track has the given length, value from start to end, and the
- * original samples elsewhere. The size known to gpsm must match, too. */
+ * original samples elsewhere. With input_step, value is only the first sample
+ * and the others grow. The size known to gpsm must match, too. */
 static int track_is(gpsm_grp_t *grp, int nr, long length,
 		    long start, long end, float value)
 {
@@ -341,7 +354,7 @@ static int track_is(gpsm_grp_t *grp, int nr, long length,
 	sw_close(fd);
 
 	return all_equal(buf, 0, start, track_value[nr])
-		&& all_equal(buf, start, end, value)
+		&& is_ramp(buf, start, end, value, input_step)
 		&& all_equal(buf, end, length, track_value[nr]);
 }
 
@@ -817,6 +830,88 @@ static void test_record(void)
 	gpsm_item_destroy(item);
 }
 
+/* Records from rec_start, but plays from START. The recorded track begins at
+ * track_start. Input before both must not get into it. It is the last track,
+ * because gpsm_collect_swfiles() may put one that starts later after others. */
+static int records_late(int flags, long track_start, long rec_start,
+			int options, long new_length)
+{
+	const int tracks[NR_TRACKS] = { flags, flags, TRACK_RECORD | flags };
+	long input_end = START
+		+ (options & EDIT_NET_EXTEND ? ENDLESS_INPUT : LENGTH);
+	long first = MAX(rec_start, track_start);
+	gpsm_grp_t *grp = new_tracks();
+	gpsm_item_t *item = (gpsm_item_t *)grp;
+	edit_net_t n;
+	int res;
+
+	gpsm_item_place(grp, get_track(grp, 2), track_start, 2);
+	input_step = 1.0 / 4096;
+	res = edit_net_play(&n, item, tracks, START, LENGTH, rec_start,
+			    EDIT_NET_RECORD | options) == EDIT_NET_OK
+		&& run(&n) == 0;
+	if (res) {
+		edit_net_play_finish(&n);
+		/* The played tracks may end before the input does. */
+		res = !flags || edit_net_position(&n) == input_end;
+	}
+	edit_net_cleanup(&n);
+	res = res && track_is(grp, 2, new_length, first - track_start,
+			      input_end - track_start,
+			      input_value + input_step * (first - START));
+	input_step = 0.0;
+	res = res && undo_restores(grp);
+	gpsm_item_destroy(item);
+
+	return res;
+}
+
+static void test_record_late(void)
+{
+	const int extend = EDIT_NET_EXTEND;
+	const int mute = TRACK_MUTE;
+	const long next_buffer = START + _GLAME_WBUFSIZE;
+
+	check("Record after the start",
+	      records_late(0, 0, START + 500, 0, TRACK_LENGTH));
+	check("Record after the start without playing",
+	      records_late(mute, 0, START + 500, 0, TRACK_LENGTH));
+	check("Record after the first buffer",
+	      records_late(mute, 0, next_buffer, 0, TRACK_LENGTH));
+	check("Record in the second buffer",
+	      records_late(mute, 0, next_buffer + 100, 0, TRACK_LENGTH));
+	check("Record after the start until the input stops",
+	      records_late(mute, 0, START + 500, extend, TRACK_LENGTH));
+	check("Record into a track that starts later",
+	      records_late(mute, START + 500, START, 0, TRACK_LENGTH));
+	check("Record after the start into a track that starts later",
+	      records_late(mute, START + 600, START + 500, 0, TRACK_LENGTH));
+}
+
+/* Nothing to write, because the track starts after the range. */
+static void test_record_outside(void)
+{
+	static const int tracks[NR_TRACKS] = {
+		TRACK_MUTE, TRACK_MUTE, TRACK_RECORD | TRACK_MUTE
+	};
+	gpsm_grp_t *grp = new_tracks();
+	gpsm_item_t *item = (gpsm_item_t *)grp;
+	edit_net_t n;
+	int res;
+
+	gpsm_item_place(grp, get_track(grp, 2), END + 500, 2);
+	res = edit_net_play(&n, item, tracks, START, LENGTH, START + 500,
+			    EDIT_NET_RECORD) == EDIT_NET_OK
+		&& run(&n) == 0;
+	if (res) {
+		edit_net_play_finish(&n);
+	}
+	edit_net_cleanup(&n);
+	check("Record into a track that starts after the range",
+	      res && is_original(grp) && !gpsm_op_can_undo(item));
+	gpsm_item_destroy(item);
+}
+
 static void test_no_plugins(void)
 {
 	static const int tracks[NR_TRACKS] = { TRACK_RECORD | TRACK_MUTE };
@@ -873,6 +968,8 @@ static void run_tests(void)
 		check(rules[i].name, rule_holds(i));
 	}
 	test_record();
+	test_record_late();
+	test_record_outside();
 	test_no_plugins();
 
 	gpsm_close();

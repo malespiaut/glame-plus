@@ -239,7 +239,7 @@ static int swapfile_out_f(filter_t *n)
 	filter_pipe_t *in;
 	filter_buffer_t *buf = NULL;
 	filter_param_t *pos_param;
-	long fname, offset, drop, size, cnt, pos, res, flags, changed_start;
+	long fname, offset, drop, size, skip, cnt, pos, res, flags, written;
 	swfd_t fd;
 
 	if (!(in = filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_IN))))
@@ -252,15 +252,20 @@ static int swapfile_out_f(filter_t *n)
 		filterparamdb_get_param(filter_paramdb(n), "flags"));
 	offset = filterparam_val_long(
 		filterparamdb_get_param(filter_paramdb(n), "offset"));
-	drop = filterparam_val_long(
-		filterparamdb_get_param(filter_paramdb(n), "drop"));
+	drop = MAX(0, filterparam_val_long(
+		filterparamdb_get_param(filter_paramdb(n), "drop")));
+	size = filterparam_val_long(
+		filterparamdb_get_param(filter_paramdb(n), "size"));
 
 	if (!(fd = sw_open(fname, O_RDWR | (flags & 1 ? O_CREAT : 0) | (flags & 2 ? O_TRUNC : 0))))
 		FILTER_ERROR_RETURN("cannot open file");
 
-	/* backward compatible offset/drop */
-	if (drop == 0 && offset < 0) {
-		drop = -offset;
+	/* Also drop the samples before the start of the file. They count for
+	 * size, unlike those of the parameter drop. */
+	if (offset < 0) {
+		drop -= offset;
+		if (size != -1)
+			size = MAX(0, size + offset);
 		offset = 0;
 	}
 	if (sw_lseek(fd, offset*SAMPLE_SIZE, SEEK_SET) != offset*SAMPLE_SIZE) {
@@ -269,47 +274,45 @@ static int swapfile_out_f(filter_t *n)
 		FILTER_ERROR_RETURN("cannot seek to offset");
 	}
 
-	size = filterparam_val_long(
-		filterparamdb_get_param(filter_paramdb(n), "size"));
-
 	pos_param = filterparamdb_get_param(
 		filter_paramdb(n), FILTERPARAM_LABEL_POS);
 	filterparam_val_set_pos(pos_param, 0);
 	pos = 0;
-	changed_start = MAX(0, offset);
-	offset = drop;
+	written = 0;
 
 	FILTER_AFTER_INIT;
 
 	while ((size != 0) && (buf = sbuf_get(in))) {
 		FILTER_CHECK_STOP;
 
+		/* Drop the start of the stream. */
+		skip = MIN(drop, sbuf_size(buf));
+		drop -= skip;
+
 		/* Check, if we are allowed to write the full buffer. */
-		cnt = sbuf_size(buf);
+		cnt = sbuf_size(buf) - skip;
 		if (size != -1)
 			cnt = MIN(cnt, size);
 
-		/* Write the buffers data to the file (drop until offset >= 0). */
-		if (-offset < cnt) {
-			res = sw_write(fd,
-				       sbuf_buf(buf) + (offset < 0 ? -offset : 0),
-				       (cnt - (offset < 0 ? -offset : 0))*SAMPLE_SIZE);
+		/* Write the buffers data to the file. */
+		if (cnt > 0) {
+			res = sw_write(fd, sbuf_buf(buf) + skip, cnt*SAMPLE_SIZE);
 			if (res == -1) {
 				sbuf_unref(buf);
 				FILTER_ERROR_STOP("Error writing to swapfile");
 			}
-			if (res != (cnt - (offset < 0 ? -offset : 0))*SAMPLE_SIZE) {
+			if (res != cnt*SAMPLE_SIZE) {
 				sbuf_unref(buf);
 				FILTER_ERROR_STOP("No longer can write (disk full?)");
 			}
 		}
-		pos += cnt;
+		pos += skip + cnt;
 		filterparam_val_set_pos(pos_param, pos);
 
 		/* Update size, if necessary. */
 		if (size != -1)
 			size -= cnt;
-		offset += cnt;
+		written += cnt;
 
 		/* free the buffer */
 		sbuf_unref(buf);
@@ -330,8 +333,8 @@ static int swapfile_out_f(filter_t *n)
 	sw_close(fd);
 
 	/* Report changed range to "output" parameters. */
-	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_start")) = changed_start;
-	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_end")) = changed_start + MAX(0, offset) - 1;
+	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_start")) = offset;
+	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_end")) = offset + written - 1;
 
 	FILTER_RETURN;
 }
