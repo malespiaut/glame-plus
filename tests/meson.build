@@ -4,7 +4,7 @@ if vorbis[0].found()
   files_count += 8
 endif
 if lame.found()
-  files_count += 1
+  files_count += 2
 endif
 if lame.found() and mad.found()
   files_count += 16

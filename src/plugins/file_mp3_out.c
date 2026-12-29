@@ -360,7 +360,7 @@ int write_mp3_file_register(plugin_t * pl)
 				    FILTERPARAM_END);
 
 	
-		param = filterparamdb_add_param_double(filter_paramdb(f), "lame mode", FILTER_PARAMTYPE_LONG,1,
+		param = filterparamdb_add_param_long(filter_paramdb(f), "lame mode", FILTER_PARAMTYPE_LONG,1,
 						     FILTERPARAM_DESCRIPTION, "Lame mode \n",
 						     FILTERPARAM_WIDGET, "choice",
 						     FILTERPARAM_CHOICES,
