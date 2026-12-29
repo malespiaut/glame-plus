@@ -439,6 +439,14 @@ Returns 0 on success, -1 on error.
 @end deftypefun
 
 @tindex filter_param_t
+@deftypefun {filter_param_t *} filterparam_export (filter_param_t *@var{param}, filter_t *@var{net}, const char *@var{label}, const char *@var{description})
+Adds a parameter to the network @var{net} and redirects it to @var{param},
+which has to belong to one of the nodes of @var{net}. Returns the new
+parameter, or @code{NULL} if @var{net} already has a parameter called
+@var{label}.
+@end deftypefun
+
+@tindex filter_param_t
 @tindex filter_paramdb_t
 @deftypefun {filter_param_t *} filterparamdb_add_param (filter_paramdb_t *@var{db}, const char *@var{label}, int @var{type}, const void *@var{val}, ...)
 To add a new parameter (i.e. define it) use the following function

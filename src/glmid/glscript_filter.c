@@ -949,7 +949,7 @@ static SCM gls_filternetwork_add_param(SCM s_net, SCM s_node, SCM s_param,
 {
 	filter_t *net;
 	filter_t *n;
-	filter_param_t *p, *destp;
+	filter_param_t *p;
 	char *param, *label, *desc;
 	int paraml, labell, descl;
 
@@ -966,15 +966,8 @@ static SCM gls_filternetwork_add_param(SCM s_net, SCM s_node, SCM s_param,
 	param = gh_scm2newstr(s_param, &paraml);
 	label = gh_scm2newstr(s_label, &labell);
 	desc = gh_scm2newstr(s_desc, &descl);
-	destp = filterparamdb_get_param(filter_paramdb(n), param);
-	p = filterparamdb_add_param(filter_paramdb(net),
-				    label, filterparam_type(destp),
-				    filterparam_val(destp),
-				    FILTERPARAM_DESCRIPTION, desc,
-				    FILTERPARAM_END);
-	filterparam_redirect(p, filterparamdb_get_param(filter_paramdb(n), param));
-	if (p && filterparam_get_property(destp, FILTERPARAM_DEFAULT))
-		filterparam_set_property(p, FILTERPARAM_DEFAULT, "true");
+	p = filterparam_export(filterparamdb_get_param(filter_paramdb(n), param),
+			       net, label, desc);
 	free(param);
 	free(label);
 	free(desc);
