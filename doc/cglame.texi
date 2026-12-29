@@ -44,7 +44,9 @@ files with the same name, only the first one is used.
 As command line option to @file{cglame} you may specify the swapfile to
 be used like @code{-s path-to-swapfile}.  A swapfile is necessary if you
 want to use any of the swapfile API procedures. To make @file{cglame}
-create a swapfile for you use @code{-c path-to-swapfile}.
+create a swapfile for you use @code{-c path-to-swapfile}.  Without either
+option, @file{cglame} opens the swapfile whose path is stored in
+@file{~/.glamerc}. The first swapfile that you create is stored there.
 
 Once started, @file{cglame} presents you with a command prompt where you
 can evaluate scheme expressions. An example session is shown below.

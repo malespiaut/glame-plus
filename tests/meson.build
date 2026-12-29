@@ -122,6 +122,11 @@ test('search paths', find_program('search-paths.sh'),
   env: uninstalled_env,
   depends: uninstalled_files)
 
+test('first run', find_program('first-run.sh'),
+  args: cglame,
+  env: uninstalled_env,
+  depends: uninstalled_files)
+
 # For build directories configured with -Db_sanitize=address. The leak checker is
 # off because GLAME does not free everything at exit.
 add_test_setup('asan',
