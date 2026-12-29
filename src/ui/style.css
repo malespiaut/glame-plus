@@ -8,3 +8,52 @@ knob:focus-visible, curve:focus-visible {
   outline: 2px solid alpha(@accent_color, 0.5);
   outline-offset: 1px;
 }
+
+networkview {
+  background-color: @view_bg_color;
+  color: @view_fg_color;
+}
+
+networknode {
+  border: 1px solid @borders;
+  border-radius: 6px;
+  background-color: @card_bg_color;
+  background-image: image(@view_bg_color);
+  color: @view_fg_color;
+}
+
+networknode:focus-visible {
+  outline: 2px solid @accent_color;
+  outline-offset: 1px;
+}
+
+networknode .icon {
+  /* The icons have white corners. */
+  background-color: white;
+  color: black;
+}
+
+networkport {
+  border: 1px solid @borders;
+  min-height: 4px;
+}
+
+networkport.input {
+  background-color: @red_3;
+}
+
+networkport.output {
+  background-color: @green_3;
+}
+
+networkport.control {
+  background-color: @blue_3;
+}
+
+/* Ports that the network offers as its own. */
+networkport.external {
+  background-image: repeating-linear-gradient(45deg, transparent 0,
+                                              transparent 3px,
+                                              alpha(black, 0.6) 3px,
+                                              alpha(black, 0.6) 6px);
+}

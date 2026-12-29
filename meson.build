@@ -151,6 +151,7 @@ subdir('src')
 
 build_src = meson.current_build_dir() / 'src'
 uninstalled_env = environment({
+  'GLAME_PIXMAP_PATH': meson.current_source_dir() / 'data/pixmaps',
   'GLAME_PLUGIN_PATH': build_src / 'plugins',
   'GLAME_SCRIPT_PATH': [build_src / 'glmid', build_src / 'plugins'],
 })

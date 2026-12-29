@@ -126,9 +126,29 @@ static void run_tests(void)
 	exit(g_test_run());
 }
 
+/* GTK 4.24.2 warns about this for every popover on X11, even in a program that
+ * has nothing but a popover. Any other warning still fails the test. */
+static GLogWriterOutput write_log(GLogLevelFlags level,
+				  const GLogField *fields, gsize n_fields,
+				  gpointer data)
+{
+	gsize i;
+
+	for (i = 0; i < n_fields; i++) {
+		if (g_str_equal(fields[i].key, "MESSAGE")
+		    && g_str_has_prefix(fields[i].value,
+					"gdk_frame_timings_submitted()")) {
+			return G_LOG_WRITER_HANDLED;
+		}
+	}
+
+	return g_log_writer_default(level, fields, n_fields, data);
+}
+
 int main(int argc, char **argv)
 {
 	g_test_init(&argc, &argv, NULL);
+	g_log_set_writer_func(write_log, NULL, NULL);
 
 	return glame_ui_init(run_tests, argc, argv);
 }

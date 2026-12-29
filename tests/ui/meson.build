@@ -8,6 +8,7 @@ ui_tests = {
   'forward': 'C.UTF-8',
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
+  'network-view': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 foreach name, locale : ui_tests

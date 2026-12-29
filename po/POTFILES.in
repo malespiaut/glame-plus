@@ -10,6 +10,8 @@ src/gui/edit_filter/canvasport.c
 src/gui/edit_filter/filtereditgui.c
 src/gui/edit_filter/glamecanvas.c
 src/gui/tree/gltree.c
+src/ui/glame_network_node.c
+src/ui/glame_network_node.ui
 src/ui/glame_swapfile_page.c
 src/ui/glame_swapfile_page.ui
 src/ui/glame_param.c
