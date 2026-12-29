@@ -593,7 +593,7 @@ int gpsm_open(const char *swapfile, int maxundo, gpsm_repair_t repair)
 	/* Init the op list. */
 	GLAME_INIT_LIST_HEAD(&oplist);
 	op_listsize = 0;
-	op_max_listsize = maxundo;
+	gpsm_set_max_saved_ops(maxundo);
 
 	/* Create the tree root group and recurse down the xml tree. */
         root = (gpsm_grp_t *)gpsm_newitem(GPSM_ITEM_TYPE_GRP);

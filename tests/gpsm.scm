@@ -33,3 +33,11 @@
 	(list #t before))
 (swtest "Undo steps set by gpsm-init"
 	(lambda () (gpsm-set-max-saved-ops! -1)) 3)
+(gpsm-close)
+(gpsm-init swapfile -1)
+(swtest "Negative number of undo steps in gpsm-init"
+	(lambda () (gpsm-set-max-saved-ops! -1)) 3)
+(define track (gpsm-newswfile "track"))
+(gpsm-op-prepare track)
+(swtest "Undo step after a negative number"
+	(lambda () (gpsm-op-can-undo? track)) #t)

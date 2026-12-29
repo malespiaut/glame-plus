@@ -263,6 +263,7 @@ typedef enum {
 
 /* Initializes the gpsm subsystem using the specified swapfile
  * (the gpsm subsystem metadata is stored in swapfile file 0).
+ * Keeps up to maxundo states for undo/redo, see gpsm_set_max_saved_ops().
  * If the swapfile is damaged, or was not closed, repair decides.
  * Returns 0 on success and -1 on error. Then errno is set like by
  * swapfile_open(), or to EINVAL if gpsm is already initialized. */

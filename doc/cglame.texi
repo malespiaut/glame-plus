@@ -423,7 +423,8 @@ available:
 These procedures handle initialization and cleanup of the gpsm
 and the swapfile subsystem. As path you need to specify the path
 to the to be used swapfile, and as maxundo the number of undo and redo
-states to keep. It fails if a swapfile is already open, so call
+states to keep. A negative maxundo does not change that number.
+@code{gpsm-init} fails if a swapfile is already open, so call
 @code{gpsm-close} first. @code{gpsm-sync} syncs all gpsm
 metadata to disk. Leaving @command{cglame} does so, too.
 @end defun
