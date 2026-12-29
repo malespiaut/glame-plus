@@ -6,7 +6,7 @@ tests = {
   'config': ['1'],
   'networks': ['1'],
   'samples': ['3'],
-  'files': [vorbis[0].found() ? '3' : '2'],
+  'files': [vorbis[0].found() ? '4' : '3'],
   'stale-handle': ['4'],
   'hints': ['5'],
   'error': ['1'],
@@ -31,6 +31,10 @@ if have_ladspa
     depends: [uninstalled_files, ladspa_hints],
     protocol: 'tap')
 endif
+
+test('sample formats', executable('sample_formats', 'sample_formats.c',
+  include_directories: inc,
+  dependencies: libm))
 
 if oss_header != ''
   test('oss endian', executable('oss_endian', 'oss_endian.c',

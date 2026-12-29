@@ -11,8 +11,8 @@
   (call-with-input-file fname get-bytevector-all #:binary #t))
 
 ; Write a 16 bit stereo WAV file.
-(define (write-wav fname)
-  (define size (* 4 frames))
+(define (write-wav fname left right)
+  (define size (* 4 (length left)))
   (call-with-output-file fname
     (lambda (port)
       (define (put-text text)
@@ -57,11 +57,28 @@
 
 (define tracks (list (list rate 'left #t) (list rate 'right #t)))
 
-(write-wav "in.wav")
+(write-wav "in.wav" left right)
 (swtest "WAV import" (lambda () (import-tracks "in.wav")) tracks)
 
 (save-eff "in.wav" "out.wav" '("null"))
 (swtest "Export to WAV" (lambda () (import-tracks "out.wav")) tracks)
+
+; The bytes of the data chunk.
+(define (wav-data fname)
+  (let* ((bytes (read-bytes fname))
+	 (text (bytevector->string bytes "ISO-8859-1"))
+	 (chunk (string-contains text "data"))
+	 (size (bytevector-u32-ref bytes (+ chunk 4) (endianness little)))
+	 (data (make-bytevector size)))
+    (bytevector-copy! bytes (+ chunk 8) data 0 size)
+    data))
+
+; Every 16 bit value, on both channels.
+(define all-values (iota 65536 -32768))
+(write-wav "all.wav" all-values (reverse all-values))
+(save-eff "all.wav" "all-out.wav" '("null"))
+(swtest "Same samples from WAV to WAV"
+	(lambda () (equal? (wav-data "all.wav") (wav-data "all-out.wav"))) #t)
 
 (define (last-match text pattern)
   (let loop ((pos (string-contains text pattern)))

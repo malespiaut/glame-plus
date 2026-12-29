@@ -27,6 +27,7 @@
 #include <config.h>
 #endif
 
+#include <math.h>
 #include <sys/types.h>
 #include <sys/uio.h>
 #include "glame_types.h"
@@ -117,53 +118,38 @@ void glsimd_init(int force_c);
 #define CHAR2SAMPLE(s)  ((SAMPLE)(gl_s8)(s)/(SAMPLE)0x7fu)
 #define UCHAR2SAMPLE(s) ((SAMPLE)((gl_u8)(s)-(gl_u8)0x80u)/(SAMPLE)0x7fu)
 
+/* Scale to integers in [-max - 1, max] and round to the nearest one.
+ * Truncating would lower values that are a rounding error too small.  */
+static inline long sample_to_int(SAMPLE s, long max)
+{
+	s *= max;
+	if (s <= -max - 1) {
+		return -max - 1;
+	}
+	if (s >= max) {
+		return max;
+	}
+	return lrintf(s);
+}
+
 static inline gl_s16 SAMPLE2SHORT(SAMPLE s)
 {
-	/* Two variants - signed shorts in [-32768, 32767]
-	 * or [-32767, 32767].  Choose the faster.
-	 * Likewise for the other functions.  */
-#if 1
-	if (s <= -1.0f)
-		return 0x8001;
-	else if (s >= 1.0f)
-		return 0x7fff;
-	return s * 0x7fffu;
-#else
-	if (s <= -1.0f)
-		return 0x8000;
-	else if (s >= 1.0f)
-		return 0x7fff;
-	return s * (s < 0.0f ? 0x8000u : 0x7fffu);
-#endif
+	return sample_to_int(s, 0x7fff);
 }
 
 static inline gl_u16 SAMPLE2USHORT(SAMPLE s)
 {
-	if (s <= -1.0f)
-		return 0;
-	else if (s >= 1.0f)
-		return 0xffffu;
-	/* We can rely on unsigned overflow here.  */
-        return (gl_u16)(gl_s16)(s * 0x7fffu) + (gl_u16)0x8000u;
+	return sample_to_int(s, 0x7fff) + 0x8000;
 }
 
 static inline gl_s8 SAMPLE2CHAR(SAMPLE s)
 {
-       	if (s <= -1.0f)
-		return 0x81;
-	else if (s >= 1.0f)
-		return 0x7f;
-	return s * 0x7fu;
+	return sample_to_int(s, 0x7f);
 }
 
 static inline gl_u8 SAMPLE2UCHAR(SAMPLE s)
 {
-	if (s <= -1.0f)
-		return 0;
-	else if (s >= 1.0f)
-		return 0xffu;
-	/* We can rely on unsigned overflow here.  */
-        return (gl_u8)(gl_s8)(s * 0x7fu) + (gl_u8)0x80u;
+	return sample_to_int(s, 0x7f) + 0x80;
 }
 
 
