@@ -23,4 +23,10 @@ void ui_wait_until(gboolean (*done)(gpointer data), gpointer data);
  * of the test program. Menus are surfaces of their own and do not appear. */
 void ui_save_png(GtkWindow *window, const char *name);
 
+/* Finds the text of a label or the tooltip of another widget. */
+gboolean ui_has_label(GtkWidget *widget, const char *text);
+
+/* Does what the widget has bound to the key. The widget needs no focus. */
+void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers);
+
 #endif

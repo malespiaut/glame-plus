@@ -359,6 +359,16 @@ left mouse-button selects everything starting from the marker position (which
 you can set using the left mouse-button) to the current position. The selection
 and the marker position can be changed with dragging the marker or the
 selections left or right edge (the cursor will change if you move over them).
+If you drag past the edge of the wave, it scrolls. With @kbd{Ctrl}, a click moves
+the edge of the selection that is nearer. The time of the marker and of the
+selection is shown above the waves.
+
+With the keyboard, @kbd{Ctrl} and the left or right arrow key move the marker,
+@kbd{Ctrl-Home} and @kbd{Ctrl-End} move it to the start and the end. The same
+keys with @kbd{Shift} instead of @kbd{Ctrl} move one edge of the selection, which
+begins at the marker if nothing is selected. With @kbd{Ctrl} and @kbd{Shift} they
+move the other edge. The steps are smaller the further you zoom in, down to a
+single sample.
 
 As usual, the @code{Close} and @code{Help} menu entries close the window, or
 bring up the gnome help browser with this documentation, respectively.  Those

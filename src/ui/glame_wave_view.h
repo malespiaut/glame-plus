@@ -14,6 +14,12 @@
  * their changes. Put it into a GtkScrolledWindow. Ctrl+scroll and pinching
  * zoom.
  *
+ * The user can select a range by dragging, and set the marker with a click.
+ * Shift+click extends the selection from the marker. With the arrow keys, Home
+ * and End, Ctrl moves the marker, Shift one edge of the selection, and
+ * Ctrl+Shift the other one. When samples are inserted or cut, marker and
+ * selection stay with their audio, also if the tracks differ in length.
+ *
  * Positions are samples from the start of the group. They are doubles, which
  * are exact up to 2^53 samples, and can lie between two samples. The horizontal
  * adjustment counts in pixels, as scrolling does. */
@@ -36,8 +42,21 @@ double glame_wave_view_get_zoom(GlameWaveView *self);
  * G_MAXDOUBLE for it. */
 void glame_wave_view_set_zoom(GlameWaveView *self, double zoom);
 
-/* Convert between samples and pixels from the left edge of the view. */
+/* Convert between samples and pixels from the left edge of the waves. */
 double glame_wave_view_to_sample(GlameWaveView *self, double x);
 double glame_wave_view_to_x(GlameWaveView *self, double sample);
+
+/* The marker is from 0 to the length of the group. */
+gint64 glame_wave_view_get_marker(GlameWaveView *self);
+void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker);
+
+/* Sets the marker, and scrolls to keep it visible: in the middle, if it moves
+ * to the right. */
+void glame_wave_view_follow_marker(GlameWaveView *self, gint64 marker);
+
+/* Returns the length, which is 0 if nothing is selected. */
+gint64 glame_wave_view_get_selection(GlameWaveView *self, gint64 *start);
+void glame_wave_view_set_selection(GlameWaveView *self, gint64 start,
+				   gint64 length);
 
 #endif

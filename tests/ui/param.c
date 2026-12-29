@@ -138,61 +138,6 @@ static int count_rows(GtkWidget *panel)
 	return n;
 }
 
-/* Finds the text of a label or the tooltip of another widget. */
-static gboolean has_label(GtkWidget *widget, const char *text)
-{
-	GtkWidget *child;
-
-	if (g_strcmp0(GTK_IS_LABEL(widget)
-		      ? gtk_label_get_text(GTK_LABEL(widget))
-		      : gtk_widget_get_tooltip_text(widget), text) == 0) {
-		return TRUE;
-	}
-	for (child = gtk_widget_get_first_child(widget); child;
-	     child = gtk_widget_get_next_sibling(child)) {
-		if (has_label(child, text)) {
-			return TRUE;
-		}
-	}
-
-	return FALSE;
-}
-
-/* Does what the key would do in the widget. */
-static void press(GtkWidget *widget, guint key)
-{
-	GListModel *controllers = gtk_widget_observe_controllers(widget);
-	GtkShortcutTrigger *trigger = gtk_keyval_trigger_new(key, 0);
-	gboolean found = FALSE;
-	guint i, j;
-
-	for (i = 0; i < g_list_model_get_n_items(controllers); i++) {
-		GObject *controller = g_list_model_get_object(controllers, i);
-		guint n = GTK_IS_SHORTCUT_CONTROLLER(controller)
-			? g_list_model_get_n_items(G_LIST_MODEL(controller))
-			: 0;
-
-		for (j = 0; j < n && !found; j++) {
-			GtkShortcut *shortcut = g_list_model_get_item(
-				G_LIST_MODEL(controller), j);
-
-			if (gtk_shortcut_trigger_equal(
-				    trigger,
-				    gtk_shortcut_get_trigger(shortcut))) {
-				found = gtk_shortcut_action_activate(
-					gtk_shortcut_get_action(shortcut), 0,
-					widget,
-					gtk_shortcut_get_arguments(shortcut));
-			}
-			g_object_unref(shortcut);
-		}
-		g_object_unref(controller);
-	}
-	g_assert_true(found);
-	g_object_unref(trigger);
-	g_object_unref(controllers);
-}
-
 static void run_scheme(const char *code)
 {
 	g_assert_true(scm_is_true(glame_gh_safe_eval_str(code)));
@@ -219,11 +164,11 @@ static void test_slider(GtkWindow *window)
 	/* Values between two steps are valid. */
 	gtk_range_set_value(range, 3.21);
 	g_assert_cmpfloat(filterparam_val_double(param), ==, 3.21);
-	g_assert_true(has_label(fixture.panel, "3.21"));
+	g_assert_true(ui_has_label(fixture.panel, "3.21"));
 
 	filterparam_set_double(param, -4.5);
 	g_assert_cmpfloat(gtk_range_get_value(range), ==, -4.5);
-	g_assert_true(has_label(fixture.panel, "-4.5"));
+	g_assert_true(ui_has_label(fixture.panel, "-4.5"));
 
 	set_result = -1;
 	gtk_range_set_value(range, 7.0);
@@ -246,30 +191,30 @@ static void test_knob(GtkWindow *window)
 	knob = find(fixture.panel, GLAME_TYPE_KNOB);
 	g_assert_true(gtk_widget_get_focusable(knob));
 
-	press(knob, GDK_KEY_Up);
+	ui_press_key(knob, GDK_KEY_Up, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 6);
-	press(knob, GDK_KEY_Page_Up);
+	ui_press_key(knob, GDK_KEY_Page_Up, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 10);
-	press(knob, GDK_KEY_End);
+	ui_press_key(knob, GDK_KEY_End, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 20);
-	press(knob, GDK_KEY_Right);
+	ui_press_key(knob, GDK_KEY_Right, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 20);
-	press(knob, GDK_KEY_Page_Down);
+	ui_press_key(knob, GDK_KEY_Page_Down, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 16);
-	press(knob, GDK_KEY_Home);
+	ui_press_key(knob, GDK_KEY_Home, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 0);
 
 	/* The knob starts from what the engine has set. */
 	filterparam_set_long(param, 12);
-	press(knob, GDK_KEY_Down);
+	ui_press_key(knob, GDK_KEY_Down, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 11);
 
 	set_result = -1;
-	press(knob, GDK_KEY_Down);
-	press(knob, GDK_KEY_Down);
+	ui_press_key(knob, GDK_KEY_Down, 0);
+	ui_press_key(knob, GDK_KEY_Down, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 11);
 	set_result = 0;
-	press(knob, GDK_KEY_Down);
+	ui_press_key(knob, GDK_KEY_Down, 0);
 	g_assert_cmpint(filterparam_val_long(param), ==, 10);
 
 	free_fixture(&fixture);
@@ -371,7 +316,7 @@ static void test_strings(int type)
 	param = add_string(&fixture, "string", type, NULL);
 	show_panel(&fixture);
 	row = find(fixture.panel, ADW_TYPE_ENTRY_ROW);
-	g_assert_cmpint(has_label(row, "Choose File"), ==,
+	g_assert_cmpint(ui_has_label(row, "Choose File"), ==,
 			type == FILTER_PARAMTYPE_FILENAME);
 	g_assert_cmpstr(gtk_editable_get_text(GTK_EDITABLE(row)), ==, "");
 
@@ -443,16 +388,16 @@ static void test_curve(GtkWindow *window)
 	other = find(glame_param_new(param), GLAME_TYPE_CURVE);
 	g_assert_true(gtk_widget_get_focusable(curve));
 	expect_points(curve, 0);
-	press(curve, GDK_KEY_Delete);
+	ui_press_key(curve, GDK_KEY_Delete, 0);
 	g_assert_null(param->u.buf);
 
 	/* A point at the start, one in the middle, one between them. */
-	press(curve, GDK_KEY_Insert);
-	press(curve, GDK_KEY_Up);
-	press(curve, GDK_KEY_Return);
-	press(curve, GDK_KEY_Page_Up);
-	press(curve, GDK_KEY_Insert);
-	press(curve, GDK_KEY_Down);
+	ui_press_key(curve, GDK_KEY_Insert, 0);
+	ui_press_key(curve, GDK_KEY_Up, 0);
+	ui_press_key(curve, GDK_KEY_Return, 0);
+	ui_press_key(curve, GDK_KEY_Page_Up, 0);
+	ui_press_key(curve, GDK_KEY_Insert, 0);
+	ui_press_key(curve, GDK_KEY_Down, 0);
 	points = glame_curve_get_points(GLAME_CURVE(curve), &n);
 	g_assert_cmpint(n, ==, 3);
 	g_assert_cmpfloat(points[0].x, ==, 0.0f);
@@ -470,11 +415,11 @@ static void test_curve(GtkWindow *window)
 
 	/* A point does not pass its neighbour. */
 	for (n = 0; n < 40; n++) {
-		press(curve, GDK_KEY_Right);
+		ui_press_key(curve, GDK_KEY_Right, 0);
 	}
 	points = glame_curve_get_points(GLAME_CURVE(curve), &n);
 	g_assert_cmpfloat(points[1].x, <, points[2].x);
-	press(curve, GDK_KEY_Delete);
+	ui_press_key(curve, GDK_KEY_Delete, 0);
 	expect_points(curve, 2);
 
 	/* A refused edit changes neither the value nor the points. */
@@ -482,8 +427,8 @@ static void test_curve(GtkWindow *window)
 	buffer = param->u.buf;
 	text = g_strdup(filterparam_get_property(param,
 						 "curve-control-points-data"));
-	press(curve, GDK_KEY_Up);
-	press(curve, GDK_KEY_Insert);
+	ui_press_key(curve, GDK_KEY_Up, 0);
+	ui_press_key(curve, GDK_KEY_Insert, 0);
 	expect_points(curve, 2);
 	g_assert_true(param->u.buf == buffer);
 	g_assert_cmpstr(filterparam_get_property(param,
@@ -521,15 +466,15 @@ static void test_cleared_curve(GtkWindow *window)
 	param = add_curve(&fixture);
 	show_panel(&fixture);
 	curve = find(fixture.panel, GLAME_TYPE_CURVE);
-	press(curve, GDK_KEY_Insert);
+	ui_press_key(curve, GDK_KEY_Insert, 0);
 	for (i = 0; i < G_N_ELEMENTS(buffers); i++) {
-		press(curve, GDK_KEY_Insert);
+		ui_press_key(curve, GDK_KEY_Insert, 0);
 		expect_points(curve, 2);
 
 		g_assert_cmpint(filterparam_set(param, &buffers[i]), ==, 0);
 		expect_points(curve, 0);
-		press(curve, GDK_KEY_Page_Up);
-		press(curve, GDK_KEY_Insert);
+		ui_press_key(curve, GDK_KEY_Page_Up, 0);
+		ui_press_key(curve, GDK_KEY_Insert, 0);
 		expect_points(curve, 1);
 		g_assert_cmpint(sbuf_size(param->u.buf), ==, 1000);
 	}
@@ -579,10 +524,10 @@ static void test_bad_points(GtkWindow *window)
 		curve = find(fixture.panel, GLAME_TYPE_CURVE);
 		expect_points(curve, cases[i].n_points);
 
-		press(curve, GDK_KEY_Insert);
-		press(curve, GDK_KEY_Page_Down);
-		press(curve, GDK_KEY_Insert);
-		press(curve, GDK_KEY_Right);
+		ui_press_key(curve, GDK_KEY_Insert, 0);
+		ui_press_key(curve, GDK_KEY_Page_Down, 0);
+		ui_press_key(curve, GDK_KEY_Insert, 0);
+		ui_press_key(curve, GDK_KEY_Right, 0);
 		points = glame_curve_get_points(GLAME_CURVE(curve), &n);
 		g_assert_cmpint(n, >=, MAX(cases[i].n_points, 1));
 		for (j = 0; j < n; j++) {
@@ -627,8 +572,8 @@ static void test_old_curve(GtkWindow *window)
 	expect_points(curve, 4);
 
 	/* Any edit makes new samples. The first point is selected. */
-	press(curve, GDK_KEY_Up);
-	press(curve, GDK_KEY_Down);
+	ui_press_key(curve, GDK_KEY_Up, 0);
+	ui_press_key(curve, GDK_KEY_Down, 0);
 	g_assert_cmpint(sbuf_size(param->u.buf), ==, 1000);
 	for (i = 0; i < G_N_ELEMENTS(expected); i++) {
 		g_assert_cmpfloat_with_epsilon(sbuf_buf(param->u.buf)[i * 111],
@@ -669,9 +614,9 @@ static void test_help(GtkWindow *window)
 	param = add_string(&fixture, "text", FILTER_PARAMTYPE_STRING, "");
 	filterparam_set_property(param, FILTERPARAM_DESCRIPTION, "some help");
 	show_panel(&fixture);
-	g_assert_true(has_label(fixture.panel, "time [ms]"));
-	g_assert_true(has_label(fixture.panel, "a < b & c"));
-	g_assert_true(has_label(fixture.panel, "some help"));
+	g_assert_true(ui_has_label(fixture.panel, "time [ms]"));
+	g_assert_true(ui_has_label(fixture.panel, "a < b & c"));
+	g_assert_true(ui_has_label(fixture.panel, "some help"));
 	free_fixture(&fixture);
 }
 
@@ -718,7 +663,7 @@ static void test_format(GtkWindow *window)
 		filterparam_set_property(param, FILTERPARAM_FORMAT,
 					 formats[i]);
 		filterparam_set_double(param, 0.5);
-		g_assert_true(has_label(fixture.panel, expected[i]));
+		g_assert_true(ui_has_label(fixture.panel, expected[i]));
 	}
 	free_fixture(&fixture);
 }

@@ -124,6 +124,59 @@ void ui_save_png(GtkWindow *window, const char *name)
 	g_object_unref(paintable);
 }
 
+void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
+{
+	GListModel *controllers = gtk_widget_observe_controllers(widget);
+	GtkShortcutTrigger *trigger = gtk_keyval_trigger_new(key, modifiers);
+	gboolean found = FALSE;
+	guint i, j;
+
+	for (i = 0; i < g_list_model_get_n_items(controllers); i++) {
+		GObject *controller = g_list_model_get_object(controllers, i);
+		guint n = GTK_IS_SHORTCUT_CONTROLLER(controller)
+			? g_list_model_get_n_items(G_LIST_MODEL(controller))
+			: 0;
+
+		for (j = 0; j < n && !found; j++) {
+			GtkShortcut *shortcut = g_list_model_get_item(
+				G_LIST_MODEL(controller), j);
+
+			if (gtk_shortcut_trigger_equal(
+				    trigger,
+				    gtk_shortcut_get_trigger(shortcut))) {
+				found = gtk_shortcut_action_activate(
+					gtk_shortcut_get_action(shortcut), 0,
+					widget,
+					gtk_shortcut_get_arguments(shortcut));
+			}
+			g_object_unref(shortcut);
+		}
+		g_object_unref(controller);
+	}
+	g_assert_true(found);
+	g_object_unref(trigger);
+	g_object_unref(controllers);
+}
+
+gboolean ui_has_label(GtkWidget *widget, const char *text)
+{
+	GtkWidget *child;
+
+	if (g_strcmp0(GTK_IS_LABEL(widget)
+		      ? gtk_label_get_text(GTK_LABEL(widget))
+		      : gtk_widget_get_tooltip_text(widget), text) == 0) {
+		return TRUE;
+	}
+	for (child = gtk_widget_get_first_child(widget); child;
+	     child = gtk_widget_get_next_sibling(child)) {
+		if (ui_has_label(child, text)) {
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
 static gboolean finished;
 
 /* The program may call exit(), as Guile does for (quit). */
