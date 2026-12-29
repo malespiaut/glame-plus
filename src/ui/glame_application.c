@@ -5,15 +5,74 @@
  */
 
 #include <locale.h>
+#include <gc/gc.h>
+#include <libguile.h>
 #include "glame_application.h"
 #include "glame_window.h"
 #include "glmid.h"
 
 struct _GlameApplication {
 	AdwApplication parent_instance;
+
+	GSource *after_gc;
 };
 
 G_DEFINE_FINAL_TYPE(GlameApplication, glame_application, ADW_TYPE_APPLICATION)
+
+/* Guile queues its after-GC hook, which finalizes SMOBs, until the main thread
+ * runs Scheme code. The GUI may not do so for hours, so this source runs the
+ * hook from the main loop, once after each garbage collection. */
+static GC_word handled_gc_no;
+
+static gboolean after_gc_prepare(GSource *source, int *timeout)
+{
+	*timeout = -1;
+
+	return GC_get_gc_no() != handled_gc_no;
+}
+
+static SCM run_asyncs(void *data)
+{
+	scm_async_tick();
+
+	return SCM_UNSPECIFIED;
+}
+
+static gboolean after_gc_dispatch(GSource *source, GSourceFunc callback,
+				  gpointer data)
+{
+	handled_gc_no = GC_get_gc_no();
+	/* An error in a hook must not unwind through GTK. */
+	scm_internal_catch(SCM_BOOL_T, run_asyncs, NULL,
+			   scm_handle_by_message_noexit, NULL);
+
+	return G_SOURCE_CONTINUE;
+}
+
+static GSourceFuncs after_gc_funcs = {
+	.prepare = after_gc_prepare,
+	.dispatch = after_gc_dispatch,
+};
+
+static void glame_application_startup(GApplication *app)
+{
+	GlameApplication *self = GLAME_APPLICATION(app);
+
+	G_APPLICATION_CLASS(glame_application_parent_class)->startup(app);
+
+	self->after_gc = g_source_new(&after_gc_funcs, sizeof(GSource));
+	g_source_attach(self->after_gc, NULL);
+}
+
+static void glame_application_shutdown(GApplication *app)
+{
+	GlameApplication *self = GLAME_APPLICATION(app);
+
+	g_source_destroy(self->after_gc);
+	g_source_unref(self->after_gc);
+
+	G_APPLICATION_CLASS(glame_application_parent_class)->shutdown(app);
+}
 
 /* Also runs when a second GLAME starts: show the window that is there. */
 static void glame_application_activate(GApplication *app)
@@ -29,7 +88,11 @@ static void glame_application_activate(GApplication *app)
 
 static void glame_application_class_init(GlameApplicationClass *class)
 {
-	G_APPLICATION_CLASS(class)->activate = glame_application_activate;
+	GApplicationClass *app_class = G_APPLICATION_CLASS(class);
+
+	app_class->startup = glame_application_startup;
+	app_class->activate = glame_application_activate;
+	app_class->shutdown = glame_application_shutdown;
 }
 
 static void glame_application_init(GlameApplication *self)
