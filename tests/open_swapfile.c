@@ -75,6 +75,90 @@ static void test_restart(void)
 	gpsm_close();
 }
 
+/* Leaves a track in the closed swapfile that is not in the tree. */
+static void leave_track(long name, int frames)
+{
+	SAMPLE samples[frames];
+	swfd_t fd;
+
+	memset(samples, 0, sizeof(samples));
+	swapfile_open(swapfile, 0);
+	fd = sw_open(name, O_RDWR|O_CREAT|O_EXCL);
+	sw_write(fd, samples, sizeof(samples));
+	sw_close(fd);
+	swapfile_close();
+}
+
+/* Moves the group with this label in the closed swapfile. */
+static void place_group(const char *label, long vpos)
+{
+	gpsm_grp_t *group;
+
+	gpsm_init(swapfile, 5);
+	group = gpsm_find_grp_label(gpsm_root(), NULL, label);
+	gpsm_item_place(gpsm_root(), (gpsm_item_t *)group, 0, vpos);
+	gpsm_close();
+}
+
+/* Opens the swapfile twice. Both times, the group must have this number of
+ * tracks, and new items must have a place in the root. */
+static void check_recovered(const char *name, int nr_tracks)
+{
+	gpsm_grp_t *group;
+	int i, success = 1;
+
+	for (i = 0; i < 2; i++) {
+		gpsm_init(swapfile, 5);
+		group = gpsm_find_grp_label(gpsm_root(), NULL,
+					    GPSM_GRP_UNRECOGNIZED_LABEL);
+		success = success && group
+			&& gpsm_grp_nritems(group) == nr_tracks
+			&& gpsm_grp_is_vbox(gpsm_root());
+		gpsm_close();
+	}
+	check(name, success);
+}
+
+/* A project can be where the group of the recovered tracks belongs. */
+static void test_recovered(void)
+{
+	gpsm_grp_t *group;
+	int irregular;
+
+	creat_project();
+	leave_track(1, 10);
+	check_recovered("Recovered track", 1);
+
+	creat_project();
+	place_group("project", GPSM_GRP_UNRECOGNIZED_VPOS);
+	leave_track(1, 10);
+	check_recovered("Recovered track, place in use", 1);
+
+	creat_project();
+	leave_track(1, 10);
+	place_group("project", GPSM_GRP_UNRECOGNIZED_VPOS + 1);
+	leave_track(2, 10);
+	check_recovered("Second recovered track", 2);
+	leave_track(3, 2000);
+	check_recovered("Longer recovered track", 3);
+
+	/* The group is neither a vbox nor a hbox, so it takes no more. */
+	creat_project();
+	leave_track(1, 10);
+	gpsm_init(swapfile, 5);
+	group = gpsm_find_grp_label(gpsm_root(), NULL,
+				    GPSM_GRP_UNRECOGNIZED_LABEL);
+	gpsm_item_place(group, (gpsm_item_t *)gpsm_newswfile("a"), 20, 0);
+	gpsm_item_place(group, (gpsm_item_t *)gpsm_newswfile("b"), 5, 1);
+	irregular = !gpsm_grp_is_vbox(group) && !gpsm_grp_is_hbox(group);
+	gpsm_close();
+	leave_track(2, 10);
+	gpsm_init(swapfile, 5);
+	check("Recovered track beside an irregular group", irregular
+	      && gpsm_find_swfile_filename(gpsm_root(), NULL, 2));
+	gpsm_close();
+}
+
 static void lock_by(pid_t pid)
 {
 	char command[64];
@@ -566,6 +650,7 @@ static void test_panic(void)
 static void run_tests(void)
 {
 	test_restart();
+	test_recovered();
 	test_refused();
 	test_damaged();
 	test_forbidden();

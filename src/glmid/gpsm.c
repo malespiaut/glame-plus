@@ -470,7 +470,10 @@ static void scan_swap(void)
 	 * not already contained in the tree. */
 	if (!(grp = gpsm_find_grp_label(gpsm_root(), NULL, GPSM_GRP_UNRECOGNIZED_LABEL))) {
 		grp = gpsm_newgrp(GPSM_GRP_UNRECOGNIZED_LABEL);
-		gpsm_item_place(gpsm_root(), (gpsm_item_t *)grp, 0, GPSM_GRP_UNRECOGNIZED_VPOS);
+		/* If something else is there, the end is free. */
+		if (gpsm_item_place(gpsm_root(), (gpsm_item_t *)grp, 0, GPSM_GRP_UNRECOGNIZED_VPOS) == -1)
+			gpsm_item_place(gpsm_root(), (gpsm_item_t *)grp,
+					0, gpsm_item_vsize(gpsm_root()) + 1);
 	}
 	dir = sw_opendir();
 	while ((name = sw_readdir(dir)) != -1) {
@@ -494,8 +497,11 @@ static void scan_swap(void)
 		swfile->position = 0.0;
 
 		hash_add_swfile(swfile);
-		gpsm_item_place(grp, (gpsm_item_t *)swfile,
-				0, gpsm_item_vsize(grp));
+		/* This moves what is behind the group. It only fails if the
+		 * group is neither a vbox nor a hbox. */
+		if (gpsm_insert_before(grp, (gpsm_item_t *)swfile, NULL) == -1)
+			gpsm_item_place(gpsm_root(), (gpsm_item_t *)swfile,
+					0, gpsm_item_vsize(gpsm_root()) + 1);
 	}
 	sw_closedir(dir);
 
