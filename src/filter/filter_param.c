@@ -69,6 +69,12 @@ static int redirect_set(filter_param_t *param, const void *val)
 	const char *map_node, *map_label;
 	filter_param_t *p;
 
+	/* Copying a network sets each parameter to its own value again. A
+	 * default must not replace the one that the node chose. */
+	if (val == &param->u
+	    && filterparam_get_property(param, FILTERPARAM_DEFAULT))
+		return 0;
+
 	/* pipe parameter setting does not go through the wrapped funcs */
 	node = filterparam_filter(param);
 	map_node = filterparam_get_property(param, FILTERPARAM_MAP_NODE);
@@ -361,7 +367,13 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 	 * ( param val ("key" . "value") ("key" . "value))
 	 */
 	filterparamdb_foreach_param(pdb, param) {
-		val = filterparam_to_string(param);
+		/* Setting an exported default would set it in the node, so
+		 * write #f instead of its value. */
+		if (filterparam_get_property(param, FILTERPARAM_MAP_NODE)
+		    && filterparam_get_property(param, FILTERPARAM_DEFAULT))
+			val = strdup("#f");
+		else
+			val = filterparam_to_string(param);
 		if (!val)
 			continue;
 		if (props) {
@@ -381,7 +393,7 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 "        ))))\n"
 "        (for-each\n"
 "          (lambda (p)\n"
-"            (param-set! (car p) (cadr p))\n"
+"            (if (cadr p) (param-set! (car p) (cadr p)))\n"
 "            (for-each\n"
 "              (lambda (prop)\n"
 "                (set-property! (car p) (car prop) (cdr prop)))\n"
@@ -430,6 +442,9 @@ int filterparam_set(filter_param_t *param, const void *val)
 
 	/* Finally do the change
 	 */
+	if (val != &param->u)
+		glsdb_remove(filterparam_propertydb(param),
+			     FILTERPARAM_DEFAULT);
 	if (FILTER_PARAM_IS_LONG(param))
 		param->u.i = *(long *)val;
 	else if (FILTER_PARAM_IS_DOUBLE(param))

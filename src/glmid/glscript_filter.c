@@ -858,6 +858,8 @@ static SCM gls_filternetwork_add_param(SCM s_net, SCM s_node, SCM s_param,
 				    FILTERPARAM_DESCRIPTION, desc,
 				    FILTERPARAM_END);
 	filterparam_redirect(p, filterparamdb_get_param(filter_paramdb(n), param));
+	if (p && filterparam_get_property(destp, FILTERPARAM_DEFAULT))
+		filterparam_set_property(p, FILTERPARAM_DEFAULT, "true");
 	free(param);
 	free(label);
 	free(desc);

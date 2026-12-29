@@ -72,8 +72,8 @@ static filter_t *add_equalizer(filter_t *net, filter_t *node, int rate,
 			       const gpsmop_channel_t *channel)
 {
 	filter_t *eq;
-	/* The shelves are not used, but their default frequency is for a rate
-	 * of 48000, and distorts tracks with a lower one. */
+	/* The shelves are not used. Keep them away from the limits of the
+	 * frequency, like a band without gain. */
 	double shelf = rate/4.0;
 
 	if (!(eq = net_add_plugin_by_name(net, "triplePara"))
