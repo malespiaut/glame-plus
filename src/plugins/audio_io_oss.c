@@ -42,7 +42,7 @@ PLUGIN_SET(audio_io_oss, "oss_audio_in oss_audio_out")
 
 /* Use native endianness for audio output */
 #ifndef AFMT_U16_NE
-# ifdef WORD_BIGENDIAN
+# ifdef WORDS_BIGENDIAN
 #  define AFMT_U16_NE	AFMT_U16_BE
 #else
 #  define AFMT_U16_NE	AFMT_U16_LE
@@ -52,7 +52,7 @@ PLUGIN_SET(audio_io_oss, "oss_audio_in oss_audio_out")
  * BSD once again enjoys being different.
  */
 #ifndef AFMT_S16_NE
-# ifdef WORD_BIGENDIAN
+# ifdef WORDS_BIGENDIAN
 #  define AFMT_S16_NE	AFMT_S16_BE
 #else
 #  define AFMT_S16_NE	AFMT_S16_LE
