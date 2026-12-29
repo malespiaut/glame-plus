@@ -57,6 +57,10 @@ static int init_node(filter_t *n)
 	if (n->state != STATE_UNDEFINED)
 		return -1;
 	filter_clear_error(n);
+	n->launch_context = n->net->launch_context;
+	/* Before the pipes, so that postprocess_node() closes them if one
+	 * fails. */
+	n->state = STATE_INITIALIZED;
 
 	filterportdb_foreach_port(filter_portdb(n), port) {
 		if (!filterport_is_output(port))
@@ -69,8 +73,6 @@ static int init_node(filter_t *n)
 			p->dest_fd = fds[0];
 		}
 	}
-	n->launch_context = n->net->launch_context;
-	n->state = STATE_INITIALIZED;
 
 	return 0;
 }
@@ -225,6 +227,11 @@ static int wait_node(filter_t *n)
 	int res;
 	void *filter_ret;
 
+	/* The launch failed before this node had a thread. */
+	if (!FILTER_IS_LAUNCHED(n)) {
+		return 0;
+	}
+
 	DPRINTF("Waiting for %s.\n", n->name);
 	while ((res = pthread_join(n->thread, 
 				   &filter_ret)) != 0
@@ -346,9 +353,19 @@ static void *waiter(void *context)
 	return NULL;
 }
 
+/* Lets the nodes run, which wait in filter_after_init_hook(). */
+static void release_nodes(filter_launchcontext_t *c)
+{
+	pthread_mutex_lock(&c->cond_mx);
+	c->state = STATE_RUNNING;
+	pthread_cond_broadcast(&c->cond);
+	pthread_mutex_unlock(&c->cond_mx);
+}
+
 filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 {
 	filter_launchcontext_t *c = NULL;
+	int launched;
 	/* sigset_t sigs; */
 
 	if (!net || !FILTER_IS_NETWORK(net) || net->net
@@ -371,8 +388,7 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 		goto out;
 
 	DPRINTF("launching nodes\n");
-	if (net->ops->launch(net) == -1)
-		goto out;
+	launched = net->ops->launch(net);
 
 	DPRINTF("waiting for nodes to complete initialization\n");
 	pthread_mutex_lock(&c->cond_mx);
@@ -381,11 +397,16 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 	}
 	c->state = STATE_LAUNCHED;
 	pthread_mutex_unlock(&c->cond_mx);
+	if (launched == -1) {
+		goto out;
+	}
 
 	DPRINTF("launching waiter\n");
 	_launchcontext_ref(c); /* for waiter */
-	if (pthread_create(&c->waiter, NULL, waiter, c) != 0)
+	if (pthread_create(&c->waiter, NULL, waiter, c) != 0) {
+		filter_launchcontext_unref(&c);
 		goto out;
+	}
 	c->has_waiter = 1;
 	DPRINTF("all nodes launched.\n");
 
@@ -394,19 +415,14 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 
  out:
 	DPRINTF("error.\n");
-	filter_terminate(c); /* FIXME - this seems to be error prone. */
+	/* Stop the nodes that run and clean up, like the waiter does. */
+	atomic_inc(&c->result);
+	release_nodes(c);
+	net->ops->wait(net);
+	net->ops->postprocess(net);
 	filter_launchcontext_unref(&c);
 
 	return NULL;
-}
-
-/* Lets the nodes run, which wait in filter_after_init_hook(). */
-static void release_nodes(filter_launchcontext_t *c)
-{
-	pthread_mutex_lock(&c->cond_mx);
-	c->state = STATE_RUNNING;
-	pthread_cond_broadcast(&c->cond);
-	pthread_mutex_unlock(&c->cond_mx);
 }
 
 int filter_start(filter_launchcontext_t *context)

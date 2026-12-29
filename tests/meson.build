@@ -239,6 +239,21 @@ test('filter changed', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame. Replaces the functions that
+# create threads and pipes.
+launch_fail = executable('launch-fail', 'launch-fail.c',
+  include_directories: inc,
+  dependencies: [guile, libxml, threads],
+  link_with: engine,
+  link_args: fast_math
+    + '-Wl,--wrap=pthread_create,--wrap=pthread_join,--wrap=pipe2',
+  export_dynamic: true)
+test('launch fail', find_program('run-test.sh'),
+  args: [launch_fail, '/dev/null', '6'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 # Like edit-net.
 refusal = executable('refusal', 'refusal.c',
   include_directories: [inc, include_directories('../src/plugins')],
