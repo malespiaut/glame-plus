@@ -1,5 +1,7 @@
 ; Operations on tracks: normalize, mix and resample.
 
+(use-modules ((srfi srfi-1) #:select (append-map)))
+
 (define rate 8000)
 
 (define (write-samples item samples)
@@ -279,31 +281,67 @@
 
 ; FFT
 
-(define (through-fft samples blocksize oversamp)
+; After fft come nodes for the plugins, a name and parameters each.
+(define (through-fft samples blocksize oversamp . plugins)
   (let ((net (net-new))
 	(in (new-track samples))
 	(out (new-track '())))
     (nodes-connect
-     (list (net-add-node net "swapfile-in"
-			 (list "filename" (gpsm-swfile-filename in)))
-	   (net-add-node net "fft"
-			 (list "blocksize" blocksize)
-			 (list "oversamp" oversamp))
-	   (net-add-node net "ifft")
-	   (net-add-node net "swapfile-out"
-			 (list "filename" (gpsm-swfile-filename out)))))
+     (map (lambda (node) (apply net-add-node net node))
+	  `(("swapfile-in" ("filename" ,(gpsm-swfile-filename in)))
+	    ("fft" ("blocksize" ,blocksize) ("oversamp" ,oversamp))
+	    ,@plugins
+	    ("swapfile-out" ("filename" ,(gpsm-swfile-filename out))))))
     (net-run net)
     (gpsm-invalidate-swapfile (gpsm-swfile-filename out))
     (read-samples out)))
 
+; The largest error away from the ends, after resampling from 44100 to 48000 Hz.
+; Blocks get out-size samples.
+(define (resample-error blocksize oversamp out-size)
+  (let ((middle (lambda (samples) (list-head (list-tail samples 3000) 15000))))
+    (peak (map -
+	       (middle (through-fft quiet blocksize oversamp
+				    '("fft_resample" ("frequency" 48000))
+				    '("ifft")))
+	       (middle (sine 0.1 (/ (* 100 blocksize) out-size) frames))))))
+
 (if (plugin? "fft")
-    (swtest "Transform a sine and back"
-	    (lambda ()
-	      (map (lambda (blocksize oversamp)
-		     (same-middle? (through-fft quiet blocksize oversamp) quiet))
-		   '(512 512 500 512 2048)
-		   '(1 2 3 4 8)))
-	    (make-list 5 #t)))
+    (begin
+      (swtest "Transform a sine and back"
+	      (lambda ()
+		(map (lambda (blocksize oversamp)
+		       (same-middle? (through-fft quiet blocksize oversamp
+						  '("ifft"))
+				     quiet))
+		     '(512 512 500 512 2048)
+		     '(1 2 3 4 8)))
+	      (make-list 5 #t))
+      ; Without a drift, the blocks stay a whole number of samples apart here.
+      (swtest "Resample a sine in a network"
+	      (lambda ()
+		(map (lambda (blocksize oversamp out-size limit)
+		       (< (resample-error blocksize oversamp out-size) limit))
+		     '(2048 512)
+		     '(1 2)
+		     '(2230 558)
+		     '(0.02 0.0002)))
+	      (make-list 2 #t))
+      ; The blocks hardly overlap here. NaN samples make the peak NaN.
+      (swtest "Keep the level with a low drift"
+	      (lambda ()
+		(append-map
+		 (lambda (blocksize)
+		   (map (lambda (drift)
+			  (< 0.09
+			     (peak (through-fft quiet blocksize 2
+						'("fft_resample"
+						  ("frequency" 4000))
+						`("ifft" ("drift" ,drift))))
+			     0.15))
+			'(0.5 0.5005)))
+		 '(512 513 2048)))
+	      (make-list 6 #t))))
 
 
 ; Resample
@@ -311,6 +349,43 @@
 (define (rates)
   (map gpsm-swfile-samplerate (list track second)))
 (define half (/ rate 2))
+
+; Returns whether level, length and frequency are right after a resample
+; from 44100 Hz. The output fades out within the last 300 samples.
+(define (resample-sine new-rate freq)
+  (let ((track (new-track (map (lambda (i)
+				 (* 0.1 (sin (/ (* 2 3.14159265 freq i)
+						44100))))
+			       (iota 441000)))))
+    (gpsm-swfile-set-samplerate! track 44100)
+    (gpsm-resample track new-rate)
+    (let* ((samples (list->f32vector (read-samples track)))
+	   (len (f32vector-length samples))
+	   (end (- len 2000)))
+      (list (< 0.99 (/ (rms samples 2000 end) (/ 0.1 (sqrt 2))) 1.01)
+	    (= len (* 10 new-rate))
+	    (< 0.05 (rms samples (- len 400) (- len 300)))
+	    (< (abs (- (* new-rate (sine-freq samples 2000 end)) freq))
+	       0.01)))))
+(define (rms samples from to)
+  (let loop ((i from) (sum 0.0))
+    (if (< i to)
+	(loop (+ i 1) (+ sum (expt (f32vector-ref samples i) 2)))
+	(sqrt (/ sum (- to from))))))
+; Periods for each sample, from the first to the last upward crossing.
+(define (sine-freq samples from to)
+  (let loop ((i from) (first #f) (last #f) (periods -1))
+    (if (< i to)
+	(let ((a (f32vector-ref samples i))
+	      (b (f32vector-ref samples (+ i 1))))
+	  (if (and (< a 0) (>= b 0))
+	      (let ((crossing (+ i (/ a (- a b)))))
+		(loop (+ i 1) (or first crossing) crossing (+ periods 1)))
+	      (loop (+ i 1) first last periods)))
+	(/ periods (- last first)))))
+
+; Global, because the garbage collector deletes networks without references.
+(define drift-net (net-new))
 
 (if (plugin? "Resample")
     (begin
@@ -411,6 +486,17 @@
 			(map gpsm-item-hsize (list empty full))
 			(map gpsm-swfile-samplerate (list empty full)))))
 	      (list #t (list 0 (/ frames 2)) (list half half)))
+      (swtest "Resample a sine"
+	      (lambda ()
+		(map resample-sine
+		     '(22050 48000 88200 48000 5000)
+		     '(440 440 440 8000 440)))
+	      (make-list 5 '(#t #t #t #t)))
+      (swtest "Refuse a drift below 0.5"
+	      (lambda ()
+		(let ((ifft (net-add-node drift-net "ifft")))
+		  (error? (lambda () (node-set-params ifft '("drift" 0.49))))))
+	      #t)
       (swtest "Cancel resample"
 	      (lambda ()
 		(append (untouched?

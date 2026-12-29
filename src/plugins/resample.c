@@ -55,7 +55,7 @@ static int convert(gpsmop_job_t *job, gpsm_item_t *track, gpsm_swfile_t *copy,
 	    && net_apply_node(net, resample) == 0
 	    && net_apply_node(net, out) == 0) {
 		/* The network cannot reach every rate exactly. */
-		double drift = (double)filterpipe_sample_rate(
+		double drift = filterpipe_sample_exact_rate(
 			filterport_get_pipe(filterportdb_get_port(
 				filter_portdb(out), PORTNAME_IN))) / rate;
 		filterparam_set(filterparamdb_get_param(

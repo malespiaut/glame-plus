@@ -852,7 +852,7 @@ static int resample_track(gpsm_swfile_t *from, gpsm_swfile_t *to,
 	/* The plugin rounds the rate to one that it can do. */
 	filterparam_set_double(filterparamdb_get_param(
 			filter_paramdb(resample), "drift"),
-			(double)filterpipe_sample_rate(pipe) / rate);
+			filterpipe_sample_exact_rate(pipe) / rate);
 
 	if (!(context = filter_launch(net, GLAME_BULK_BUFSIZE))
 	    || filter_start(context) == -1) {
