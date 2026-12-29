@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 dnf -y --setopt=install_weak_deps=False install \
-	gcc meson gettext texinfo libasan \
+	gcc meson gettext texinfo libasan util-linux \
 	guile30-devel libxml2-devel libtool-ltdl-devel \
 	alsa-lib-devel audiofile-devel esound-devel fftw2-devel ladspa-devel \
 	lame-devel libmad-devel libvorbis-devel ladspa-swh-plugins \
@@ -20,8 +20,15 @@ export LADSPA_PATH=/usr/lib64/ladspa
 # The SGI audio library exists only on IRIX.
 options='-Dauto_features=enabled -Dsgi=disabled'
 
+# Files without permission are unreadable for users, but not for root. Then
+# root also needs a HOME where the owner may write.
+HOME=$(mktemp -d)
+export HOME
+as_user='setpriv --bounding-set=-dac_override,-dac_read_search
+	--inh-caps=-dac_override,-dac_read_search'
+
 meson setup build-ci $options
-meson test -C build-ci --print-errorlogs
+$as_user meson test -C build-ci --print-errorlogs
 
 meson setup build-ci-asan $options -Db_sanitize=address
-meson test -C build-ci-asan --setup=asan --print-errorlogs
+$as_user meson test -C build-ci-asan --setup=asan --print-errorlogs

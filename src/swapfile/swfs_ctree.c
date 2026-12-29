@@ -109,7 +109,8 @@ static void ctree_replace1(struct ctree *h, long pos,
 			  u32 cid, s32 size)
 {
 	u32 height = h->height;
-	s32 delta = size - CSIZE(h, pos);
+	/* The old size may be damaged, so this may not fit in s32. */
+	s64 delta = (s64)size - CSIZE(h, pos);
 
 	/* Fix size and id of the cluster at position pos. */
 	CSIZE(h, pos) = size;
@@ -255,6 +256,7 @@ int ctree_check(struct ctree *t)
 {
 	u32 h = t->height;
 	long from, to;
+	s64 size = 0;
 	long i;
 
 	/* Check size/h/cnt consistency. */
@@ -270,12 +272,22 @@ int ctree_check(struct ctree *t)
 	if (h == 0 || t->cnt == 0)
 		return 0;
 
+	/* The total must not include clusters after the last one, else
+	 * ctree_find() runs into them. */
+	for (i=0; i<t->cnt; i++)
+		size += CSIZE(t, i);
+	if (t->size != size) {
+		DPRINTF("size %li != %li, the sum of %li clusters\n",
+			(long)t->size, (long)size, (long)t->cnt);
+		return -1;
+	}
+
 	/* Check the tree spanned over the csizes array,
 	 * first s32 sizes sum. */
 	from = 0;
 	to = (t->cnt - 1)/2;
 	for (i=from; i<=to; i++)
-		if (CSUM(t, h-1, i) != (CSIZE(t, 2*i) + CSIZE(t, 2*i+1))) {
+		if (CSUM(t, h-1, i) != ((s64)CSIZE(t, 2*i) + CSIZE(t, 2*i+1))) {
 			DPRINTF("CSUM(t, %li, %li) != CSIZE(t, %li) + CSIZE(t, %li)\n", (long)h-1, i, 2*i, 2*i+1);
 			return -1;
 		}
@@ -362,7 +374,7 @@ static void ctree_build_partial(struct ctree *t, long pos, long cnt)
 	from = pos/2;
 	to = (pos+cnt-1)/2;
 	for (i=from; i<=to; i++)
-		CSUM(t, h-1, i) = (CSIZE(t, 2*i)
+		CSUM(t, h-1, i) = ((s64)CSIZE(t, 2*i)
 				      + CSIZE(t, 2*i+1));
 
 	/* Second the rest of the tree, s64 sums. */

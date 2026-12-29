@@ -611,8 +611,12 @@ static struct swfile *_file_stat(long name)
 
 	/* Try to stat file metadata. */
 	__file_name(s, 255, name);
-	if (stat(s, &st) == -1
-	    || !S_ISREG(st.st_mode))
+	if (stat(s, &st) == -1) {
+		if (errno != ENOENT)
+			check_failed();
+		return NULL;
+	}
+	if (!S_ISREG(st.st_mode))
 		return NULL;
 
 	/* Allocate file structure. */
@@ -632,8 +636,8 @@ static struct swfile *_file_stat(long name)
 
 /* Reads the cluster tree into memory. Needs to have the
  * on-disk file already open. SWF_DIRTY state and internal
- * errors will cause a PANIC. !SWF_NOT_IN_CORE results in a
- * nop.
+ * errors will cause a PANIC, but see SWFAIL() for fsck, which
+ * leaves SWF_NOT_IN_CORE set. !SWF_NOT_IN_CORE results in a nop.
  * Needs the FILE lock. */
 static void _file_readclusters(struct swfile *f)
 {
@@ -645,33 +649,41 @@ static void _file_readclusters(struct swfile *f)
 	if (!(f->flags & SWF_NOT_IN_CORE))
 		return;
 
-	/* Load cluster tree. */
-	if ((fd = __file_open(f->name, O_RDONLY)) == -1)
-		SWPANIC("Cannot open file metadata");
-	if (fstat(fd, &st) == -1)
-		SWPANIC("Cannot stat file metadata");
-	if (!(f->clusters = (struct ctree *)malloc(st.st_size)))
-		SWPANIC("No memory for cluster tree");
-	if (swread(fd, f->clusters, st.st_size) != st.st_size)
-		SWPANIC("Cannot read cluster tree");
-	if (st.st_size != CTREESIZE(f->clusters->height)) {
-		if (swap.fsck) {
-			free(f->clusters);
-			f->clusters = NULL;
-			close(fd);
-			return;
-		}
+	/* Load cluster tree. The check also finds files that we may not
+	 * write later. */
+	if ((fd = __file_open(f->name, SWCHECKING() ? O_RDWR : O_RDONLY)) == -1
+	    || fstat(fd, &st) == -1
+	    || !(f->clusters = (struct ctree *)malloc(st.st_size))
+	    || swread(fd, f->clusters, st.st_size) != st.st_size) {
+		SWFAIL("Cannot read file metadata");
+		goto err;
+	}
+	/* Check the height first, the macros shift by it. */
+	if (st.st_size < sizeof(struct ctree)
+	    || f->clusters->height < 1
+	    || f->clusters->height > CTREEMAXHEIGHT
+	    || st.st_size != CTREESIZE(f->clusters->height)
+	    || f->clusters->cnt > CTREEMAXCNT(f->clusters->height)) {
+		if (SWCHECKING())
+			goto err;
 		SWPANIC("Corrupted cluster tree file");
 	}
 	f->flags &= ~SWF_NOT_IN_CORE;
 	close(fd);
+	return;
+
+ err:
+	free(f->clusters);
+	f->clusters = NULL;
+	if (fd != -1)
+		close(fd);
 }
 
 /* Write the clusters tree to the on-disk representation of
  * the file. Creates this file, if necessary. Calling with
  * SWF_DIRTY not set or SWF_NOT_IN_CORE or SWF_UNLINKED set
  * results in a nop.
- * On internal failures a PANIC is caused.
+ * On internal failures a PANIC is caused, but see SWFAIL().
  * Needs the FILE lock. */
 static void _file_writeclusters(struct swfile *f)
 {
@@ -680,19 +692,23 @@ static void _file_writeclusters(struct swfile *f)
 
 	if (!(f->flags & SWF_DIRTY)
 	    || (f->flags & SWF_NOT_IN_CORE)
-	    || (f->flags & SWF_UNLINKED))
+	    || (f->flags & SWF_UNLINKED)
+	    || swap.error)
 		return;
 
 	_file_check(f);
-	if ((fd = __file_open(f->name, O_RDWR|O_CREAT)) == -1)
-		SWPANIC("Cannot open/creat file metadata");
+	if ((fd = __file_open(f->name, O_RDWR|O_CREAT)) == -1) {
+		SWFAIL("Cannot open/creat file metadata");
+		return;
+	}
 	size = CTREESIZE(f->clusters->height);
-	if (ftruncate(fd, size) == -1)
-		SWPANIC("Cannot truncate file metadata");
 	m = (char *)(f->clusters);
-	if (swwrite(fd, m, size) != size)
-		SWPANIC("Cannot write file metadata");
-	f->flags &= ~SWF_DIRTY;
+	/* Truncate last, a full disk must not cost us the old contents. */
+	if (swwrite(fd, m, size) != size
+	    || ftruncate(fd, size) == -1)
+		SWFAIL("Cannot write file metadata");
+	else
+		f->flags &= ~SWF_DIRTY;
 	close(fd);
 }
 
@@ -868,7 +884,7 @@ static void _file_check(struct swfile *f)
 	struct swcluster *c;
 	int i;
 
-	if (!f || swap.fsck)
+	if (!f || SWCHECKING())
 		return;
 
 	/* Check ctree consistency. */
