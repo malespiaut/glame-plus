@@ -122,10 +122,12 @@ A Scheme procedure that takes the value of a slider or a knob and returns the
 string to display. Without it, the GUI chooses the number of decimals.
 @end table
 
-Numbers in hints are written with a decimal point in every language.
+Numbers in hints are written with a decimal point in every language. They can
+have an exponent, as in @code{1e-05}.
 
 @deftypefun void filterparam_set_range (filter_param_t *@var{param}, double @var{min}, double @var{max}, double @var{step}, double @var{page})
-Sets the four hints for the range of a number.
+Sets the four hints for the range of a number, with the precision of a
+@code{float}.
 @end deftypefun
 
 @example

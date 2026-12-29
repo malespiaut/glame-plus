@@ -20,6 +20,7 @@
  *
  */
 
+#include <float.h>
 #include <string.h>
 #include "gldb_string.h"
 #include "filter.h"
@@ -482,8 +483,10 @@ void filterparam_set_range(filter_param_t *param, double min, double max,
 	char buf[64];
 	int i;
 
+	/* LADSPA ranges are floats, and can be very small. */
 	for (i = 0; i < 4; i++) {
-		snprintf(buf, sizeof(buf), "%.3f", hints[i].val);
+		snprintf(buf, sizeof(buf), "%.*g", FLT_DECIMAL_DIG,
+			 hints[i].val);
 		filterparam_set_property(param, hints[i].key, buf);
 	}
 }

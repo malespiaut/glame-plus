@@ -9,11 +9,12 @@
 static const LADSPA_PortDescriptor ports[] = {
 	LADSPA_PORT_INPUT | LADSPA_PORT_AUDIO,
 	LADSPA_PORT_OUTPUT | LADSPA_PORT_AUDIO,
-	CONTROL, CONTROL, CONTROL, CONTROL, CONTROL, CONTROL, CONTROL
+	CONTROL, CONTROL, CONTROL, CONTROL, CONTROL, CONTROL, CONTROL,
+	CONTROL
 };
 static const char * const names[] = {
 	"in", "out", "range", "minimum", "integer", "toggle", "free",
-	"frequency", "samples"
+	"frequency", "samples", "small"
 };
 static const LADSPA_PortRangeHint hints[] = {
 	{ 0 },
@@ -26,7 +27,8 @@ static const LADSPA_PortRangeHint hints[] = {
 	{ LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE
 	  | LADSPA_HINT_SAMPLE_RATE | LADSPA_HINT_DEFAULT_MAXIMUM, 0.0, 0.5 },
 	{ LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_SAMPLE_RATE
-	  | LADSPA_HINT_INTEGER | LADSPA_HINT_DEFAULT_MAXIMUM, 0.0, 2.0 }
+	  | LADSPA_HINT_INTEGER | LADSPA_HINT_DEFAULT_MAXIMUM, 0.0, 2.0 },
+	{ LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE, 0.0001, 0.005 }
 };
 
 static LADSPA_Handle instantiate(const LADSPA_Descriptor *desc,
@@ -50,7 +52,7 @@ static const LADSPA_Descriptor descriptor = {
 	.Name = "Hints",
 	.Maker = "GLAME",
 	.Copyright = "GPL",
-	.PortCount = 9,
+	.PortCount = 10,
 	.PortDescriptors = ports,
 	.PortNames = names,
 	.PortRangeHints = hints,
@@ -66,7 +68,7 @@ static const LADSPA_Descriptor generator = {
 	.Name = "Generator",
 	.Maker = "GLAME",
 	.Copyright = "GPL",
-	.PortCount = 8,
+	.PortCount = 9,
 	.PortDescriptors = ports + 1,
 	.PortNames = names + 1,
 	.PortRangeHints = hints + 1,

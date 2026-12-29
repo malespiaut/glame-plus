@@ -30,6 +30,7 @@
 #include <dlfcn.h>
 #include <string.h>
 #include <ctype.h>
+#include <float.h>
 #include <limits.h>
 #include <ladspa.h>
 #ifdef HAVE_LRDF
@@ -549,7 +550,7 @@ static void fit_hint(filter_param_t *param, const char *key, double val)
 		filterparam_set_property(param, computed_key, "changed");
 		return;
 	}
-	snprintf(buf, sizeof(buf), "%.3f", val);
+	snprintf(buf, sizeof(buf), "%.*g", FLT_DECIMAL_DIG, val);
 	filterparam_set_property(param, key, buf);
 	filterparam_set_property(param, computed_key, buf);
 }

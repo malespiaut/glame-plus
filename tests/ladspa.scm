@@ -17,16 +17,20 @@
 
 (swtest "Slider hints"
 	(lambda () (hints "range"))
-	'("slider" "-1.500" "20.000" "0.100" "1.000"))
+	'("slider" "-1.5" "20" "0.1" "1"))
+; The limits have the precision of a float.
+(swtest "Small range"
+	(lambda () (hints "small"))
+	'("slider" "9.99999975e-05" "0.00499999989" "1e-05" "0.0001"))
 (swtest "One limit"
 	(lambda () (hints "minimum"))
-	'(#f "0.250" "10000000000000000000.000" "0.010" "0.100"))
+	'(#f "0.25" "1e+19" "0.01" "0.1"))
 (swtest "Integer"
 	(lambda () (hints "integer"))
-	'(#f "-1000.000" "8.000" "1.000" "1.000"))
+	'(#f "-1000" "8" "1" "1"))
 (swtest "Toggle"
 	(lambda () (hints "toggle"))
-	'(#f "0.000" "1.000" "1.000" "1.000"))
+	'(#f "0" "1" "1" "1"))
 (swtest "No limits"
 	(lambda () (hints "free"))
 	'(#f #f #f #f #f))
@@ -64,7 +68,7 @@
 		 (let ((node (add-connected (new-net) rate)))
 		   (cons (max-hint node) (node-values node "frequency" "samples"))))
 	       '(8000 96000)))
-	'(("4000.000" 4000.0 16000) ("48000.000" 48000.0 192000)))
+	'(("4000" 4000.0 16000) ("48000" 48000.0 192000)))
 (swtest "Default follows the input"
 	(lambda ()
 	  (let* ((net (new-net))
@@ -143,10 +147,10 @@
 (define range-keys (list FILTERPARAM_WIDGET FILTERPARAM_MIN FILTERPARAM_MAX "my"))
 (define (set-range! param)
   (for-each (lambda (key value) (set-property! param key value))
-	    range-keys '("knob" "20.000" "2000.000" "x")))
+	    range-keys '("knob" "20" "2000" "x")))
 (define (get-range param)
   (map (lambda (key) (get-property param key)) range-keys))
-(define my-range '("knob" "20.000" "2000.000" "x"))
+(define my-range '("knob" "20" "2000" "x"))
 (define (find-node net label)
   (find (lambda (n) (node-param n label)) (filter-nodes net)))
 ; A connected node with these hints. Returns the network.
@@ -164,7 +168,7 @@
 	    (filter-connect (add-source net 8000) "out" node "in")
 	    (list (get-range param) (get-property param FILTERPARAM_PAGE)
 		  (param-value param))))
-	(list my-range "10.000" 4000.0))
+	(list my-range "10" 4000.0))
 ; At 4000, the computed limit is 2000 too.
 (swtest "Set hints stay after several changes"
 	(lambda ()
@@ -185,10 +189,10 @@
 	(lambda ()
 	  (let* ((net (new-net))
 		 (param (node-param (add-connected net 48000) "frequency")))
-	    (set-property! param FILTERPARAM_MAX "22050.000")
+	    (set-property! param FILTERPARAM_MAX "22050")
 	    (param-set! (node-param (find-node net "rate") "rate") 96000)
 	    (max-hint (find-node (load-net net) "samples"))))
-	"22050.000")
+	"22050")
 (swtest "Set hints in a copied network"
 	(lambda ()
 	  (let ((net (filter-new (ranged-net))))
