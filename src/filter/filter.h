@@ -225,7 +225,8 @@ int filter_register(filter_t *, plugin_t *);
 int filter_add_node(filter_t *net, filter_t *node, const char *name);
 
 /* Removes a previously added node from a network thereby deleting
- * existing connections to/from it. Returns 0 on success, -1 on error. */
+ * existing connections to/from it. Returns 0 on success, -1 on error. If a
+ * connection cannot be deleted, the node stays with all of them. */
 int filter_remove(filter_t *node);
 
 /* Expands a network into its parent. Returns 0 on success, -1 on error. */

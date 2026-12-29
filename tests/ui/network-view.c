@@ -314,6 +314,31 @@ static void test_add_and_delete(GtkWindow *window)
 	finish(&fixture);
 }
 
+static gpointer change_and_remove(gpointer filter)
+{
+	glsig_emit(filter_emitter((filter_t *)filter), GLSIG_FILTER_CHANGED,
+		   filter);
+	filter_remove(filter);
+
+	return NULL;
+}
+
+/* The view hears of both when the node has no network anymore. */
+static void test_remove_in_thread(GtkWindow *window)
+{
+	fixture_t fixture;
+	filter_t *filter;
+
+	show(&fixture, window, TWO_NODES);
+	filter = filter_get_node(fixture.net, "left");
+	g_thread_join(g_thread_new("remove", change_and_remove, filter));
+	redraw(&fixture);
+	g_assert_cmpint(count_children(fixture.view), ==, 1);
+
+	filter_delete(filter);
+	finish(&fixture);
+}
+
 static void test_ports(GtkWindow *window)
 {
 	fixture_t fixture;
@@ -552,6 +577,7 @@ void add_tests(void)
 	ui_add_test("/network-view/load", test_load);
 	ui_add_test("/network-view/plugin", test_plugin);
 	ui_add_test("/network-view/add-and-delete", test_add_and_delete);
+	ui_add_test("/network-view/remove-in-thread", test_remove_in_thread);
 	ui_add_test("/network-view/ports", test_ports);
 	ui_add_test("/network-view/move", test_move);
 	ui_add_test("/network-view/no-move", test_no_move);

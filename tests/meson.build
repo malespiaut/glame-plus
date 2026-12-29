@@ -28,6 +28,7 @@ tests = {
     + (lame.found() ? 1 : 0)).to_string()],
   'files': [files_count.to_string()],
   'stale-handle': ['4'],
+  'remove-node': ['8'],
   'hints': ['5'],
   'save-network': ['3'],
   'list-filter': ['1'],
@@ -177,7 +178,7 @@ filter_changed = executable('filter-changed', 'filter-changed.c',
   link_with: engine,
   export_dynamic: true)
 test('filter changed', find_program('run-test.sh'),
-  args: [filter_changed, '/dev/null', '8'],
+  args: [filter_changed, '/dev/null', '9'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

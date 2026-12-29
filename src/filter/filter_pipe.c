@@ -162,12 +162,18 @@ filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest)
 	return NULL;
 }
 
+int filterpipe_can_delete(filter_pipe_t *p)
+{
+	return !FILTER_IS_PLUGIN(filterport_filter(filterpipe_source(p)))
+		&& !FILTER_IS_PLUGIN(filterport_filter(filterpipe_dest(p)))
+		&& !FILTER_IS_LAUNCHED(filterport_filter(filterpipe_source(p)));
+}
+
 void filterpipe_delete(filter_pipe_t *p)
 {
-	if (FILTER_IS_PLUGIN(filterport_filter(filterpipe_source(p)))
-	    || FILTER_IS_PLUGIN(filterport_filter(filterpipe_dest(p)))
-	    || FILTER_IS_LAUNCHED(filterport_filter(filterpipe_source(p))))
+	if (!filterpipe_can_delete(p)) {
 		return;
+	}
 
 	/* disconnect the pipe */
 	glame_list_remove_pipe_source(p);

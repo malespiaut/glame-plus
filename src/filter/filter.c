@@ -284,14 +284,19 @@ int filter_register(filter_t *f, plugin_t *p)
 
 int filter_add_node(filter_t *net, filter_t *node, const char *name)
 {
+	const char *old_name;
+
 	if (!net || !node || !name
 	    || FILTER_IS_PART_OF_NETWORK(node) || FILTER_IS_LAUNCHED(net))
 		return -1;
 	node->net = net;
+	/* A removed node has one, which name can point to. */
+	old_name = node->name;
 	if (filter_get_node(net, name) == NULL)
 		node->name = strdup(name);
 	else
 		node->name = hash_unique_name_node(name, net);
+	free((char *)old_name);
 	if (!node->name)
 		return -1;
 	_filter_fixup(node);
@@ -305,27 +310,76 @@ int filter_add_node(filter_t *net, filter_t *node, const char *name)
 	return 0;
 }
 
+static int _is_inside(filter_t *f, filter_t *net)
+{
+	while (f && f != net) {
+		f = f->net;
+	}
+
+	return f != NULL;
+}
+
+/* Returns a pipe between the inside of node and the outside, or NULL. If
+ * one of them cannot be deleted, returns that one. The pipes of a network
+ * are at the ports inside of it, so this looks at all nodes in f. */
+static filter_pipe_t *_find_outer_pipe(filter_t *node, filter_t *f)
+{
+	filter_pipe_t *pipe, *found = NULL;
+	filter_port_t *port;
+	filter_t *n;
+
+	filterportdb_foreach_port(filter_portdb(f), port) {
+		filterport_foreach_pipe(port, pipe) {
+			if (_is_inside(filterport_filter(filterpipe_source(pipe)), node)
+			    && _is_inside(filterport_filter(filterpipe_dest(pipe)), node)) {
+				continue;
+			}
+			if (!filterpipe_can_delete(pipe)) {
+				return pipe;
+			}
+			found = pipe;
+		}
+	}
+	filter_foreach_node(f, n) {
+		if (!(pipe = _find_outer_pipe(node, n))) {
+			continue;
+		}
+		if (!filterpipe_can_delete(pipe)) {
+			return pipe;
+		}
+		found = pipe;
+	}
+
+	return found;
+}
+
 int filter_remove(filter_t *node)
 {
-	filter_port_t *port;
 	filter_pipe_t *pipe;
+	filter_t *net;
 
 	if (!node
 	    || !FILTER_IS_PART_OF_NETWORK(node)
-	    || FILTER_IS_LAUNCHED(node))
+	    || FILTER_IS_PLUGIN(node) || FILTER_IS_LAUNCHED(node))
 		return -1;
 
-	filterportdb_foreach_port(filter_portdb(node), port) {
-		filterport_foreach_pipe(port, pipe) {
-			filterpipe_delete(pipe);
+	while ((pipe = _find_outer_pipe(node, node))) {
+		if (!filterpipe_can_delete(pipe)) {
+			return -1;
 		}
+		filterpipe_delete(pipe);
 	}
 
-	node->net->nr_nodes--;
+	net = node->net;
+	net->nr_nodes--;
 	glame_list_remove_node(node);
 	hash_remove_node(node);
 
-	glsig_emit(&node->net->emitter, GLSIG_FILTER_CHANGED, node->net);
+	/* The node can live for longer than the network and its last run. */
+	node->net = NULL;
+	node->launch_context = NULL;
+
+	glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
 
 	return 0;
 }
@@ -397,7 +451,9 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 		return NULL;
 
 	/* Whats the nodes (and new net) parent - is it the same? */
-	parent = (*nodes)->net;
+	if (!(parent = (*nodes)->net)) {
+		return NULL;
+	}
 	n = nodes;
 	while (*n) {
 		if (FILTER_IS_LAUNCHED(*n))
