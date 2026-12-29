@@ -70,7 +70,107 @@ int glame_get_filetype_by_name(char *name) {
 	return type;
 }
 
-#ifndef HAVE_AUDIOFILE
+#ifdef HAVE_AUDIOFILE
+
+/* libaudiofile does not report all write errors, so it writes through these
+ * functions, which do. */
+struct writer {
+	int fd;
+	int *failed;
+};
+
+static ssize_t writer_write(AFvirtualfile *vfile, const void *data,
+			    size_t nbytes)
+{
+	struct writer *w = vfile->closure;
+	ssize_t res = write(w->fd, data, nbytes);
+
+	if (res != nbytes)
+		*w->failed = 1;
+	return res;
+}
+
+static ssize_t writer_read(AFvirtualfile *vfile, void *data, size_t nbytes)
+{
+	return read(((struct writer *)vfile->closure)->fd, data, nbytes);
+}
+
+static AFfileoffset writer_length(AFvirtualfile *vfile)
+{
+	struct stat st;
+
+	if (fstat(((struct writer *)vfile->closure)->fd, &st) == -1)
+		return -1;
+	return st.st_size;
+}
+
+static AFfileoffset writer_seek(AFvirtualfile *vfile, AFfileoffset offset,
+				int is_relative)
+{
+	return lseek(((struct writer *)vfile->closure)->fd, offset,
+		     is_relative ? SEEK_CUR : SEEK_SET);
+}
+
+static AFfileoffset writer_tell(AFvirtualfile *vfile)
+{
+	return lseek(((struct writer *)vfile->closure)->fd, 0, SEEK_CUR);
+}
+
+static void writer_destroy(AFvirtualfile *vfile)
+{
+	struct writer *w = vfile->closure;
+
+	if (close(w->fd) == -1)
+		*w->failed = 1;
+	free(w);
+	vfile->closure = NULL;
+}
+
+AFfilehandle glame_open_writer(const char *filename, AFfilesetup setup,
+			       int *failed)
+{
+	AFvirtualfile *vfile;
+	AFfilehandle file;
+	struct writer *w;
+
+	if (!(w = ALLOC(struct writer)))
+		return AF_NULL_FILEHANDLE;
+	w->failed = failed;
+	w->fd = open(filename, O_RDWR | O_CREAT | O_TRUNC, 0666);
+	if (w->fd == -1 || !(vfile = af_virtual_file_new())) {
+		if (w->fd != -1)
+			close(w->fd);
+		free(w);
+		return AF_NULL_FILEHANDLE;
+	}
+	vfile->closure = w;
+	vfile->read = writer_read;
+	vfile->write = writer_write;
+	vfile->length = writer_length;
+	vfile->seek = writer_seek;
+	vfile->tell = writer_tell;
+	vfile->destroy = writer_destroy;
+
+	file = afOpenVirtualFile(vfile, "w", setup);
+
+	/* If the FLAC encoder cannot start, libaudiofile returns a file that
+	 * crashes when used. An encoder that started has written a header. */
+	if (file != AF_NULL_FILEHANDLE
+	    && (*failed || (afGetFileFormat(file, NULL) == AF_FILE_FLAC
+			    && writer_length(vfile) <= 0))) {
+		afCloseFile(file);
+		return AF_NULL_FILEHANDLE;
+	}
+	return file;
+}
+
+#else
+
+AFfilehandle glame_open_writer(const char *filename, AFfilesetup setup,
+			       int *failed)
+{
+	return afOpenFile(filename, "w", setup);
+}
 
 
 /* FIXME: Implement wav writer.
@@ -447,6 +547,8 @@ err:
 
 int afCloseFile (AFfilehandle file)
 {
+	int res = 0;
+
 	if (!handle_ok(file))
 		return 0;
 
@@ -456,11 +558,13 @@ int afCloseFile (AFfilehandle file)
 	if (RWW(file).buffer)
 		free(RWW(file).buffer);
 
-	if (file->fp)
-		fclose(file->fp);
+	/* An earlier error may have left nothing for fclose() to write. */
+	if (ferror(file->fp))
+		res = -1;
+	if (fclose(file->fp) != 0)
+		res = -1;
 
-	return 0;
-	
+	return res;
 }
 
 AFframecount afSeekFrame (AFfilehandle file, int track,

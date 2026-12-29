@@ -234,7 +234,7 @@ static int write_mp3_file_f(filter_t * n)
 			
 			if (count != written)
 				FILTER_ERROR_STOP
-				    ("Error writing mp3 file \n");
+				    ("Error writing mp3 file");
 
 
 			pos += frames;
@@ -247,15 +247,17 @@ static int write_mp3_file_f(filter_t * n)
 
 	/* may return one more mp3 frame */
 	written = lame_encode_flush(gfp, mp3_buf, sizeof(mp3_buf));
-	count = fwrite(mp3_buf, 1, written, mp3_file);
+	if (written < 0
+	    || fwrite(mp3_buf, 1, written, mp3_file) != written)
+		filter_set_error(n, "Error writing mp3 file");
 	lame_mp3_tags_fid(gfp,NULL); 
 
 	FILTER_BEFORE_CLEANUP;
 
 	if (gfp)
 		lame_close(gfp);
-	if (mp3_file)
-		fclose(mp3_file);
+	if (mp3_file && fclose(mp3_file) != 0)
+		filter_set_error(n, "Error writing mp3 file");
 	if (buffer)
 		free(buffer);
 	if (track)

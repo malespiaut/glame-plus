@@ -72,15 +72,16 @@ static int write_oggvorbis_file_f(filter_t * n)
 	int vorbis_analysis_buffer_size, written, frames;
 	int ret, eos = 0;
 	float quality;
-	ogg_stream_state os;	/* take physical pages, weld into a logical
+	/* The cleanup must also work for what is not set up yet. */
+	ogg_stream_state os = { 0 };	/* take physical pages, weld into a logical
 				   stream of packets */
 	ogg_page og;		/* one Ogg bitstream page.  Vorbis packets are inside */
 	ogg_packet op;          /* one raw packet of data for decode */
-	vorbis_info vi;		/* struct that stores all the static vorbis bitstream
+	vorbis_info vi = { 0 };		/* struct that stores all the static vorbis bitstream
 				   settings */
-	vorbis_comment vc;	/* struct that stores all the user comments */
-	vorbis_dsp_state vd;	/* central working state for the packet->PCM decoder */
-	vorbis_block vb;	/* local working space for packet->PCM decode */
+	vorbis_comment vc = { 0 };	/* struct that stores all the user comments */
+	vorbis_dsp_state vd = { 0 };	/* central working state for the packet->PCM decoder */
+	vorbis_block vb = { 0 };	/* local working space for packet->PCM decode */
         float **analysis_buffer = NULL;
 
 	channelCount =
@@ -144,9 +145,9 @@ static int write_oggvorbis_file_f(filter_t * n)
 	/* Vorbis */
 	vorbis_info_init(&vi);
 	quality = filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "vorbis encoding quality"));
-	ret = vorbis_encode_init_vbr(&vi, eofs, sampleRate, quality/10);
+	ret = vorbis_encode_init_vbr(&vi, channelCount, sampleRate, quality/10);
 	if (ret)
-	  FILTER_ERROR_CLEANUP
+	  FILTER_ERROR_STOP
 	    ("couldn't init vorbis (bad parameters ?).");
 
 	/* add  comments  */
@@ -253,7 +254,7 @@ static int write_oggvorbis_file_f(filter_t * n)
 		  written = fwrite(og.header,1,og.header_len, oggvorbis_file);
 		  written +=fwrite(og.body,1,og.body_len, oggvorbis_file);
 		  if(written != og.header_len + og.body_len) 
-		    { FILTER_ERROR_CLEANUP("cannot write to file"); }
+		    { FILTER_ERROR_STOP("cannot write to file"); }
 		  
 		  if(ogg_page_eos(&og))  eos=1;
 		  
@@ -275,8 +276,12 @@ static int write_oggvorbis_file_f(filter_t * n)
 	vorbis_dsp_clear(&vd);
 	vorbis_comment_clear(&vc);
 	vorbis_info_clear(&vi);
-	if (oggvorbis_file)
-		fclose(oggvorbis_file);
+	if (oggvorbis_file) {
+		if (ferror(oggvorbis_file))
+			filter_set_error(n, "cannot write to file");
+		if (fclose(oggvorbis_file) != 0)
+			filter_set_error(n, "cannot write to file");
+	}
         if (track)
 	  free(track);
 	FILTER_RETURN;

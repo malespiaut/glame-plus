@@ -385,7 +385,7 @@ static int write_file_f(filter_t *n)
 	int		sampleRate;
 	track_t         *track = NULL;
 	SAMPLE          *buffer = NULL;
-	int             buffer_size, written, frames;
+	int             buffer_size, written, frames, failed = 0;
 
 
 	channelCount = filterport_nrpipes(filterportdb_get_port(filter_portdb(n), PORTNAME_IN));
@@ -447,10 +447,13 @@ static int write_file_f(filter_t *n)
 	afInitRate(fsetup, AF_DEFAULT_TRACK,sampleRate);
 	afInitCompression(fsetup, AF_DEFAULT_TRACK, compression);
  
-	file=afOpenFile(filename, "w", fsetup);
+	file=glame_open_writer(filename, fsetup, &failed);
 	
 	if (file==AF_NULL_FILEHANDLE)
-		FILTER_ERROR_CLEANUP("couldn't open file");
+		FILTER_ERROR_CLEANUP(failed
+			? "couldn't write the file (disk full?)"
+			: "couldn't open the file, or its type does not support"
+			  " this format or sample rate");
 
 	if (afSetVirtualSampleFormat(file, AF_DEFAULT_TRACK, AF_SAMPFMT_FLOAT, 32)==-1)
 		FILTER_ERROR_CLEANUP("virtual method failed, get newer libaudiofile!");
@@ -509,8 +512,8 @@ static int write_file_f(filter_t *n)
 	FILTER_BEFORE_STOPCLEANUP;
 	FILTER_BEFORE_CLEANUP;
 
-	if (file != AF_NULL_FILEHANDLE)
-		afCloseFile(file);
+	if (file != AF_NULL_FILEHANDLE && (afCloseFile(file) != 0 || failed))
+		filter_set_error(n, "couldn't write the file (disk full?)");
         if (fsetup)
 		afFreeFileSetup(fsetup);
 	if (buffer)
