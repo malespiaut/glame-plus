@@ -21,6 +21,13 @@
 (swtest "Placing a group further up"
 	(lambda () (gpsm-item-can-place? outer inner 0 5)) #t)
 
+; An empty group has no height, so the next item starts at the same position.
+(define ordered (test-gpsm-spec-to-tree '((0 0 10) (0 1 10))))
+(gpsm-vbox-insert ordered (gpsm-newgrp "empty") 0 1)
+(gpsm-item-place (gpsm-root) ordered 0 10)
+(define (last-group)
+  (car (gpsm-grp-items (gpsm-root))))
+
 ; Must be last: the items above belong to the closed project.
 (define (labels group)
   (map gpsm-item-label (gpsm-grp-items group)))
@@ -31,6 +38,9 @@
 (swtest "Project after gpsm-close and gpsm-init"
 	(lambda () (list (pair? (member "outer" before)) (labels (gpsm-root))))
 	(list #t before))
+(swtest "Empty group after gpsm-close and gpsm-init"
+	(lambda () (test-gpsm-tree-to-spec (last-group)))
+	'((0 0 10) (0 1 ()) (0 1 10)))
 (swtest "Undo steps set by gpsm-init"
 	(lambda () (gpsm-set-max-saved-ops! -1)) 3)
 (gpsm-close)

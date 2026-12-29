@@ -1232,7 +1232,11 @@ int gpsm_item_place(gpsm_grp_t *grp, gpsm_item_t *item,
 
 	/* Find the insertion point inside the grps child list.
 	 * Try to preserve hbox / vbox properties. */
-	if (gpsm_grp_is_vbox(grp) && !gpsm_grp_is_hbox(grp)) {
+	if (!gpsm_placement_checks) {
+		/* gpsm_open() reads the items in the right order. An empty
+		 * group shares its position with the next item. */
+		succ = NULL;
+	} else if (gpsm_grp_is_vbox(grp) && !gpsm_grp_is_hbox(grp)) {
 		gpsm_grp_foreach_item(grp, succ)
 			if (Y0(succ) >= vpos)
 				break;
