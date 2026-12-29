@@ -452,22 +452,30 @@ possible, a pipe connection will be drawn. To manipulate per-pipe parameters of
 the connected nodes, a context menu is attached to the small black ball placed
 in the middle of the pipe.
 
-Clicking with the left mouse button on a item will highlight it with a light
-blue frame, thus marking it as selected. Alternatively, nodes can be selected
+Clicking with the left mouse button on a node will highlight it with a blue
+frame, thus marking it as selected. Alternatively, nodes can be selected
 by clicking with the left mouse button into empty space in the editor, holding
 it down and dragging the appearing box over the desired nodes in well known
-file-manager fashion. You can alter selections by holding down the shift or
-control modifier keys. Pressing one of the modifier keys while selecting will
-add the selected icon to the current selection.
+file-manager fashion. With @kbd{Shift} or @kbd{Ctrl}, a click adds a node to
+the selection or removes it, and a box adds to the selection. A click into empty
+space selects nothing. With the keyboard, @kbd{Space} selects the node with the
+focus, and @kbd{Ctrl-Space} adds or removes it. Dragging one of the selected
+nodes moves all of them.
 
-Selections may be manipulated in a number of fashions. A selection can be
+Selections may be manipulated in a number of fashions. A selection of two or
+more nodes can be
 collapsed by either choosing the corresponding context menu in the node menu or
 the @code{c} shortcut.  Once a selection is collapsed, a new node appears in
 place of it. Connections to nodes in the selection to outside nodes are saved
 and ports appear on the collapsed node.  Collapsed selections are real new
 subnets and may be saved and opened down, and just as any node representing a
 network expanded in-place using the corresponding menu entry or the @code{e}
-shortcut.
+shortcut. A node gets another name if the network already has one with its name.
+
+You can copy the selected nodes and paste them into the same or any other
+network window. They keep their parameters and the connections between them, and
+appear at the pointer, or in the middle of the window if the pointer is
+elsewhere.
 
 Finally, if you hover over an icon or port or the circle contained in a pipe
 for a little while, the current parameter settings are shown, and the node is
@@ -549,12 +557,19 @@ Kills the current pipe.
 There are a few keyboard shortcuts which expose additional features:
 
 @table @code
-@item d
-Deletes all nodes of the current selection including pipes to/from them.
+@item d, Delete
+Deletes all nodes of the current selection including pipes to/from them. If you
+have clicked on a pipe, it deletes only that one.
+
+@item y, Ctrl-c
+Copies the current selection.
+
+@item p, Ctrl-v
+Pastes the copied nodes.
 
 @item g
-Groups the current selection. Grouping will let you move the nodes as
-one item, exposing no additional features.
+Groups the current selection. Grouping will let you select and move the nodes as
+one item, exposing no additional features. Groups are not saved.
 
 @item u
 Ungroups the current selected group.
@@ -564,6 +579,15 @@ Collapses the current selection.
 
 @item e
 Expands the current node.
+
+@item +, Page Down
+Zooms in.
+
+@item -, Page Up
+Zooms out.
+
+@item v
+Shows all nodes.
 @end table
 
 
@@ -583,8 +607,9 @@ context menu of the node.  You can delete or look at the external interface by
 selecting the @code{properties} button.
 
 As a final feature, the zoom level can be adjusted with the @code{zoom in}
-and @code{zoom out} buttons. The @code{View all} button recenters your
-view and adjusts the scrollable region.
+and @code{zoom out} buttons, or with @kbd{Ctrl} and the mouse wheel. What is
+under the pointer stays in its place. The @code{View all} button centers all
+nodes, and makes them smaller if they do not fit into the window.
 
 
 
