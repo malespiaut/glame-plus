@@ -100,6 +100,21 @@ if oss_header != ''
     include_directories: inc,
     dependencies: [guile, libxml],
     link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
+
+  # Exports its symbols for the plugins, like cglame, and replaces functions of
+  # the C library and of ALSA for them.
+  device_rate = executable('device-rate', 'device-rate.c',
+    c_args: '-DOSS_HEADER="' + oss_header + '"',
+    include_directories: inc,
+    dependencies: [guile, libxml],
+    link_with: engine,
+    link_args: fast_math,
+    export_dynamic: true)
+  test('device rate', find_program('run-test.sh'),
+    args: [device_rate, '/dev/null', alsa.found() ? '8' : '4'],
+    env: uninstalled_env,
+    depends: uninstalled_files,
+    protocol: 'tap')
 endif
 
 # Exports its symbols for the plugins, like cglame. Replaces sw_write().
