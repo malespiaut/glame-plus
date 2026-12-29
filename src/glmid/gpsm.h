@@ -488,6 +488,13 @@ int gpsm_op_undo(gpsm_item_t *item);
  * Does not save the actual state for later redo. */
 int gpsm_op_undo_and_forget(gpsm_item_t *item);
 
+/* Lets an operation that changes the tracks of the subtree fail without
+ * a trace. Save the tracks first, then pass the result of the operation: 0,
+ * or -1 to restore the tracks. This is not an undo step.
+ * gpsm_op_save returns NULL on error, gpsm_op_finish returns the result. */
+struct op *gpsm_op_save(gpsm_item_t *item);
+int gpsm_op_finish(struct op *op, int result);
+
 /* Returns 1 if redo is pending for the subtree item and can be
  * redone at this point, else returns 0. */
 int gpsm_op_can_redo(gpsm_item_t *item);

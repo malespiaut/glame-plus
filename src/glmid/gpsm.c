@@ -2104,6 +2104,29 @@ int gpsm_op_prepare(gpsm_item_t *item)
 	return 0;
 }
 
+struct op *gpsm_op_save(gpsm_item_t *item)
+{
+	struct op *op;
+
+	if (!item || !(op = _op_prepare(item)))
+		return NULL;
+	if (_op_cow(op) == -1) {
+		free(op);
+		return NULL;
+	}
+
+	return op;
+}
+
+int gpsm_op_finish(struct op *op, int result)
+{
+	if (result == -1)
+		_op_undo(op);
+	_op_delete(op);
+
+	return result;
+}
+
 int gpsm_op_can_undo(gpsm_item_t *item)
 {
 	struct op *op;

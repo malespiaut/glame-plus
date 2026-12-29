@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "clipboard.h"
 #include "glmid.h"
 #include "gpsm.h"
 #include "gpsmop.h"
@@ -211,6 +212,45 @@ static int op_mix(gpsm_item_t *item)
 	return grp ? 0 : -1;
 }
 
+static int op_fade(gpsm_item_t *item)
+{
+	int (*fade)(gpsm_item_t *, long, long) =
+		plugin_query(plugin_get("fadein"), PLUGIN_GPSMOP);
+
+	return fade(item, START, LENGTH);
+}
+
+static int op_delete(gpsm_item_t *item)
+{
+	return clipboard_delete(item, START, LENGTH);
+}
+
+static int op_cut(gpsm_item_t *item)
+{
+	return clipboard_cut(item, START, LENGTH);
+}
+
+static int op_paste(gpsm_item_t *item)
+{
+	return clipboard_paste(item, START);
+}
+
+/* This is before the start of the second track. */
+static int op_paste_before(gpsm_item_t *item)
+{
+	return clipboard_paste(item, OFFSET / 2);
+}
+
+static int op_replace(gpsm_item_t *item)
+{
+	return clipboard_replace(item, START);
+}
+
+static int op_clipboard_mix(gpsm_item_t *item)
+{
+	return clipboard_mix(item, START);
+}
+
 /* Runs the operation with room for more and more writes until it works. */
 static int fails_cleanly(int (*op)(gpsm_item_t *), int undo_step)
 {
@@ -263,17 +303,27 @@ static void check_operations(void)
 	} ops[] = {
 		{ "Normalize", op_normalize },
 		{ "Mix to new tracks", op_mix },
+		{ "Fade", op_fade },
+		{ "Delete", op_delete },
+		{ "Cut", op_cut },
+		{ "Paste", op_paste },
+		{ "Paste before the start", op_paste_before },
+		{ "Replace", op_replace },
+		{ "Mix", op_clipboard_mix },
 	};
+	gpsm_grp_t *source = new_tracks();
 	char name[64];
 	int i, undo_step;
 
 	for (i = 0; i < sizeof(ops)/sizeof(ops[0]); i++) {
 		for (undo_step = 0; undo_step < 2; undo_step++) {
+			clipboard_copy((gpsm_item_t *)source, 300, 1500);
 			snprintf(name, sizeof(name), "%s with%s undo step",
 				 ops[i].name, undo_step ? "" : "out");
 			check(name, fails_cleanly(ops[i].op, undo_step));
 		}
 	}
+	gpsm_item_destroy((gpsm_item_t *)source);
 }
 
 

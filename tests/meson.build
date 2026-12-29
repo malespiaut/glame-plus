@@ -125,7 +125,7 @@ disk_full_edit = executable('disk-full-edit', 'disk-full-edit.c',
   link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=mmap64',
   export_dynamic: true)
 test('disk full edit', find_program('run-test.sh'),
-  args: [disk_full_edit, '/dev/null', '15'],
+  args: [disk_full_edit, '/dev/null', '29'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
