@@ -78,11 +78,12 @@ typedef struct {
 	filter_t *net;
 	gpsm_grp_t *tracks;	/* links to the edited swfiles */
 	long start, length;
+	int undo_saved;		/* nonzero while nothing was recorded into the
+				 * saved undo step */
 	/* private */
 	gpsm_grp_t *result;	/* output of the applied filter, by track */
 	filter_param_t *pos;
 	int loop;
-	int undo_saved;		/* recording saved an undo step, not used yet */
 } edit_net_t;
 
 /* Returns nonzero if edit_net_preview() and edit_net_apply() can use the plugin

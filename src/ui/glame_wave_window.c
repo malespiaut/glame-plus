@@ -6,11 +6,13 @@
 
 #include <glib/gi18n.h>
 #include "clipboard.h"
+#include "edit_net.h"
 #include "glame_apply.h"
 #include "glame_export.h"
 #include "glame_item.h"
 #include "glame_wave_view.h"
 #include "glame_wave_window.h"
+#include "glconfig.h"
 
 #define DEFAULT_WIDTH 1000
 #define MIN_DEFAULT_TRACKS 2	/* leaves enough room for the dialogs */
@@ -26,7 +28,12 @@ typedef enum {
 	CAN_EDIT = 1 << 3,	/* no job uses the tracks */
 	CAN_UNDO = 1 << 4,
 	CAN_REDO = 1 << 5,
-	CAN_CANCEL = 1 << 6
+	CAN_CANCEL = 1 << 6,
+	CAN_STOP = 1 << 7,	/* the tracks play or record */
+	HAS_AUDIO = 1 << 8,
+	HAS_REST = 1 << 9,	/* audio after the marker */
+	CAN_PLAY = 1 << 10,	/* the button plays or stops */
+	CAN_RECORD = 1 << 11	/* the button records or stops */
 } state_t;
 
 typedef struct {
@@ -48,7 +55,17 @@ typedef struct {
 	gpsm_grp_t *tracks;		/* links */
 	GlameWaveWindow *owner;		/* NULL once closed */
 	glame_run_kind_t kind;
+	gboolean plays;			/* or records */
 } run_t;
+
+/* Belongs to the job. */
+typedef struct {
+	edit_net_t net;
+	GlameWaveWindow *window;	/* weak */
+	int options;			/* edit_net_options_t */
+	gboolean scroll;
+	gint64 old_marker;		/* to restore it, or -1 */
+} play_t;
 
 struct _GlameWaveWindow {
 	AdwApplicationWindow parent_instance;
@@ -57,11 +74,16 @@ struct _GlameWaveWindow {
 	GtkWidget *content;
 	GtkScrolledWindow *scrolled;
 	GtkProgressBar *progress;
+	AdwSplitButton *play;
+	AdwSplitButton *record;
+	GtkToggleButton *loop;
 	GMenuModel *menu;
 
 	gpsm_grp_t *tracks;	/* links, all at position 0 */
 	GlameWaveView *view;
 	GtkWidget *popup;	/* the last context menu, or NULL */
+	GtkWidget *focus;	/* weak, the last one outside the menus */
+	GtkWidget *open_menu;	/* weak, its button, if it has the focus */
 	guint update_id;
 	GlameJob *shown_job;	/* weak, in the progress bar */
 
@@ -176,15 +198,37 @@ static gboolean would_lose_changes(GlameWaveWindow *self)
 /* Which actions are possible.
  */
 
+static gboolean is_recording(const run_t *run)
+{
+	return run->plays && run->kind == GLAME_RUN_EDIT;
+}
+
 static state_t get_state(GlameWaveWindow *self)
 {
 	gpsm_item_t *active = get_active(self);
+	gpsm_item_t *all = (gpsm_item_t *)self->tracks;
 	run_t *run = find_run(self);
-	state_t state = run ? CAN_CANCEL : CAN_EDIT;
+	state_t state = CAN_EDIT;
 	gint64 start;
 
+	if (run) {
+		state = run->plays ? CAN_STOP : CAN_CANCEL;
+	}
 	if (glame_wave_view_get_selection(self->view, &start) > 0) {
 		state |= HAS_SELECTION;
+	}
+	if (gpsm_item_hsize(all) > 0) {
+		state |= HAS_AUDIO;
+	}
+	if (glame_wave_view_get_marker(self->view) < gpsm_item_hsize(all)) {
+		state |= HAS_REST;
+	}
+	if ((state & CAN_STOP) || ((state & CAN_EDIT)
+				   && (state & (HAS_SELECTION | HAS_REST)))) {
+		state |= CAN_PLAY;
+	}
+	if (!run || is_recording(run)) {
+		state |= CAN_RECORD;
 	}
 	if (gpsm_grp_nritems(active) > 0) {
 		state |= HAS_ACTIVE;
@@ -192,10 +236,10 @@ static state_t get_state(GlameWaveWindow *self)
 	if (!clipboard_is_empty()) {
 		state |= HAS_CLIPBOARD;
 	}
-	if (gpsm_op_can_undo(active)) {
+	if (gpsm_op_can_undo(active) || gpsm_op_can_undo(all)) {
 		state |= CAN_UNDO;
 	}
-	if (gpsm_op_can_redo(active)) {
+	if (gpsm_op_can_redo(active) || gpsm_op_can_redo(all)) {
 		state |= CAN_REDO;
 	}
 	gpsm_item_destroy(active);
@@ -203,11 +247,42 @@ static state_t get_state(GlameWaveWindow *self)
 	return state;
 }
 
+static void show_button(AdwSplitButton *button, const char *icon,
+			const char *tooltip)
+{
+	adw_split_button_set_icon_name(button, icon);
+	gtk_widget_set_tooltip_text(GTK_WIDGET(button), tooltip);
+}
+
+/* While the tracks play, the buttons stop them. */
+static void show_play_buttons(GlameWaveWindow *self, const run_t *run)
+{
+	const char *stop = "media-playback-stop-symbolic";
+	GtkWidget *record = GTK_WIDGET(self->record);
+
+	if (run && run->plays) {
+		show_button(self->play, stop, _("Stop"));
+	} else {
+		show_button(self->play, "media-playback-start-symbolic",
+			    _("Play"));
+	}
+	if (run && is_recording(run)) {
+		show_button(self->record, stop, _("Stop"));
+		gtk_widget_add_css_class(record, "destructive-action");
+	} else {
+		show_button(self->record, "media-record-symbolic",
+			    _("Record"));
+		gtk_widget_remove_css_class(record, "destructive-action");
+	}
+}
+
 static void show_run(GlameWaveWindow *self)
 {
 	run_t *run = find_run(self);
-	GlameJob *job = run ? run->job : NULL;
+	/* The marker shows how far it has played. */
+	GlameJob *job = run && !run->plays ? run->job : NULL;
 
+	show_play_buttons(self, run);
 	if (job && job != self->shown_job) {
 		g_object_bind_property(job, "fraction", self->progress,
 				       "fraction", G_BINDING_SYNC_CREATE);
@@ -226,6 +301,10 @@ static gboolean update(gpointer data)
 	self->update_id = 0;
 	update_actions(self);
 	show_run(self);
+	/* A button that has just been disabled had it. */
+	if (!gtk_window_get_focus(GTK_WINDOW(self))) {
+		gtk_window_set_focus(GTK_WINDOW(self), GTK_WIDGET(self->view));
+	}
 
 	return G_SOURCE_REMOVE;
 }
@@ -279,7 +358,7 @@ static void show_edit_error(GlameWaveWindow *self)
  */
 
 /* In every window with these tracks, because each may be the last to close. */
-static void count_change(GlameWaveWindow *self)
+static void count_track_change(gpsm_grp_t *tracks)
 {
 	GtkApplication *app = GTK_APPLICATION(g_application_get_default());
 	GList *item;
@@ -288,11 +367,16 @@ static void count_change(GlameWaveWindow *self)
 		if (GLAME_IS_WAVE_WINDOW(item->data)) {
 			GlameWaveWindow *other = item->data;
 
-			if (has_common(self->tracks, other->tracks)) {
+			if (has_common(tracks, other->tracks)) {
 				other->changes++;
 			}
 		}
 	}
+}
+
+static void count_change(GlameWaveWindow *self)
+{
+	count_track_change(self->tracks);
 }
 
 typedef int (*edit_func_t)(gpsm_item_t *item, long pos, long size);
@@ -485,11 +569,13 @@ static void mix(GlameWaveWindow *self)
 	glame_wave_window_run(self, job, GLAME_RUN_EDIT);
 }
 
-static void step_history(GlameWaveWindow *self, int (*func)(gpsm_item_t *))
+/* The step of a recording has all tracks, also those that are not active. */
+static void step_history(GlameWaveWindow *self, int (*can)(gpsm_item_t *),
+			 int (*func)(gpsm_item_t *))
 {
 	gpsm_item_t *active = get_active(self);
 
-	if (func(active) == -1) {
+	if (func(can(active) ? active : (gpsm_item_t *)self->tracks) == -1) {
 		show_edit_error(self);
 	} else {
 		count_change(self);
@@ -500,12 +586,12 @@ static void step_history(GlameWaveWindow *self, int (*func)(gpsm_item_t *))
 
 static void undo(GlameWaveWindow *self)
 {
-	step_history(self, gpsm_op_undo);
+	step_history(self, gpsm_op_can_undo, gpsm_op_undo);
 }
 
 static void redo(GlameWaveWindow *self)
 {
-	step_history(self, gpsm_op_redo);
+	step_history(self, gpsm_op_can_redo, gpsm_op_redo);
 }
 
 static void apply_filter(GlameWaveWindow *self)
@@ -571,6 +657,272 @@ static void export_selection(GlameWaveWindow *self)
 }
 
 
+/* Playback and recording.
+ */
+
+static run_t *add_run(GlameWaveWindow *self, GlameJob *job,
+		      glame_run_kind_t kind);
+
+static const char *get_play_error(edit_net_error_t error)
+{
+	switch (error) {
+	case EDIT_NET_NO_OUTPUT:
+		return _("There is no sound system for playback. Choose one in "
+			 "the preferences, on the page “Audio”.");
+	case EDIT_NET_NO_INPUT:
+		return _("There is no sound system for recording. Choose one "
+			 "in the preferences, on the page “Audio”.");
+	case EDIT_NET_NOTHING_TO_PLAY:
+		return _("All tracks are muted. Turn off “Mute” on the left of "
+			 "a track.");
+	case EDIT_NET_NOTHING_TO_RECORD:
+		return _("Turn on “Record” on the left of each track that you "
+			 "want to record.");
+	case EDIT_NET_TOO_MANY_TRACKS:
+		return _("The sound system cannot record that many tracks. "
+			 "Turn off “Record” on the left of some of them, or "
+			 "choose another sound system in the preferences, on "
+			 "the page “Audio”.");
+	default:
+		return _("Maybe there is no space left on the disk.");
+	}
+}
+
+static void show_play_error(GlameWaveWindow *self, int options,
+			    const char *text)
+{
+	show_message(GTK_WIDGET(self), options & EDIT_NET_RECORD
+		     ? _("Cannot Record") : _("Cannot Play the Wave"), text);
+}
+
+/* Whether the view shows the whole range, so that it need not scroll. */
+static gboolean shows_range(GlameWaveWindow *self, gint64 start, gint64 length)
+{
+	GtkAdjustment *adjustment
+		= gtk_scrolled_window_get_hadjustment(self->scrolled);
+
+	return glame_wave_view_to_x(self->view, start) >= 0
+		&& glame_wave_view_to_x(self->view, start + length)
+			<= gtk_adjustment_get_page_size(adjustment);
+}
+
+static double get_play_position(gpointer data)
+{
+	const edit_net_t *net = &((play_t *)data)->net;
+
+	return net->length > 0 ? (double)(edit_net_position(net) - net->start)
+		/ net->length : 0.0;
+}
+
+static void play_moved(play_t *play)
+{
+	const gint64 position = edit_net_position(&play->net);
+	GlameWaveWindow *self = play->window;
+
+	if (!self) {
+		return;
+	}
+	if (play->scroll
+	    && !shows_range(self, play->net.start, play->net.length)) {
+		glame_wave_view_follow_marker(self->view, position);
+	} else {
+		glame_wave_view_set_marker(self->view, position);
+	}
+}
+
+static void show_play_result(play_t *play, const GError *error, long xruns)
+{
+	char *text;
+
+	if (error
+	    && !g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+		text = g_strdup_printf(_("%s\n\nYou can choose the sound system "
+					 "and its device in the preferences, "
+					 "on the page “Audio”."),
+				       error->message);
+		show_play_error(play->window, play->options, text);
+		g_free(text);
+	} else if (xruns > 0) {
+		text = g_strdup_printf(_("Overruns of the sound device: %li\n\n"
+					 "Some sound is missing at each of "
+					 "them. A larger buffer size may help. "
+					 "You can change it in the "
+					 "preferences, on the page “Audio”."),
+				       xruns);
+		show_message(GTK_WIDGET(play->window),
+			     _("The Recording Has Gaps"), text);
+		g_free(text);
+	}
+}
+
+/* Also after the window was closed: what was recorded until then stays. */
+static void play_finished(GlameJob *job, play_t *play)
+{
+	const GError *error = glame_job_get_error(job);
+	const long xruns = edit_net_play_finish(&play->net);
+	gint64 marker = play->old_marker;
+
+	if ((play->options & EDIT_NET_RECORD) && !play->net.undo_saved) {
+		count_track_change(play->net.tracks);
+	}
+	if (!play->window) {
+		return;
+	}
+	if (marker == -1) {
+		/* The device may not count the last samples. */
+		marker = error || (play->options & EDIT_NET_EXTEND)
+			? edit_net_position(&play->net)
+			: play->net.start + play->net.length;
+	}
+	glame_wave_view_set_marker(play->window->view, marker);
+	show_play_result(play, error, xruns);
+}
+
+static void free_play(gpointer data)
+{
+	play_t *play = data;
+
+	edit_net_cleanup(&play->net);
+	g_clear_weak_pointer(&play->window);
+	g_free(play);
+}
+
+typedef enum {
+	MARKER_STAYS,		/* where it stops */
+	MARKER_RETURNS
+} marker_mode_t;
+
+/* The options are edit_net_options_t. */
+static void start_play(GlameWaveWindow *self, gint64 start, gint64 end,
+		       gint64 rec_start, int options, marker_mode_t mode)
+{
+	const int nr_tracks = gpsm_grp_nritems(self->tracks);
+	int *flags = g_new(int, nr_tracks);
+	play_t *play = g_new0(play_t, 1);
+	edit_net_error_t error;
+	GlameJob *job;
+	int i;
+
+	for (i = 0; i < nr_tracks; i++) {
+		flags[i] = glame_wave_view_get_flags(self->view, i);
+	}
+	error = edit_net_play(&play->net, (gpsm_item_t *)self->tracks, flags,
+			      start, end - start, rec_start, options);
+	g_free(flags);
+	if (error != EDIT_NET_OK) {
+		free_play(play);
+		show_play_error(self, options, get_play_error(error));
+		return;
+	}
+
+	g_set_weak_pointer(&play->window, self);
+	play->options = options;
+	play->scroll = glame_config_get_long_with_default("waveedit/scroll", 1);
+	play->old_marker = mode == MARKER_RETURNS
+		? glame_wave_view_get_marker(self->view) : -1;
+	/* At the start */
+	play_moved(play);
+	job = glame_job_new_network(play->net.net, _GLAME_WBUFSIZE,
+				    get_play_position, play, free_play);
+	g_signal_connect_swapped(job, "notify::fraction",
+				 G_CALLBACK(play_moved), play);
+	g_signal_connect(job, "finished", G_CALLBACK(play_finished), play);
+	add_run(self, job, options & EDIT_NET_RECORD
+		? GLAME_RUN_EDIT : GLAME_RUN_READ)->plays = TRUE;
+}
+
+static int get_loop(GlameWaveWindow *self)
+{
+	return gtk_toggle_button_get_active(self->loop) ? EDIT_NET_LOOP : 0;
+}
+
+static void play_all(GlameWaveWindow *self)
+{
+	start_play(self, 0, gpsm_item_hsize(self->tracks), 0, get_loop(self),
+		   MARKER_RETURNS);
+}
+
+static void play_marker(GlameWaveWindow *self)
+{
+	start_play(self, glame_wave_view_get_marker(self->view),
+		   gpsm_item_hsize(self->tracks), 0, get_loop(self),
+		   MARKER_STAYS);
+}
+
+/* The selection, or everything. */
+static void play_range(GlameWaveWindow *self, int options)
+{
+	gint64 start, length;
+
+	length = glame_wave_view_get_selection(self->view, &start);
+	if (length == 0) {
+		start = 0;
+		length = gpsm_item_hsize(self->tracks);
+	}
+	start_play(self, start, start + length, 0, options, MARKER_RETURNS);
+}
+
+static void play_selection(GlameWaveWindow *self)
+{
+	play_range(self, get_loop(self));
+}
+
+static void loop_selection(GlameWaveWindow *self)
+{
+	play_range(self, EDIT_NET_LOOP);
+}
+
+static gboolean has_selection(GlameWaveWindow *self)
+{
+	gint64 start;
+
+	return glame_wave_view_get_selection(self->view, &start) > 0;
+}
+
+/* The button in the title bar */
+static void play(GlameWaveWindow *self)
+{
+	if (find_run(self)) {
+		cancel(self);
+	} else if (has_selection(self)) {
+		play_selection(self);
+	} else {
+		play_marker(self);
+	}
+}
+
+/* Until the user stops it, also past the end. */
+static void record_marker(GlameWaveWindow *self)
+{
+	const gint64 marker = glame_wave_view_get_marker(self->view);
+
+	start_play(self, marker, gpsm_item_hsize(self->tracks), marker,
+		   EDIT_NET_RECORD | EDIT_NET_EXTEND, MARKER_STAYS);
+}
+
+/* If the marker is before the selection, playback starts there. */
+static void record_selection(GlameWaveWindow *self)
+{
+	gint64 start, length;
+
+	length = glame_wave_view_get_selection(self->view, &start);
+	start_play(self, MIN(start, glame_wave_view_get_marker(self->view)),
+		   start + length, start, EDIT_NET_RECORD, MARKER_RETURNS);
+}
+
+/* The button in the title bar */
+static void record(GlameWaveWindow *self)
+{
+	if (find_run(self)) {
+		cancel(self);
+	} else if (has_selection(self)) {
+		record_selection(self);
+	} else {
+		record_marker(self);
+	}
+}
+
+
 /* The view.
  */
 
@@ -633,6 +985,18 @@ static const operation_t operations[] = {
 	{ "wave.redo", CAN_REDO | CAN_EDIT, redo },
 	{ "wave.apply-filter", HAS_SELECTION | HAS_ACTIVE | CAN_EDIT,
 	  apply_filter },
+	{ "wave.play", CAN_PLAY, play },
+	{ "wave.play-all", HAS_AUDIO | CAN_EDIT, play_all },
+	{ "wave.play-selection", HAS_SELECTION | CAN_EDIT, play_selection },
+	{ "wave.play-marker", HAS_REST | CAN_EDIT, play_marker },
+	{ "wave.record", CAN_RECORD, record },
+	{ "wave.record-marker", CAN_EDIT, record_marker },
+	{ "wave.record-selection", HAS_SELECTION | CAN_EDIT,
+	  record_selection },
+	{ "wave.stop", CAN_STOP, cancel },
+	/* Only for the keyboard. Without a selection, they play everything. */
+	{ "wave.play-range", HAS_AUDIO | CAN_EDIT, play_selection },
+	{ "wave.loop-range", HAS_AUDIO | CAN_EDIT, loop_selection },
 	{ "wave.export", 0, export },
 	{ "wave.export-selection", HAS_SELECTION, export_selection },
 	{ "wave.select-all", 0, select_all },
@@ -667,6 +1031,18 @@ static const struct {
 	{ GDK_KEY_Page_Down, 0, "wave.zoom-in" },
 };
 
+/* While the tracks play, each of these keys stops them. */
+static const struct {
+	guint key;
+	GdkModifierType modifiers;
+	const char *action;
+} play_keys[] = {
+	{ GDK_KEY_space, 0, "wave.play-marker" },
+	{ GDK_KEY_space, GDK_CONTROL_MASK, "wave.play-range" },
+	{ GDK_KEY_space, GDK_SHIFT_MASK, "wave.loop-range" },
+	{ GDK_KEY_r, 0, "wave.record-marker" },
+};
+
 static void update_actions(GlameWaveWindow *self)
 {
 	const state_t state = get_state(self);
@@ -699,6 +1075,73 @@ static void run_operation(GtkWidget *widget, const char *name,
 		return;
 	}
 	operation->run(self);
+}
+
+static gboolean play_key_pressed(GtkWidget *widget, GVariant *args,
+				 gpointer action)
+{
+	GtkWidget *self = GTK_WIDGET(gtk_widget_get_root(widget));
+	const gboolean stops = get_state(GLAME_WAVE_WINDOW(self)) & CAN_STOP;
+
+	run_operation(self, stops ? "wave.stop" : action, NULL);
+
+	return GDK_EVENT_STOP;
+}
+
+/* Not as bindings of the window, because GtkWindow has one for the space bar,
+ * which comes first. */
+static void add_play_keys(GlameWaveWindow *self)
+{
+	GtkEventController *controller = gtk_shortcut_controller_new();
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(play_keys); i++) {
+		gtk_shortcut_controller_add_shortcut(
+			GTK_SHORTCUT_CONTROLLER(controller), gtk_shortcut_new(
+				gtk_keyval_trigger_new(play_keys[i].key,
+						       play_keys[i].modifiers),
+				gtk_callback_action_new(play_key_pressed,
+					(gpointer)play_keys[i].action, NULL)));
+	}
+	gtk_widget_add_controller(GTK_WIDGET(self->toolbar_view), controller);
+}
+
+/* A button with the focus takes the space bar, so a click leaves the focus
+ * where it was. There is no other access to the parts of a split button. */
+static void keep_focus_on_click(GtkWidget *widget)
+{
+	GtkWidget *child;
+
+	gtk_widget_set_focus_on_click(widget, FALSE);
+	for (child = gtk_widget_get_first_child(widget); child;
+	     child = gtk_widget_get_next_sibling(child)) {
+		keep_focus_on_click(child);
+	}
+}
+
+/* GTK moves the focus from a menu that closes to its button. It belongs where
+ * it was before the menu opened. */
+static void focus_changed(GlameWaveWindow *self)
+{
+	GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(self));
+	GtkWidget *menu, *button;
+
+	if (!focus) {
+		return;
+	}
+	menu = gtk_widget_get_ancestor(focus, GTK_TYPE_POPOVER);
+	button = menu ? gtk_widget_get_parent(menu) : NULL;
+	if (button && GTK_IS_MENU_BUTTON(button)) {
+		g_set_weak_pointer(&self->open_menu, button);
+		return;
+	}
+	button = self->open_menu;
+	g_clear_weak_pointer(&self->open_menu);
+	if (button && self->focus && gtk_widget_is_ancestor(focus, button)) {
+		gtk_widget_grab_focus(self->focus);
+		return;
+	}
+	g_set_weak_pointer(&self->focus, focus);
 }
 
 
@@ -759,8 +1202,8 @@ static void run_finished(GlameJob *job, run_t *run)
 	update_all_windows();
 }
 
-void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
-			   glame_run_kind_t kind)
+static run_t *add_run(GlameWaveWindow *self, GlameJob *job,
+		      glame_run_kind_t kind)
 {
 	run_t *run = g_new0(run_t, 1);
 
@@ -774,6 +1217,14 @@ void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
 	g_ptr_array_add(runs, run);
 	g_signal_connect(job, "finished", G_CALLBACK(run_finished), run);
 	update_all_windows();
+
+	return run;
+}
+
+void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
+			   glame_run_kind_t kind)
+{
+	add_run(self, job, kind);
 }
 
 static void leave_runs(GlameWaveWindow *self)
@@ -873,6 +1324,8 @@ static void glame_wave_window_dispose(GObject *object)
 	leave_runs(self);
 	g_clear_pointer(&self->popup, gtk_widget_unparent);
 	g_clear_weak_pointer(&self->shown_job);
+	g_clear_weak_pointer(&self->focus);
+	g_clear_weak_pointer(&self->open_menu);
 	g_clear_handle_id(&self->update_id, g_source_remove);
 	/* This frees the audio, if it is nowhere else. */
 	gpsm_item_destroy((gpsm_item_t *)g_steal_pointer(&self->tracks));
@@ -900,8 +1353,15 @@ static void glame_wave_window_class_init(GlameWaveWindowClass *class)
 	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
 					     progress);
 	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
+					     play);
+	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
+					     record);
+	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
+					     loop);
+	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
 					     menu);
 	gtk_widget_class_bind_template_callback(widget_class, queue_update);
+	gtk_widget_class_bind_template_callback(widget_class, focus_changed);
 	gtk_widget_class_bind_template_callback(widget_class, right_pressed);
 
 	for (i = 0; i < G_N_ELEMENTS(operations); i++) {
@@ -924,7 +1384,14 @@ static void glame_wave_window_class_init(GlameWaveWindowClass *class)
 
 static void glame_wave_window_init(GlameWaveWindow *self)
 {
+	GPropertyAction *loop;
+
 	gtk_widget_init_template(GTK_WIDGET(self));
+	loop = g_property_action_new("loop", self->loop, "active");
+	g_action_map_add_action(G_ACTION_MAP(self), G_ACTION(loop));
+	g_object_unref(loop);
+	add_play_keys(self);
+	keep_focus_on_click(GTK_WIDGET(self->toolbar_view));
 }
 
 /* Returns why the wave editor cannot show the item, or NULL. */

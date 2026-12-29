@@ -129,7 +129,20 @@ void ui_save_png(GtkWindow *window, const char *name)
 	g_object_unref(paintable);
 }
 
-void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
+/* GTK binds some keys together, such as both space bars. */
+static gboolean has_key(gpointer trigger, gpointer key)
+{
+	if (GTK_IS_ALTERNATIVE_TRIGGER(trigger)) {
+		return has_key(gtk_alternative_trigger_get_first(trigger), key)
+			|| has_key(gtk_alternative_trigger_get_second(trigger),
+				   key);
+	}
+
+	return gtk_shortcut_trigger_equal(trigger, key);
+}
+
+static gboolean try_key(GtkWidget *widget, guint key,
+			GdkModifierType modifiers)
 {
 	GListModel *controllers = gtk_widget_observe_controllers(widget);
 	GtkShortcutTrigger *trigger = gtk_keyval_trigger_new(key, modifiers);
@@ -146,9 +159,8 @@ void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
 			GtkShortcut *shortcut = g_list_model_get_item(
 				G_LIST_MODEL(controller), j);
 
-			if (gtk_shortcut_trigger_equal(
-				    trigger,
-				    gtk_shortcut_get_trigger(shortcut))) {
+			if (has_key(gtk_shortcut_get_trigger(shortcut),
+				    trigger)) {
 				found = gtk_shortcut_action_activate(
 					gtk_shortcut_get_action(shortcut), 0,
 					widget,
@@ -158,9 +170,25 @@ void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
 		}
 		g_object_unref(controller);
 	}
-	g_assert_true(found);
 	g_object_unref(trigger);
 	g_object_unref(controllers);
+
+	return found;
+}
+
+void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
+{
+	g_assert_true(try_key(widget, key, modifiers));
+}
+
+void ui_type_key(GtkWindow *window, guint key, GdkModifierType modifiers)
+{
+	GtkWidget *widget = gtk_window_get_focus(window);
+
+	while (widget && !try_key(widget, key, modifiers)) {
+		widget = gtk_widget_get_parent(widget);
+	}
+	g_assert_nonnull(widget);
 }
 
 gboolean ui_has_label(GtkWidget *widget, const char *text)

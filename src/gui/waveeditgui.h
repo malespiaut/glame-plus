@@ -28,7 +28,6 @@
 #include "libgtkwaveform/gtkswapfilebuffer.h"
 #include "filter.h"
 #include "gpsm.h"
-#include "edit_net.h"
 
 G_BEGIN_DECLS
 
@@ -54,22 +53,8 @@ struct _WaveeditGui {
 	gpsm_item_t *root;
 	gpsm_grp_t *swfiles;
 	GtkWidget *waveview;
-	GtkToolItem *playbutton, *stopbutton;
-	GtkToolItem *recbutton;
 	GtkSwapfileBuffer *wavebuffer;
-	GtkWidget *toolbar;
 
-	/* wether we need to block further operations (async. one in work) */
-	int locked;
-
-	/* state for playmarker functionality */
-	edit_net_t pm;
-	long pm_marker;
-
-	/* keep loop and scroll button state */
-	int loop_play;
-	int scroll_play;
-	
 	/* flag, if we are modified */
 	int modified;
 };
