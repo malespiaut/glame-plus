@@ -73,6 +73,16 @@ static void normalize_window(SAMPLE *win, int n, int off)
 	}
 }
 
+/* Sets the factor of frequency i in a transformed block of n samples. The real
+ * part is at i and the imaginary part at n - i. The first frequency has none. */
+static void set_factor(SAMPLE *c, int n, int i, SAMPLE factor)
+{
+	c[i] = factor;
+	if (i > 0) {
+		c[n - i] = factor;
+	}
+}
+
 static void fft_update_pipes(filter_t *n, filter_pipe_t *opipe)
 {
 	int rate = 44100, bsize = 2048, osamp = 8;
@@ -789,9 +799,9 @@ static int fft_equalizer_f(filter_t *n)
 
 	DPRINTF("f[0-4] = %f %f %f %f %f\n",f[0], f[1], f[2], f[3], f[4]);
 	
-	for(i=0; i<bsize/2;i++)
-		c[i] = c[bsize-i] = f[MIN(i/step, 4)];
-	c[bsize/2] = f[4];
+	for (i = 0; i <= off; i++) {
+		set_factor(c, bsize, i, f[MIN(i/step, 4)]);
+	}
 
 	FILTER_AFTER_INIT;
 	
@@ -912,15 +922,16 @@ static int fft_bandpass_f(filter_t *n){
 	if ((param = filterparamdb_get_param(filter_paramdb(n), "gain")))
 		gain = pow(10.0,filterparam_val_double(param)/20.0);
 	
-	fmin = fmin/(freq/off);
+	fmin = MAX(fmin/(freq/off), 0);
 	fmax = MIN(fmax/(freq/off), bsize/2);
 	
 	DPRINTF("fft bandfilter range: [%d-%d], gain = %f\n", fmin*(freq/off), fmax*(freq/off), gain);
 	if (fmin >= fmax) 
 		FILTER_ERROR_RETURN("FFT Band too narrow: Increase FFT blocksize or enlarge window!\n");
 	
-	for(i=fmin; i<fmax; i++)
-		c[i] = c[bsize-i] = gain;
+	for (i = fmin; i < fmax; i++) {
+		set_factor(c, bsize, i, gain);
+	}
 
 	FILTER_AFTER_INIT;
 	
