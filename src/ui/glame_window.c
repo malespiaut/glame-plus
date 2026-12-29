@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include <glib/gi18n.h>
 #include "glame_window.h"
 #include "glame_export.h"
+#include "glame_import.h"
 #include "glame_preferences.h"
 #include "glame_swapfile_page.h"
 #include "glame_tree.h"
@@ -16,6 +18,7 @@ struct _GlameWindow {
 	GtkStack *stack;
 	GlameSwapfilePage *swapfile_page;
 	GlameTree *tree;
+	GFile *import_folder;	/* of the last import, or NULL */
 };
 
 G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -49,6 +52,10 @@ static void swapfile_state_changed(GlameWindow *self)
 					      "win.rename", TRUE);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.export", TRUE);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.import", TRUE);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.import-into-group", TRUE);
 	}
 }
 
@@ -116,10 +123,105 @@ static void export_action(GtkWidget *widget, const char *name,
 	g_object_unref(item);
 }
 
+
+/* Import.
+ */
+
+static void files_chosen(GObject *source, GAsyncResult *result, gpointer data)
+{
+	GtkFileDialog *dialog = GTK_FILE_DIALOG(source);
+	GlameWindow *self = data;
+	GListModel *files = gtk_file_dialog_open_multiple_finish(dialog,
+								 result, NULL);
+	GFile *file;
+
+	if (files) {
+		file = g_list_model_get_item(files, 0);
+		g_clear_object(&self->import_folder);
+		self->import_folder = g_file_get_parent(file);
+		g_object_unref(file);
+		adw_dialog_present(ADW_DIALOG(glame_import_new(files,
+			g_object_get_data(source, "target"))),
+			GTK_WIDGET(self));
+		g_object_unref(files);
+	}
+	g_object_unref(self);
+}
+
+/* Takes the reference to target. */
+static void choose_files(GlameWindow *self, GlameItem *target)
+{
+	GtkFileDialog *dialog = gtk_file_dialog_new();
+
+	g_object_set_data_full(G_OBJECT(dialog), "target", target,
+			       g_object_unref);
+	gtk_file_dialog_set_title(dialog, _("Import"));
+	gtk_file_dialog_set_initial_folder(dialog, self->import_folder);
+	gtk_file_dialog_open_multiple(dialog, GTK_WINDOW(self), NULL,
+				      files_chosen, g_object_ref(self));
+	g_object_unref(dialog);
+}
+
+static void import_action(GtkWidget *widget, const char *name,
+			  GVariant *parameter)
+{
+	choose_files(GLAME_WINDOW(widget),
+		     glame_item_get((gpsm_item_t *)gpsm_root()));
+}
+
+static void import_into_action(GtkWidget *widget, const char *name,
+			       GVariant *parameter)
+{
+	GlameWindow *self = GLAME_WINDOW(widget);
+	GlameItem *group = glame_tree_get_group(self->tree);
+
+	if (!group) {
+		gtk_widget_error_bell(widget);
+		return;
+	}
+	choose_files(self, group);
+}
+
+static gboolean files_dropped(GlameWindow *self, const GValue *value)
+{
+	GSList *files, *file;
+	GListStore *list;
+	GlameItem *root;
+
+	if (adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(self))) {
+		return FALSE;
+	}
+
+	list = g_list_store_new(G_TYPE_FILE);
+	files = gdk_file_list_get_files(g_value_get_boxed(value));
+	for (file = files; file; file = file->next) {
+		g_list_store_append(list, file->data);
+	}
+	g_slist_free(files);
+
+	root = glame_item_get((gpsm_item_t *)gpsm_root());
+	adw_dialog_present(ADW_DIALOG(glame_import_new(G_LIST_MODEL(list),
+						       root)),
+			   GTK_WIDGET(self));
+	g_object_unref(root);
+	g_object_unref(list);
+
+	return TRUE;
+}
+
+static void glame_window_finalize(GObject *object)
+{
+	g_clear_object(&GLAME_WINDOW(object)->import_folder);
+
+	G_OBJECT_CLASS(glame_window_parent_class)->finalize(object);
+}
+
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
 
+	G_OBJECT_CLASS(class)->finalize = glame_window_finalize;
 	GTK_WINDOW_CLASS(class)->close_request = glame_window_close_request;
 
 	g_type_ensure(GLAME_TYPE_SWAPFILE_PAGE);
@@ -140,11 +242,23 @@ static void glame_window_class_init(GlameWindowClass *class)
 					rename_action);
 	gtk_widget_class_install_action(widget_class, "win.export", NULL,
 					export_action);
+	gtk_widget_class_install_action(widget_class, "win.import", NULL,
+					import_action);
+	gtk_widget_class_install_action(widget_class, "win.import-into-group",
+					NULL, import_into_action);
 }
 
 static void glame_window_init(GlameWindow *self)
 {
+	GtkDropTarget *drop_target;
+
 	gtk_widget_init_template(GTK_WIDGET(self));
+
+	drop_target = gtk_drop_target_new(GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
+	g_signal_connect_object(drop_target, "drop", G_CALLBACK(files_dropped),
+				self, G_CONNECT_SWAPPED);
+	gtk_widget_add_controller(GTK_WIDGET(self->tree),
+				  GTK_EVENT_CONTROLLER(drop_target));
 
 	/* Applying preferences and Scheme code would disturb the thread that
 	 * opens the swapfile. */
@@ -153,6 +267,9 @@ static void glame_window_init(GlameWindow *self)
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.console", FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.rename", FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.export", FALSE);
+	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.import", FALSE);
+	gtk_widget_action_set_enabled(GTK_WIDGET(self),
+				      "win.import-into-group", FALSE);
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)

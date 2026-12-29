@@ -1,7 +1,6 @@
 src/gui/main.c
 src/gui/apply.c
 src/gui/glame_accelerator.c
-src/gui/importexport.c
 src/gui/waveeditgui.c
 src/gui/edit_filter/canvasfilter.c
 src/gui/edit_filter/canvaspipe.c
@@ -12,6 +11,8 @@ src/gui/tree/gltree.c
 src/ui/glame_console.ui
 src/ui/glame_export.c
 src/ui/glame_export.ui
+src/ui/glame_import.c
+src/ui/glame_import.ui
 src/ui/glame_network_node.c
 src/ui/glame_network_node.ui
 src/ui/glame_swapfile_page.c
@@ -21,6 +22,7 @@ src/ui/glame_preferences.c
 src/ui/glame_preferences.ui
 src/ui/glame_tree.c
 src/ui/glame_tree.ui
+src/ui/glame_window.c
 src/ui/glame_window.ui
 src/plugins/distortion.c
 src/plugins/file_io.c

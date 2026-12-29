@@ -122,10 +122,9 @@ in, say, two stereo tracks.
 applies the selected operation to the whole current group. Useful
 operations include things like volume normalization or resampling.
 
-@item Import...
-imports a file as a sub-group into the current group. Import is done
-through a powerful import dialog which is described in the dialogs
-section.
+@item Import into Group...
+imports files as sub-groups into the selected group. This entry is in the
+main menu. @xref{The Import Dialog}.
 
 @item Export...
 exports all children of the group as an ordinary sound file. Export
@@ -242,8 +241,9 @@ Note that you need to export the results to a file before closing the window,
 as this mini-project is not included in the project list of the main window.
 
 @item Import...
-Imports a file into the GLAME swapfile without creating a project first.
-This is useful for quick editing tasks which don't involve multiple files.
+Imports files into the GLAME swapfile without creating a project first: each
+file becomes a project. This entry is in the main menu. You can also drop
+files from a file manager on the project tree. @xref{The Import Dialog}.
 
 @item Empty [deleted]
 Deletes all entries in the @code{[deleted]} folder. This operation cannot
@@ -672,31 +672,40 @@ can access your audio devices from within GLAME.
 @node The Import Dialog, The Export Dialog, The Preferences Dialog, Dialogs
 @subsection The Import Dialog
 
-The import dialog is spawned by selecting the menu entries "Edit File" or
-"Import" from the main window. This dialog is mostly self explaining. Select
-a file by typing its name, or search it with the file browser. There some other
-buttons you can toggle:
+The import dialog opens after you choose files with "Import" or "Import into
+Group" in the main menu, or drop files on the project tree. It lists all
+files with their format, sample rate, channels and duration. If a file cannot
+be imported, its row tells why, and the other files are imported without it.
 
 @table @code
-@item Get RMS & DC Offset
-Extract statistic information from the selected audiofile. RMS is the root mean 
-square of the select file, which gives a measure of the file's signal amplitude.
+@item Get RMS and DC Offset
+Extract statistic information from all files. RMS is the root mean
+square of the file, which gives a measure of the file's signal amplitude.
 DC Offset shows the mean deviation of the signal from zero. For a perfectly
 symmetric sampler hardware, the dc offset should be zero. In case your soundcard
 records an asymmetric signal, this is the measure for it. You can remove such
 a dc offset with a @pxref{highpass} filter with cutoff frequency set to 0 Hz.
+If a file has several channels, you see the values of the channels where they
+are the largest.
 
 @item Resample
-If you check the resample button, you can enter your desired sample frequency.
-The file is then resampled to this frequency while importing. Note: The current
+If you turn this on, you can enter your desired sample frequency.
+The files are then resampled to this frequency while importing. Note: The current
 resampling is FFT based. If you select a new frequency whose ratio to the old
-one is other than a power of 2, resampling can be very slow.
+one is other than a power of 2, resampling can be very slow. Resampling needs
+FFTW 2.
+
+@item Normalize
+Scales each file so that its loudest sample reaches full scale. All channels
+of a file are scaled by the same factor.
 
 @item Import
-Starts the import of the file.
+Starts the import. The dialog closes when all files are imported. It stays open
+if there was a problem with a file, for example if a part of it is missing.
 
 @item Cancel
-Cancels the current action.
+Cancels the current action. The files that are already imported stay in the
+project tree. If nothing is running, this closes the dialog.
 @end table
 
 @node The Export Dialog, The Apply Filter Dialog, The Import Dialog, Dialogs
