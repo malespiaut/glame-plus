@@ -992,6 +992,7 @@ static SCM gls_gpsm_export(SCM s_item, SCM s_filename, SCM s_settings,
 				break;
 			}
 			usleep(10000);
+			scm_async_tick();	/* let Ctrl-C interrupt the export */
 		} while (!export_is_ready(exp));
 
 		if (cancelled) {

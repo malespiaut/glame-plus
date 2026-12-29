@@ -251,6 +251,23 @@
 		(old-file-kept? "old.wav")
 		(temporary-files ".")))
 	'("stop" #t ()))
+; Ctrl-C does the same in the console. Use the alarm signal, because the
+; handler of SIGINT belongs to the console.
+(define long-track (make-track '() 0.0))
+(let ((fd (sw-open (gpsm-swfile-filename long-track) O_RDWR)))
+  (sw-write fd (make-f32vector 8000000 0.1))
+  (sw-close fd)
+  (gpsm-invalidate-swapfile (gpsm-swfile-filename long-track)))
+(swtest "Signal without a progress procedure"
+	(lambda ()
+	  (sigaction SIGALRM (lambda (sig) (throw 'glame-error "signal")))
+	  (list (error-of (lambda ()
+			    (setitimer ITIMER_REAL 0 0 0 5000)
+			    (gpsm-export long-track "old.wav"
+					 '((render . stereo)))))
+		(old-file-kept? "old.wav")
+		(temporary-files ".")))
+	'("signal" #t ()))
 (swtest "Different sample rates over an existing file"
 	(lambda ()
 	  (let ((slow (make-track right 0.0)))
