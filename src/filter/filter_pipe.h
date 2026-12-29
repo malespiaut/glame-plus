@@ -84,14 +84,15 @@ struct filter_pipe {
 	int type;
 	union {
 		struct {
-			int rate; 	/* sample rate, [Hz] */
+			double rate; 	/* sample rate, [Hz] */
 			float phi; 	/* polar coordinate, [rad] */
 		} sample;
 		struct{
-			int rate;	/* sample rate, [Hz] */
+			double rate;	/* sample rate, [Hz] */
 			float phi;	/* polar coordinate, [rad] */
 			int bsize;	/* size of single fft-block in half-complex format (see fftw) */
 			int osamp;	/* oversampling factor */
+			double hop;	/* samples from one block to the next */
 		} fft;
 		struct {
 			int bsize;	/* length of running average */
@@ -119,8 +120,9 @@ struct filter_pipe {
 #define filterpipe_destparamdb(fp) (&(fp)->dest_params)
 
 /* Setters/getters for the sample protocol specific fields.
- * void filterpipe_settype_sample(filter_pipe_t *, int, float);
+ * void filterpipe_settype_sample(filter_pipe_t *, double, float);
  * int filterpipe_sample_rate(filter_pipe_t *);
+ * double filterpipe_sample_exact_rate(filter_pipe_t *);
  * float filterpipe_sample_hangle(filter_pipe_t *);
  */
 #define filterpipe_settype_sample(fp, freq, hangle) do { \
@@ -128,15 +130,20 @@ struct filter_pipe {
 	(fp)->u.sample.rate = (freq); \
 	(fp)->u.sample.phi = (hangle); \
 } while (0)
-#define filterpipe_sample_rate(fp) ((fp)->u.sample.rate)
+#define filterpipe_sample_rate(fp) ((int)(fp)->u.sample.rate)
+#define filterpipe_sample_exact_rate(fp) ((fp)->u.sample.rate)
 #define filterpipe_sample_hangle(fp) ((fp)->u.sample.phi)
 
 /* Setters/getters for the fft protocol specific fields.
- * void filterpipe_settype_fft(filter_pipe_t *, int, float, int, int);
+ * void filterpipe_settype_fft(filter_pipe_t *, double, float, int, int);
  * int filterpipe_fft_rate(filter_pipe_t *);
+ * double filterpipe_fft_exact_rate(filter_pipe_t *);
  * float filterpipe_fft_hangle(filter_pipe_t *);
  * int filterpipe_fft_bsize(filter_pipe_t *);
  * int filterpipe_fft_osamp(filter_pipe_t *);
+ * double filterpipe_fft_hop(filter_pipe_t *);
+ * Rate and hop can be fractions after resampling. Set the hop after the type
+ * then.
  */
 #define filterpipe_settype_fft(fp, freq, hangle, bs, os) do { \
 	(fp)->type = FILTER_PIPETYPE_FFT; \
@@ -144,11 +151,14 @@ struct filter_pipe {
 	(fp)->u.fft.phi = (hangle); \
 	(fp)->u.fft.bsize = (bs); \
 	(fp)->u.fft.osamp = (os); \
+	(fp)->u.fft.hop = (fp)->u.fft.bsize / (fp)->u.fft.osamp; \
 } while (0)
-#define filterpipe_fft_rate(fp) ((fp)->u.fft.rate)
+#define filterpipe_fft_rate(fp) ((int)(fp)->u.fft.rate)
+#define filterpipe_fft_exact_rate(fp) ((fp)->u.fft.rate)
 #define filterpipe_fft_hangle(fp) ((fp)->u.fft.phi)
 #define filterpipe_fft_bsize(fp) ((fp)->u.fft.bsize)
 #define filterpipe_fft_osamp(fp) ((fp)->u.fft.osamp)
+#define filterpipe_fft_hop(fp) ((fp)->u.fft.hop)
 
 #define filterpipe_settype_ssp(fp, freq, bs) do { \
 	(fp)->type = FILTER_PIPETYPE_SSP; \

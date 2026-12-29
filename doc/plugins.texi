@@ -1014,8 +1014,14 @@ Output stream of sample data. Only one connection is allowed.
 @end table
 
 @subsubheading @file{ifft} parameters
-The ifft plugin doesn't need any parameters. blocksize and oversampling factor
-are taken from the pipe properties.
+Blocksize and oversampling factor are taken from the pipe properties.
+@table @code
+@item drift (float)
+The samplerate of the stream divided by the one that you want, at least 0.5.
+The default 1.0 changes nothing. @code{fft_resample} cannot reach every rate
+exactly, and this parameter makes up for the difference. Values far below 1.0
+need an oversampling factor above 2, or the volume drops between the blocks.
+@end table
 
 @node FFT Resample, FFT Bandpass, IFFT, FFT Plugins
 @subsection fft_resample

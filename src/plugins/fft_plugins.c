@@ -53,7 +53,9 @@ static SAMPLE *hanning(int n)
 
 /* fft and ifft both multiply by the window, and ifft adds up blocks that start
  * off samples apart. Divides the window by the sum of the squares that meet at
- * each sample, so that the volume stays the same. */
+ * each sample, so that the volume stays the same. Where blocks far apart hardly
+ * meet, that sum gets close to 0. The sound fades there instead of getting much
+ * too loud. */
 static void normalize_window(SAMPLE *win, int n, int off)
 {
 	double sum;
@@ -65,7 +67,7 @@ static void normalize_window(SAMPLE *win, int n, int off)
 			sum += win[i] * win[i];
 		}
 		for (i = j; i < n; i += off) {
-			win[i] /= sum;
+			win[i] /= MAX(sum, 0.1);
 		}
 	}
 }
@@ -318,7 +320,7 @@ static int ifft_connect_out(filter_port_t *port, filter_pipe_t *p)
 {
 	filter_t *n = filterport_filter(port);
 	filter_pipe_t *in;
-	int rate = GLAME_DEFAULT_SAMPLERATE;
+	double rate = GLAME_DEFAULT_SAMPLERATE;
 	float hangle = 0.0;
 
 	if(filterport_get_pipe(port))
@@ -326,7 +328,7 @@ static int ifft_connect_out(filter_port_t *port, filter_pipe_t *p)
 
 	if ((in = filterport_get_pipe(filterportdb_get_port(
 		filter_portdb(n), PORTNAME_IN)))) {
-		rate = filterpipe_fft_rate(in);
+		rate = filterpipe_fft_exact_rate(in);
 		hangle = filterpipe_fft_hangle(in);
 	}
 	filterpipe_settype_sample(p, rate, hangle);
@@ -348,10 +350,36 @@ static void ifft_fixup_pipe(glsig_handler_t *h, long sig, va_list va)
 		return;
 
 	filterpipe_settype_sample(opipe,
-				  filterpipe_fft_rate(pipe),
+				  filterpipe_fft_exact_rate(pipe),
 				  filterpipe_fft_hangle(pipe));
 
 	glsig_emit(filterpipe_emitter(opipe), GLSIG_PIPE_CHANGED, opipe);
+}
+
+/* Moves a transformed block of n samples later by part of a sample. */
+static void delay_block(SAMPLE *s, int n, double part)
+{
+	double angle, c, d, re, im;
+	int i;
+
+	for (i = 1; 2 * i < n; i++) {
+		angle = 2.0 * M_PI * i * part / n;
+		c = cos(angle);
+		d = sin(angle);
+		re = s[i];
+		im = s[n - i];
+		s[i] = re * c + im * d;
+		s[n - i] = im * c - re * d;
+	}
+	if (n % 2 == 0) {
+		s[n / 2] *= cos(M_PI * part);
+	}
+}
+
+static int ifft_drift_set(filter_param_t *param, const void *val)
+{
+	/* Less moves the blocks so far apart that a sound can get endless. */
+	return *((const double *)val) >= 0.5 ? 0 : -1;
 }
 
 static int ifft_f(filter_t *n)
@@ -363,9 +391,8 @@ static int ifft_f(filter_t *n)
 	SAMPLE *win, *s;
 	int osamp, bsize, i, j, ibufcnt, ooff;
 	float gain;
-	double delta = 0.0;
-	int idelta = 0;
-	double drift = 0.0;
+	double drift, hop, start;
+	long blocks = 0;
 	
 	if (!(in=filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_IN))))
 		FILTER_ERROR_RETURN("no input");
@@ -391,10 +418,12 @@ static int ifft_f(filter_t *n)
 	
 
 	gain = 1.0/(float)bsize;	/* fft is not normalized */
-	ooff = bsize / osamp;
+	hop = filterpipe_fft_hop(in) / drift;
 	
 	if (osamp>1) {
+		ooff = MAX(1, (int)hop);
 		normalize_window(win, bsize, ooff);
+		gain *= hop / ooff;
 	}
 
 	for (j=0; j < bsize; j++)
@@ -411,6 +440,15 @@ static int ifft_f(filter_t *n)
 	
 		ibufcnt = sbuf_size(inb)/bsize;
 		s = sbuf_buf(inb);
+
+		/* Blocks can start between two samples. */
+		for (i = 0; i < ibufcnt; i++) {
+			start = (blocks + i) * hop;
+			if (start != floor(start)) {
+				delay_block(s + i * bsize, bsize,
+					    start - floor(start));
+			}
+		}
 		
 		/* In case we have no oversampling, we can process in place */
 		rfftw(p, ibufcnt, (fftw_real *)s, 1, bsize, NULL, 1, 1);
@@ -426,11 +464,9 @@ static int ifft_f(filter_t *n)
 		s = sbuf_buf(inb);
 		
 		for (i=0; i<ibufcnt; i++) {
-			delta += ooff * (1.0 - drift);
-			idelta = (int)delta;
-			delta -= idelta;
+			start = blocks++ * hop;
 			out_queue_add(&queue, s, bsize);
-			out_queue_shift(&queue, ooff+idelta);
+			out_queue_shift(&queue, floor(blocks * hop) - floor(start));
 			s += bsize;
 		}
 		sbuf_unref(inb);
@@ -453,6 +489,7 @@ int ifft_register(plugin_t *p)
 {
 	filter_t *f;
 	filter_port_t *out, *in;
+	filter_param_t *param;
 	
 	if (!(f = filter_creat(NULL)))
 		return -1;
@@ -470,10 +507,11 @@ int ifft_register(plugin_t *p)
 				    FILTERPORT_END);
 	out->connect = ifft_connect_out;
 
-	filterparamdb_add_param_double(filter_paramdb(f),"drift",
+	param = filterparamdb_add_param_double(filter_paramdb(f),"drift",
 			FILTER_PARAMTYPE_DOUBLE, 1.0,
 			FILTERPARAM_DESCRIPTION,"drift to compensate",
 			FILTERPARAM_END);
+	param->set = ifft_drift_set;
 
 	f->f = ifft_f;
 	glsig_add_handler(&f->emitter, GLSIG_PIPE_CHANGED, ifft_fixup_pipe, NULL);
@@ -490,16 +528,24 @@ int ifft_register(plugin_t *p)
 
 /* Calculate best output blocksize from the target rate and the input
    blocksizes and sample rates.  Sets orate to the effective output
-   sample rate.  */
+   sample rate, which can be a fraction.  */
 static void fft_resample_orate_and_obsize (long rate,
-					   long irate, long ibsize,
-					   long *orate, long *obsize)
+					   double irate, long ibsize,
+					   double *orate, long *obsize)
 {
 	/* Even output blocksize matching the target rate best.  */
 	*obsize = 2 * (long)(0.5 * (double)rate * ibsize / irate + 0.5);
 	*orate = *obsize * irate / ibsize;
-	DPRINTF("rate %li: %li, %li -> %li, %li\n", rate, irate, ibsize,
+	DPRINTF("rate %li: %f, %li -> %f, %li\n", rate, irate, ibsize,
 		*orate, *obsize);
+}
+
+/* The output blocks stay as far apart in time as those of the input. */
+static void fft_resample_set_hop(filter_pipe_t *out, filter_pipe_t *in)
+{
+	filterpipe_fft_hop(out) = filterpipe_fft_hop(in)
+				  * filterpipe_fft_bsize(out)
+				  / filterpipe_fft_bsize(in);
 }
 
 static int fft_resample_connect_in(filter_port_t *port, filter_pipe_t *p)
@@ -513,7 +559,8 @@ static int fft_resample_connect_out(filter_port_t *port, filter_pipe_t *p)
 {
 	filter_t *n = filterport_filter(port);
 	filter_pipe_t *in;
-	long rate = GLAME_DEFAULT_SAMPLERATE, bsize = 2048, osamp = 1;
+	double rate = GLAME_DEFAULT_SAMPLERATE;
+	long bsize = 2048, osamp = 1;
 	float hangle = 0.0;
 
 	if(filterport_get_pipe(port))
@@ -521,16 +568,18 @@ static int fft_resample_connect_out(filter_port_t *port, filter_pipe_t *p)
 
 	if ((in = filterport_get_pipe(filterportdb_get_port(
 		filter_portdb(n), PORTNAME_IN)))) {
-		rate = filterparam_val_long(filterparamdb_get_param(
-			filter_paramdb(n), "frequency"));
-
-		fft_resample_orate_and_obsize (rate, filterpipe_fft_rate(in),
-					       filterpipe_fft_bsize(in),
-					       &rate, &bsize);
+		fft_resample_orate_and_obsize(
+			filterparam_val_long(filterparamdb_get_param(
+				filter_paramdb(n), "frequency")),
+			filterpipe_fft_exact_rate(in), filterpipe_fft_bsize(in),
+			&rate, &bsize);
 		osamp = filterpipe_fft_osamp(in);
 		hangle = filterpipe_fft_hangle(in);
 	}
 	filterpipe_settype_fft(p, rate, hangle, bsize, osamp);
+	if (in) {
+		fft_resample_set_hop(p, in);
+	}
 	
 	return 0;
 }
@@ -541,14 +590,14 @@ static int fft_resample_frequency_set(filter_param_t *param, const void *val)
 	filter_t *n = filterparam_filter(param);
 	filter_pipe_t *out, *in;
 	long rate = *((long *)val);
-	long in_rate = GLAME_DEFAULT_SAMPLERATE, in_bsize = 2048;
-	long out_rate, out_bsize;
+	double in_rate = GLAME_DEFAULT_SAMPLERATE, out_rate;
+	long in_bsize = 2048, out_bsize;
 
 	if (rate <= 0)
 		return -1;
 
 	if ((in = filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_IN)))) {
-		in_rate = filterpipe_fft_rate(in);
+		in_rate = filterpipe_fft_exact_rate(in);
 		in_bsize = filterpipe_fft_bsize(in);
 	}
 	if ((out = filterport_get_pipe(filterportdb_get_port(filter_portdb(n), PORTNAME_OUT)))) {
@@ -557,6 +606,9 @@ static int fft_resample_frequency_set(filter_param_t *param, const void *val)
 		filterpipe_settype_fft(out, out_rate,
 				       filterpipe_fft_hangle(out), out_bsize,
 				       filterpipe_fft_osamp(out));
+		if (in) {
+			fft_resample_set_hop(out, in);
+		}
 
 		glsig_emit(filterpipe_emitter(out), GLSIG_PIPE_CHANGED, out);
 	}
@@ -568,7 +620,8 @@ static void fft_resample_fixup_pipe(glsig_handler_t *h, long sig, va_list va)
 	filter_t	*n;
 	filter_port_t   *oport;
 	filter_pipe_t   *opipe, *in;
-	long rate = GLAME_DEFAULT_SAMPLERATE, bsize = 2048;
+	double rate;
+	long bsize;
 
 	GLSIGH_GETARGS1(va, in);
 	n = filterport_filter(filterpipe_dest(in));
@@ -577,13 +630,14 @@ static void fft_resample_fixup_pipe(glsig_handler_t *h, long sig, va_list va)
 	if(!opipe)
 		return;
 
-	rate = filterparam_val_long(filterparamdb_get_param(
-		filter_paramdb(n), "frequency"));
-	fft_resample_orate_and_obsize (rate, filterpipe_fft_rate(in),
-				       filterpipe_fft_bsize(in),
-				       &rate, &bsize);
+	fft_resample_orate_and_obsize(
+		filterparam_val_long(filterparamdb_get_param(
+			filter_paramdb(n), "frequency")),
+		filterpipe_fft_exact_rate(in), filterpipe_fft_bsize(in),
+		&rate, &bsize);
 	filterpipe_settype_fft(opipe, rate, filterpipe_fft_hangle(in),
 			       bsize, filterpipe_fft_osamp(in));
+	fft_resample_set_hop(opipe, in);
 
 	glsig_emit(filterpipe_emitter(opipe), GLSIG_PIPE_CHANGED, opipe);
 }

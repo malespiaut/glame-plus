@@ -18,7 +18,7 @@ tests = {
   'swapfile': ['18'],
   'filter': ['22'],
   'gpsm': ['11'],
-  'operations': [srfftw.found() and sfftw.found() ? '28' : '20'],
+  'operations': [srfftw.found() and sfftw.found() ? '32' : '20'],
   'undo': ['6'],
   'config': ['2'],
   'networks': ['1'],
