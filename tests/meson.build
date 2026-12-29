@@ -129,7 +129,9 @@ test('disk full edit', find_program('run-test.sh'),
   args: [disk_full_edit, '/dev/null', '29'],
   env: uninstalled_env,
   depends: uninstalled_files,
-  protocol: 'tap')
+  protocol: 'tap',
+  # It creates many files, which takes long on a slow disk.
+  timeout: 120)
 
 # Exports its symbols for the plugins, like cglame. Replaces mkdir()
 # and write().
