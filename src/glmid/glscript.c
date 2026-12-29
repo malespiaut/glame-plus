@@ -66,6 +66,7 @@ SCM pointer2scm(void *pointer, long smob_tag)
 
 	smob = (struct pointer_smob *)malloc(sizeof(struct pointer_smob));
 	smob->pointer = pointer;
+	smob->on_delete = NULL;
 
 	SCM_NEWSMOB(pointer_smob, smob_tag, smob);
 
@@ -76,6 +77,9 @@ void *scm2pointer(SCM pointer_smob, long smob_tag)
 {
 	SCM_ASSERT(SCM_SMOB_PREDICATE(smob_tag, pointer_smob),
 		   pointer_smob, SCM_ARG1, "scm2pointer");
+	if (!SCM2POINTERSMOB(pointer_smob)->pointer) {
+		GLAME_THROW();
+	}
 	return SCM2POINTERSMOB(pointer_smob)->pointer;
 }
 

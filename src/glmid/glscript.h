@@ -84,7 +84,8 @@ static inline SCM glame_gh_safe_eval_str(const char *str)
  */
 
 struct pointer_smob {
-	void *pointer;
+	void *pointer;			/* NULL once deleted */
+	glsig_handler_t *on_delete;	/* NULL if nothing tells that */
 };
 #define SCM2POINTERSMOB(s) ((struct pointer_smob *)SCM_SMOB_DATA(s))
 
@@ -118,22 +119,26 @@ SCM gpsmitem2scm(gpsm_item_t *item);
 gpsm_item_t *scm2gpsmitem(SCM gpsmitem_smob);
 void scminvalidategpsmitem(SCM gpsmitem_smob);
 
+/* For pipes, ports and parameters. The emitter tells with the signal that the
+ * part goes away. Using the handle then throws a glame-error. */
+SCM part2scm(void *part, glsig_emitter_t *emitter, long signal, long smob_tag);
+
 extern long pipe_smob_tag;
 #define scm2pipe(s) ((filter_pipe_t *)scm2pointer(s, pipe_smob_tag))
-#define pipe2scm(p) pointer2scm(p, pipe_smob_tag)
-#define scminvalidatepipe(s) scminvalidatepointer(s, pipe_smob_tag)
+#define pipe2scm(p) part2scm(p, filterpipe_emitter(p), \
+	GLSIG_PIPE_DELETED, pipe_smob_tag)
 #define pipe_p(s) (SCM_SMOB_PREDICATE(pipe_smob_tag, (s)))
 
 extern long port_smob_tag;
 #define scm2port(s) ((filter_port_t *)scm2pointer(s, port_smob_tag))
-#define port2scm(p) pointer2scm(p, port_smob_tag)
-#define scminvalidateport(s) scminvalidatepointer(s, port_smob_tag)
+#define port2scm(p) part2scm(p, filterport_emitter(p), \
+	GLSIG_PORT_DELETED, port_smob_tag)
 #define port_p(s) (SCM_SMOB_PREDICATE(port_smob_tag, (s)))
 
 extern long param_smob_tag;
 #define scm2param(s) ((filter_param_t *)scm2pointer(s, param_smob_tag))
-#define param2scm(p) pointer2scm(p, param_smob_tag)
-#define scminvalidateparam(s) scminvalidatepointer(s, param_smob_tag)
+#define param2scm(p) part2scm(p, filterparam_emitter(p), \
+	GLSIG_PARAM_DELETED, param_smob_tag)
 #define param_p(s) (SCM_SMOB_PREDICATE(param_smob_tag, (s)))
 
 extern long plugin_smob_tag;

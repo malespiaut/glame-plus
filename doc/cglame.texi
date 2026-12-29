@@ -218,6 +218,10 @@ and destruction of objects.
 @code{filter-new} constructs a new filter object by either cloning
 from a filter or a plugin object or creating an empty network from
 scratch. The delete procedures destruct the specified objects.
+
+A port, param or pipe object does not keep its filter. If the filter is
+deleted, also by the garbage collector because no filter object refers to
+it, using the object throws @code{glame-error}.
 @end defun
 
 @defun filter->string filter
