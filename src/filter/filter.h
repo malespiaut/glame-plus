@@ -266,6 +266,10 @@ int filter_wait(filter_launchcontext_t *context);
  * is still operating or -1 on error (NULL net). */
 int filter_is_ready(filter_launchcontext_t *context);
 
+/* Asks a launched network to stop, without waiting for it. You still have to
+ * call filter_start(), which then returns -1, or filter_wait(). */
+void filter_cancel(filter_launchcontext_t *context);
+
 /* Kills a launched network aborting all processing. */
 void filter_terminate(filter_launchcontext_t *context);
 
