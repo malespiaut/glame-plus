@@ -46,8 +46,17 @@ void glame_network_node_show_text(GlameNetworkNode *self, GtkWidget *widget,
 /* Hides the message or the parameter values, until the pointer enters again. */
 void glame_network_node_popdown(GlameNetworkNode *self);
 
+/* Returns whether the network offers this port as its own. */
+gboolean glame_network_is_external(filter_port_t *port);
+
+/* Returns whether the user must not change the parameters of the filter. */
+gboolean glame_network_is_immutable(filter_t *filter);
+
 /* Appends text, which can have any encoding. */
 void glame_network_append_text(GString *string, const char *text);
+
+/* Returns the value of a parameter for the user. Free it with g_free(). */
+char *glame_network_value_text(filter_param_t *param);
 
 /* Appends a line with the name and the value of a parameter. */
 void glame_network_append_value(GString *text, filter_param_t *param);

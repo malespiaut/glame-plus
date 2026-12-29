@@ -280,8 +280,8 @@ static void show_curve(param_row_t *self)
 	g_array_unref(points);
 }
 
-static void restore_property(filter_param_t *param, const char *key,
-			     const char *value)
+static void set_property(filter_param_t *param, const char *key,
+			 const char *value)
 {
 	if (value) {
 		filterparam_set_property(param, key, value);
@@ -290,12 +290,32 @@ static void restore_property(filter_param_t *param, const char *key,
 	}
 }
 
-static int save_curve(filter_param_t *param, GlameCurve *curve)
+/* Sets the samples together with the points that they come from. */
+static int set_curve(filter_param_t *param, const char *count,
+		     const char *points, filter_buffer_t *buffer)
 {
 	char *old_count = g_strdup(filterparam_get_property(param,
 							    CURVE_COUNT));
 	char *old_points = g_strdup(filterparam_get_property(param,
 							     CURVE_POINTS));
+	int result;
+
+	/* Other rows read the points when the value changes. */
+	set_property(param, CURVE_COUNT, count);
+	set_property(param, CURVE_POINTS, points);
+	result = filterparam_set(param, &buffer);
+	if (result == -1) {
+		set_property(param, CURVE_COUNT, old_count);
+		set_property(param, CURVE_POINTS, old_points);
+	}
+	g_free(old_points);
+	g_free(old_count);
+
+	return result;
+}
+
+static int save_curve(filter_param_t *param, GlameCurve *curve)
+{
 	GString *text = g_string_new(NULL);
 	const graphene_point_t *points;
 	const float *samples;
@@ -314,22 +334,24 @@ static int save_curve(filter_param_t *param, GlameCurve *curve)
 	buffer = sbuf_alloc(n_samples, NULL);
 	memcpy(sbuf_buf(buffer), samples, n_samples * sizeof(float));
 
-	/* Other rows read the points when the value changes. */
-	filterparam_set_property(param, CURVE_COUNT, count);
-	filterparam_set_property(param, CURVE_POINTS, text->str);
-	result = filterparam_set(param, &buffer);
-	if (result == -1) {
-		restore_property(param, CURVE_COUNT, old_count);
-		restore_property(param, CURVE_POINTS, old_points);
-	}
+	result = set_curve(param, count, text->str, buffer);
 
 	sbuf_unref(buffer);
 	g_free(count);
 	g_string_free(text, TRUE);
-	g_free(old_points);
-	g_free(old_count);
 
 	return result;
+}
+
+int glame_param_copy(filter_param_t *dest, filter_param_t *source)
+{
+	if (param_kind(source) != KIND_CURVE) {
+		return filterparam_set(dest, filterparam_val(source));
+	}
+
+	return set_curve(dest, filterparam_get_property(source, CURVE_COUNT),
+			 filterparam_get_property(source, CURVE_POINTS),
+			 source->u.buf);
 }
 
 
@@ -834,6 +856,24 @@ GtkWidget *glame_param_new(filter_param_t *param)
 	show_value(self);
 
 	return self->row;
+}
+
+gboolean glame_param_is_editable(filter_param_t *param)
+{
+	return param_kind(param) != KIND_NONE;
+}
+
+gboolean glame_param_has_rows(filter_paramdb_t *db)
+{
+	filter_param_t *param;
+
+	filterparamdb_foreach_param(db, param) {
+		if (glame_param_is_editable(param)) {
+			return TRUE;
+		}
+	}
+
+	return FALSE;
 }
 
 GtkWidget *glame_param_panel_new(filter_paramdb_t *db)

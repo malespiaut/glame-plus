@@ -6,10 +6,18 @@
 
 #include <math.h>
 #include <glib/gi18n.h>
+#include "glame_add_node.h"
 #include "glame_forward.h"
+#include "glame_help.h"
+#include "glame_network_dialogs.h"
+#include "glame_network_menu.h"
 #include "glame_network_node.h"
 #include "glame_network_pipe.h"
 #include "glame_network_view.h"
+#include "glame_network_window.h"
+#include "glame_param.h"
+#include "glame_redirect.h"
+#include "glconfig.h"
 
 /* Free space around the nodes. */
 #define MARGIN 30
@@ -54,6 +62,12 @@ struct _GlameNetworkView {
 	gboolean has_pointer;	/* it is over the view */
 
 	gboolean is_clicked;	/* what gets the focus */
+
+	GtkWidget *popup;	/* the context menu, or NULL */
+	guint popup_idle;	/* removes it */
+	GtkWidget *popup_target;	/* that its actions are for */
+	graphene_point_t popup_place;
+	graphene_point_t new_place;	/* in the network, of a new node */
 };
 
 /* In the order of GtkOrientation. */
@@ -511,6 +525,11 @@ static GtkWidget *get_focused(GlameNetworkView *self)
 	GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(self));
 	GtkWidget *focused = root ? gtk_root_get_focus(root) : NULL;
 
+	/* The menu has the focus while it is open. */
+	if (self->popup) {
+		focused = self->popup_target;
+	}
+
 	return focused && gtk_widget_is_ancestor(focused, GTK_WIDGET(self))
 		? focused : NULL;
 }
@@ -539,12 +558,14 @@ static void connect_focused(GlameNetworkView *self)
 	}
 }
 
+/* Without a pipe, the focus goes to the view, for the menu of the canvas. */
 static gboolean cancel_pipe(GtkWidget *widget, GVariant *args, gpointer data)
 {
 	GlameNetworkView *self = GLAME_NETWORK_VIEW(widget);
 
 	if (!get_source(self)) {
-		return GDK_EVENT_PROPAGATE;
+		return !gtk_widget_is_focus(widget)
+			&& gtk_widget_grab_focus(widget);
 	}
 	hide_refusal(self);
 	end_pipe(self);
@@ -575,6 +596,109 @@ static void delete_pipe(GlameNetworkView *self, GlameNetworkPipe *widget)
 }
 
 
+/* The context menu. It stays until its action has run.
+ */
+
+static void remove_popup(GlameNetworkView *self)
+{
+	g_clear_handle_id(&self->popup_idle, g_source_remove);
+	g_clear_pointer(&self->popup, gtk_widget_unparent);
+	g_clear_weak_pointer(&self->popup_target);
+}
+
+/* Hiding the menu leaves the focus to the view. Gives it back, unless the
+ * action has given it to something else. */
+static void restore_focus(GlameNetworkView *self)
+{
+	GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(self));
+	GtkWidget *focus = root ? gtk_root_get_focus(root) : NULL;
+
+	if (self->popup && self->popup_target
+	    && (!focus || focus == GTK_WIDGET(self)
+		|| gtk_widget_is_ancestor(focus, self->popup))) {
+		gtk_widget_grab_focus(self->popup_target);
+	}
+}
+
+static gboolean popup_idle(gpointer data)
+{
+	GlameNetworkView *self = data;
+
+	self->popup_idle = 0;
+	restore_focus(self);
+	remove_popup(self);
+
+	return G_SOURCE_REMOVE;
+}
+
+static void popup_closed(GlameNetworkView *self)
+{
+	if (!self->popup_idle) {
+		self->popup_idle = g_idle_add(popup_idle, self);
+	}
+}
+
+static int count_selected(GlameNetworkView *self)
+{
+	GtkWidget *node = first_selected(self);
+	int n = 0;
+
+	for (; node; node = next_selected(node)) {
+		n++;
+	}
+
+	return n;
+}
+
+static GMenuModel *new_menu(GlameNetworkView *self, GtkWidget *target)
+{
+	if (GLAME_IS_NETWORK_NODE(target)) {
+		return glame_node_menu_new(glame_network_node_get_filter(
+						   GLAME_NETWORK_NODE(target)),
+					   count_selected(self));
+	}
+	if (GLAME_IS_NETWORK_PIPE(target)) {
+		return glame_pipe_menu_new(glame_network_pipe_get_pipe(
+						   GLAME_NETWORK_PIPE(target)));
+	}
+	if (glame_network_node_get_port(target)) {
+		return glame_port_menu_new();
+	}
+
+	return glame_canvas_menu_new();
+}
+
+/* Shows the menu of a node, a port, a pipe or the view, with the focus. */
+static void show_popup(GlameNetworkView *self, GtkWidget *target,
+		       const GdkRectangle *place)
+{
+	GMenuModel *menu;
+
+	/* The entries are for the selection. */
+	if (GLAME_IS_NETWORK_NODE(target)) {
+		if (!is_selected(target)) {
+			select_only(self, target);
+		}
+		glame_network_node_popdown(GLAME_NETWORK_NODE(target));
+	} else if (GLAME_IS_NETWORK_PIPE(target)) {
+		select_none(self);
+	}
+
+	remove_popup(self);
+	menu = new_menu(self, target);
+	self->popup = gtk_popover_menu_new_from_model(menu);
+	g_object_unref(menu);
+	g_set_weak_pointer(&self->popup_target, target);
+	gtk_widget_set_parent(self->popup, GTK_WIDGET(self));
+	gtk_widget_set_halign(self->popup, GTK_ALIGN_START);
+	gtk_popover_set_has_arrow(GTK_POPOVER(self->popup), FALSE);
+	gtk_popover_set_pointing_to(GTK_POPOVER(self->popup), place);
+	g_signal_connect_swapped(self->popup, "closed",
+				 G_CALLBACK(popup_closed), self);
+	gtk_popover_popup(GTK_POPOVER(self->popup));
+}
+
+
 /* Following the network.
  */
 
@@ -589,6 +713,7 @@ static void forget_network(GlameNetworkView *self)
 {
 	g_clear_pointer(&self->forward, glame_forward_free);
 	self->net = NULL;
+	remove_popup(self);
 	remove_pipes(self);
 	remove_nodes(self);
 	end_pipe(self);
@@ -777,6 +902,10 @@ static void size_allocate(GtkWidget *widget, int width, int height,
 	graphene_rect_t bounds = get_bounds(self);
 	GtkWidget *node;
 
+	if (self->popup) {
+		gtk_popover_present(GTK_POPOVER(self->popup));
+	}
+
 	/* Not while scrolling: the range would change under the slider. */
 	if (!self->is_placed || !graphene_rect_equal(&bounds, &self->bounds)
 	    || !has_page(self, GTK_ORIENTATION_HORIZONTAL, width)
@@ -894,7 +1023,8 @@ static void set_focus_child(GtkWidget *widget, GtkWidget *child)
 	GTK_WIDGET_CLASS(glame_network_view_parent_class)
 		->set_focus_child(widget, child);
 
-	if (!child || !self->is_placed || self->is_clicked) {
+	if (!child || child == self->popup || !self->is_placed
+	    || self->is_clicked) {
 		return;
 	}
 	area = get_child_area(self, child);
@@ -1021,7 +1151,6 @@ static void drag_begin(GlameNetworkView *self, double x, double y,
 		/* So that it is clear what gets deleted. */
 		select_none(self);
 		focus_clicked(self, picked);
-		gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_DENIED);
 		return;
 	}
 	if (!node) {
@@ -1154,12 +1283,47 @@ static void drag_cancel(GlameNetworkView *self)
 	end_pipe(self);
 }
 
+/* Shows the menu of what is below the pointer. */
+static void pressed(GtkGestureClick *click, int n_press, double x, double y,
+		    GlameNetworkView *self)
+{
+	const guint button = gtk_gesture_single_get_current_button(
+		GTK_GESTURE_SINGLE(click));
+	const GdkRectangle place = { x, y, 1, 1 };
+	GtkWidget *target = gtk_widget_pick(GTK_WIDGET(self), x, y,
+					    GTK_PICK_DEFAULT);
+
+	if (button != GDK_BUTTON_SECONDARY
+	    && (button != GDK_BUTTON_PRIMARY || n_press != 2
+		|| !glame_config_get_long_with_default("edit_filter/macMode",
+						       0))) {
+		return;
+	}
+	if (target && !GLAME_IS_NETWORK_PIPE(target)
+	    && !glame_network_node_get_port(target)) {
+		target = gtk_widget_get_ancestor(target,
+						 GLAME_TYPE_NETWORK_NODE);
+	}
+	if (!target) {
+		target = GTK_WIDGET(self);
+	}
+	drag_cancel(self);
+	focus_clicked(self, target);
+	graphene_point_init(&self->popup_place, x, y);
+	show_popup(self, target, &place);
+	gtk_gesture_set_state(GTK_GESTURE(click), GTK_EVENT_SEQUENCE_CLAIMED);
+}
+
 
 /* Zoom.
  */
 
+/* Returns where the user is: at the menu, at the pointer, or in the middle. */
 static graphene_point_t get_middle(GlameNetworkView *self)
 {
+	if (self->popup) {
+		return self->popup_place;
+	}
 	return self->has_pointer ? self->pointer : GRAPHENE_POINT_INIT(
 		gtk_widget_get_width(GTK_WIDGET(self)) / 2.0,
 		gtk_widget_get_height(GTK_WIDGET(self)) / 2.0);
@@ -1265,6 +1429,15 @@ static void copy_selection(GlameNetworkView *self)
 	g_ptr_array_unref(filters);
 }
 
+/* Returns the point in the network at get_middle(). */
+static graphene_point_t get_place(GlameNetworkView *self)
+{
+	graphene_point_t middle = get_middle(self);
+
+	return GRAPHENE_POINT_INIT((middle.x + scroll_x(self)) / self->zoom,
+				   (middle.y + scroll_y(self)) / self->zoom);
+}
+
 static GPtrArray *get_nodes(filter_t *net)
 {
 	GPtrArray *nodes = g_ptr_array_new();
@@ -1280,7 +1453,7 @@ static GPtrArray *get_nodes(filter_t *net)
 /* Puts the nodes at the pointer, or into the middle of the view. */
 static void paste(GlameNetworkView *self)
 {
-	graphene_point_t middle = get_middle(self);
+	graphene_point_t place = get_place(self);
 	GPtrArray *nodes;
 	filter_t *copy;
 
@@ -1301,9 +1474,7 @@ static void paste(GlameNetworkView *self)
 	filter_expand(copy);
 	filter_delete(copy);
 
-	middle.x = (middle.x + scroll_x(self)) / self->zoom;
-	middle.y = (middle.y + scroll_y(self)) / self->zoom;
-	show_new_nodes(self, nodes, &middle);
+	show_new_nodes(self, nodes, &place);
 	g_ptr_array_unref(nodes);
 }
 
@@ -1466,6 +1637,220 @@ static void view_all(GlameNetworkView *self)
 	gtk_widget_queue_allocate(GTK_WIDGET(self));
 }
 
+/* The menu of what has the focus. */
+static void open_menu(GlameNetworkView *self)
+{
+	GtkWidget *target = get_focused(self);
+	graphene_rect_t bounds;
+	GdkRectangle place;
+
+	if (!target) {
+		target = GTK_WIDGET(self);
+	}
+	remove_popup(self);
+	self->popup_place = get_middle(self);
+	place = (GdkRectangle){ self->popup_place.x, self->popup_place.y,
+				1, 1 };
+	if (target != GTK_WIDGET(self)
+	    && gtk_widget_compute_bounds(target, GTK_WIDGET(self), &bounds)) {
+		place = (GdkRectangle){ bounds.origin.x, bounds.origin.y,
+					bounds.size.width,
+					bounds.size.height };
+	}
+	show_popup(self, target, &place);
+}
+
+
+/* Actions with a dialog or a window.
+ */
+
+static void add_plugin(GlameNetworkView *self, plugin_t *plugin)
+{
+	filter_t *filter;
+	GPtrArray *nodes;
+
+	if (!self->net) {
+		return;
+	}
+	if (!(filter = filter_instantiate(plugin))) {
+		glame_show_error(GTK_WIDGET(self),
+				 _("The node cannot be created"));
+		return;
+	}
+	if (filter_add_node(self->net, filter, plugin_name(plugin)) == -1) {
+		filter_delete(filter);
+		refuse_in_use(self);
+		return;
+	}
+	nodes = g_ptr_array_new();
+	g_ptr_array_add(nodes, filter);
+	show_new_nodes(self, nodes, &self->new_place);
+	g_ptr_array_unref(nodes);
+}
+
+static void add_node(GlameNetworkView *self)
+{
+	GlameAddNode *dialog;
+
+	if (!self->net) {
+		return;
+	}
+	self->new_place = get_place(self);
+	dialog = glame_add_node_new();
+	g_signal_connect_object(dialog, "chosen", G_CALLBACK(add_plugin), self,
+				G_CONNECT_SWAPPED);
+	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
+}
+
+/* Returns the node with the focus, or NULL. */
+static GtkWidget *get_focused_node(GlameNetworkView *self)
+{
+	GtkWidget *focused = get_focused(self);
+
+	return focused && GLAME_IS_NETWORK_NODE(focused) ? focused : NULL;
+}
+
+static filter_t *get_focused_filter(GlameNetworkView *self)
+{
+	GtkWidget *node = get_focused_node(self);
+
+	return node ? glame_network_node_get_filter(GLAME_NETWORK_NODE(node))
+		: NULL;
+}
+
+/* Shows the parameters of all selected nodes. If the node with the focus is not
+ * one of them, shows only those of that one. */
+static void show_properties(GlameNetworkView *self)
+{
+	GtkWidget *node = get_focused_node(self);
+	GPtrArray *filters;
+	guint i;
+
+	if (node && !is_selected(node)) {
+		select_only(self, node);
+	}
+	filters = get_selection(self);
+	for (i = filters->len; i > 0; i--) {
+		filter_t *filter = g_ptr_array_index(filters, i - 1);
+
+		if (glame_network_is_immutable(filter)
+		    || !glame_param_has_rows(filter_paramdb(filter))) {
+			g_ptr_array_remove_index(filters, i - 1);
+		}
+	}
+	if (filters->len > 0) {
+		glame_show_node_params(GTK_WIDGET(self), filters);
+	} else if (first_selected(self)) {
+		refuse(self, first_selected(self),
+		       _("There are no parameters to change"));
+	}
+	g_ptr_array_unref(filters);
+}
+
+/* Offers the port with the focus, or a parameter of the node, as one of the
+ * network. */
+static void redirect_focused(GlameNetworkView *self)
+{
+	GtkWidget *focused = get_focused(self);
+	filter_port_t *port = focused ? glame_network_node_get_port(focused)
+		: NULL;
+	filter_t *filter = get_focused_filter(self);
+	GlameRedirect *dialog;
+
+	if (port && glame_network_is_external(port)) {
+		glame_network_node_show_text(get_node(focused), focused,
+			_("The network already offers this port"));
+		gtk_widget_error_bell(focused);
+		return;
+	}
+	if (port) {
+		dialog = glame_redirect_new_port(port);
+	} else if (filter && glame_param_has_rows(filter_paramdb(filter))) {
+		dialog = glame_redirect_new_param(filter);
+	} else {
+		return;
+	}
+	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
+}
+
+static void open_down(GlameNetworkView *self)
+{
+	filter_t *filter = get_focused_filter(self);
+
+	if (filter && FILTER_IS_NETWORK(filter)) {
+		glame_network_window_open(GTK_WIDGET(self), filter);
+	}
+}
+
+static void show_about(GlameNetworkView *self)
+{
+	filter_t *filter = get_focused_filter(self);
+
+	if (filter) {
+		glame_show_node_about(GTK_WIDGET(self), filter);
+	}
+}
+
+static void help_failed(GtkWidget *widget, const char *error)
+{
+	/* The window can be closed by now. */
+	if (gtk_widget_get_root(widget)) {
+		glame_show_error(widget, error);
+	}
+}
+
+static void show_help(GlameNetworkView *self)
+{
+	filter_t *filter = get_focused_filter(self);
+	const char *page;
+
+	if (!filter) {
+		return;
+	}
+	page = filter->plugin
+		? plugin_query(filter->plugin, PLUGIN_GUI_HELP_PATH) : NULL;
+	glame_help_open(GTK_WIDGET(self), page ? page : "Plugin_Collection",
+			help_failed);
+}
+
+static filter_pipe_t *get_focused_pipe(GlameNetworkView *self)
+{
+	GtkWidget *focused = get_focused(self);
+
+	return focused && GLAME_IS_NETWORK_PIPE(focused)
+		? glame_network_pipe_get_pipe(GLAME_NETWORK_PIPE(focused))
+		: NULL;
+}
+
+static void show_source(GlameNetworkView *self)
+{
+	filter_pipe_t *pipe = get_focused_pipe(self);
+
+	if (pipe) {
+		glame_show_pipe_params(GTK_WIDGET(self), pipe,
+				       filterpipe_sourceparamdb(pipe),
+				       _("Source Properties"));
+	}
+}
+
+static void show_dest(GlameNetworkView *self)
+{
+	filter_pipe_t *pipe = get_focused_pipe(self);
+
+	if (pipe) {
+		glame_show_pipe_params(GTK_WIDGET(self), pipe,
+				       filterpipe_destparamdb(pipe),
+				       _("Destination Properties"));
+	}
+}
+
+static void show_network_params(GlameNetworkView *self)
+{
+	if (self->net) {
+		glame_show_network_params(GTK_WIDGET(self), self->net);
+	}
+}
+
 static const struct {
 	const char *name;
 	void (*run)(GlameNetworkView *self);
@@ -1481,7 +1866,17 @@ static const struct {
 	{ "network.expand", expand_selected },
 	{ "network.zoom-in", zoom_in },
 	{ "network.zoom-out", zoom_out },
-	{ "network.view-all", view_all }
+	{ "network.view-all", view_all },
+	{ "network.menu", open_menu },
+	{ "network.add", add_node },
+	{ "network.properties", show_properties },
+	{ "network.redirect", redirect_focused },
+	{ "network.open", open_down },
+	{ "network.about", show_about },
+	{ "network.help", show_help },
+	{ "network.source-properties", show_source },
+	{ "network.dest-properties", show_dest },
+	{ "network.network-properties", show_network_params }
 };
 
 /* From src/gui/default-accels and doc/gui.texi, and what is usual today. */
@@ -1512,7 +1907,11 @@ static const struct {
 	{ GDK_KEY_minus, 0, "network.zoom-out" },
 	{ GDK_KEY_KP_Subtract, 0, "network.zoom-out" },
 	{ GDK_KEY_Page_Up, 0, "network.zoom-out" },
-	{ GDK_KEY_v, 0, "network.view-all" }
+	{ GDK_KEY_v, 0, "network.view-all" },
+	{ GDK_KEY_Menu, 0, "network.menu" },
+	{ GDK_KEY_F10, GDK_SHIFT_MASK, "network.menu" },
+	{ GDK_KEY_Insert, 0, "network.add" },
+	{ GDK_KEY_Return, GDK_ALT_MASK, "network.properties" }
 };
 
 static void run_action(GtkWidget *widget, const char *name,
@@ -1520,6 +1919,8 @@ static void run_action(GtkWidget *widget, const char *name,
 {
 	guint i = 0;
 
+	/* A dialog gives the focus back to what had it before. */
+	restore_focus(GLAME_NETWORK_VIEW(widget));
 	while (!g_str_equal(actions[i].name, name)) {
 		i++;
 	}
@@ -1679,6 +2080,7 @@ static void glame_network_view_class_init(GlameNetworkViewClass *class)
 static void glame_network_view_init(GlameNetworkView *self)
 {
 	GtkGesture *drag = gtk_gesture_drag_new();
+	GtkGesture *click = gtk_gesture_click_new();
 	GtkEventController *motion = gtk_event_controller_motion_new();
 	GtkEventController *wheel = gtk_event_controller_scroll_new(
 		GTK_EVENT_CONTROLLER_SCROLL_VERTICAL);
@@ -1692,6 +2094,13 @@ static void glame_network_view_init(GlameNetworkView *self)
 	g_signal_connect_swapped(drag, "cancel", G_CALLBACK(drag_cancel),
 				 self);
 	gtk_widget_add_controller(GTK_WIDGET(self), GTK_EVENT_CONTROLLER(drag));
+	/* Any button: with a mouse that has only one, a double click opens the
+	 * menu. In a group, dragging does not stop the count of clicks. */
+	gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(click), 0);
+	g_signal_connect(click, "pressed", G_CALLBACK(pressed), self);
+	gtk_widget_add_controller(GTK_WIDGET(self),
+				  GTK_EVENT_CONTROLLER(click));
+	gtk_gesture_group(drag, click);
 	g_signal_connect_swapped(motion, "enter", G_CALLBACK(pointer_moved),
 				 self);
 	g_signal_connect_swapped(motion, "motion", G_CALLBACK(pointer_moved),

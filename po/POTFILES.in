@@ -6,6 +6,7 @@ src/gui/edit_filter/canvaspipe.c
 src/gui/edit_filter/canvasport.c
 src/gui/edit_filter/filtereditgui.c
 src/gui/tree/gltree.c
+src/ui/glame_add_node.ui
 src/ui/glame_apply.c
 src/ui/glame_apply.ui
 src/ui/glame_console.ui
@@ -14,10 +15,13 @@ src/ui/glame_export.ui
 src/ui/glame_help.c
 src/ui/glame_import.c
 src/ui/glame_import.ui
+src/ui/glame_network_dialogs.c
+src/ui/glame_network_menu.c
 src/ui/glame_network_node.c
 src/ui/glame_network_node.ui
 src/ui/glame_network_pipe.c
 src/ui/glame_network_view.c
+src/ui/glame_network_window.ui
 src/ui/glame_swapfile_page.c
 src/ui/glame_swapfile_page.ui
 src/ui/glame_param.c
@@ -26,6 +30,8 @@ src/ui/glame_preferences.c
 src/ui/glame_preferences.ui
 src/ui/glame_properties.c
 src/ui/glame_properties.ui
+src/ui/glame_redirect.c
+src/ui/glame_redirect.ui
 src/ui/glame_tree.c
 src/ui/glame_tree.ui
 src/ui/glame_tree_actions.c

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameNetworkWindow" parent="AdwApplicationWindow">
+    <property name="default-width">640</property>
+    <property name="default-height">480</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">document-properties-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Network Properties</property>
+                <signal name="clicked" handler="properties_clicked" swapped="yes"/>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow" id="scrolled"/>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

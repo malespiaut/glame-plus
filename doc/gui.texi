@@ -433,15 +433,30 @@ new nodes to the network. A preexisting network can be edited by opening
 it from the @code{Open...} item in the @code{Filternetwork} menu of the
 main window.
 
-All functionality in the editing window is controlled via context sensitive
-menus bound to the right mouse button or configurable shortcuts.
+All functionality in the editing window is controlled via context menus and
+shortcuts. The right mouse button opens the menu of a node, a port, a pipe or
+the canvas. With the keyboard, the menu key or @kbd{Shift-F10} opens the menu
+of what has the focus, and @kbd{Escape} gives the focus to the canvas. With
+@code{One-Button Mouse} in the preferences, a double click opens the menus, too.
 
-Pressing the right mouse-button over the canvas background will pop up a menu
-containing the list of available plugins.  Plugins are bundled into categories
-to speed up finding the desired item.  Selecting one will add a node cloned
-from the corresponding plugin to the network. A special item, @code{Paste
-selected} at the bottom of the menu will paste the last copied node collection
-at the current location.  When a new node is added, its icon appears on the
+The menu of the canvas has the following items:
+
+@table @code
+@item Add Node
+Opens a dialog with all plugins, bundled into categories. Type to search for a
+name or a description. Selecting a plugin adds a node cloned from it to the
+network, at the place of the menu.
+
+@item Paste
+Pastes the last copied nodes at the place of the menu.
+
+@item Network Properties
+Shows the ports and the parameters that the network has when it is a node in
+another network, and lets you delete them. The button in the header bar opens
+the same dialog.
+@end table
+
+When a new node is added, its icon appears on the
 editing canvas.  It shows its input ports (if available) on the left, and
 output ports on the right. If no ports of a type are available, the
 corresponding side bar appears gray.
@@ -449,8 +464,7 @@ corresponding side bar appears gray.
 To connect two plugins, click on the output port using the left mouse button,
 and drag the appearing pipe to the desired input port. If a connection is
 possible, a pipe connection will be drawn. To manipulate per-pipe parameters of
-the connected nodes, a context menu is attached to the small black ball placed
-in the middle of the pipe.
+the connected nodes, open the context menu of the pipe.
 
 Clicking with the left mouse button on a node will highlight it with a blue
 frame, thus marking it as selected. Alternatively, nodes can be selected
@@ -482,70 +496,72 @@ for a little while, the current parameter settings are shown, and the node is
 raised to the top.  The hovering delay can be adjusted in the preferences
 window.  The same applies for the connection between two nodes.
 
-Pressing the right mouse button over a network node will pop up a menu
-with the following items:
+The menu of a node has the following items. It leaves out what is not possible
+with the node. If the node is not selected, the menu selects only that one.
 
 @table @code
 @item Properties
 Opens a property dialog which lets you modify the network node's parameters.
-If you have selected multiple nodes of the same type and open a property
-dialog of one, this property dialog will modify all nodes parameters at
-once, that is they appear linked.
+If you have selected multiple nodes of the same type, this property dialog will
+modify all nodes parameters at once, that is they appear linked. Nodes of
+different types each have their own part of the dialog.
 
-@item Redirect parameter
+@item Redirect Parameter
 Opens a dialog where you can create network-wide parameters (which are
 visible if you use the network as plugin from inside other networks)
 which map to parameters of nodes inside the network. You can delete
-network-wide parameters via the toolbar @code{Properties} dialog.
+network-wide parameters with @code{Network Properties} in the menu of the
+canvas.
 
 @item Delete
-Deletes the current node from the network and kills all connections to/from
-it.
+Deletes the selected nodes from the network and kills all connections to/from
+them.
 
-@item Copy selected
-Copies the set of selected nodes to the clipboard. It can be replicated
-using the @code{Paste selection} menu entry from the node addition menu.
+@item Copy
+Copies the set of selected nodes. They can be replicated using the @code{Paste}
+menu entry of the canvas.
+
+@item Group, Ungroup
+Keeps the selected nodes together, or separates them, see below.
 
 @item Collapse
 Collapses the current set of selected nodes to a sub-network which will
 be embedded in the current network. This network can be edited if
-opened via the @code{Open down} menu entry.
+opened via the @code{Open Down} menu entry.
 
 @item Expand
 Expands the current node, replacing it with its network contents.
 
-@item Open down
+@item Open Down
 Opens a new network editor window for the current node, exposing its
 internal structure for editing.
 
-@item About node
+@item About Node
 Opens a dialog with the description for the node, its ports and
 parameters.
 
 @item Help
-Opens a gnome help browser with the documentation for the current node.
+Opens the help browser with the documentation for the current node.
 @end table
 
 
-Pressing the right mouse button over a port will pop up a menu with
-the following items:
+The menu of a port has one item:
 
 @table @code
-@item Redirect port
+@item Redirect Port
 Creates a new network-wide port which maps to the current one. A dialog
 will ask you for a name for the new port. You can delete network-wide
-ports via the toolbar @code{Properties} dialog.
+ports with @code{Network Properties} in the menu of the canvas.
 @end table
 
-Pressing the right mouse-button over the pipe bubble will pop up a menu
-with the following items:
+The menu of a pipe has the following items:
 
 @table @code
-@item Source properties
+@item Source Properties
 Opens a property dialog which lets you modify the parameters for the
 source end of the current pipe.
 
-@item Destination properties
+@item Destination Properties
 Opens a property dialog which lets you modify the parameters for the
 destination end of the current pipe.
 
@@ -557,6 +573,15 @@ Kills the current pipe.
 There are a few keyboard shortcuts which expose additional features:
 
 @table @code
+@item Shift-F10, Menu
+Opens the menu of what has the focus.
+
+@item Insert
+Adds a node.
+
+@item Alt-Return
+Opens the properties of the selected nodes.
+
 @item d, Delete
 Deletes all nodes of the current selection including pipes to/from them. If you
 have clicked on a pipe, it deletes only that one.
@@ -601,10 +626,10 @@ Once you found your network to be adequate, you may save it using the
 @code{Save} button in the toolbar. You can also register the network as a new
 plugin that can be used in other networks. Before that, you have to add ports
 to your toplevel and/or redirect parameters from nodes. Ports can be redirected
-by choosing the @code{Connect to external port} from the context menu of the
-port. Parameters are redirected by choosing @code{redirect parameters} from the
+by choosing @code{Redirect Port} from the context menu of the
+port. Parameters are redirected by choosing @code{Redirect Parameter} from the
 context menu of the node.  You can delete or look at the external interface by
-selecting the @code{properties} button.
+selecting the @code{Network Properties} button.
 
 As a final feature, the zoom level can be adjusted with the @code{zoom in}
 and @code{zoom out} buttons, or with @kbd{Ctrl} and the mouse wheel. What is

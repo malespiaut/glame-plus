@@ -78,8 +78,7 @@ static void show_icon(GlameNetworkNode *self)
 	g_free(path);
 }
 
-/* Returns whether the network offers this port as its own. */
-static gboolean is_external(filter_port_t *port)
+gboolean glame_network_is_external(filter_port_t *port)
 {
 	filter_t *filter = filterport_filter(port);
 	filter_port_t *external;
@@ -131,7 +130,7 @@ static void sync_port(GtkWidget *widget, filter_port_t *port)
 	if (filterport_get_property(port, "!CONTROL")) {
 		gtk_widget_add_css_class(widget, "control");
 	}
-	if (is_external(port)) {
+	if (glame_network_is_external(port)) {
 		gtk_widget_add_css_class(widget, "external");
 	} else {
 		gtk_widget_remove_css_class(widget, "external");
@@ -230,16 +229,23 @@ static void show_ports(GlameNetworkNode *self)
 	}
 }
 
+gboolean glame_network_is_immutable(filter_t *filter)
+{
+	const char *immutable = filter_get_property(filter, "immutable");
+
+	return immutable && atoi(immutable);
+}
+
 void glame_network_node_sync(GlameNetworkNode *self)
 {
-	const char *immutable = filter_get_property(self->filter, "immutable");
 	GString *name = g_string_new(NULL);
 
 	glame_network_append_text(name, filter_name(self->filter));
 	gtk_label_set_text(self->name, name->str);
 	g_string_free(name, TRUE);
 
-	gtk_widget_set_visible(self->lock, immutable && atoi(immutable));
+	gtk_widget_set_visible(self->lock,
+			       glame_network_is_immutable(self->filter));
 	show_icon(self);
 	show_ports(self);
 }
@@ -286,21 +292,31 @@ static gboolean is_connected(filter_t *filter, filter_param_t *param)
 		&& filterport_nrpipes(port) > 0;
 }
 
+char *glame_network_value_text(filter_param_t *param)
+{
+	GString *text;
+	char *value;
+
+	if (FILTER_PARAM_IS_BUF(param)) {
+		return g_strdup(param->u.buf ? _("set") : _("unset"));
+	}
+	text = g_string_new(NULL);
+	value = filterparam_to_string(param);
+	glame_network_append_text(text, value ? value : _("unset"));
+	free(value);
+
+	return g_string_free(text, FALSE);
+}
+
 void glame_network_append_value(GString *text, filter_param_t *param)
 {
-	char *value;
+	char *value = glame_network_value_text(param);
 
 	g_string_append_c(text, '\n');
 	glame_network_append_text(text, filterparam_label(param));
 	g_string_append(text, ": ");
-
-	if (FILTER_PARAM_IS_BUF(param)) {
-		g_string_append(text, param->u.buf ? _("set") : _("unset"));
-		return;
-	}
-	value = filterparam_to_string(param);
-	glame_network_append_text(text, value ? value : _("unset"));
-	free(value);
+	g_string_append(text, value);
+	g_free(value);
 }
 
 static gboolean show_values(gpointer data)
