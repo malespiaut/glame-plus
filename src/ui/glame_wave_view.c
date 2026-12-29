@@ -149,6 +149,8 @@ enum {
 	PROP_VSCROLL_POLICY
 };
 
+static guint changed_signal;
+
 G_DEFINE_FINAL_TYPE_WITH_CODE(GlameWaveView, glame_wave_view, GTK_TYPE_WIDGET,
 			      G_IMPLEMENT_INTERFACE(GTK_TYPE_SCROLLABLE, NULL))
 G_DEFINE_FINAL_TYPE(GlameWaveLayer, glame_wave_layer, GTK_TYPE_WIDGET)
@@ -278,6 +280,13 @@ void glame_wave_view_set_zoom(GlameWaveView *self, double zoom)
 	zoom_at(self, zoom, get_width(self) / 2.0);
 }
 
+void glame_wave_view_zoom_to(GlameWaveView *self, gint64 start, gint64 length)
+{
+	const int width = get_width(self);
+
+	show_sample(self, width, (double)length / MAX(width, 1), start, 0);
+}
+
 
 /* The selection and the marker.
  */
@@ -311,7 +320,8 @@ static char *format_time(GlameWaveView *self, gint64 sample)
 				 llround((double)sample * 1000 / rate));
 }
 
-static void show_times(GlameWaveView *self)
+/* Shows the times, and tells everybody else about the change. */
+static void positions_changed(GlameWaveView *self)
 {
 	char *marker = format_time(self, self->marker);
 	char *start = format_time(self, MIN(self->anchor, self->edge));
@@ -327,6 +337,7 @@ static void show_times(GlameWaveView *self)
 	g_free(marker);
 	g_free(start);
 	g_free(end);
+	g_signal_emit(self, changed_signal, 0);
 }
 
 static gint64 limit(GlameWaveView *self, gint64 sample)
@@ -390,7 +401,7 @@ static void set_selection(GlameWaveView *self, gint64 anchor, gint64 edge)
 	self->edge = limit(self, edge);
 	choose_tracks(self);
 	gtk_widget_queue_draw(self->selection_layer);
-	show_times(self);
+	positions_changed(self);
 }
 
 void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker)
@@ -398,7 +409,7 @@ void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker)
 	self->marker = limit(self, marker);
 	choose_tracks(self);
 	gtk_widget_queue_draw(self->marker_layer);
-	show_times(self);
+	positions_changed(self);
 }
 
 /* The tracks may have become shorter. During an edit this is too early, as they
@@ -548,7 +559,7 @@ static void handle_samples(glsig_handler_t *handler, long sig, va_list va)
 		insert_samples(self, track, track_start(track) + pos, n);
 	}
 	draw_all(self);
-	show_times(self);
+	positions_changed(self);
 }
 
 
@@ -591,7 +602,7 @@ static gboolean press_key(GtkWidget *widget, GVariant *args, gpointer data)
 	choose_tracks(self);
 	gtk_widget_queue_draw(self->marker_layer);
 	gtk_widget_queue_draw(self->selection_layer);
-	show_times(self);
+	positions_changed(self);
 
 	x = glame_wave_view_to_x(self, *sample);
 	if (x < 0 || x >= get_width(self)) {
@@ -1304,6 +1315,8 @@ static void add_header(track_t *track)
 				 track->view->selection_layer);
 	g_signal_connect_swapped(track->toggles[0], "toggled",
 				 G_CALLBACK(choose_tracks), track->view);
+	g_signal_connect_swapped(track->toggles[0], "toggled",
+				 G_CALLBACK(positions_changed), track->view);
 	g_signal_connect_swapped(focus, "enter", G_CALLBACK(header_focused),
 				 track);
 	gtk_widget_add_controller(track->header, focus);
@@ -1314,7 +1327,7 @@ static void add_header(track_t *track)
 static void item_changed(GlameWaveView *self)
 {
 	draw_all(self);
-	show_times(self);
+	positions_changed(self);
 	gtk_widget_queue_allocate(GTK_WIDGET(self));
 }
 
@@ -1373,7 +1386,7 @@ static void items_changed(GListModel *items, guint position, guint removed,
 	}
 	choose_tracks(self);
 	draw_all(self);
-	show_times(self);
+	positions_changed(self);
 	gtk_widget_queue_resize(GTK_WIDGET(self));
 }
 
@@ -1513,6 +1526,10 @@ static void glame_wave_view_class_init(GlameWaveViewClass *class)
 					 "hscroll-policy");
 	g_object_class_override_property(object_class, PROP_VSCROLL_POLICY,
 					 "vscroll-policy");
+
+	changed_signal = g_signal_new("changed", GLAME_TYPE_WAVE_VIEW,
+				      G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+				      G_TYPE_NONE, 0);
 
 	gtk_widget_class_set_css_name(widget_class, "waveview");
 	gtk_widget_class_set_accessible_role(widget_class,

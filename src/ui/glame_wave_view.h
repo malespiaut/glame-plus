@@ -24,6 +24,10 @@
  * Each track has toggles on the left: active, record, mute and solo. Edits are
  * for the active tracks, and only they show the selection.
  *
+ * The signal "changed" comes when marker, selection, length or the active
+ * tracks may have changed. This can be in the middle of an edit, so do not
+ * change or link tracks in a handler.
+ *
  * Positions are samples from the start of the group. They are doubles, which
  * are exact up to 2^53 samples, and can lie between two samples. The horizontal
  * adjustment counts in pixels, as scrolling does. */
@@ -45,6 +49,9 @@ double glame_wave_view_get_zoom(GlameWaveView *self);
  * length, and keeps doing so when that or the size of the view changes. Use
  * G_MAXDOUBLE for it. */
 void glame_wave_view_set_zoom(GlameWaveView *self, double zoom);
+
+/* Fills the view with this range, as far as the limits of the zoom allow. */
+void glame_wave_view_zoom_to(GlameWaveView *self, gint64 start, gint64 length);
 
 /* Convert between samples and pixels from the left edge of the waves. */
 double glame_wave_view_to_sample(GlameWaveView *self, double x);
