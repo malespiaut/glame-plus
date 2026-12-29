@@ -22,6 +22,19 @@ foreach name, results : tests
     protocol: 'tap')
 endforeach
 
+# cglame with a disk that can fail.
+cglame_io_errors = executable('cglame-io-errors', 'io_errors.c',
+  objects: cglame.extract_all_objects(recursive: false),
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math + ['-Wl,--wrap=read', '-Wl,--wrap=write'],
+  export_dynamic: true)
+test('io-errors', find_program('run-test.sh'),
+  args: [cglame_io_errors, files('io-errors.scm'), '3'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 if have_ladspa
   ladspa_hints = shared_module('ladspa_hints', 'ladspa_hints.c',
     name_prefix: '')

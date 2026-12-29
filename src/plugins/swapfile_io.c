@@ -126,7 +126,7 @@ static int swapfile_in_f(filter_t *n)
 
 	sw_close(fd);
 
-	return 0;
+	FILTER_RETURN;
 }
 static void swapfile_in_fixup_param(glsig_handler_t *h, long sig, va_list va)
 {
@@ -333,7 +333,7 @@ static int swapfile_out_f(filter_t *n)
 	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_start")) = changed_start;
 	filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "changed_end")) = changed_start + MAX(0, offset) - 1;
 
-	return 0;
+	FILTER_RETURN;
 }
 
 int swapfile_out_register(plugin_t *p)
