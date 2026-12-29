@@ -26,8 +26,7 @@
  * and record them. For each network
  * - build it with edit_net_preview(), edit_net_apply() or edit_net_play()
  * - run n->net with filter_launch() and filter_start(), then poll
- *   filter_is_ready() or stop it with filter_terminate(). Do not use the result
- *   of filter_wait(): it is -1 if the network has already ended (#60).
+ *   filter_is_ready() or stop it with filter_terminate()
  * - call edit_net_apply_finish() or edit_net_play_finish()
  * - call edit_net_cleanup(), whatever happened before, but never while the
  *   network runs.
