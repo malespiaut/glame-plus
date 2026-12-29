@@ -5,7 +5,6 @@ src/gui/edit_filter/canvasfilter.c
 src/gui/edit_filter/canvaspipe.c
 src/gui/edit_filter/canvasport.c
 src/gui/edit_filter/filtereditgui.c
-src/gui/edit_filter/glamecanvas.c
 src/gui/tree/gltree.c
 src/ui/glame_apply.c
 src/ui/glame_apply.ui
