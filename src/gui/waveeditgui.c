@@ -99,25 +99,6 @@ static void applyop_cb(GtkWidget *bla, plugin_t *plugin)
 	DPRINTF("%s finished.\n", plugin_name(plugin));
 }
 
-/* Menu event - Apply filter. */
-int gpsmop_apply_plugin(gpsm_item_t *item, plugin_t *plugin,
-			long start, long length);
-static void apply_cb(GtkWidget *bla, plugin_t *plugin)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
-	gint32 start, length;
-	gpsm_item_t *item;
-	
-	gtk_wave_view_get_selection (waveview, &start, &length);
-	item = (gpsm_item_t *)gtk_swapfile_buffer_get_active(swapfile,
-				gtk_wave_view_get_select_channels(waveview));
-	gpsmop_apply_plugin(item, plugin, start, length);
-	gpsm_item_destroy(item);
-}
-
-
 /* Generic play/record stuff. */
 static void play_cleanup(glsig_handler_t *handler,
 			 long sig, va_list va)
@@ -464,10 +445,6 @@ static void apply_custom_cb(GtkWidget * foo, GtkWaveView *waveview)
 static GnomeUIInfo dummy1_menu[] = {
 	GNOMEUIINFO_END
 };
-static GnomeUIInfo dummy2_menu[] = {
-	GNOMEUIINFO_END
-};
-
 static GnomeUIInfo rmb_menu[] = {
 	GNOMEUIINFO_ITEM(N_("Play all"), NULL, playall_cb, NULL),
 	GNOMEUIINFO_ITEM(N_("Play selection"), NULL, playselection_cb, NULL),	
@@ -477,7 +454,6 @@ static GnomeUIInfo rmb_menu[] = {
 	GNOMEUIINFO_ITEM(N_("Record into selection"), NULL, recordselection_cb, NULL),	
 	GNOMEUIINFO_SEPARATOR,
 	GNOMEUIINFO_SUBTREE(N_("Apply operation"), dummy1_menu),
-	GNOMEUIINFO_SUBTREE(N_("Apply filter"), dummy2_menu),
 	GNOMEUIINFO_ITEM(N_("Apply custom..."), NULL, apply_custom_cb, NULL),
 	GNOMEUIINFO_SEPARATOR,
 	GNOMEUIINFO_END
@@ -485,7 +461,6 @@ static GnomeUIInfo rmb_menu[] = {
 #define RMB_MENU_PLAY_SELECTION_INDEX 1
 #define RMB_MENU_RECORD_SELECTION_INDEX 5
 #define RMB_MENU_APPLY_OP_INDEX 7
-#define RMB_MENU_APPLY_FILTER_INDEX 8
 
 static GnomeUIInfo play_menu[] = {
 	GNOMEUIINFO_ITEM(N_("all"), NULL, playall_cb, NULL),
@@ -499,48 +474,6 @@ static GnomeUIInfo record_menu[] = {
 	GNOMEUIINFO_ITEM(N_("into selection"), NULL, recordselection_cb, NULL),	
 	GNOMEUIINFO_END
 };
-
-/* Somehow only select "effects" (one input, one output) type of
- * filters... */
-static int choose_effects(plugin_t *plugin)
-{
-	filter_t *filter;
-	filter_port_t *port;
-	char *cat;
-	int in = 0, out = 0;
-
-	/* Only use filters. */
-	if (!(filter = plugin_query(plugin, PLUGIN_FILTER)))
-		return 0;
-
-	/* We need input and output port(s) of the same count, if
-         * greater than one it needs to match the channel count. */
-	filterportdb_foreach_port(filter_portdb(filter), port) {
-		if (filterport_get_property(port, "!CONTROL")) /* ignore LADSPA control ports */
-			continue;
-		if (!FILTER_PORTS_ARE_COMPATIBLE(filterport_type(port), FILTER_PORTTYPE_SAMPLE))
-			return 0;
-		if (filterport_is_input(port))
-			in++;
-		if (filterport_is_output(port))
-			out++;
-	}
-	if (in == 0 || out == 0 || in != out
-	    || (in > 1 && in != gtk_wave_buffer_get_num_channels(gtk_wave_view_get_buffer(GTK_WAVE_VIEW(active_waveedit->waveview)))))
-		return 0;
-
-	/* We dont like plugin categories "Routing". */
-	if (!(cat = plugin_query(plugin, PLUGIN_CATEGORY))
-	    || (strcmp(cat, "Routing") == 0))
-		return 0;
-	/* We dont like plugins "ping". */
-	if (strcmp(plugin_name(plugin), "ping") == 0
-	    || strcmp(plugin_name(plugin), "fft") == 0
-	    || strcmp(plugin_name(plugin), "ifft") == 0)
-		return 0;
-
-	return 1;
-}
 
 /* Somehow only select "operations" */
 static int choose_ops(plugin_t *plugin)
@@ -556,7 +489,7 @@ static int choose_ops(plugin_t *plugin)
 static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 {
 	GtkWidget *menu;
-	GtkMenu *filter_menu, *op_menu;
+	GtkMenu *op_menu;
 	gint32 sel_start, sel_length;
 
 	/* Get stuff we need for enabling/disabling items. */
@@ -564,12 +497,6 @@ static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 
 	/* Build the menu, fixup lots of stuff. */
 	menu = gnome_popup_menu_new(rmb_menu);
-
-	filter_menu = glame_gui_build_plugin_menu(choose_effects, apply_cb);
-	gtk_widget_show(GTK_WIDGET(filter_menu));
-	gtk_menu_item_set_submenu(GTK_MENU_ITEM(rmb_menu[RMB_MENU_APPLY_FILTER_INDEX].widget), GTK_WIDGET(filter_menu));
-	gtk_widget_set_sensitive(rmb_menu[RMB_MENU_APPLY_FILTER_INDEX].widget,
-				 (sel_length > 0) ? TRUE : FALSE);
 
 	op_menu = glame_gui_build_plugin_menu(choose_ops, applyop_cb);
 	gtk_widget_show(GTK_WIDGET(op_menu));
