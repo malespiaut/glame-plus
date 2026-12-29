@@ -566,6 +566,43 @@ gpsm_grp_t *gpsm_flatten(gpsm_item_t *item);
 int gpsm_is_special_label(const char *label);
 int gpsm_item_is_special(gpsm_item_t *item);
 
+/* Returns the special group with this label, or NULL. */
+gpsm_grp_t *gpsm_find_special(const char *label);
+
+/* Adds an empty group to the root group, after the other projects and before
+ * the special groups. Returns NULL on error. */
+gpsm_grp_t *gpsm_add_project(const char *label);
+
+/* Checks, if gpsm_grp_append() can add an item: grp is a vbox or a hbox. */
+int gpsm_grp_can_append(gpsm_grp_t *grp);
+
+/* Adds item to the end of grp: as the lowest one in a vbox, or else as the last
+ * one in a hbox. Groups without tracks take no row, so those at the end stay
+ * below it. Returns 0 on success, -1 on error. */
+int gpsm_grp_append(gpsm_grp_t *grp, gpsm_item_t *item);
+
+/* Moves item to the end of the special group [deleted], which it creates if
+ * necessary. In a vbox, the items below move up. In a hbox, the others keep
+ * their position in time. Returns 0 on success, -1 on error. */
+int gpsm_item_delete(gpsm_item_t *item);
+
+/* The following operations put something else in the place of an item. They
+ * change nothing on error. Then they return -1, else 0. */
+
+/* Puts a new group with the same label around item. */
+int gpsm_item_group(gpsm_item_t *item);
+
+/* Replaces grp by the items in it. */
+int gpsm_grp_merge(gpsm_grp_t *grp);
+
+/* Replaces grp by the result of gpsm_flatten(). Returns 0 on success, or -1 and
+ * changes nothing on error, or if tracks in the same row overlap. */
+int gpsm_grp_flatten(gpsm_grp_t *grp);
+
+/* Replaces swfile by an empty one with the same label, samplerate and position.
+ * This frees its audio, with all undo steps, unless there is a link to it. */
+int gpsm_swfile_reset(gpsm_swfile_t *swfile);
+
 /* Transforms the position of the source item to a position inside
  * the dest group - i.e. both represent the same global position. */
 void gpsm_position_transform(gpsm_item_t *source, gpsm_grp_t *dest,

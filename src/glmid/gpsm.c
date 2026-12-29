@@ -84,6 +84,8 @@ static int gpsm_placement_checks = 1;
 
 /* Forwards. */
 static gpsm_item_t *gpsm_newitem(int type);
+static void move_item(gpsm_grp_t *grp, gpsm_item_t *item, gpsm_item_t *succ,
+		      long hpos, long vpos);
 static int _gpsm_get_swfiles(gpsm_item_t *root, gpsm_swfile_t ***files);
 static struct op *_op_new(int nrpairs);
 static void _op_delete(struct op *op);
@@ -891,8 +893,9 @@ gpsm_grp_t *gpsm_grp_cow(gpsm_grp_t *grp)
 			c = (gpsm_item_t *)gpsm_grp_cow((gpsm_grp_t *)item);
 		else
 			continue;
-		gpsm_item_place(copy, c,
-				gpsm_item_hposition(item), gpsm_item_vposition(item));
+		if (c)
+			move_item(copy, c, NULL, gpsm_item_hposition(item),
+				  gpsm_item_vposition(item));
 	}
 
 	return copy;
@@ -915,8 +918,9 @@ gpsm_grp_t *gpsm_grp_link(gpsm_grp_t *grp)
 			c = (gpsm_item_t *)gpsm_grp_link((gpsm_grp_t *)item);
 		else
 			continue;
-		gpsm_item_place(copy, c,
-				gpsm_item_hposition(item), gpsm_item_vposition(item));
+		if (c)
+			move_item(copy, c, NULL, gpsm_item_hposition(item),
+				  gpsm_item_vposition(item));
 	}
 
 	return copy;
@@ -2962,4 +2966,267 @@ int gpsm_item_is_special(gpsm_item_t *item)
 	return root && item && GPSM_ITEM_IS_GRP(item)
 		&& gpsm_item_parent(item) == root
 		&& gpsm_is_special_label(gpsm_item_label(item));
+}
+
+gpsm_grp_t *gpsm_find_special(const char *label)
+{
+	gpsm_item_t *item;
+
+	if (!root) {
+		return NULL;
+	}
+	gpsm_grp_foreach_item(root, item) {
+		if (gpsm_item_is_special(item)
+		    && strcmp(gpsm_item_label(item), label) == 0) {
+			return (gpsm_grp_t *)item;
+		}
+	}
+
+	return NULL;
+}
+
+gpsm_grp_t *gpsm_add_project(const char *label)
+{
+	gpsm_grp_t *project = gpsm_newgrp(label);
+	gpsm_item_t *item = (gpsm_item_t *)project, *it;
+	long vpos = 0;
+
+	if (!project) {
+		return NULL;
+	}
+	/* An empty project also needs a row, to keep their order. */
+	gpsm_grp_foreach_item(root, it) {
+		if (!gpsm_item_is_special(it)) {
+			vpos = MAX(vpos, gpsm_item_vposition(it)
+				   + MAX(1, gpsm_item_vsize(it)));
+		}
+	}
+	if (gpsm_vbox_insert(root, item, 0, vpos) == -1
+	    && gpsm_item_place(root, item, 0, gpsm_item_vsize(root) + 1) == -1) {
+		gpsm_item_destroy(item);
+		return NULL;
+	}
+
+	return project;
+}
+
+int gpsm_grp_can_append(gpsm_grp_t *grp)
+{
+	return gpsm_grp_is_vbox(grp) || gpsm_grp_is_hbox(grp);
+}
+
+int gpsm_grp_append(gpsm_grp_t *grp, gpsm_item_t *item)
+{
+	if (gpsm_grp_is_vbox(grp)) {
+		return gpsm_vbox_insert(grp, item, 0, gpsm_item_vsize(grp));
+	}
+	if (gpsm_grp_is_hbox(grp)) {
+		return gpsm_hbox_insert(grp, item, gpsm_item_hsize(grp), 0);
+	}
+
+	return -1;
+}
+
+/* Removes the item. In a vbox, this closes the gap. Unlike gpsm_vbox_cut(),
+ * it never moves the clips of a hbox further up to another time. */
+static void remove_keeping_time(gpsm_item_t *item)
+{
+	gpsm_grp_t *parent = gpsm_item_parent(item);
+	struct glame_list_head *node = item->list.prev;
+	int levels = nr_levels(parent), i;
+	layout_t layout[levels];
+
+	if (!gpsm_grp_is_vbox(parent)) {
+		gpsm_item_remove(item);
+		return;
+	}
+	save_layout(parent, layout);
+	for (i = 0; i < levels; i++) {
+		if (layout[i].type == BOX_HBOX) {
+			layout[i].type = BOX_NONE;
+		}
+	}
+	gpsm_item_remove(item);
+	shift_items(parent, node, 0, -gpsm_item_vsize(item), layout);
+}
+
+int gpsm_item_delete(gpsm_item_t *item)
+{
+	gpsm_item_t *deleted;
+	long vpos;
+
+	if (!root || !item || !gpsm_item_parent(item)) {
+		return -1;
+	}
+
+	deleted = (gpsm_item_t *)gpsm_find_special(GPSM_GRP_DELETED_LABEL);
+	if (!deleted) {
+		deleted = (gpsm_item_t *)gpsm_newgrp(GPSM_GRP_DELETED_LABEL);
+		if (gpsm_item_place(root, deleted, 0,
+				    GPSM_GRP_DELETED_VPOS) == -1) {
+			gpsm_item_place(root, deleted, 0,
+					gpsm_item_vsize(root) + 1);
+		}
+	}
+
+	vpos = gpsm_item_vsize(deleted);
+	if (!gpsm_vbox_can_insert((gpsm_grp_t *)deleted, item, 0, vpos)) {
+		return gpsm_item_place((gpsm_grp_t *)deleted, item,
+				       0, vpos + 1);
+	}
+	remove_keeping_time(item);
+
+	return gpsm_vbox_insert((gpsm_grp_t *)deleted, item, 0,
+				gpsm_item_vsize(deleted));
+}
+
+static gpsm_item_t *next_item(gpsm_item_t *item)
+{
+	return glame_list_getnext(&item->parent->items, item,
+				  gpsm_item_t, list);
+}
+
+/* Moves item before succ in grp, or to the end if succ is NULL. Does not look
+ * for overlaps, so there must be room. */
+static void move_item(gpsm_grp_t *grp, gpsm_item_t *item, gpsm_item_t *succ,
+		      long hpos, long vpos)
+{
+	gpsm_item_remove(item);
+	glsig_add_handler(&item->emitter,
+			  GPSM_SIG_ITEM_CHANGED|GPSM_SIG_ITEM_REMOVE,
+			  handle_itemchange, item);
+	_place_tail(grp, item, succ, hpos, vpos);
+}
+
+/* Puts item in the place of old, which leaves the tree. */
+static void replace_item(gpsm_item_t *old, gpsm_item_t *item)
+{
+	gpsm_grp_t *parent = gpsm_item_parent(old);
+	gpsm_item_t *succ = next_item(old);
+	long hpos = gpsm_item_hposition(old);
+	long vpos = gpsm_item_vposition(old);
+
+	gpsm_item_remove(old);
+	move_item(parent, item, succ, hpos, vpos);
+}
+
+int gpsm_item_group(gpsm_item_t *item)
+{
+	gpsm_grp_t *parent, *grp;
+	gpsm_item_t *succ;
+	long hpos, vpos;
+
+	if (!root || !item || !(parent = gpsm_item_parent(item))) {
+		return -1;
+	}
+	succ = next_item(item);
+	hpos = gpsm_item_hposition(item);
+	vpos = gpsm_item_vposition(item);
+	grp = gpsm_newgrp(gpsm_item_label(item));
+	move_item(grp, item, NULL, 0, 0);
+	move_item(parent, (gpsm_item_t *)grp, succ, hpos, vpos);
+
+	return 0;
+}
+
+int gpsm_grp_merge(gpsm_grp_t *grp)
+{
+	struct glame_list_head *dummy;
+	gpsm_grp_t *parent;
+	gpsm_item_t *item, *succ;
+	long hpos, vpos;
+
+	if (!root || !grp || !(parent = gpsm_item_parent(grp))) {
+		return -1;
+	}
+	succ = next_item((gpsm_item_t *)grp);
+	hpos = gpsm_item_hposition(grp);
+	vpos = gpsm_item_vposition(grp);
+	gpsm_item_remove((gpsm_item_t *)grp);
+	gpsm_grp_safe_foreach_item(grp, dummy, item) {
+		move_item(parent, item, succ,
+			  hpos + gpsm_item_hposition(item),
+			  vpos + gpsm_item_vposition(item));
+	}
+	gpsm_item_destroy((gpsm_item_t *)grp);
+
+	return 0;
+}
+
+/* Is another track of grp at the same time in the same row? The position of
+ * track is relative to grp. */
+static int is_overlapped(gpsm_grp_t *grp, gpsm_item_t *track,
+			 long hpos, long vpos)
+{
+	gpsm_item_t *item;
+
+	gpsm_grp_foreach_item(grp, item) {
+		long h = hpos - gpsm_item_hposition(item);
+		long v = vpos - gpsm_item_vposition(item);
+
+		if (GPSM_ITEM_IS_GRP(item)) {
+			if (is_overlapped((gpsm_grp_t *)item, track, h, v)) {
+				return 1;
+			}
+		} else if (item != track && v == 0
+			   && h < gpsm_item_hsize(item)
+			   && h + gpsm_item_hsize(track) > 0) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+/* Is there such a track for any track of part? The position of part is relative
+ * to grp, which contains it. */
+static int has_overlap(gpsm_grp_t *grp, gpsm_grp_t *part, long hpos, long vpos)
+{
+	gpsm_item_t *item;
+
+	gpsm_grp_foreach_item(part, item) {
+		long h = hpos + gpsm_item_hposition(item);
+		long v = vpos + gpsm_item_vposition(item);
+
+		if (GPSM_ITEM_IS_GRP(item)
+		    ? has_overlap(grp, (gpsm_grp_t *)item, h, v)
+		    : is_overlapped(grp, item, h, v)) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+int gpsm_grp_flatten(gpsm_grp_t *grp)
+{
+	gpsm_grp_t *flat;
+
+	/* gpsm_flatten() writes each row into one file, so one of two tracks
+	 * that overlap would get lost. */
+	if (!root || !grp || !gpsm_item_parent(grp)
+	    || has_overlap(grp, grp, 0, 0)
+	    || !(flat = gpsm_flatten((gpsm_item_t *)grp))) {
+		return -1;
+	}
+	replace_item((gpsm_item_t *)grp, (gpsm_item_t *)flat);
+	gpsm_item_destroy((gpsm_item_t *)grp);
+
+	return 0;
+}
+
+int gpsm_swfile_reset(gpsm_swfile_t *swfile)
+{
+	gpsm_swfile_t *empty;
+
+	if (!root || !swfile || !gpsm_item_parent(swfile)
+	    || !(empty = gpsm_newswfile_with(gpsm_item_label(swfile),
+					     swfile->samplerate,
+					     swfile->position))) {
+		return -1;
+	}
+	replace_item((gpsm_item_t *)swfile, (gpsm_item_t *)empty);
+	gpsm_item_destroy((gpsm_item_t *)swfile);
+
+	return 0;
 }
