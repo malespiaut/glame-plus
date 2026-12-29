@@ -30,6 +30,7 @@ tests = {
   'stale-handle': ['4'],
   'hints': ['5'],
   'save-network': ['3'],
+  'list-filter': ['1'],
   'error': ['1'],
   'exit': ['1', '3'],
 }

@@ -164,14 +164,6 @@
 ; clever scheme helpers
 ;
 
-(define (filter pred l)
-  (if (null? l)
-      '()
-      (let ((el (car l)))
-	(if (pred el)
-	    (cons el (filter (cdr l)))
-	    (filter (cdr l))))))
-
 (define (map-pairs f l)
   (if (or (null? l) (null? (cdr l)))
       #t
