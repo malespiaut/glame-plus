@@ -1047,6 +1047,18 @@ static void _place_tail(gpsm_grp_t *grp,
 	glsig_emit(&grp->item.emitter, GPSM_SIG_GRP_NEWITEM, grp, item);
 }
 
+/* Is grp the item itself, or anywhere below it? */
+static int is_inside(gpsm_grp_t *grp, gpsm_item_t *item)
+{
+	for (; grp; grp = gpsm_item_parent(grp)) {
+		if ((gpsm_item_t *)grp == item) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 int gpsm_item_can_place(gpsm_grp_t *grp, gpsm_item_t *item,
 			long hpos, long vpos)
 {
@@ -1054,7 +1066,7 @@ int gpsm_item_can_place(gpsm_grp_t *grp, gpsm_item_t *item,
 	int can;
 
 	if (!root || !grp || !GPSM_ITEM_IS_GRP(grp)
-	    || !item || (gpsm_item_t *)grp == item
+	    || !item || is_inside(grp, item)
 	    || hpos < 0 || vpos < 0)
 		return 0;
 
@@ -1149,7 +1161,7 @@ int gpsm_hbox_can_insert(gpsm_grp_t *grp, gpsm_item_t *item,
 	gpsm_item_t *it;
 
 	if (!root || !grp || !GPSM_ITEM_IS_GRP(grp)
-	    || !item || (gpsm_item_t *)grp == item
+	    || !item || is_inside(grp, item)
 	    || hpos < 0 || vpos < 0
 	    || !gpsm_grp_is_hbox(grp))
 		return 0;
@@ -1173,7 +1185,7 @@ int gpsm_vbox_can_insert(gpsm_grp_t *grp, gpsm_item_t *item,
 	gpsm_item_t *it;
 
 	if (!root || !grp || !GPSM_ITEM_IS_GRP(grp)
-	    || !item || (gpsm_item_t *)grp == item
+	    || !item || is_inside(grp, item)
 	    || hpos < 0 || vpos < 0
 	    || !gpsm_grp_is_vbox(grp))
 		return 0;
