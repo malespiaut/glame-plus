@@ -539,7 +539,8 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 char *filter_to_string(filter_t *net)
 {
 	char *buf, *tmp;
-	int len;
+	size_t len;
+	FILE *f;
 	filter_t *n;
 	filter_port_t *portd;
 	filter_param_t *param;
@@ -548,13 +549,12 @@ char *filter_to_string(filter_t *net)
 	if (!net || !FILTER_IS_NETWORK(net))
 		return NULL;
 
-	/* first alloc a big-enough buffer FIXME - br0ken. */
-	if (!(buf = (char *)malloc(64*1024)))
+	/* The buffer grows as needed. */
+	if (!(f = open_memstream(&buf, &len)))
 		return NULL;
-	len = 0;
 
 	/* generate the network start part */
-	len += sprintf(&buf[len], "(let* ((net (filter-new))\n");
+	fprintf(f, "(let* ((net (filter-new))");
 
 	/* iterate over all nodes in the network creating
 	 * node create commands. */
@@ -563,17 +563,19 @@ char *filter_to_string(filter_t *net)
 			char *subnet = filter_to_string(n);
 			if (!subnet) {
 				DPRINTF("got weird plugin\n");
+				fclose(f);
+				free(buf);
 				return NULL;
 			}
-			len += sprintf(&buf[len], "\t(%s (filter-add-node net %s \"%s\"))\n",
+			fprintf(f, "\n\t(%s (filter-add-node net %s \"%s\"))",
 				       n->name, subnet, n->name);
 			free(subnet);
 		} else
-			len += sprintf(&buf[len], "\t(%s (filter-add-node net (filter-new (plugin-get \"%s\")) \"%s\"))\n",
+			fprintf(f, "\n\t(%s (filter-add-node net (filter-new (plugin-get \"%s\")) \"%s\"))",
 				       n->name, plugin_name(n->plugin), n->name);
 	}
 	/* ((net .. */
-	len += sprintf(&buf[len-1], ")\n") - 1;
+	fprintf(f, ")\n");
 
 	/* first create the parameter and property set commands for the
 	 * nodes. */
@@ -581,7 +583,7 @@ char *filter_to_string(filter_t *net)
 		/* Node params with param properties. */
 		if (filterparamdb_nrparams(filter_paramdb(n)) > 0) {
 			tmp = filterparamdb_to_string(filter_paramdb(n), 1);
-			len += sprintf(&buf[len],
+			fprintf(f,
 "   (%s (filter-params %s))\n",
 			       tmp, n->name);
 			free(tmp);
@@ -590,7 +592,7 @@ char *filter_to_string(filter_t *net)
 		/* Node properties. */
 		if (gldb_nritems(filter_propertydb(n)) > 0) {
 			tmp = glsdb_to_list_of_pairs(filter_propertydb(n));
-			len += sprintf(&buf[len],
+			fprintf(f,
 "   (for-each\n"
 "     (lambda (p)\n"
 "       (set-property! %s (car p) (cdr p)))\n"
@@ -609,7 +611,7 @@ char *filter_to_string(filter_t *net)
 			if (strcmp(n->name, filterport_get_property(portd, FILTERPORT_MAP_NODE)) != 0
 			    || !filterportdb_get_port(filter_portdb(n), filterport_get_property(portd, FILTERPORT_MAP_LABEL)))
 				continue;
-			len += sprintf(&buf[len], "   (filternetwork_add_%s net %s \"%s\" \"%s\" \"%s\")\n",
+			fprintf(f, "   (filternetwork_add_%s net %s \"%s\" \"%s\" \"%s\")\n",
 				       filterport_is_input(portd) ? "input" : "output",
 				       n->name, filterport_get_property(portd, FILTERPORT_MAP_LABEL),
 				       filterport_label(portd),
@@ -626,7 +628,7 @@ char *filter_to_string(filter_t *net)
 			if (strcmp(n->name, filterparam_get_property(param, FILTERPARAM_MAP_NODE)) != 0
 			    || !filterparamdb_get_param(filter_paramdb(n), filterparam_get_property(param, FILTERPARAM_MAP_LABEL)))
 				continue;
-			len += sprintf(&buf[len], "   (filternetwork_add_param net %s \"%s\" \"%s\" \"%s\")\n",
+			fprintf(f, "   (filternetwork_add_param net %s \"%s\" \"%s\" \"%s\")\n",
 				       n->name, filterparam_get_property(param, FILTERPARAM_MAP_LABEL),
 				       filterparam_label(param), filterparam_get_property(param, FILTERPARAM_DESCRIPTION));
 		}
@@ -636,7 +638,7 @@ char *filter_to_string(filter_t *net)
 	 * commands. */
 	filter_foreach_node(net, n) {
 		glame_list_foreach(&n->connections, filter_pipe_t, list, c) {
-			len += sprintf(&buf[len], "   (let ((pipe (filter-connect %s \"%s\" %s \"%s\")))\n",
+			fprintf(f, "   (let ((pipe (filter-connect %s \"%s\" %s \"%s\")))\n",
 				       filter_name(filterport_filter(c->real_source)),
 				       filterport_label(c->real_source),
 				       filter_name(filterport_filter(c->real_dest)),
@@ -645,7 +647,7 @@ char *filter_to_string(filter_t *net)
 			/* Pipe destination parameters and param properties. */
 			if (filterparamdb_nrparams(filterpipe_destparamdb(c)) > 0) {
 				tmp = filterparamdb_to_string(filterpipe_destparamdb(c), 1);
-				len += sprintf(&buf[len],
+				fprintf(f,
 				       "       (%s (pipe-dest-params pipe))\n",
 				       tmp);
 				free(tmp);
@@ -654,21 +656,21 @@ char *filter_to_string(filter_t *net)
 			/* Pipe source parameters and param properties. */
 			if (filterparamdb_nrparams(filterpipe_sourceparamdb(c)) > 0) {
 				tmp = filterparamdb_to_string(filterpipe_sourceparamdb(c), 1);
-				len += sprintf(&buf[len],
+				fprintf(f,
 				       "       (%s (pipe-source-params pipe))\n",
 				       tmp);
 				free(tmp);
 			}
 			
 			/* (let ((pipe... */
-			len += sprintf(&buf[len], "\t#t)\n");
+			fprintf(f, "\t#t)\n");
 		}
 	}
 
 	/* Last, create property set commands for the network. */
 	if (gldb_nritems(filter_propertydb(net)) > 0) {
 		tmp = glsdb_to_list_of_pairs(filter_propertydb(net));
-		len += sprintf(&buf[len],
+		fprintf(f,
 "   (for-each\n"
 "     (lambda (p)\n"
 "       (set-property! net (car p) (cdr p)))\n"
@@ -678,7 +680,12 @@ char *filter_to_string(filter_t *net)
 	}
 
 	/* (let* ... */
-	len += sprintf(&buf[len], "   net)\n");
+	fprintf(f, "   net)\n");
+
+	if (fclose(f) != 0) {
+		free(buf);
+		return NULL;
+	}
 
 	return buf;
 }

@@ -337,11 +337,15 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 {
 	filter_param_t *param;
 	char *val;
-	char *buf, *b;
+	char *buf;
+	size_t len;
+	FILE *f;
 
-	buf = b = alloca(64*1024); /* Wheee... */
+	/* The buffer grows as needed. */
+	if (!(f = open_memstream(&buf, &len)))
+		return NULL;
 
-	b += sprintf(b,
+	fprintf(f,
 "(lambda (pdb)\n"
 "  (let* ((params (map (lambda (param)\n"
 "		         (cons (param-label param) param))\n"
@@ -363,17 +367,17 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 		if (props) {
 			char *tmp = glsdb_to_list_of_pairs(
 				filterparam_propertydb(param));
-			b += sprintf(b,
+			fprintf(f,
 				     "(append (list \"%s\" %s) %s)\n",
 				     filterparam_label(param), val, tmp);
 			free(tmp);
 		} else
-			b += sprintf(b,
+			fprintf(f,
 				     "(list \"%s\" %s)\n",
 				     filterparam_label(param), val);
 	}
 
-        b += sprintf(b,
+        fprintf(f,
 "        ))))\n"
 "        (for-each\n"
 "          (lambda (p)\n"
@@ -384,7 +388,12 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 "              (cddr p)))\n"
 "          pairs)))\n");
 
-	return strdup(buf);
+	if (fclose(f) != 0) {
+		free(buf);
+		return NULL;
+	}
+
+	return buf;
 }
 
 
