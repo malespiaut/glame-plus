@@ -37,6 +37,7 @@
 
 PLUGIN_SET(fft_plugins,"fft ifft fft_resample fft_equalizer fft_bandpass")
 
+/* Plans share tables. Hold this to create or destroy one. */
 pthread_mutex_t planlock = PTHREAD_MUTEX_INITIALIZER;
 
 static SAMPLE *hanning(int n)
@@ -195,7 +196,6 @@ static int fft_f(filter_t *n)
 	osamp = filterparam_val_long(
 		filterparamdb_get_param(filter_paramdb(n), "oversamp"));
 
-	/* plans are not threadsafe! */
 	pthread_mutex_lock(&planlock);
 	p = rfftw_create_plan(bsize, FFTW_REAL_TO_COMPLEX, FFTW_ESTIMATE | FFTW_IN_PLACE);
 	pthread_mutex_unlock(&planlock);
@@ -257,7 +257,9 @@ static int fft_f(filter_t *n)
 	FILTER_BEFORE_CLEANUP;
 
 	free(win);
+	pthread_mutex_lock(&planlock);
 	rfftw_destroy_plan(p);
+	pthread_mutex_unlock(&planlock);
 
 	FILTER_RETURN;
 }
@@ -480,7 +482,9 @@ entry:
 	FILTER_BEFORE_CLEANUP;
 	
 	free(win);
+	pthread_mutex_lock(&planlock);
 	rfftw_destroy_plan(p);
+	pthread_mutex_unlock(&planlock);
 	
 	FILTER_RETURN;
 }

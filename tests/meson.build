@@ -274,6 +274,22 @@ test('mix thread', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame. Replaces the functions of
+# FFTW, so it does not link with it.
+if srfftw.found() and sfftw.found()
+  fft_plans = executable('fft-plans', 'fft-plans.c',
+    include_directories: inc,
+    dependencies: [guile, libxml, threads],
+    link_with: engine,
+    link_args: fast_math,
+    export_dynamic: true)
+  test('fft plans', find_program('run-test.sh'),
+    args: [fft_plans, '/dev/null', '2'],
+    env: uninstalled_env,
+    depends: uninstalled_files,
+    protocol: 'tap')
+endif
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,
