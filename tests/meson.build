@@ -50,3 +50,7 @@ test('search paths', find_program('search-paths.sh'),
 add_test_setup('asan',
   env: {'ASAN_OPTIONS': 'detect_leaks=0'},
   timeout_multiplier: 4)
+
+if have_gui
+  subdir('ui')
+endif

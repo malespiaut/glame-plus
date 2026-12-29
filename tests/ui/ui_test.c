@@ -1,0 +1,134 @@
+/*
+ * ui_test.c - what the tests of the GTK interface share
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include <stdlib.h>
+#include "glame_application.h"
+#include "ui_test.h"
+
+#define TIMEOUT_SECONDS 20
+
+typedef void (*test_body_t)(GtkWindow *window);
+
+static gboolean run_body(gpointer body)
+{
+	GApplication *app = g_application_get_default();
+	GtkWindow *window;
+
+	/* Pictures must not show half of a transition. */
+	g_object_set(gtk_settings_get_default(),
+		     "gtk-enable-animations", FALSE, NULL);
+
+	window = gtk_application_get_active_window(GTK_APPLICATION(app));
+	g_assert_nonnull(window);
+	((test_body_t)body)(window);
+	gtk_window_close(window);
+
+	return G_SOURCE_REMOVE;
+}
+
+static void start_body(GApplication *app, gpointer body)
+{
+	g_idle_add(run_body, body);
+}
+
+static void run_test(gconstpointer body)
+{
+	GlameApplication *app = glame_application_new();
+
+	g_signal_connect_after(app, "activate",
+			       G_CALLBACK(start_body), (gpointer)body);
+	g_assert_cmpint(g_application_run(G_APPLICATION(app), 0, NULL), ==, 0);
+	g_assert_null(gtk_application_get_windows(GTK_APPLICATION(app)));
+	g_object_unref(app);
+}
+
+void ui_add_test(const char *path, void (*body)(GtkWindow *window))
+{
+	g_test_add_data_func(path, body, run_test);
+}
+
+static gboolean keep_awake(gpointer data)
+{
+	return G_SOURCE_CONTINUE;
+}
+
+void ui_wait_until(gboolean (*done)(gpointer data), gpointer data)
+{
+	gint64 end = g_get_monotonic_time() + TIMEOUT_SECONDS * G_USEC_PER_SEC;
+	guint timer = g_timeout_add(10, keep_awake, NULL);
+
+	while (!done(data)) {
+		g_assert_cmpint(g_get_monotonic_time(), <, end);
+		g_main_context_iteration(NULL, TRUE);
+	}
+	g_source_remove(timer);
+}
+
+static void frame_painted(GdkFrameClock *clock, gboolean *painted)
+{
+	*painted = TRUE;
+}
+
+static gboolean is_painted(gpointer painted)
+{
+	return *(gboolean *)painted;
+}
+
+/* Waits until the window shows its latest state. */
+static void wait_for_frame(GtkWidget *window)
+{
+	GdkFrameClock *clock = gtk_widget_get_frame_clock(window);
+	gboolean painted = FALSE;
+	gulong handler;
+
+	handler = g_signal_connect(clock, "after-paint",
+				   G_CALLBACK(frame_painted), &painted);
+	gtk_widget_queue_draw(window);
+	ui_wait_until(is_painted, &painted);
+	g_signal_handler_disconnect(clock, handler);
+}
+
+void ui_save_png(GtkWindow *window, const char *name)
+{
+	GtkSnapshot *snapshot = gtk_snapshot_new();
+	GdkPaintable *paintable;
+	GskRenderNode *node;
+	GdkTexture *texture;
+	char *filename;
+
+	wait_for_frame(GTK_WIDGET(window));
+
+	paintable = gtk_widget_paintable_new(GTK_WIDGET(window));
+	gdk_paintable_snapshot(paintable, GDK_SNAPSHOT(snapshot),
+			       gdk_paintable_get_intrinsic_width(paintable),
+			       gdk_paintable_get_intrinsic_height(paintable));
+	node = gtk_snapshot_free_to_node(snapshot);
+	g_assert_nonnull(node);
+	texture = gsk_renderer_render_texture(
+		gtk_native_get_renderer(GTK_NATIVE(window)), node, NULL);
+
+	filename = g_test_build_filename(G_TEST_BUILT, name, NULL);
+	g_assert_true(gdk_texture_save_to_png(texture, filename));
+	g_test_message("Saved %s", filename);
+
+	g_free(filename);
+	g_object_unref(texture);
+	gsk_render_node_unref(node);
+	g_object_unref(paintable);
+}
+
+static void run_tests(void)
+{
+	add_tests();
+	exit(g_test_run());
+}
+
+int main(int argc, char **argv)
+{
+	g_test_init(&argc, &argv, NULL);
+
+	return glame_ui_init(run_tests, argc, argv);
+}

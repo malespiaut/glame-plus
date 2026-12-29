@@ -38,6 +38,10 @@ foreach name : ['vorbisfile', 'vorbisenc', 'vorbis', 'ogg']
   vorbis += dependency(name, required: get_option('vorbis'))
 endforeach
 
+gtk = dependency('gtk4', version: '>=4.14', required: get_option('gui'))
+adwaita = dependency('libadwaita-1', version: '>=1.5',
+  required: get_option('gui'))
+
 have_ladspa = cc.has_header('ladspa.h', required: get_option('ladspa'))
 
 oss_header = ''

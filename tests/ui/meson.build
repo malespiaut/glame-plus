@@ -1,0 +1,21 @@
+# Name: the locale that the test runs in.
+ui_tests = {
+  'window': 'C.UTF-8',
+  'locale': 'fr_FR.UTF-8',
+}
+foreach name, locale : ui_tests
+  program = executable('test-' + name, name + '.c', 'ui_test.c',
+    c_args: ui_args,
+    include_directories: [inc, include_directories('../../src/ui')],
+    dependencies: ui_deps,
+    link_whole: libglameui,
+    link_with: engine,
+    link_args: fast_math,
+    export_dynamic: true)
+  ui_env = uninstalled_env
+  ui_env.set('LC_ALL', locale)
+  test('ui ' + name, find_program('../run-ui.sh'),
+    args: program,
+    env: ui_env,
+    depends: uninstalled_files)
+endforeach

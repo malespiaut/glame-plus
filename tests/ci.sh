@@ -10,7 +10,8 @@ dnf -y --setopt=install_weak_deps=False install \
 	gcc meson gettext texinfo libasan \
 	guile30-devel libxml2-devel libtool-ltdl-devel \
 	alsa-lib-devel audiofile-devel esound-devel fftw2-devel ladspa-devel \
-	lame-devel libvorbis-devel
+	lame-devel libvorbis-devel \
+	gtk4-devel libadwaita-devel xorg-x11-server-Xvfb glibc-langpack-fr
 
 # Fail if an optional library is missing, instead of leaving out its plugin.
 # The SGI audio library exists only on IRIX.
