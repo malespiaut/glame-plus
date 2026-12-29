@@ -402,6 +402,11 @@ int filterport_redirect(filter_port_t *source, filter_port_t *dest)
 					    filterport_type(dest)))
 		return -1;
 
+	/* A pipe gets its parameters from the port it is connected to. */
+	if (filterparamdb_copy(&source->params, &dest->params) == -1) {
+		return -1;
+	}
+
 	filterport_set_property(source, FILTERPORT_MAP_NODE,
 				filter_name(filterport_filter(dest)));
 	filterport_set_property(source, FILTERPORT_MAP_LABEL,

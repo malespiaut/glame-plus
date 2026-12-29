@@ -251,7 +251,7 @@ Returns 0 on success and -1 on error.
 @deftypefun int filter_expand (filter_t *@var{f})
 This function expands the network @var{f} which has to be a member
 of a network itself thereby emptying the network and moving all nodes
-up one level.
+up one level. A node gets another name if its own is in use there.
 Returns 0 on success and -1 on error.
 @end deftypefun
 
@@ -572,6 +572,7 @@ iterator. But you may not delete pipes while iterating.
 @deftypefun int filterport_redirect (filter_port_t *@var{source}, filter_port_t *@var{dest})
 Redirects connections to this port to another port. Useful only for redirecting
 externally visible ports of a macro filter to one of its direct childs.
+Copies the parameters of @var{dest}, so that pipes to @var{source} have them.
 Returns -1 on error, 0 on success.
 @end deftypefun
 

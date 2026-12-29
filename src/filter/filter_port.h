@@ -151,8 +151,8 @@ extern "C" {
 #endif
 
 /* Redirects connections to this port to another port. Works
- * automagically for network filter ports. Returns -1 on error,
- * 0 on success. */
+ * automagically for network filter ports. Copies the parameters
+ * of the other port. Returns -1 on error, 0 on success. */
 int filterport_redirect(filter_port_t *source, filter_port_t *dest);
 
 /* Delete a port out of its database. */

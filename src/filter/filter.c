@@ -391,6 +391,67 @@ int filter_remove(filter_t *node)
 	return 0;
 }
 
+/* Returns the port inside of the filter that port leads to, or NULL. */
+static filter_port_t *_mapped_port(filter_port_t *port)
+{
+	const char *map_node = filterport_get_property(port, FILTERPORT_MAP_NODE);
+	const char *map_label = filterport_get_property(port, FILTERPORT_MAP_LABEL);
+	filter_t *node;
+
+	if (!map_node || !map_label
+	    || !(node = filter_get_node(filterport_filter(port), map_node))) {
+		return NULL;
+	}
+
+	return filterportdb_get_port(filter_portdb(node), map_label);
+}
+
+/* Returns the port that has the pipes of port. */
+static filter_port_t *_innermost_port(filter_port_t *port)
+{
+	filter_port_t *mapped;
+
+	while ((mapped = _mapped_port(port))) {
+		port = mapped;
+	}
+
+	return port;
+}
+
+/* Returns a port of net that leads to the port of a node, or NULL. */
+static filter_port_t *_find_external(filter_t *net, const char *node,
+				     const char *label)
+{
+	filter_port_t *port;
+
+	filterportdb_foreach_port(filter_portdb(net), port) {
+		const char *map_node = filterport_get_property(port, FILTERPORT_MAP_NODE);
+		const char *map_label = filterport_get_property(port, FILTERPORT_MAP_LABEL);
+
+		if (map_node && map_label && strcmp(map_node, node) == 0
+		    && strcmp(map_label, label) == 0) {
+			return port;
+		}
+	}
+
+	return NULL;
+}
+
+/* Lets the ports of net that lead to the port of a node lead to dest, which
+ * is at another node. The caller signals the change. */
+static void _move_externals(filter_t *net, const char *node,
+			    const char *label, filter_port_t *dest)
+{
+	filter_port_t *port;
+
+	while ((port = _find_external(net, node, label))) {
+		filterport_set_property(port, FILTERPORT_MAP_NODE,
+					filter_name(filterport_filter(dest)));
+		filterport_set_property(port, FILTERPORT_MAP_LABEL,
+					filterport_label(dest));
+	}
+}
+
 int filter_expand(filter_t *net)
 {
 	filter_t *node, *dummy;
@@ -404,18 +465,7 @@ int filter_expand(filter_t *net)
 		filter_port_t *port;
 		filter_pipe_t *pipe;
 		filterportdb_foreach_port(filter_portdb(node), port) {
-			char *map_node, *map_port;
-			filter_port_t *real_port = port;
-			while ((map_node = filterport_get_property(real_port, FILTERPORT_MAP_NODE))
-			       && (map_port = filterport_get_property(real_port, FILTERPORT_MAP_LABEL))) {
-				filter_t *mnode;
-				filter_port_t *mport;
-				if (!(mnode = filter_get_node(node, map_node)))
-					break;
-				if (!(mport = filterportdb_get_port(filter_portdb(mnode), map_port)))
-					break;
-				real_port = mport;
-			}
+			filter_port_t *real_port = _innermost_port(port);
 			filterport_foreach_pipe(real_port, pipe) {
 				if (filterport_filter(pipe->real_source) == net) {
 					glame_list_del(&pipe->list);
@@ -430,6 +480,9 @@ int filter_expand(filter_t *net)
 
 	/* Then move all nodes up one level. */
 	glame_list_safe_foreach(&(net)->nodes, filter_t, list, dummy, node) {
+		const char *old_name = node->name;
+		filter_port_t *port, *mapped;
+
 		/* Remove from old net. */
 		node->net->nr_nodes--;
 		glame_list_remove_node(node);
@@ -437,9 +490,28 @@ int filter_expand(filter_t *net)
 
 		/* Add to new net. */
 		node->net = net->net;
+		if (filter_get_node(net->net, old_name)) {
+			node->name = hash_unique_name_node(old_name, net->net);
+		}
 		hash_add_node(node);
 		glame_list_add_node(node);
 		net->net->nr_nodes++;
+
+		/* The parent can offer ports of net as its own. */
+		filterportdb_foreach_port(filter_portdb(net), port) {
+			const char *map_node = filterport_get_property(port, FILTERPORT_MAP_NODE);
+			const char *map_label = filterport_get_property(port, FILTERPORT_MAP_LABEL);
+
+			if (map_node && map_label
+			    && strcmp(map_node, old_name) == 0
+			    && (mapped = filterportdb_get_port(filter_portdb(node), map_label))) {
+				_move_externals(net->net, filter_name(net),
+						filterport_label(port), mapped);
+			}
+		}
+		if (node->name != old_name) {
+			free((char *)old_name);
+		}
 	}
 
 	glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
@@ -489,21 +561,9 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 		 */
 		filterportdb_foreach_port(filter_portdb(*n), port) {
 			filter_port_t *port3, *real_port;
-			char nm[256], *map_node, *map_port;
+			char nm[256];
 			int outwards = 0;
-			real_port = port;
-			do {
-				if ((map_node = filterport_get_property(real_port, FILTERPORT_MAP_NODE))
-				    && (map_port = filterport_get_property(real_port, FILTERPORT_MAP_LABEL))) {
-					filter_t *node;
-					filter_port_t *nport;
-					if ((node = filter_get_node(*n, map_node))
-					    && (nport = filterportdb_get_port(filter_portdb(node), map_port)))
-						real_port = nport;
-					else
-						DPRINTF("Wrong redirection\n");
-				}
-			} while (filterport_get_property(real_port, FILTERPORT_MAP_NODE));
+			real_port = _innermost_port(port);
 			filterport_foreach_pipe(real_port, pipe) {
 				filter_port_t *port2;
 				if (!(pipe->real_source == port
@@ -524,14 +584,17 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 				if (outwards)
 					break;
 			}
-			if (!outwards)
+			if (!outwards && !_find_external(parent, filter_name(*n), filterport_label(port))) {
 				continue;
+			}
 
 			snprintf(nm, 256, "%s::%s", filter_name(*n), filterport_label(port));
 			port3 = filterportdb_add_port(filter_portdb(net), nm,
 						      filterport_type(port),
 						      port->flags, FILTERPORT_END);
 			filterport_redirect(port3, port);
+			_move_externals(parent, filter_name(*n),
+					filterport_label(port), port3);
 
 			/* Again loop through the pipes, fixing the
 			 * connection information.
@@ -585,7 +648,7 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 	}
 	_filter_fixup(net);
 
-	/* FIXME - we need to alter export information of the
+	/* FIXME - we need to alter the exported parameters of the
 	 * parent network.
 	 */
 
