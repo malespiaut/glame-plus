@@ -37,6 +37,7 @@
 #endif
 #include "glame_hash.h"
 #include "swapfile.h"
+#include "gpsm.h"
 #include "filter.h"
 #include "glplugin.h"
 #include "glsimd.h"
@@ -266,6 +267,8 @@ static void scripts_register()
 
 static void glame_cleanup()
 {
+	/* Saves the project tree. Does nothing without one. */
+	gpsm_close();
 	swapfile_close();
 }
 

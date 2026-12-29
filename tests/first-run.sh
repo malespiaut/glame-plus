@@ -1,5 +1,6 @@
 #!/bin/sh
-# Checks that cglame saves the path of the swapfile only once it exists.
+# Checks that cglame saves the path of the swapfile only once it exists, and
+# that the project tree is still there in the next run.
 # Usage: first-run.sh CGLAME, with GLAME_PLUGIN_PATH and GLAME_SCRIPT_PATH set
 # to the build directory.
 
@@ -35,5 +36,15 @@ check "The created swapfile is the default" "(gpsm-grp? (gpsm-root))"
 check "Creating a second swapfile" "(gpsm-grp? (gpsm-root))" -c other
 check "The default stays" \
 	"(equal? (glame-config-get 'swapfile/defaultpath) \"$HOME/swap\")"
+
+labels="(map gpsm-item-label (gpsm-grp-items (gpsm-root)))"
+check "Adding a group" "(begin
+	(gpsm-item-place (gpsm-root) (gpsm-newgrp \"hello\") 0 0)
+	(equal? $labels '(\"hello\")))"
+check "The group survives (quit)" "(equal? $labels '(\"hello\"))"
+check "Opening another swapfile" \
+	"(begin (swapfile-close) (swapfile-open \"other\") #t)"
+check "The other swapfile keeps its own tree" "(null? $labels)" -s other
+check "The group is still there" "(equal? $labels '(\"hello\"))"
 
 exit $status
