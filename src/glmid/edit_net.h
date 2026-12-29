@@ -85,6 +85,10 @@ typedef struct {
 	int undo_saved;		/* recording saved an undo step, not used yet */
 } edit_net_t;
 
+/* Returns nonzero if edit_net_preview() and edit_net_apply() can use the plugin
+ * as effect on nr_tracks tracks, and if a user may want that. */
+int edit_net_accepts(plugin_t *plugin, int nr_tracks);
+
 /* Plays the range of item through effect. Parameters set on effect while the
  * network runs change the sound. effect stays owned by the caller. */
 edit_net_error_t edit_net_preview(edit_net_t *n, gpsm_item_t *item,

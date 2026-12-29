@@ -483,6 +483,55 @@ static void test_refused(void)
 	gpsm_item_destroy((gpsm_item_t *)grp);
 }
 
+/* Which filters a user can apply. */
+static void test_accepts(void)
+{
+	static const struct {
+		const char *plugin;
+		int nr_tracks, accepted;
+	} cases[] = {
+		{ "volume_adjust", 1, 1 },
+		{ "volume_adjust", 3, 1 },
+		{ "fake_stereo", 1, 0 },
+		{ "fake_stereo", 2, 1 },
+		{ "fake_stereo", 3, 0 },
+		{ "sine", 1, 0 },	/* no input */
+		{ "drop", 1, 0 },	/* no output */
+		{ "one2n", 1, 0 },	/* routing */
+		{ "ping", 1, 0 },
+		{ "fake_fft", 1, 0 },	/* its output is not audio */
+		{ "normalize", 1, 0 },	/* not a filter */
+	};
+	plugin_t *stereo = plugin_add("fake_stereo");
+	plugin_t *fft = plugin_add("fake_fft");
+	filter_t *effect = filter_creat(NULL);
+	plugin_t *plugin;
+	int res = 1;
+	size_t i;
+
+	filter_register(new_fake_stereo(), stereo);
+	plugin_set(stereo, PLUGIN_CATEGORY, "Effects");
+	filterportdb_add_port(filter_portdb(effect), PORTNAME_IN,
+			      FILTER_PORTTYPE_SAMPLE, FILTER_PORTFLAG_INPUT,
+			      FILTERPORT_END);
+	filterportdb_add_port(filter_portdb(effect), PORTNAME_OUT,
+			      FILTER_PORTTYPE_FFT, FILTER_PORTFLAG_OUTPUT,
+			      FILTERPORT_END);
+	effect->f = fake_effect_f;
+	filter_register(effect, fft);
+	plugin_set(fft, PLUGIN_CATEGORY, "FFT");
+	for (i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		plugin = plugin_get(cases[i].plugin);
+		if (!plugin || !edit_net_accepts(plugin, cases[i].nr_tracks)
+		    != !cases[i].accepted) {
+			printf("# %s, %i tracks\n", cases[i].plugin,
+			       cases[i].nr_tracks);
+			res = 0;
+		}
+	}
+	check("Choose the filters that can be applied", res);
+}
+
 static void test_length(void)
 {
 	const double time_ms = 500 * 1000.0 / GLAME_DEFAULT_SAMPLERATE + 0.001;
@@ -1082,6 +1131,7 @@ static void run_tests(void)
 	test_volume();
 	test_stereo();
 	test_refused();
+	test_accepts();
 	test_length();
 	test_offset();
 	test_error();

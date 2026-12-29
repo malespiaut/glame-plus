@@ -101,6 +101,35 @@ static int init_net(edit_net_t *n, gpsm_item_t *item, long start, long length)
 /* Preview and apply.
  */
 
+int edit_net_accepts(plugin_t *plugin, int nr_tracks)
+{
+	filter_t *filter = plugin_query(plugin, PLUGIN_FILTER);
+	const char *category = plugin_query(plugin, PLUGIN_CATEGORY);
+	filter_port_t *port;
+	int in = 0, out = 0;
+
+	/* "ping" measures the latency of a network. */
+	if (!filter || !category || strcmp(category, "Routing") == 0
+	    || strcmp(plugin->name, "ping") == 0) {
+		return 0;
+	}
+
+	filterportdb_foreach_port(filter_portdb(filter), port) {
+		if (filterport_get_property(port, "!CONTROL")) {
+			continue;
+		}
+		if (!FILTER_PORTS_ARE_COMPATIBLE(filterport_type(port),
+						 FILTER_PORTTYPE_SAMPLE)) {
+			return 0;
+		}
+		in += filterport_is_input(port);
+		out += filterport_is_output(port);
+	}
+
+	/* A filter with one input gets a copy for each track. */
+	return in == out && (in == 1 || (in > 1 && in == nr_tracks));
+}
+
 /* Sends track number nr through effect into dest. A filter with several inputs
  * takes as many tracks, so *node is the filter of the previous track. */
 static int add_effect(edit_net_t *n, gpsm_item_t *track, int nr,
