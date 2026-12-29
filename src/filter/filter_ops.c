@@ -24,6 +24,8 @@
 #include <config.h>
 #endif
 
+#define _GNU_SOURCE	/* pipe2() */
+#include <fcntl.h>
 #include <unistd.h>
 #include <signal.h>
 #include "util.h"
@@ -60,7 +62,8 @@ static int init_node(filter_t *n)
 		if (!filterport_is_output(port))
 			continue;
 		filterport_foreach_pipe(port, p) {
-			if (pipe(fds) == -1)
+			/* Programs must not keep the pipes open. */
+			if (pipe2(fds, O_CLOEXEC) == -1)
 				return -1;
 			p->source_fd = fds[1];
 			p->dest_fd = fds[0];
