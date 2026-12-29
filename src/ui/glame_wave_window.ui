@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameWaveWindow" parent="AdwApplicationWindow">
+    <signal name="notify::is-active" handler="queue_update"/>
+    <property name="content">
+      <object class="AdwToolbarView" id="toolbar_view">
+        <property name="reveal-bottom-bars">False</property>
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="start">
+              <object class="GtkButton">
+                <property name="icon-name">edit-undo-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Undo</property>
+                <property name="action-name">wave.undo</property>
+              </object>
+            </child>
+            <child type="start">
+              <object class="GtkButton">
+                <property name="icon-name">edit-redo-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Redo</property>
+                <property name="action-name">wave.redo</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="primary">True</property>
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Main Menu</property>
+                <property name="menu-model">menu</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">zoom-fit-best-symbolic</property>
+                <property name="tooltip-text" translatable="yes">View All</property>
+                <property name="action-name">wave.view-all</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">zoom-in-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Zoom In</property>
+                <property name="action-name">wave.zoom-in</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton">
+                <property name="icon-name">zoom-out-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Zoom Out</property>
+                <property name="action-name">wave.zoom-out</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwBin" id="content">
+            <child>
+              <object class="GtkGestureClick">
+                <property name="button">3</property>
+                <signal name="pressed" handler="right_pressed"/>
+              </object>
+            </child>
+            <property name="child">
+              <object class="GtkScrolledWindow" id="scrolled">
+                <!-- The scrolled window would scroll with these keys instead,
+                     if there are many tracks. -->
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="propagation-phase">capture</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">Page_Up</property>
+                        <property name="action">action(wave.zoom-out)</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">Page_Down</property>
+                        <property name="action">action(wave.zoom-in)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+        <child type="bottom">
+          <object class="GtkBox">
+            <style>
+              <class name="toolbar"/>
+            </style>
+            <child>
+              <object class="GtkProgressBar" id="progress">
+                <property name="hexpand">True</property>
+                <property name="valign">center</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Progress</property>
+                </accessibility>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton">
+                <property name="label" translatable="yes">_Cancel</property>
+                <property name="use-underline">True</property>
+                <property name="action-name">wave.cancel</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+  <menu id="menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Undo</attribute>
+        <attribute name="action">wave.undo</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Redo</attribute>
+        <attribute name="action">wave.redo</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Cu_t</attribute>
+        <attribute name="action">wave.cut</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Copy</attribute>
+        <attribute name="action">wave.copy</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Paste</attribute>
+        <attribute name="action">wave.paste</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Rep_lace</attribute>
+        <attribute name="action">wave.replace</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Mix</attribute>
+        <attribute name="action">wave.mix</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Delete</attribute>
+        <attribute name="action">wave.delete</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Cr_op to Selection</attribute>
+        <attribute name="action">wave.crop</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Select _All</attribute>
+        <attribute name="action">wave.select-all</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Select _None</attribute>
+        <attribute name="action">wave.select-none</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Zoom _In</attribute>
+        <attribute name="action">wave.zoom-in</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Zoom Out</attribute>
+        <attribute name="action">wave.zoom-out</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Zoom to _Selection</attribute>
+        <attribute name="action">wave.zoom-to-selection</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_View All</attribute>
+        <attribute name="action">wave.view-all</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Go to Marker</attribute>
+        <attribute name="action">wave.go-to-marker</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Export…</attribute>
+        <attribute name="action">wave.export</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Export Selection…</attribute>
+        <attribute name="action">wave.export-selection</attribute>
+      </item>
+    </section>
+  </menu>
+</interface>

@@ -12,6 +12,7 @@
 #include "glame_swapfile_page.h"
 #include "glame_tree.h"
 #include "glame_tree_actions.h"
+#include "glame_wave_window.h"
 
 struct _GlameWindow {
 	AdwApplicationWindow parent_instance;
@@ -30,6 +31,10 @@ G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
 
 static const char *move_actions[] = {
 	"win.cut", "win.paste-before", "win.paste-into", "win.paste-after"
+};
+
+static const char *wave_actions[] = {
+	"win.edit-file", "win.record-wave"
 };
 
 static gboolean is_opening(GlameWindow *self)
@@ -71,6 +76,10 @@ static void swapfile_state_changed(GlameWindow *self)
 			gtk_widget_action_set_enabled(GTK_WIDGET(self),
 						      move_actions[i], TRUE);
 		}
+		for (i = 0; i < G_N_ELEMENTS(wave_actions); i++) {
+			gtk_widget_action_set_enabled(GTK_WIDGET(self),
+						      wave_actions[i], TRUE);
+		}
 		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
 					       self->tree_actions);
 	}
@@ -101,6 +110,14 @@ static gboolean glame_window_close_request(GtkWindow *window)
 {
 	if (is_opening(GLAME_WINDOW(window))) {
 		gtk_widget_set_visible(GTK_WIDGET(window), FALSE);
+		return GDK_EVENT_STOP;
+	}
+	/* This window opens and closes the project, so it is the last one. But
+	 * if it has a dialog, only that closes. */
+	if (!adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(window))
+	    && !glame_wave_window_close_all(
+		    gtk_window_get_application(window))) {
 		return GDK_EVENT_STOP;
 	}
 
@@ -268,6 +285,78 @@ static gboolean files_dropped(GlameWindow *self, const GValue *value)
 	return TRUE;
 }
 
+
+/* Waves outside of the project. Only their windows keep them.
+ */
+
+static void destroy_group(gpointer group)
+{
+	gpsm_item_destroy(group);
+}
+
+/* The group has the file, unless the user has cancelled the import. */
+static void file_imported(GObject *dialog, GlameWindow *self)
+{
+	gpsm_grp_t *group = g_object_get_data(dialog, "group");
+	gpsm_item_t *file;
+
+	gpsm_grp_foreach_item(group, file) {
+		glame_wave_window_open(GTK_WIDGET(self), file);
+	}
+}
+
+static void file_chosen(GObject *source, GAsyncResult *result, gpointer data)
+{
+	GlameWindow *self = data;
+	GFile *file = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(source),
+						  result, NULL);
+	GListStore *files;
+	GlameItem *target;
+	GlameImport *dialog;
+	gpsm_grp_t *group;
+
+	if (file) {
+		g_clear_object(&self->import_folder);
+		self->import_folder = g_file_get_parent(file);
+		files = g_list_store_new(G_TYPE_FILE);
+		g_list_store_append(files, file);
+		group = gpsm_newgrp("import");
+		target = glame_item_get((gpsm_item_t *)group);
+		dialog = glame_import_new(G_LIST_MODEL(files), target);
+		g_object_set_data_full(G_OBJECT(dialog), "group", group,
+				       destroy_group);
+		g_signal_connect_object(dialog, "closed",
+					G_CALLBACK(file_imported), self, 0);
+		adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
+		g_object_unref(target);
+		g_object_unref(files);
+		g_object_unref(file);
+	}
+	g_object_unref(self);
+}
+
+static void edit_file_action(GtkWidget *widget, const char *name,
+			     GVariant *parameter)
+{
+	GlameWindow *self = GLAME_WINDOW(widget);
+	GtkFileDialog *dialog = gtk_file_dialog_new();
+
+	gtk_file_dialog_set_title(dialog, _("Edit File"));
+	gtk_file_dialog_set_initial_folder(dialog, self->import_folder);
+	gtk_file_dialog_open(dialog, GTK_WINDOW(self), NULL, file_chosen,
+			     g_object_ref(self));
+	g_object_unref(dialog);
+}
+
+static void record_wave_action(GtkWidget *widget, const char *name,
+			       GVariant *parameter)
+{
+	gpsm_grp_t *group = glame_new_stereo_group(_("New wave"));
+
+	glame_wave_window_open(widget, (gpsm_item_t *)group);
+	gpsm_item_destroy((gpsm_item_t *)group);
+}
+
 static void glame_window_finalize(GObject *object)
 {
 	g_clear_object(&GLAME_WINDOW(object)->import_folder);
@@ -318,6 +407,10 @@ static void glame_window_class_init(GlameWindowClass *class)
 					import_action);
 	gtk_widget_class_install_action(widget_class, "win.import-into-group",
 					NULL, import_into_action);
+	gtk_widget_class_install_action(widget_class, "win.edit-file", NULL,
+					edit_file_action);
+	gtk_widget_class_install_action(widget_class, "win.record-wave", NULL,
+					record_wave_action);
 	for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
 		gtk_widget_class_install_action(widget_class, move_actions[i],
 						NULL, move_action);
@@ -367,6 +460,10 @@ static void glame_window_init(GlameWindow *self)
 	for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      move_actions[i], FALSE);
+	}
+	for (i = 0; i < G_N_ELEMENTS(wave_actions); i++) {
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      wave_actions[i], FALSE);
 	}
 }
 

@@ -16,6 +16,7 @@ ui_tests = {
   'network-view': 'C.UTF-8',
   'peaks': 'C.UTF-8',
   'wave-view': 'C.UTF-8',
+  'wave-window': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
@@ -27,6 +28,9 @@ ui_link_args = {
     '-Wl,--wrap=gtk_event_controller_get_current_event_state',
     '-Wl,--wrap=gtk_event_controller_scroll_get_unit',
     '-Wl,--wrap=gtk_gesture_get_bounding_box_center',
+  ],
+  'wave-window': [
+    '-Wl,--wrap=gtk_file_dialog_open_finish,--wrap=glame_peaks_get',
   ],
 }
 ui_test_sources = ['ui_test.c']
