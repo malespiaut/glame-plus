@@ -124,7 +124,18 @@
     (begin
       (save-eff "in.wav" "auto.mp3" '("null"))
       (swtest "MP3 chosen by write-file"
-	      (lambda () (bytevector-u8-ref (read-bytes "auto.mp3") 0)) 255)))
+	      (lambda () (bytevector-u8-ref (read-bytes "auto.mp3") 0)) 255)
+      ; The top bits of byte 3 are 01 for joint stereo.
+      (swtest "Default MP3 mode"
+	      (lambda ()
+		(list (filter-map
+		       (lambda (param)
+			 (and (string=? (param-label param) "lame mode")
+			      (param->string param)))
+		       (filter-params (filter-new
+				       (plugin-get "write_mp3_file"))))
+		      (ash (bytevector-u8-ref (read-bytes "auto.mp3") 3) -6)))
+	      '(("1") 1))))
 
 ;
 ; The import functions.
