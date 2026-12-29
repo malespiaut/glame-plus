@@ -479,14 +479,15 @@ static void test_async(GtkWindow *window)
 
 static void test_interrupt(GtkWindow *window)
 {
-	struct sigaction after;
+	struct sigaction before, after;
 
+	g_assert_cmpint(sigaction(SIGINT, NULL, &before), ==, 0);
 	open_console(window);
 	expect_error("(begin (kill (getpid) SIGINT) (let loop () (loop)))",
 		     "User interrupt");
 	g_assert_cmpint(sigaction(SIGINT, NULL, &after), ==, 0);
-	/* Else Ctrl+C would no longer end GLAME. */
-	g_assert_true(after.sa_handler == SIG_DFL);
+	/* Else Ctrl+C would no longer quit GLAME. */
+	g_assert_true(after.sa_handler == before.sa_handler);
 
 	/* Also when it is a waiting signal handler that takes too long. The
 	 * command still runs. */

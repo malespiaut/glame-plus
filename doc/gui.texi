@@ -276,7 +276,9 @@ you usually should not need to invoke.
 
 @item Quit
 Exits GLAME. The current state of the swapfile is saved and the project
-tree will persist in its current state.
+tree will persist in its current state. Ctrl+C in the terminal, @code{kill} and
+the end of the session do the same, but do not ask about waves that are not in
+the project tree.
 @end table
 
 These are the items of the @code{Filternetwork} menu:

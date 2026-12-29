@@ -69,7 +69,6 @@ struct _GlameWaveWindow {
 	guint changes;		/* of the tracks, in any window */
 	guint exporting;	/* the changes that the running export has */
 	guint exported;		/* the changes that the last export has */
-	gboolean discard;	/* the user does not want to keep it */
 };
 
 G_DEFINE_FINAL_TYPE(GlameWaveWindow, glame_wave_window,
@@ -169,8 +168,7 @@ static gboolean is_in_project(GlameWaveWindow *self)
 
 static gboolean would_lose_changes(GlameWaveWindow *self)
 {
-	return !self->discard
-		&& (self->changes != self->exported || owns_edit(self))
+	return (self->changes != self->exported || owns_edit(self))
 		&& !is_in_project(self);
 }
 
@@ -796,19 +794,6 @@ static void leave_runs(GlameWaveWindow *self)
 /* Closing.
  */
 
-static void discard_chosen(GObject *dialog, GAsyncResult *result, gpointer data)
-{
-	GlameWaveWindow *self = data;
-
-	if (g_str_equal(adw_alert_dialog_choose_finish(
-				ADW_ALERT_DIALOG(dialog), result),
-			"discard")) {
-		self->discard = TRUE;
-		gtk_window_close(GTK_WINDOW(self));
-	}
-	g_object_unref(self);
-}
-
 static void ask_to_discard(GlameWaveWindow *self)
 {
 	AdwAlertDialog *dialog = ADW_ALERT_DIALOG(adw_alert_dialog_new(
@@ -825,8 +810,12 @@ static void ask_to_discard(GlameWaveWindow *self)
 	/* In a low window, libadwaita would focus "Discard" instead. */
 	adw_dialog_set_focus(ADW_DIALOG(dialog),
 			     adw_dialog_get_default_widget(ADW_DIALOG(dialog)));
-	adw_alert_dialog_choose(dialog, GTK_WIDGET(self), NULL, discard_chosen,
-				g_object_ref(self));
+	/* No reference to the window: a signal can destroy it before the user
+	 * answers, and that has to cancel its jobs. */
+	g_signal_connect_object(dialog, "response::discard",
+				G_CALLBACK(gtk_window_destroy), self,
+				G_CONNECT_SWAPPED);
+	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
 }
 
 static gboolean glame_wave_window_close_request(GtkWindow *window)

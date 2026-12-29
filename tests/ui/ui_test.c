@@ -17,16 +17,21 @@ typedef void (*test_body_t)(GtkWindow *window);
 static gboolean run_body(gpointer body)
 {
 	GApplication *app = g_application_get_default();
-	GtkWindow *window;
+	GtkWindow *window = NULL;
 
 	/* Pictures must not show half of a transition. */
 	g_object_set(gtk_settings_get_default(),
 		     "gtk-enable-animations", FALSE, NULL);
 
-	window = gtk_application_get_active_window(GTK_APPLICATION(app));
+	g_set_weak_pointer(&window, gtk_application_get_active_window(
+		GTK_APPLICATION(app)));
 	g_assert_nonnull(window);
 	((test_body_t)body)(window);
-	gtk_window_close(window);
+	/* The test may have closed it. */
+	if (window) {
+		gtk_window_close(window);
+	}
+	g_clear_weak_pointer(&window);
 
 	return G_SOURCE_REMOVE;
 }
