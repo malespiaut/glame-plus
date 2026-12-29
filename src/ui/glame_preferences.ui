@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlamePreferences" parent="AdwPreferencesDialog">
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="name">swapfile</property>
+        <property name="title" translatable="yes">Swapfile</property>
+        <property name="icon-name">drive-harddisk-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="description" translatable="yes">GLAME uses another swapfile only after a restart. Your audio stays in the old one.</property>
+            <child>
+              <object class="AdwActionRow" id="location">
+                <property name="title" translatable="yes">Location</property>
+                <property name="use-markup">False</property>
+                <property name="subtitle-selectable">True</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="browse">
+                    <property name="label" translatable="yes">Choose _Folder…</property>
+                    <property name="use-underline">True</property>
+                    <property name="valign">center</property>
+                    <property name="action-name">preferences.browse</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="AdwSpinRow" id="undo">
+                <property name="title" translatable="yes">Undo Steps</property>
+                <property name="subtitle" translatable="yes">Each step needs space in the swapfile. A lower number deletes the oldest steps at once.</property>
+                <property name="numeric">True</property>
+                <property name="update-policy">if-valid</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="cache">
+                <property name="title" translatable="yes">Cache Size</property>
+                <property name="subtitle" translatable="yes">Memory for audio data, in megabytes</property>
+                <property name="numeric">True</property>
+                <property name="update-policy">if-valid</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="step-increment">16</property>
+                    <property name="page-increment">64</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="name">network</property>
+        <property name="title" translatable="yes">Filter Network</property>
+        <property name="icon-name">network-workgroup-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="AdwSpinRow" id="popup_delay">
+                <property name="title" translatable="yes">Popup Delay</property>
+                <property name="subtitle" translatable="yes">Time until parameters appear under the pointer, in milliseconds</property>
+                <property name="numeric">True</property>
+                <property name="update-policy">if-valid</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="step-increment">50</property>
+                    <property name="page-increment">200</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="one_button">
+                <property name="title" translatable="yes">One-Button Mouse</property>
+                <property name="subtitle" translatable="yes">Multiple clicks replace the other buttons</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="name">wave</property>
+        <property name="title" translatable="yes">Wave Editor</property>
+        <property name="icon-name">audio-x-generic-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="AdwSwitchRow" id="scroll">
+                <property name="title" translatable="yes">Scroll While Playing</property>
+                <property name="subtitle" translatable="yes">Turn this off if playback drops out</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="name">audio</property>
+        <property name="title" translatable="yes">Audio</property>
+        <property name="icon-name">audio-card-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Recording</property>
+            <child>
+              <object class="AdwComboRow" id="input_plugin">
+                <property name="title" translatable="yes">Sound System</property>
+                <property name="expression">
+                  <closure type="gchararray" function="plugin_label"/>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="input_device">
+                <property name="title" translatable="yes">Device</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="input_rate">
+                <property name="title" translatable="yes">Sample Rate</property>
+                <property name="subtitle" translatable="yes">In hertz</property>
+                <property name="numeric">True</property>
+                <property name="update-policy">if-valid</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="step-increment">100</property>
+                    <property name="page-increment">1000</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Playback</property>
+            <child>
+              <object class="AdwComboRow" id="output_plugin">
+                <property name="title" translatable="yes">Sound System</property>
+                <property name="expression">
+                  <closure type="gchararray" function="plugin_label"/>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="output_device">
+                <property name="title" translatable="yes">Device</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="AdwSpinRow" id="buffer_size">
+                <property name="title" translatable="yes">Buffer Size</property>
+                <property name="subtitle" translatable="yes">In samples. Small buffers react faster, large ones prevent dropouts.</property>
+                <property name="numeric">True</property>
+                <property name="update-policy">if-valid</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="step-increment">64</property>
+                    <property name="page-increment">256</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

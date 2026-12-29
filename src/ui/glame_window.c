@@ -5,6 +5,7 @@
  */
 
 #include "glame_window.h"
+#include "glame_preferences.h"
 #include "glame_swapfile_page.h"
 
 struct _GlameWindow {
@@ -36,6 +37,8 @@ static void swapfile_state_changed(GlameWindow *self)
 	if (glame_swapfile_page_state(self->swapfile_page)
 	    == GLAME_SWAPFILE_OPEN) {
 		gtk_stack_set_visible_child(self->stack, self->project);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.preferences", TRUE);
 	}
 }
 
@@ -51,6 +54,18 @@ static gboolean glame_window_close_request(GtkWindow *window)
 
 	return GTK_WINDOW_CLASS(glame_window_parent_class)
 		->close_request(window);
+}
+
+static void preferences_action(GtkWidget *widget, const char *name,
+			       GVariant *parameter)
+{
+	AdwApplicationWindow *window = ADW_APPLICATION_WINDOW(widget);
+
+	/* The keyboard shortcut also works while a dialog is open. */
+	if (adw_application_window_get_visible_dialog(window)) {
+		return;
+	}
+	adw_dialog_present(ADW_DIALOG(glame_preferences_new()), widget);
 }
 
 static void glame_window_class_init(GlameWindowClass *class)
@@ -69,11 +84,18 @@ static void glame_window_class_init(GlameWindowClass *class)
 					     project);
 	gtk_widget_class_bind_template_callback(widget_class,
 						swapfile_state_changed);
+	gtk_widget_class_install_action(widget_class, "win.preferences", NULL,
+					preferences_action);
 }
 
 static void glame_window_init(GlameWindow *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
+
+	/* Applying preferences would disturb the thread that opens the
+	 * swapfile. */
+	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.preferences",
+				      FALSE);
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)

@@ -106,6 +106,10 @@ void swapfile_close();
  * sets errno on failure, EEXIST if there is anything at that place. */
 int swapfile_creat(const char *name, size_t size);
 
+/* Checks that name has the directories of a swapfile, without opening it.
+ * Returns -1 and sets errno like swapfile_open() if not. */
+int swapfile_check(const char *name);
+
 /* Tries to recover from unclean shutdown. Returns -1 and sets errno, if
  * fsck cannot be performed or failed. An error such as EACCES or ENOSPC
  * ends it early, but costs no samples: run it again later. Returns 0 if

@@ -40,7 +40,7 @@ want to edit will be stored here, so it's certainly a wise idea to put the
 swapfile on a partition with plenty of free space. When you start @file{glame}
 for the first time, it asks where to put the swapfile, by default in
 @file{~/.glameswap}. Later, you can configure its location in the
-preferences window available from the @dfn{Settings} menu. Note that you need to
+preferences dialog available from the main menu. Note that you need to
 restart @file{glame} for the change to become active.
 
 If @file{glame} cannot open the swapfile, it tells you why, for example that
@@ -275,7 +275,7 @@ the default GLAME search directory.
 @end table
 
 
-From the @code{Settings} menu you can invoke the preferences window, from
+From the main menu you can open the preferences dialog, from
 the @code{Help} menu you can invoke a gnome help browser with this
 documentation, or jump directly to the quick start guide.
 
@@ -561,30 +561,32 @@ view and adjusts the scrollable region.
 @node The Preferences Dialog, The Import Dialog, , Dialogs
 @subsection The Preferences Dialog
 
-From within the preferences dialog, which you can reach from the
-main windows @dfn{Settings} menu, you can change GLAME's configuration
-including the swapfile setup and your audio setup. Note that some
-changes take effect only after restarting GLAME.
+In the preferences dialog, which you can reach from the main menu or with
+@kbd{Ctrl+,}, you can change GLAME's configuration including the swapfile
+setup and your audio setup. Each change is saved in @file{~/.glamerc} and used
+at once. Only another swapfile needs a restart of GLAME.
 
-The preferences dialog presents you with three tabs, namely the
-@dfn{Swapfile}, @dfn{Filternetwork}, @dfn{Waveedit} and @dfn{Audio I/O} tabs.
-We're going through them separately.
+The dialog has four pages: @dfn{Swapfile}, @dfn{Filter Network},
+@dfn{Wave Editor} and @dfn{Audio}. We're going through them separately.
 
-The first tab is the @dfn{Swapfile} tab which has the following
+The first page is the @dfn{Swapfile} page which has the following
 entries:
 @table @code
-@item Swapfile Path
+@item Location
 Here you can configure where GLAME should place its internal representation
 of the audio data. Note that GLAME uses this as a permanent storage to save
 the complete application state. The swapfile's contents survive a restart.
-Changes of the swapfile path take place after a GLAME restart only.
+If there is no swapfile in the folder that you choose, GLAME creates an empty
+one. It does not move your audio data there. GLAME uses the other swapfile
+after a restart.
 
-@item Depth of undo stack
+@item Undo Steps
 Here you can configure the amount of edit steps you want to be able to
 undo. This is a global number. Remember that each step of undo needs
-space in the swapfile.
+space in the swapfile. If you lower the number, GLAME deletes the oldest steps
+at once.
 
-@item Caching
+@item Cache Size
 Here you can specify the maximum amount of virtual memory used for caching
 wave data. Note that the physical caching is done by the operating system
 as we are using memory map based access. Specifying more than about
@@ -593,60 +595,56 @@ slow things down.
 @end table
 
 
-The @code{Filternetwork} tab lets you configure some UI parameters
+The @code{Filter Network} page lets you configure some UI parameters
 which are
 
 @table @code
-@item Property popup timeout
+@item Popup Delay
 The time until the description properties pop up.
 
-@item Mac mode
+@item One-Button Mouse
 Maps other-than-left mouse-button operations to multi-clicks on
 the left button. This is only useful if you are using mice with less
 than two buttons.
 @end table
 
-The @code{Waveedit} tab lets you configure some UI parameters
-which are
+The @code{Wave Editor} page has one entry:
 
 @table @code
-@item Wave scrolling
+@item Scroll While Playing
 Whether the wave view should scroll while playing. This is usually
 a good idea, but on slow machines disabling this may fix dropouts
 during playback.
 
 @end table
 
-The @code{Audio I/O} tab lets you configure the default audio input
+The @code{Audio} page lets you configure the default audio input
 and output device.
 
 @table @code
-@item Default input plugin
-Here you can select (or edit) the plugin which should be used for
-audio input. This should be @code{oss_audio_in} or @code{alsa_audio_in}
-for most Linux boxes.
+@item Sound System
+Here you can select the plugin which should be used for recording
+(@code{audio_in}) and for playback (@code{audio_out}). The list has the plugins
+that are available, for example @code{ALSA} for @code{alsa_audio_in}. With
+@code{Automatic}, GLAME chooses one itself.
 
-@item Default input device
-Specify the input device corresponding to the sound-card you want to
-record from. For OSS, this will be one of the @code{/dev/dsp} devices,
-for alsa @code{plughw:0,0} or similar.
+@item Device
+Specify the device corresponding to the sound-card you want to
+use. For OSS, this will be one of the @code{/dev/dsp} devices,
+for ALSA @code{plughw:0,0} or similar. If you select another sound system or
+leave this empty, GLAME uses the default device of the sound system.
 
-@item Default output plugin
-Like for the input case this is the plugin you want to use for audio
-output.
+@item Sample Rate
+The sample rate for recording.
 
-@item Default output device
-Device settings for audio output.
-
-@item Size hint for audio buffers
+@item Buffer Size
 This number specifies the default size of audio fragments that
 get passed through the audio processing networks of GLAME. Choose
 large values (1024) for slow machines, low values (128) for low
 latency networks. The minimum internal latency can be calculated
-as size hint divided by the samplerate (128 / 44100 Hz = 2.9 ms).
+as buffer size divided by the samplerate (128 / 44100 Hz = 2.9 ms).
 Note that the audio fragment size is usually limited by your audio
-hardware, so this is only a hint and specifying values less than
-32 will probably only hurt performance.
+hardware, so this is only a hint.
 @end table
 
 Note that if you have certain sound daemons running such as @code{artsd}
