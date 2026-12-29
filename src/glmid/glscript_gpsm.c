@@ -25,6 +25,7 @@
 
 #include <glame_guile_compat.h>
 #include "gpsm.h"
+#include "gpsmop.h"
 #include "glscript.h"
 
 
@@ -707,6 +708,72 @@ static SCM gls_gpsm_op_forget(SCM s_item)
 }
 
 
+/*
+ * Operations.
+ */
+
+/* A Scheme procedure that gets the progress and returns #f to cancel. */
+typedef struct {
+	SCM proc;
+	double part;
+	enum { OP_RUNNING, OP_CANCELLED } state;
+} op_progress_t;
+
+static void *call_progress(void *data)
+{
+	op_progress_t *p = data;
+
+	if (scm_is_true(scm_call_1(p->proc, scm_from_double(p->part)))) {
+		p->state = OP_RUNNING;
+	}
+	return NULL;
+}
+
+/* An error in the procedure must not jump over the running operation, so it
+ * is printed and cancels. */
+static int report_to_scm(double part, void *data)
+{
+	op_progress_t *p = data;
+
+	if (SCM_UNBNDP(p->proc)) {
+		return 0;
+	}
+	p->part = part;
+	p->state = OP_CANCELLED;
+	scm_c_with_continuation_barrier(call_progress, p);
+	return p->state == OP_RUNNING ? 0 : -1;
+}
+
+static SCM op_result(int res, const op_progress_t *p)
+{
+	if (p->state == OP_CANCELLED) {
+		return SCM_BOOL_F;
+	}
+	if (res == -1) {
+		GLAME_THROW();
+	}
+	return SCM_BOOL_T;
+}
+
+static SCM gls_gpsm_normalize(SCM s_item, SCM s_start, SCM s_length,
+			      SCM s_level, SCM s_freq, SCM s_proc)
+{
+	op_progress_t progress = { s_proc, 0.0, OP_RUNNING };
+	int res;
+
+	SCM_ASSERT(gpsmitem_p(s_item) && scm2gpsmitem(s_item), s_item,
+		   SCM_ARG1, "gpsm-normalize");
+	SCM_ASSERT(SCM_UNBNDP(s_proc) || scm_is_true(scm_procedure_p(s_proc)),
+		   s_proc, SCM_ARG6, "gpsm-normalize");
+	res = gpsmop_normalize(scm2gpsmitem(s_item),
+			       scm_to_long(s_start), scm_to_long(s_length),
+			       scm_to_double(s_level),
+			       SCM_UNBNDP(s_freq) ? 0 : scm_to_long(s_freq),
+			       report_to_scm, &progress);
+	return op_result(res, &progress);
+}
+
+
 
 
 int glscript_init_gpsm()
@@ -794,6 +861,9 @@ int glscript_init_gpsm()
 	glame_reg_export ("gpsm-op-redo-and-forget",
 			    1, 0, 0, gls_gpsm_op_redo_and_forget);
 	glame_reg_export ("gpsm-op-forget", 1, 0, 0, gls_gpsm_op_forget);
+
+	/* gpsm operations. */
+	glame_reg_export ("gpsm-normalize", 4, 2, 0, gls_gpsm_normalize);
 
 	/* FIXME: search, collect, flatten and transform tobe done
 	 * in scheme.

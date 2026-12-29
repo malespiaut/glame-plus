@@ -16,6 +16,7 @@ builtin_sources = files(
   'flanger.c',
   'distortion.c',
   'fader.c',
+  'normalize.c',
   'stretch.c',
 )
 

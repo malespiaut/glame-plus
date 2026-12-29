@@ -3,6 +3,7 @@ tests = {
   'swapfile': ['18'],
   'filter': ['22'],
   'gpsm': ['3'],
+  'operations': ['11'],
   'config': ['1'],
   'networks': ['1'],
   'start-wait': ['2'],

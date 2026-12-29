@@ -16,5 +16,4 @@ src/plugins/file_mp3_out.c
 src/plugins/file_oggvorbis_out.c
 src/plugins/flanger.c
 src/plugins/mixer.c
-src/plugins/normalize.c
 src/plugins/resample.c

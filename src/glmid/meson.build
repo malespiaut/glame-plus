@@ -10,6 +10,7 @@ libglmid = static_library('glmid',
   'glscript_gpsm.c',
   'glscript_swapfile.c',
   'gpsm.c',
+  'gpsmop.c',
   'network_utils.c',
   have_ladspa ? ['ladspa.c'] : [],
   c_args: [

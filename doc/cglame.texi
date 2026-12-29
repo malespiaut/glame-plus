@@ -579,6 +579,23 @@ for later undo.
 @end defun
 
 
+The following operations change or combine whole tracks. They take a range
+in samples, relative to the item, and an optional procedure
+@var{progress}. They call it with the finished part, from 0.0 to 1.0, and
+stop if it evaluates to @code{#f}. They evaluate to @code{#f} if they were
+stopped, and throw @code{glame-error} if they fail. In both cases nothing
+has changed.
+
+@defun gpsm-normalize item start length level [freq [progress]]
+Scales the range of all tracks of the item by the same factor, so that
+the loudest track reaches @var{level}, where 1.0 is full scale. The peak
+counts, or with a @var{freq} above 0 the highest RMS value over one period
+of that frequency. Evaluates to @code{#t}. @code{gpsm-op-undo} takes the
+operation back. A silent range stays as it is, and there is nothing to
+undo.
+@end defun
+
+
 
 @node Scheme GUI interaction, , Scheme GPSM API, Wrapped API
 @subsection Scheme GUI interaction
