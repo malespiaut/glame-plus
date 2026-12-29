@@ -623,6 +623,36 @@ static void check_delete_copy(void)
 }
 
 
+/* Syncs a new file, which is still open, while the disk is full. This must
+ * return, and a later sync must write the file. */
+static void check_sync(void)
+{
+	static float samples[MAX_FRAMES];
+	char filename[256];
+	long name = 4718;
+	swfd_t fd;
+
+	snprintf(filename, sizeof(filename), "%s/%lX", swapfile, name);
+	swapfile_open(swapfile, 0);
+	fd = sw_open(name, O_RDWR | O_CREAT | O_EXCL);
+	sw_write(fd, model[0], CLUSTER_FRAMES * SAMPLE_SIZE);
+	space = 0;
+	swapfile_sync();
+	check("Sync with a full disk", access(filename, F_OK) == -1);
+	space = UNLIMITED;
+	swapfile_sync();
+	check("Sync after a full disk", access(filename, F_OK) == 0);
+	sw_close(fd);
+	swapfile_close();
+	check("The samples after a sync with a full disk",
+	      swapfile_open(swapfile, 0) == 0
+	      && read_file(name, samples) == CLUSTER_FRAMES
+	      && memcmp(samples, model[0],
+			CLUSTER_FRAMES * SAMPLE_SIZE) == 0);
+	swapfile_close();
+}
+
+
 static long disk_usage;
 
 static int add_size(const char *name, const struct stat *st, int type)
@@ -676,6 +706,7 @@ static void run_tests(void)
 	check_close();
 	check_tree_growth();
 	check_delete_copy();
+	check_sync();
 	check_cut_frees_space();
 	exit(0);
 }
