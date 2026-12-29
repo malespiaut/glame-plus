@@ -500,7 +500,7 @@ static void play_cleanup(glsig_handler_t *handler,
 			 long sig, va_list va)
 {
 	WaveeditGui *waveedit;
-	filter_t *n;
+	long xruns;
 	waveedit = (WaveeditGui *)glsig_handler_private(handler);
 	waveedit->locked = 0;
 
@@ -516,47 +516,17 @@ static void play_cleanup(glsig_handler_t *handler,
 	gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON (active_waveedit->recbutton),glame_load_icon_widget("record_stopped.png",24,24));
 	gtk_widget_show_all(GTK_WIDGET(active_waveedit->recbutton));
 	
-	if (filter_has_error (waveedit->pm_net))
-		glame_network_error_dialog(waveedit->pm_net, _("Cannot play/record wave"));
+	if (filter_has_error (waveedit->pm.net))
+		glame_network_error_dialog(waveedit->pm.net, _("Cannot play/record wave"));
 
-        /* Scan network for swapfile_out nodes and issue gpsm invalidate
-         * signals. */
-        filter_foreach_node(waveedit->pm_net, n) {
-                filter_param_t *changed_start, *changed_end, *filename;
-                if (!(filename = filterparamdb_get_param(
-                        filter_paramdb(n), "filename"))
-                    || !(changed_start = filterparamdb_get_param(
-                            filter_paramdb(n), "changed_start"))
-                    || !(changed_end = filterparamdb_get_param(
-                            filter_paramdb(n), "changed_end")))
-                        continue;
-                DPRINTF("Found swapfile_out node, issuing invalidate [%li-%li]\n",
-			filterparam_val_long(changed_start),
-			filterparam_val_long(changed_end)
-                        - filterparam_val_long(changed_start) + 1);
-                gpsm_notify_swapfile_change(
-                        filterparam_val_long(filename),
-                        filterparam_val_long(changed_start),
-                        filterparam_val_long(changed_end)
-                        - filterparam_val_long(changed_start) + 1);
-        }
-
-	if (waveedit->pm_ain) {
-		filter_param_t *xrun_param;
-		xrun_param = filterparamdb_get_param(filter_paramdb(waveedit->pm_ain), "XRUNs");
-		if (xrun_param) {
-			long xruns = filterparam_val_long(xrun_param);
-			if (xruns > 0) {
-				char msg[64];
-				snprintf(msg, 64, "Had %li XRUNs", xruns);
-				glame_warning_dialog(msg, NULL);
-			}
-		}
-		waveedit->pm_ain = NULL;
+	xruns = edit_net_play_finish(&waveedit->pm);
+	if (xruns > 0) {
+		char msg[64];
+		snprintf(msg, 64, "Had %li XRUNs", xruns);
+		glame_warning_dialog(msg, NULL);
 	}
 
-	filter_delete(waveedit->pm_net);
-	waveedit->pm_net = NULL;
+	edit_net_cleanup(&waveedit->pm);
 }
 static void play_update_marker(glsig_handler_t *handler,
 			       long sig, va_list va)
@@ -565,16 +535,29 @@ static void play_update_marker(glsig_handler_t *handler,
 	long pos;
 
 	waveedit = (WaveeditGui *)glsig_handler_private(handler);
-	pos = filterparam_val_long(waveedit->pm_param);
-	if (waveedit->pm_loop && waveedit->pm_size > 0)
-		pos = pos % waveedit->pm_size;
+	pos = edit_net_position(&waveedit->pm);
 	if (gtk_wave_view_range_visible(GTK_WAVE_VIEW(waveedit->waveview),
-		    			waveedit->pm_start, waveedit->pm_size))
-		gtk_wave_view_set_marker(GTK_WAVE_VIEW(waveedit->waveview),
-					 waveedit->pm_start + pos);
+		    			waveedit->pm.start, waveedit->pm.length))
+		gtk_wave_view_set_marker(GTK_WAVE_VIEW(waveedit->waveview), pos);
 	else
-		gtk_wave_view_set_marker_and_scroll(GTK_WAVE_VIEW(waveedit->waveview),
-						    waveedit->pm_start + pos);
+		gtk_wave_view_set_marker_and_scroll(GTK_WAVE_VIEW(waveedit->waveview), pos);
+}
+static const char *play_error(edit_net_error_t error)
+{
+	switch (error) {
+	case EDIT_NET_NO_OUTPUT:
+		return _("No audio output support");
+	case EDIT_NET_NO_INPUT:
+		return _("No audio input support");
+	case EDIT_NET_NOTHING_TO_PLAY:
+		return _("You did not mark any track for playback?");
+	case EDIT_NET_NOTHING_TO_RECORD:
+		return _("You did not mark any track for recording?");
+	case EDIT_NET_TOO_MANY_TRACKS:
+		return _("Your audio device cannot record to so much tracks");
+	default:
+		return _("Error constructing recording/playing network");
+	}
 }
 static void play(GtkWaveView *waveview,
 		 gint32 start, gint32 end, gint32 rec_start,
@@ -583,13 +566,11 @@ static void play(GtkWaveView *waveview,
 {
 	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
 	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
-	gpsm_item_t *item;
-	gpsm_grp_t *grp;
-	filter_t *net, *aout = NULL, *swin, *render, *ain, *swout = NULL;
-	filter_port_t *render_in, *ain_out;
-	int rate, i, play_cnt, rec_cnt, solo_mode;
+	gpsm_item_t *item = (gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile);
+	edit_net_error_t error;
 	glsig_emitter_t *emitter;
-	gboolean *flg_rec, *flg_mute, *flg_solo;
+	int *tracks;
+	int i, options;
 
 	/* Check loop button */
 	if (!loop) loop = active_waveedit->loop_play;
@@ -601,11 +582,16 @@ static void play(GtkWaveView *waveview,
 	 * - playing, a button press will stop playing
 	 */
 
-	if (active_waveedit->pm_net) {
+	if (active_waveedit->pm.net) {
 		/* Playing state - abort the network.
 		 * Cleanup will happen automatically. */
 
-		filter_terminate(active_waveedit->pm_net->launch_context);
+		filter_terminate(active_waveedit->pm.net->launch_context);
+		return;
+	}
+
+	/* Nothing to play or record at the end of the wave. */
+	if (end == start && !(extend && enable_record)) {
 		return;
 	}
 
@@ -613,154 +599,40 @@ static void play(GtkWaveView *waveview,
 	 */
 
 	/* Read flags from waveview. */
-	play_cnt = 0;
-	rec_cnt = 0;
-	solo_mode = 0;
-	flg_rec = (gboolean *)alloca(sizeof(gboolean)*gtk_wave_buffer_get_num_channels(wavebuffer));
-	flg_mute = (gboolean *)alloca(sizeof(gboolean)*gtk_wave_buffer_get_num_channels(wavebuffer));
-	flg_solo = (gboolean *)alloca(sizeof(gboolean)*gtk_wave_buffer_get_num_channels(wavebuffer));
-	for (i=gtk_wave_buffer_get_num_channels(wavebuffer); i>0; i--) {
-		flg_rec[i-1] = gtk_wave_view_get_flag(waveview, i-1, GTK_WAVE_VIEW_FLAG_RECORD) && enable_record;
-		flg_mute[i-1] = gtk_wave_view_get_flag(waveview, i-1, GTK_WAVE_VIEW_FLAG_MUTE);
-		flg_solo[i-1] = gtk_wave_view_get_flag(waveview, i-1, GTK_WAVE_VIEW_FLAG_SOLO);
-		if (!flg_mute[i-1])
-			play_cnt++;
-		if (flg_solo[i-1])
-			solo_mode = 1;
-		if (flg_rec[i-1])
-			rec_cnt++;
+	tracks = (int *)alloca(sizeof(int)*gtk_wave_buffer_get_num_channels(wavebuffer));
+	for (i=gtk_wave_buffer_get_num_channels(wavebuffer)-1; i>=0; i--) {
+		tracks[i] = 0;
+		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_RECORD))
+			tracks[i] |= TRACK_RECORD;
+		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_MUTE))
+			tracks[i] |= TRACK_MUTE;
+		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_SOLO))
+			tracks[i] |= TRACK_SOLO;
 	}
-
-	if (play_cnt != 0 && !plugin_get("audio_out")) {
-		glame_error_dialog(_("No audio output support"), NULL);
-		return;
-	}
-	if (rec_cnt != 0 && !plugin_get("audio_in")) {
-		glame_error_dialog(_("No audio input support"), NULL);
-		return;
-	}
-
-	if (play_cnt == 0 && !enable_record) {
-		glame_error_dialog(_("You did not mark any track for playback?"), NULL);
-		return;
-	}
-	if (rec_cnt == 0 && enable_record) {
-		glame_error_dialog(_("You did not mark any track for recording?"), NULL);
-		return;
-	}
-
-	if (rec_cnt != 0)
-		loop = FALSE;
+	options = (loop ? EDIT_NET_LOOP : 0) | (extend ? EDIT_NET_EXTEND : 0)
+		| (enable_record ? EDIT_NET_RECORD : 0);
 
 	active_waveedit->pm_marker = -1000;
 	if (restore_marker)
 		active_waveedit->pm_marker = gtk_wave_view_get_marker(waveview);
-	rate = gtk_wave_buffer_get_rate(wavebuffer);
 
-	/* FIXME - does not work for horiz. sequenced. */
-	grp = gpsm_collect_swfiles((gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile));
-	if (!grp)
+	error = edit_net_play(&active_waveedit->pm, item, tracks,
+			      start, end - start, rec_start, options);
+	if (error != EDIT_NET_OK) {
+		edit_net_cleanup(&active_waveedit->pm);
+		glame_error_dialog(play_error(error), NULL);
 		return;
-
-	/* Create the network. */
-	net = filter_creat(NULL);
-	if (play_cnt > 0) {
-		filter_pipe_t *pipe;
-		double pos;
-		aout = filter_instantiate(plugin_get("audio_out"));
-		render = filter_instantiate(plugin_get("render"));
-		filter_add_node(net, aout, "audio-out");
-		filter_add_node(net, render, "render");
-		render_in = filterportdb_get_port(filter_portdb(render), PORTNAME_IN);
-		pipe = filterport_connect(filterportdb_get_port(filter_portdb(render), PORTNAME_OUT), filterportdb_get_port(filter_portdb(aout), PORTNAME_IN));
-		pos = FILTER_PIPEPOS_LEFT;
-		filterparam_set(filterparamdb_get_param(filterpipe_sourceparamdb(pipe), "position"), &pos);
-		pipe = filterport_connect(filterportdb_get_port(filter_portdb(render), PORTNAME_OUT), filterportdb_get_port(filter_portdb(aout), PORTNAME_IN));
-		pos = FILTER_PIPEPOS_RIGHT;
-		filterparam_set(filterparamdb_get_param(filterpipe_sourceparamdb(pipe), "position"), &pos);
 	}
 
-	if (rec_cnt > 0) {
-		double duration;
-		active_waveedit->pm_ain = ain = filter_instantiate(plugin_get("audio_in"));
-		if (!extend) {
-			duration = (double)(end-start+1)/gpsm_swfile_samplerate(gpsm_grp_first(grp));
-			filterparam_set(filterparamdb_get_param(filter_paramdb(ain), "duration"), &duration);
-		}
-		filter_add_node(net, ain, "audio-in");
-		ain_out = filterportdb_get_port(filter_portdb(ain), PORTNAME_OUT);
-		if (gpsm_op_prepare((gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile)) == -1)
-			DPRINTF("Error preparing for undo\n");
-	}
-
-	i = -1;
-	gpsm_grp_foreach_item(grp, item) {
-		i++; 
-
-		if (solo_mode && flg_solo[i] && flg_mute[i]) 
-			flg_mute[i] = 0;
-		if (flg_mute[i] && !flg_rec[i]) {
-			continue;
-		} else if (solo_mode && !flg_solo[i] && !flg_rec[i]) {
-			continue;
-		} else if (!flg_mute[i] && !flg_rec[i]) {
-			swin = net_add_gpsm_input(net, (gpsm_swfile_t *)item,
-						  start, end - start + 1, loop ? 1 : 0);
-			if (!swin)
-				goto fail_other;
-			filterport_connect(filterportdb_get_port(filter_portdb(swin), PORTNAME_OUT), render_in);
-		} else if (!flg_mute[i] && flg_rec[i]) {
-			filter_t *one2n;
-			one2n = filter_instantiate(plugin_get("one2n"));
-			if (!one2n)
-				goto fail_other;
-			filter_add_node(net, one2n, "one2n");
-			swout = net_add_gpsm_output(net, (gpsm_swfile_t *)item,
-						    rec_start, !extend ? end - rec_start + 1 : -1, 0);
-			if (!swout)
-				goto fail_other;
-			filterparam_set_long(filterparamdb_get_param(filter_paramdb(swout), "drop"), rec_start - start);
-			if (!filterport_connect(ain_out, filterportdb_get_port(filter_portdb(one2n), PORTNAME_IN)))
-				goto fail_ain;
-			filterport_connect(filterportdb_get_port(filter_portdb(one2n), PORTNAME_OUT), render_in);
-			filterport_connect(filterportdb_get_port(filter_portdb(one2n), PORTNAME_OUT), filterportdb_get_port(filter_portdb(swout), PORTNAME_IN));
-			swin = net_add_gpsm_input(net, (gpsm_swfile_t *)item,
-						  start, rec_start - start + 1, loop ? 1 : 0);
-			if (!swin)
-				goto fail_other;
-			filterport_connect(filterportdb_get_port(filter_portdb(swin), PORTNAME_OUT), render_in);
-		} else if (flg_mute[i] && flg_rec[i]) {
-			swout = net_add_gpsm_output(net, (gpsm_swfile_t *)item,
-						    rec_start, !extend ? end - rec_start + 1 : -1, 0);
-			if (!swout)
-				goto fail_other;
-			filterparam_set_long(filterparamdb_get_param(filter_paramdb(swout), "drop"), rec_start - start);
-			if (!filterport_connect(ain_out, filterportdb_get_port(filter_portdb(swout), PORTNAME_IN)))
-				goto fail_ain;
-		}
-	}
-
-	emitter = glame_network_notificator_creat(net);
+	emitter = glame_network_notificator_creat(active_waveedit->pm.net);
 	if (active_waveedit->scroll_play)	
 		glsig_add_handler(emitter, GLSIG_NETWORK_TICK,
 				  play_update_marker, active_waveedit);
 	glsig_add_handler(emitter, GLSIG_NETWORK_DONE,
 			  play_cleanup, active_waveedit);
-	glsig_add_handler(emitter, GLSIG_NETWORK_DONE,
-			  glame_network_notificator_destroy_gpsm, grp);
-	active_waveedit->pm_net = net;
-	active_waveedit->pm_param = filterparamdb_get_param(
-		filter_paramdb(aout ? aout : swout), FILTERPARAM_LABEL_POS);
-	active_waveedit->pm_start = start;
-	active_waveedit->pm_size = end - start + 1;
-	active_waveedit->pm_loop = loop;
-	if (0 && play_cnt == 0)
-		glame_network_notificator_set_wbufsize(emitter, GLAME_BULK_BUFSIZE);
 	if (glame_network_notificator_run(emitter, 10) == -1) {
-		active_waveedit->pm_net = NULL;
-		glame_network_error_dialog(net, _("Cannot play/record wave"));
-		filter_delete(net);
-		gpsm_item_destroy((gpsm_item_t *)grp);
+		glame_network_error_dialog(active_waveedit->pm.net, _("Cannot play/record wave"));
+		edit_net_cleanup(&active_waveedit->pm);
 		return;
 	}
 
@@ -768,27 +640,13 @@ static void play(GtkWaveView *waveview,
 	gtk_tool_button_set_stock_id (GTK_TOOL_BUTTON (active_waveedit->playbutton),GTK_STOCK_MEDIA_STOP);
 	gtk_widget_show_all(GTK_WIDGET(active_waveedit->playbutton));
 	/* Exchange rec. buttons */
-	if (rec_cnt > 0 && enable_record) {
+	if (enable_record) {
 gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON (active_waveedit->recbutton),NULL);
 	gtk_tool_button_set_stock_id (GTK_TOOL_BUTTON (active_waveedit->recbutton),GTK_STOCK_MEDIA_RECORD);
 	gtk_widget_show_all(GTK_WIDGET(active_waveedit->recbutton));
 	}
 	
 	active_waveedit->locked = 1;
-
-	return;
-
-fail_ain:
-	filter_delete(net);
-	gpsm_item_destroy((gpsm_item_t *)grp);
-	glame_error_dialog(_("Your audio device cannot record to so much tracks"), NULL);
-	return;
-
-fail_other:
-	filter_delete(net);
-	gpsm_item_destroy((gpsm_item_t *)grp);
-	glame_error_dialog(_("Error constructing recording/playing network"), NULL);
-	return;
 }
 
 static void playtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview)
@@ -875,7 +733,7 @@ static void recordmarker_cb(GtkWidget *widget, void *foo)
 
 	/* Record from marker, dont restore marker position. */
 	start = MAX(0, gtk_wave_view_get_marker (waveview));
-	end = gtk_wave_buffer_get_length(wavebuffer) - start - 1;
+	end = gtk_wave_buffer_get_length(wavebuffer);
 	play(waveview, start, end, start, FALSE, FALSE, TRUE, TRUE);
 }
 
@@ -1342,10 +1200,11 @@ static SCM gls_waveedit_play(SCM s_start, SCM s_end, SCM s_rec_start,
 		   SCM_ARG6, "waveedit-play");
 	SCM_ASSERT(gh_boolean_p(s_enable_record), s_enable_record,
 		   SCM_ARG7, "waveedit-play");
+	/* Scripts pass the marker, which is -1 if there is none. */
 	if (active_waveedit)
 		play(GTK_WAVE_VIEW(active_waveedit->waveview),
-		     gh_scm2long(s_start), gh_scm2long(s_end),
-		     gh_scm2long(s_rec_start),
+		     MAX(0, gh_scm2long(s_start)), gh_scm2long(s_end),
+		     MAX(0, gh_scm2long(s_rec_start)),
 		     gh_scm2bool(s_restore), gh_scm2bool(s_loop),
 		     gh_scm2bool(s_extend), gh_scm2bool(s_enable_record));
 	return SCM_UNSPECIFIED;
@@ -1466,10 +1325,7 @@ static void waveedit_gui_init(WaveeditGui *waveedit)
 	waveedit->wavebuffer = NULL;
 	waveedit->toolbar = NULL;
 	waveedit->locked = 0;
-	waveedit->pm_net = NULL;
-	waveedit->pm_ain = NULL;
-	waveedit->pm_param = NULL;
-	waveedit->pm_start = 0;
+	memset(&waveedit->pm, 0, sizeof(waveedit->pm));
 }
 
 GtkType waveedit_gui_get_type(void)
