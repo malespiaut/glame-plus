@@ -33,102 +33,88 @@
 #include "util.h"
 #include "glplugin.h"
 #include "gpsm.h"
+#include "gpsmop.h"
 #include "swapfile.h"
 
 PLUGIN_SET(fader, "fadein fadeout")
 
-static int fade(gpsm_item_t *item, long start, long length, int in)
+typedef enum {
+	FADE_IN,
+	FADE_OUT
+} fade_t;
+
+/* Fades size samples at pos in the file. The first one is number first of the
+ * length samples of the fade. */
+static int fade_samples(swfd_t fd, long pos, long size, long first,
+			long length, fade_t direction)
 {
-	gpsm_grp_t	*grp;
-	gpsm_item_t	*file;
-	
-	long		pre_off;
-	float		gain, dg, sgain;
-	int		res = -1;
+	SAMPLE s[4096];
+	long i;
 
-	dg 	= 1.0 / (float)length;
-	sgain 	= 0.0;
-
-	/* fade out or fade in is the question */
-
-	if (in == 0) {
-		sgain = 1.0;
-		dg = -dg;
+	if (sw_lseek(fd, pos*SAMPLE_SIZE, SEEK_SET) == -1
+	    || sw_read(fd, s, size*SAMPLE_SIZE) != size*SAMPLE_SIZE) {
+		return -1;
+	}
+	for (i = 0; i < size; i++) {
+		double gain = (double)(first + i)/length;
+		s[i] *= direction == FADE_IN ? gain : 1.0 - gain;
+	}
+	if (sw_lseek(fd, pos*SAMPLE_SIZE, SEEK_SET) == -1
+	    || sw_write(fd, s, size*SAMPLE_SIZE) != size*SAMPLE_SIZE) {
+		return -1;
 	}
 
-	DPRINTF("now fade from %ld to %ld\n", start, start+length);
-	
-	if (gpsm_op_prepare(item) == -1)
-		return -1;
-	
-	grp=gpsm_collect_swfiles(item);
-	if (grp == NULL)
-		return -1;
+	return 0;
+}
 
-	gpsm_grp_foreach_item(grp, file) {
+/* See gpsmop_func_t. */
+static int fade(gpsm_item_t *item, long start, long length,
+		gpsmop_progress_t progress, void *data, fade_t direction)
+{
+	gpsm_item_t *track;
+	double finished = 0.0;
+	int res = 0;
+
+	gpsm_grp_foreach_item(item, track) {
+		long offset = start - gpsm_item_hposition(track);
+		long pos = MAX(0, offset);
+		long end = MIN(offset + length, gpsm_item_hsize(track));
 		swfd_t fd;
-		SAMPLE s[4096];
-		long max, done, fstart, fend, cnt, i;
-		
-		fstart = start - gpsm_item_hposition(file);
-		fend = fstart + length;
-		if (fend < 0 || fstart >= gpsm_item_hsize(file))
+
+		if (pos >= end) {
 			continue;
-		
-		/* how many samples have been faded already */
-		
-		if (fstart < 0) {
-			pre_off = -fstart;
-			fstart = 0;
 		}
-		else
-			pre_off = 0;
-		
-		
-		gain = sgain + (float)pre_off * dg;
-		fd   = sw_open(gpsm_swfile_filename(file), O_RDWR);
-		done = 0;
-		max  = MIN(fend, gpsm_item_hsize(file)) - fstart;
-		
-		while (done < max) {
-			cnt = MIN(sizeof(s)/SAMPLE_SIZE, max - done);
-			sw_lseek(fd, (fstart + done)*SAMPLE_SIZE, SEEK_SET);
-			if (sw_read(fd, s, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
-				break;
-			for (i = 0; i < cnt; i++) {
-				s[i] *= gain;
-				gain += dg;
+		if ((fd = sw_open(gpsm_swfile_filename(track), O_RDWR)) == -1) {
+			return -1;
+		}
+		while (pos < end && res == 0) {
+			long size = MIN(4096, end - pos);
+
+			res = fade_samples(fd, pos, size, pos - offset,
+					   length, direction);
+			pos += size;
+			finished += (double)size/length
+				/ gpsm_grp_nritems(item);
+			if (progress && progress(MIN(1.0, finished), data)) {
+				res = -1;
 			}
-			sw_lseek(fd, (fstart + done)*SAMPLE_SIZE, SEEK_SET);
-			if (sw_write(fd, s, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
-				break;
-			done += cnt;
 		}
 		sw_close(fd);
-		if (done < max)
-			goto out;
-		gpsm_notify_swapfile_change(gpsm_swfile_filename(file), 
-					    fstart, done);
 	}
-	res = 0;
 
- out:
-	gpsm_item_destroy((gpsm_item_t *)grp);
-	/* An error, for example a full disk, must leave the samples as
-	 * they were. */
-	if (res == -1)
-		gpsm_op_undo_and_forget(item);
 	return res;
 }
 
-static int fadein_gpsm(gpsm_item_t *item, long start, long length) 
-{ 
-	return fade(item, start, length, 1);
+static int fadein_gpsm(gpsm_item_t *item, long start, long length,
+		       gpsmop_progress_t progress, void *data)
+{
+	return fade(item, start, length, progress, data, FADE_IN);
 }
 
-static int fadeout_gpsm(gpsm_item_t *item, long start, long length) 
+static int fadeout_gpsm(gpsm_item_t *item, long start, long length,
+			gpsmop_progress_t progress, void *data)
 {
-	return fade(item, start, length, 0);
+	return fade(item, start, length, progress, data, FADE_OUT);
 }
 
 int fadein_register(plugin_t *p)

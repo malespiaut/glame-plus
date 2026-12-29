@@ -231,10 +231,9 @@ static int op_mix(gpsm_item_t *item)
 
 static int op_fade(gpsm_item_t *item)
 {
-	int (*fade)(gpsm_item_t *, long, long) =
-		plugin_query(plugin_get("fadein"), PLUGIN_GPSMOP);
-
-	return fade(item, START, LENGTH);
+	return gpsmop_task_finish(gpsmop_plugin_task(plugin_get("fadein"),
+						     item, START, LENGTH),
+				  NULL, NULL);
 }
 
 static int op_delete(gpsm_item_t *item)

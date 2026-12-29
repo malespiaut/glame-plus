@@ -21,6 +21,7 @@
 #include <config.h>
 #endif
 
+#include <stdlib.h>
 #include <unistd.h>
 #include "util.h"
 #include "swapfile.h"
@@ -42,7 +43,7 @@ int gpsmop_run(gpsmop_job_t *job, filter_t *net, filter_t *node)
 	filter_param_t *pos;
 	int res;
 
-	if (report_progress(job, 0) == -1) {
+	if (report_progress(job, 0) != 0) {
 		return -1;
 	}
 	if (!(context = filter_launch(net, GLAME_BULK_BUFSIZE))) {
@@ -56,7 +57,7 @@ int gpsmop_run(gpsmop_job_t *job, filter_t *net, filter_t *node)
 	pos = filterparamdb_get_param(filter_paramdb(node),
 				      FILTERPARAM_LABEL_POS);
 	while (job->progress && !filter_is_ready(context)) {
-		if (report_progress(job, filterparam_val_long(pos)) == -1) {
+		if (report_progress(job, filterparam_val_long(pos)) != 0) {
 			filter_terminate(context);
 			filter_launchcontext_unref(&context);
 			return -1;
@@ -168,4 +169,142 @@ int gpsmop_commit(gpsm_grp_t *tracks, gpsm_swfile_t **copies)
 	}
 
 	return 0;
+}
+
+
+/* Tasks.
+ */
+
+/* Copies the tracks to the same places in a new group. */
+static gpsm_grp_t *copy_group(gpsm_grp_t *tracks)
+{
+	gpsm_swfile_t **copies = gpsmop_copy_tracks(tracks);
+	gpsm_grp_t *grp;
+	gpsm_item_t *track;
+	int i = 0;
+
+	if (!copies) {
+		return NULL;
+	}
+	grp = gpsm_newgrp(gpsm_item_label(tracks));
+	gpsm_grp_foreach_item(tracks, track) {
+		gpsm_swfile_t *copy = first_link(tracks, track) == i
+			? copies[i] : gpsm_swfile_link(copies[i]);
+
+		/* Each link has its own samplerate and position. */
+		gpsm_swfile_set(copy, gpsm_swfile_samplerate(track),
+				gpsm_swfile_position(track));
+		gpsm_item_place(grp, (gpsm_item_t *)copy,
+				gpsm_item_hposition(track),
+				gpsm_item_vposition(track));
+		i++;
+	}
+	free(copies);
+
+	return grp;
+}
+
+void *gpsmop_task_new(size_t size, gpsm_item_t *item)
+{
+	gpsmop_task_t *task = calloc(1, size);
+
+	if (!task) {
+		return NULL;
+	}
+	if (!(task->tracks = gpsm_collect_swfiles(item))
+	    || !(task->source = copy_group(task->tracks))) {
+		gpsmop_task_free(task);
+		return NULL;
+	}
+
+	return task;
+}
+
+int gpsmop_task_run(gpsmop_task_t *task, gpsmop_progress_t progress,
+		    void *data)
+{
+	gpsmop_job_t job = { progress, data, 0, 0 };
+
+	return task->run(task, &job);
+}
+
+int gpsmop_task_commit(gpsmop_task_t *task)
+{
+	return task->changed ? task->commit(task) : 0;
+}
+
+void gpsmop_task_free(gpsmop_task_t *task)
+{
+	if (!task) {
+		return;
+	}
+	if (task->cleanup) {
+		task->cleanup(task);
+	}
+	gpsm_item_destroy((gpsm_item_t *)task->source);
+	gpsm_item_destroy((gpsm_item_t *)task->tracks);
+	free(task);
+}
+
+int gpsmop_task_finish(gpsmop_task_t *task, gpsmop_progress_t progress,
+		       void *data)
+{
+	int res = -1;
+
+	if (task && gpsmop_task_run(task, progress, data) == 0) {
+		res = gpsmop_task_commit(task);
+	}
+	gpsmop_task_free(task);
+
+	return res;
+}
+
+
+/* Operations of plugins.
+ */
+
+typedef struct {
+	gpsmop_task_t task;
+	gpsmop_func_t func;
+	long start, length;
+} plugin_task_t;
+
+static int run_plugin(gpsmop_task_t *task, gpsmop_job_t *job)
+{
+	plugin_task_t *op = (plugin_task_t *)task;
+
+	task->changed = 1;
+	return op->func((gpsm_item_t *)task->source, op->start, op->length,
+			job->progress, job->data);
+}
+
+static int commit_plugin(gpsmop_task_t *task)
+{
+	gpsm_swfile_t *copies[gpsm_grp_nritems(task->source)];
+	gpsm_item_t *track;
+	int i = 0;
+
+	gpsm_grp_foreach_item(task->source, track) {
+		copies[i++] = (gpsm_swfile_t *)track;
+	}
+
+	return gpsmop_commit(task->tracks, copies);
+}
+
+gpsmop_task_t *gpsmop_plugin_task(plugin_t *plugin, gpsm_item_t *item,
+				  long start, long length)
+{
+	gpsmop_func_t func = plugin_query(plugin, PLUGIN_GPSMOP);
+	plugin_task_t *op;
+
+	if (!func || !(op = gpsmop_task_new(sizeof(*op), item))) {
+		return NULL;
+	}
+	op->task.run = run_plugin;
+	op->task.commit = commit_plugin;
+	op->func = func;
+	op->start = start;
+	op->length = length;
+
+	return &op->task;
 }

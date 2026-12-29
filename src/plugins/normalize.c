@@ -24,6 +24,7 @@
 #include <config.h>
 #endif
 
+#include <stdlib.h>
 #include "filter.h"
 #include "util.h"
 #include "glplugin.h"
@@ -50,9 +51,8 @@ static part_t get_part(gpsm_item_t *track, long start, long length)
 	return part;
 }
 
-/* Raises loudest to the loudness of the part, if that is higher. */
 static int measure(gpsmop_job_t *job, gpsm_item_t *track, part_t part,
-		   long freq, double *loudest)
+		   long freq, double *loudness)
 {
 	filter_t *net, *in, *ssp, *maxrms;
 	long bsize = 1;
@@ -74,9 +74,8 @@ static int measure(gpsmop_job_t *job, gpsm_item_t *track, part_t part,
 	    && net_apply_node(net, ssp) == 0
 	    && net_apply_node(net, maxrms) == 0
 	    && gpsmop_run(job, net, in) == 0) {
-		double rms = filterparam_val_double(filterparamdb_get_param(
+		*loudness = filterparam_val_double(filterparamdb_get_param(
 			filter_paramdb(maxrms), "maxrms"));
-		*loudest = MAX(*loudest, rms);
 		res = 0;
 	}
 	filter_delete(net);
@@ -109,76 +108,149 @@ static int scale(gpsmop_job_t *job, gpsm_item_t *track, gpsm_swfile_t *copy,
 	return res;
 }
 
-static int normalize_tracks(gpsmop_job_t *job, gpsm_grp_t *tracks,
-			    gpsm_swfile_t **copies, long start, long length,
-			    double level, long freq)
+typedef struct {
+	gpsmop_task_t task;
+	gpsm_swfile_t **copies;	/* of the source, or NULL to only measure */
+	double *loudness;	/* of each track */
+	long start, length;
+	double level;
+	long freq;
+} normalize_t;
+
+/* Measures all tracks. */
+static int run_measure(gpsmop_task_t *task, gpsmop_job_t *job)
 {
+	normalize_t *op = (normalize_t *)task;
 	gpsm_item_t *track;
-	double loudest = 0.0;
 	int i = 0;
 
 	/* Measuring and scaling both process all samples. */
-	gpsm_grp_foreach_item(tracks, track) {
-		job->total += 2*get_part(track, start, length).length;
+	gpsm_grp_foreach_item(task->source, track) {
+		job->total += (op->copies ? 2 : 1)
+			* get_part(track, op->start, op->length).length;
 	}
 
-	gpsm_grp_foreach_item(tracks, track) {
-		part_t part = get_part(track, start, length);
+	gpsm_grp_foreach_item(task->source, track) {
+		part_t part = get_part(track, op->start, op->length);
 		if (part.length > 0
-		    && measure(job, track, part, freq, &loudest) == -1) {
+		    && measure(job, track, part, op->freq,
+			       &op->loudness[i]) == -1) {
 			return -1;
 		}
+		i++;
+	}
+
+	return 0;
+}
+
+static int run_normalize(gpsmop_task_t *task, gpsmop_job_t *job)
+{
+	normalize_t *op = (normalize_t *)task;
+	gpsm_item_t *track;
+	double loudest = 0.0;
+	int i;
+
+	if (run_measure(task, job) == -1) {
+		return -1;
+	}
+	for (i = 0; i < gpsm_grp_nritems(task->source); i++) {
+		loudest = MAX(loudest, op->loudness[i]);
 	}
 	if (loudest == 0.0) {
 		return 0;
 	}
 
-	gpsm_grp_foreach_item(tracks, track) {
-		part_t part = get_part(track, start, length);
-		gpsm_swfile_t *copy = copies[i++];
+	i = 0;
+	gpsm_grp_foreach_item(task->source, track) {
+		part_t part = get_part(track, op->start, op->length);
+		gpsm_swfile_t *copy = op->copies[i++];
 		if (part.length > 0
-		    && scale(job, track, copy, part, level/loudest) == -1) {
+		    && scale(job, track, copy, part,
+			     op->level/loudest) == -1) {
 			return -1;
 		}
 	}
+	task->changed = 1;
 
-	return gpsmop_commit(tracks, copies);
+	return 0;
+}
+
+static int commit_normalize(gpsmop_task_t *task)
+{
+	return gpsmop_commit(task->tracks, ((normalize_t *)task)->copies);
+}
+
+static void cleanup_normalize(gpsmop_task_t *task)
+{
+	normalize_t *op = (normalize_t *)task;
+
+	gpsmop_free_copies(task->source, op->copies);
+	free(op->loudness);
+}
+
+gpsmop_task_t *gpsmop_measure_task(gpsm_item_t *item, long start, long length,
+				   long freq)
+{
+	normalize_t *op;
+
+	if (freq < 0 || !(op = gpsmop_task_new(sizeof(*op), item))) {
+		return NULL;
+	}
+	op->task.run = run_measure;
+	op->task.cleanup = cleanup_normalize;
+	op->start = start;
+	op->length = length;
+	op->freq = freq;
+	op->loudness = calloc(gpsm_grp_nritems(op->task.source),
+			      sizeof(*op->loudness));
+	if (!op->loudness) {
+		gpsmop_task_free(&op->task);
+		return NULL;
+	}
+
+	return &op->task;
+}
+
+const double *gpsmop_loudness(const gpsmop_task_t *task)
+{
+	return ((const normalize_t *)task)->loudness;
+}
+
+gpsmop_task_t *gpsmop_normalize_task(gpsm_item_t *item, long start,
+				     long length, double level, long freq)
+{
+	gpsmop_task_t *task;
+	normalize_t *op;
+
+	if (level <= 0.0
+	    || !(task = gpsmop_measure_task(item, start, length, freq))) {
+		return NULL;
+	}
+	op = (normalize_t *)task;
+	task->run = run_normalize;
+	task->commit = commit_normalize;
+	op->level = level;
+	if (!(op->copies = gpsmop_copy_tracks(task->source))) {
+		gpsmop_task_free(task);
+		return NULL;
+	}
+
+	return task;
 }
 
 int gpsmop_normalize(gpsm_item_t *item, long start, long length,
 		     double level, long freq,
 		     gpsmop_progress_t progress, void *data)
 {
-	gpsmop_job_t job = { progress, data, 0, 0 };
-	gpsm_grp_t *tracks;
-	gpsm_swfile_t **copies;
-	int res = -1;
-
-	if (level <= 0.0 || freq < 0) {
-		return -1;
-	}
-	if (!(tracks = gpsm_collect_swfiles(item))) {
-		return -1;
-	}
-	if ((copies = gpsmop_copy_tracks(tracks))) {
-		res = normalize_tracks(&job, tracks, copies, start, length,
-				       level, freq);
-	}
-	gpsmop_free_copies(tracks, copies);
-	gpsm_item_destroy((gpsm_item_t *)tracks);
-
-	return res;
+	return gpsmop_task_finish(gpsmop_normalize_task(item, start, length,
+							level, freq),
+				  progress, data);
 }
 
 
-static int normalize_gpsm(gpsm_item_t *item, long start, long length)
-{
-	return gpsmop_normalize(item, start, length, 1.0, 0, NULL, NULL);
-}
-
+/* Without PLUGIN_GPSMOP, because it needs input: see gpsmop_normalize(). */
 int normalize_register(plugin_t *p)
 {
-	plugin_set(p, PLUGIN_GPSMOP, normalize_gpsm);
 	plugin_set(p, PLUGIN_DESCRIPTION, "normalizes a gpsm subtree");
 	plugin_set(p, PLUGIN_CATEGORY, "Volume");
 	

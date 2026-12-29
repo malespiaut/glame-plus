@@ -252,9 +252,6 @@ struct gpsm_swfile_s {
 #define GPSM_GRP_CLIPBOARD_LABEL "[clipboard]"
 #define GPSM_GRP_CLIPBOARD_VPOS 980000
 
-/* Type for PLUGIN_GPSMOP callback functions. */
-typedef int (*gpsmop_func_t)(gpsm_item_t *, long, long);
-
 
 typedef enum {
 	GPSM_NO_REPAIR,	/* fail with EUCLEAN instead */
