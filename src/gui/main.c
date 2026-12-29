@@ -51,22 +51,14 @@ static GtkWidget *swapfile;
 static GtkWidget *app;
 
 /* Forward declarations. */ 
- static void create_new_project_cb(GtkWidget *menu, void * blah); 
  static void edit_file_cb(GtkWidget *menu, void *data); 
  static void record_wave_cb(GtkWidget *menu, void *data);
- static void emptytrash_cb(GtkWidget *menu, void *blah); 
- static void sync_cb(GtkWidget *menu, void *blah); 
  static void gui_quit(GtkWidget *widget, gpointer data); 
  static GtkWidget* glame_about(void); 
 /* Menus. */
  static GnomeUIInfo swapfile_menu_uiinfo[] = { 
- 	GNOMEUIINFO_MENU_NEW_ITEM (N_("_New Project"), N_("Creates a new Project group"), create_new_project_cb, NULL), 
  	GNOMEUIINFO_ITEM (N_("Edit File..."), N_("Imports a file and opens the waveedit window"), edit_file_cb, NULL), 
 	GNOMEUIINFO_ITEM (N_("Record Wave..."), N_("Opens a new waveedit window for recording"), record_wave_cb, NULL),
- 	GNOMEUIINFO_SEPARATOR, 
- 	GNOMEUIINFO_ITEM (N_("Empty [deleted]"), N_("Kills [deleted] folder"), emptytrash_cb, NULL), 
- 	GNOMEUIINFO_SEPARATOR, 
- 	GNOMEUIINFO_ITEM (N_("Sync"), N_("Syncs meta to disk"), sync_cb, NULL), 
  	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_MENU_EXIT_ITEM (gui_quit, NULL), 
  	GNOMEUIINFO_END 
@@ -115,40 +107,12 @@ static GnomeUIInfo menubar_uiinfo[] =
  }; 
 
 
-static void sync_cb(GtkWidget *menu, void * blah) 
-{ 
- 	gpsm_sync(); 
-} 
-
-static void emptytrash_cb(GtkWidget *menu, void * blah) 
-{ 
-        gpsm_grp_t *deleted; 
-
- 	if (!(deleted = gpsm_find_grp_label(gpsm_root(), NULL, GPSM_GRP_DELETED_LABEL))) 
- 		return; 
-	gpsm_item_destroy((gpsm_item_t *)deleted); 
-	gpsm_sync(); 
-} 
-
 static void new_network_cb(GtkWidget *menu, void * blah) 
 { 
  	GtkWidget *feg; 
  	feg = glame_filtereditgui_new(NULL, FALSE); 
  	gtk_quit_add_destroy(1, GTK_OBJECT(feg)); 
  	gtk_widget_show(feg); 
-} 
-
-static void create_new_project_cb(GtkWidget *menu, void * blah) 
-{ 
-	gpsm_grp_t *grp; 
-
-	/* Create new gpsm group. */
- 	grp = gpsm_newgrp(_("New project")); 
- 	if (gpsm_item_place(gpsm_root(), (gpsm_item_t *)grp, 
- 			    0, gpsm_item_vsize(gpsm_root())) == -1 
- 	    && gpsm_item_place(gpsm_root(), (gpsm_item_t *)grp, 
- 			       0, gpsm_item_vsize(gpsm_root())+1) == -1) 
-		DPRINTF("Cannot insert new group!?\n");
 } 
 
 static void edit_file_cleanup_cb(GtkObject *widget, gpsm_item_t *file) 

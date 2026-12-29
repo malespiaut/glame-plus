@@ -6,6 +6,7 @@
 
 #include <glib/gi18n.h>
 #include "glame_tree.h"
+#include "glame_tree_actions.h"
 
 struct _GlameTree {
 	AdwBin parent_instance;
@@ -19,6 +20,11 @@ struct _GlameTree {
 	GlameItem *cut;		/* or NULL */
 	GlameItem *dragged;	/* or NULL */
 	GtkWidget *drop_row;	/* weak, shows where a drop would go */
+
+	GMenu *item_menu;
+	GlameItem *focused;		/* also while the focus is elsewhere */
+	GtkWidget *popup;		/* the last context menu, or NULL */
+	GActionGroup *popup_actions;
 };
 
 G_DEFINE_FINAL_TYPE(GlameTree, glame_tree, ADW_TYPE_BIN)
@@ -105,17 +111,11 @@ static char *samplerate_text(GtkListItem *cell, int samplerate)
 static void set_name(GtkTreeExpander *expander, const char *text)
 {
 	GlameItem *item = gtk_tree_expander_get_item(expander);
-	gpsm_item_t *gpsm = item ? glame_item_get_gpsm(item) : NULL;
-	char *name = g_strstrip(g_strdup(text));
 
-	if (gpsm && strcmp(text, gpsm_item_label(gpsm)) != 0) {
-		if (*name && !gpsm_is_special_label(name)) {
-			gpsm_item_set_label(gpsm, name);
-		} else {
-			gtk_widget_error_bell(GTK_WIDGET(expander));
-		}
+	if (item && glame_item_get_gpsm(item)
+	    && !glame_item_set_label(item, text)) {
+		gtk_widget_error_bell(GTK_WIDGET(expander));
 	}
-	g_free(name);
 	g_clear_object(&item);
 }
 
@@ -233,6 +233,16 @@ GlameItem *glame_tree_get_group(GlameTree *self)
 	}
 
 	return item;
+}
+
+GlameItem *glame_tree_get_focused(GlameTree *self)
+{
+	return self->focused ? g_object_ref(self->focused) : NULL;
+}
+
+GMenuModel *glame_tree_get_item_menu(GlameTree *self)
+{
+	return G_MENU_MODEL(self->item_menu);
 }
 
 
@@ -574,6 +584,132 @@ static void add_drag_and_drop(GlameTree *self)
 }
 
 
+/* The context menu.
+ */
+
+#define MAX_HEADING 32
+
+static void row_focused(GtkEventController *controller)
+{
+	GtkWidget *expander = gtk_event_controller_get_widget(controller);
+	GlameTree *self = GLAME_TREE(gtk_widget_get_ancestor(expander,
+							     GLAME_TYPE_TREE));
+
+	g_clear_object(&self->focused);
+	self->focused = gtk_tree_expander_get_item(
+		GTK_TREE_EXPANDER(expander));
+}
+
+/* The item menu, with the name of the item as its title. */
+static GMenuModel *new_popup_menu(GlameTree *self, GlameItem *item)
+{
+	GMenuModel *sections = G_MENU_MODEL(self->item_menu);
+	GMenu *menu = g_menu_new();
+	char *label, *start;
+	int i;
+
+	g_object_get(item, "label", &label, NULL);
+	if (g_utf8_strlen(label, -1) > MAX_HEADING) {
+		start = g_utf8_substring(label, 0, MAX_HEADING - 1);
+		g_free(label);
+		label = g_strconcat(start, "…", NULL);
+		g_free(start);
+	}
+	for (i = 0; i < g_menu_model_get_n_items(sections); i++) {
+		GMenuItem *section = g_menu_item_new_from_model(sections, i);
+
+		if (i == 0) {
+			g_menu_item_set_label(section, label);
+		}
+		g_menu_append_item(menu, section);
+		g_object_unref(section);
+	}
+	g_free(label);
+
+	return G_MENU_MODEL(menu);
+}
+
+/* Shows the menu of the item in a row. */
+static void show_popup(GlameTree *self, GtkTreeListRow *row,
+		       const GdkRectangle *place)
+{
+	GlameItem *item = gtk_tree_list_row_get_item(row);
+	GlameItem *selected = glame_tree_get_selected(self);
+	GMenuModel *menu;
+
+	glame_tree_actions_update(self->popup_actions, item, item, selected);
+	/* GTK 4.24 shows a popover too small if it gets another menu. */
+	g_clear_pointer(&self->popup, gtk_widget_unparent);
+	menu = new_popup_menu(self, item);
+	self->popup = gtk_popover_menu_new_from_model(menu);
+	g_object_unref(menu);
+	gtk_widget_set_parent(self->popup, GTK_WIDGET(self));
+	gtk_widget_set_halign(self->popup, GTK_ALIGN_START);
+	gtk_popover_set_has_arrow(GTK_POPOVER(self->popup), FALSE);
+	gtk_popover_set_pointing_to(GTK_POPOVER(self->popup), place);
+	/* The keyboard goes on from the same row. */
+	g_signal_connect_swapped(self->popup, "closed",
+				 G_CALLBACK(gtk_widget_grab_focus),
+				 self->view);
+	gtk_popover_popup(GTK_POPOVER(self->popup));
+	g_object_unref(item);
+	g_clear_object(&selected);
+}
+
+static void right_pressed(GtkGestureClick *gesture, int n_press,
+			  double x, double y, GlameTree *self)
+{
+	GtkWidget *widget = pick_row(self, x, y);
+	GtkTreeListRow *row = NULL;
+	graphene_point_t point;
+
+	if (widget && !GTK_IS_LIST_BASE(widget)) {
+		row = find_list_row(widget);
+	}
+	if (!row || !gtk_widget_compute_point(GTK_WIDGET(self->view),
+					      GTK_WIDGET(self),
+					      &GRAPHENE_POINT_INIT(x, y),
+					      &point)) {
+		return;
+	}
+	gtk_gesture_set_state(GTK_GESTURE(gesture), GTK_EVENT_SEQUENCE_CLAIMED);
+	show_popup(self, row, &(GdkRectangle){ point.x, point.y, 1, 1 });
+}
+
+/* The menu key belongs to the row with the focus, which may be another one than
+ * the selected row. */
+static void popup_action(GtkWidget *widget, const char *name,
+			 GVariant *parameter)
+{
+	GtkWidget *focus = gtk_root_get_focus(gtk_widget_get_root(widget));
+	GtkTreeListRow *row = GTK_IS_TREE_EXPANDER(focus)
+		? gtk_tree_expander_get_list_row(GTK_TREE_EXPANDER(focus))
+		: NULL;
+	graphene_rect_t bounds;
+
+	if (!row || !gtk_widget_compute_bounds(focus, widget, &bounds)) {
+		return;
+	}
+	show_popup(GLAME_TREE(widget), row,
+		   &(GdkRectangle){ bounds.origin.x, bounds.origin.y,
+				    bounds.size.width, bounds.size.height });
+}
+
+
+/* GTK keeps the focus in a removed row until it has drawn the next frame, and
+ * crashes if the window becomes active before that. */
+static void leave_removed_row(GlameTree *self)
+{
+	GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(self));
+	GtkWidget *focus = root ? gtk_root_get_focus(root) : NULL;
+
+	if (focus && !gtk_widget_get_root(focus)) {
+		/* The last row leaves nothing to focus. */
+		gtk_root_set_focus(root, NULL);
+		gtk_widget_grab_focus(GTK_WIDGET(self->view));
+	}
+}
+
 static GListModel *get_children(gpointer item, gpointer data)
 {
 	return glame_item_get_children(item);
@@ -599,6 +735,10 @@ static void glame_tree_dispose(GObject *object)
 	g_clear_object(&self->cut);
 	g_clear_object(&self->dragged);
 	g_clear_weak_pointer(&self->drop_row);
+	g_clear_object(&self->focused);
+	g_clear_object(&self->popup_actions);
+	g_clear_pointer(&self->popup, gtk_widget_unparent);
+
 	G_OBJECT_CLASS(glame_tree_parent_class)->dispose(object);
 }
 
@@ -628,10 +768,29 @@ static void glame_tree_class_init(GlameTreeClass *class)
 	gtk_widget_class_bind_template_callback(widget_class,
 						text_key_pressed);
 	gtk_widget_class_bind_template_callback(widget_class, row_changed);
+	gtk_widget_class_bind_template_child(widget_class, GlameTree,
+					     item_menu);
+	gtk_widget_class_bind_template_callback(widget_class, row_focused);
+	gtk_widget_class_bind_template_callback(widget_class, right_pressed);
+
+	gtk_widget_class_install_action(widget_class, "menu.popup", NULL,
+					popup_action);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F10,
+					    GDK_SHIFT_MASK, "menu.popup", NULL);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_Menu, 0,
+					    "menu.popup", NULL);
 }
 
 static void glame_tree_init(GlameTree *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
 	add_drag_and_drop(self);
+	/* After the view has removed the rows. */
+	g_signal_connect_object(self->selection, "items-changed",
+				G_CALLBACK(leave_removed_row), self,
+				G_CONNECT_AFTER | G_CONNECT_SWAPPED);
+
+	self->popup_actions = glame_tree_actions_new(GTK_WIDGET(self));
+	gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
+				       self->popup_actions);
 }

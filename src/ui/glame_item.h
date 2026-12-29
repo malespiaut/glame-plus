@@ -38,6 +38,14 @@ GlameItem *glame_item_get(gpsm_item_t *gpsm);
 /* Returns NULL if the item is gone. */
 gpsm_item_t *glame_item_get_gpsm(GlameItem *self);
 
+/* A name must not be empty, or that of a special group: the engine finds those
+ * by name. The label that the item has already is always fine. */
+gboolean glame_item_accepts_label(GlameItem *self, const char *label);
+
+/* Drops spaces around the label. Returns FALSE and changes nothing if the item
+ * does not accept it, or is gone. */
+gboolean glame_item_set_label(GlameItem *self, const char *label);
+
 /* Returns a new reference to a list of the GlameItems in a group, which
  * follows the group as long as the list exists. It becomes empty when the group
  * is destroyed. Returns NULL for a track or if the item is gone, as

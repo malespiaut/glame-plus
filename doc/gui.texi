@@ -49,7 +49,7 @@ the swapfile. It never does so without asking you.
 
 Within the swapfile, individual audio tracks are combined to @dfn{projects}.
 You can create new projects using the entry @dfn{New Project} in the
-@dfn{Project} menu.  This will insert a new item into the tree view of the
+main menu.  This will insert a new item into the tree view of the
 swapfile.  To change the name of a project, group or track, select it and
 press @kbd{F2}, or use the entry @dfn{Rename} in the main menu. Then type the
 new name in its place and press @kbd{Enter}, or @kbd{Escape} to keep the old
@@ -77,8 +77,12 @@ commands.
 Now you're all set to start importing @dfn{files} into your new project, or to
 subdivide it further into @dfn{groups}. A context sensitive menu offering
 operations on groups or items respectively pops up when you press the
-right mouse button.  The first item in the menu always hints at the name
-of the group or track you are applying the operation to.  Those are your options:
+right mouse button, or the menu key or @kbd{Shift+F10} for the row with the
+keyboard focus.  The title of the menu always hints at the name
+of the group or track you are applying the operation to.  The main menu, which
+@kbd{F10} opens, has the same operations for the selected item under
+@dfn{Group or Track}.  Operations that are not possible are grey.  Those are
+your options:
 
 @subsection Operations on groups
 
@@ -94,7 +98,8 @@ pops up a window where you can change the properties of the group such
 as its name.
 
 @item Delete
-deletes the current group and all its items.
+moves the current group and all its items to the group @code{[deleted]}. If it
+is @code{[deleted]} itself, this empties it.
 
 @item Add group
 adds a new group to the current group.
@@ -111,11 +116,13 @@ start recording a new track, or paste some random stuff into a separate location
 @item Add stereo track
 Same as above, but adds two track for stereo recording instead of a single one.
 
-@item Link selected
+@item Link Selected Here
 links the selected item into the current group. Linking means that a change on
-the link will also modify the original and vice versa.
+the link will also modify the original and vice versa. Select the item, then
+open the menu of the group with the right mouse button. With the keyboard, move
+from the selected item to the group with @kbd{Ctrl} and the arrow keys.
 
-@item Copy selected
+@item Copy Selected Here
 copies the selected item into the current group. Unlike linking, copying
 creates a distinct item, meaning that a change to the copy will not alter the
 original and vice versa.
@@ -158,13 +165,13 @@ as its name, its samplerate and position in the stereo field.  Note
 that changing the samplerate does not do resampling.
 
 @item Delete
-deletes the current item.
+moves the current item to the group @code{[deleted]}.
 
 @item Track reset
 replaces the current track with an empty track, throwing away all
-data.  Note this operation cannot be undone, it is to avoid wasting
+data.  Note this operation cannot be undone, so GLAME asks first. It is to avoid wasting
 undo memory for repeated recordings.  You can achieve the same effect
-by deleting the track and re-adding it.
+by deleting the track, emptying @code{[deleted]} and re-adding the track.
 
 @item Group
 puts the current item into a new group.
@@ -233,7 +240,7 @@ associates the active wave with both channels (mono).
 
 @subsection Menu items
 
-The following items are present in the @dfn{Project} menu:
+The following items are present in the main menu:
 
 @table @code
 @item New Project
@@ -259,7 +266,7 @@ files from a file manager on the project tree. @xref{The Import Dialog}.
 
 @item Empty [deleted]
 Deletes all entries in the @code{[deleted]} folder. This operation cannot
-be undone. Deleted elements are usually just moved to the @code{[deleted]}
+be undone, so GLAME asks first. Deleted elements are usually just moved to the @code{[deleted]}
 folder so you can undo deletes by just moving items back. Emptying the
 @code{[deleted]} folder can also be done by deleting the @code{[deleted]}
 folder itself.

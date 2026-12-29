@@ -11,11 +11,12 @@
         <child type="top">
           <object class="AdwHeaderBar">
             <child type="end">
-              <object class="GtkMenuButton">
+              <object class="GtkMenuButton" id="menu_button">
                 <property name="primary">True</property>
                 <property name="icon-name">open-menu-symbolic</property>
                 <property name="tooltip-text" translatable="yes">Main Menu</property>
                 <property name="menu-model">main_menu</property>
+                <signal name="notify::active" handler="menu_toggled" swapped="yes"/>
               </object>
             </child>
           </object>
@@ -38,6 +39,10 @@
   <menu id="main_menu">
     <section>
       <item>
+        <attribute name="label" translatable="yes">_New Project</attribute>
+        <attribute name="action">tree.new-project</attribute>
+      </item>
+      <item>
         <attribute name="label" translatable="yes">_Import…</attribute>
         <attribute name="action">win.import</attribute>
       </item>
@@ -46,7 +51,7 @@
         <attribute name="action">win.import-into-group</attribute>
       </item>
     </section>
-    <section>
+    <section id="project_section">
       <item>
         <attribute name="label" translatable="yes">_Rename</attribute>
         <attribute name="action">win.rename</attribute>
@@ -64,12 +69,22 @@
         <attribute name="action">win.paste-before</attribute>
       </item>
       <item>
-        <attribute name="label" translatable="yes">Paste _Into</attribute>
+        <attribute name="label" translatable="yes">Paste Int_o</attribute>
         <attribute name="action">win.paste-into</attribute>
       </item>
       <item>
         <attribute name="label" translatable="yes">Paste _After</attribute>
         <attribute name="action">win.paste-after</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">E_mpty [deleted]…</attribute>
+        <attribute name="action">tree.empty-deleted</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Sync</attribute>
+        <attribute name="action">tree.sync</attribute>
       </item>
     </section>
     <section>

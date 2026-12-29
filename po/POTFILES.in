@@ -22,8 +22,11 @@ src/ui/glame_swapfile_page.ui
 src/ui/glame_param.c
 src/ui/glame_preferences.c
 src/ui/glame_preferences.ui
+src/ui/glame_properties.c
+src/ui/glame_properties.ui
 src/ui/glame_tree.c
 src/ui/glame_tree.ui
+src/ui/glame_tree_actions.c
 src/ui/glame_window.c
 src/ui/glame_window.ui
 src/plugins/distortion.c

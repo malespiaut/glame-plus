@@ -258,6 +258,40 @@ gpsm_item_t *glame_item_get_gpsm(GlameItem *self)
 	return self->gpsm;
 }
 
+gboolean glame_item_accepts_label(GlameItem *self, const char *label)
+{
+	char *stripped;
+	gboolean accepted;
+
+	if (!self->gpsm) {
+		return FALSE;
+	}
+	if (strcmp(label, gpsm_item_label(self->gpsm)) == 0) {
+		return TRUE;
+	}
+	stripped = g_strstrip(g_strdup(label));
+	accepted = *stripped && !gpsm_is_special_label(stripped);
+	g_free(stripped);
+
+	return accepted;
+}
+
+gboolean glame_item_set_label(GlameItem *self, const char *label)
+{
+	char *stripped;
+
+	if (!glame_item_accepts_label(self, label)) {
+		return FALSE;
+	}
+	if (strcmp(label, gpsm_item_label(self->gpsm)) != 0) {
+		stripped = g_strstrip(g_strdup(label));
+		gpsm_item_set_label(self->gpsm, stripped);
+		g_free(stripped);
+	}
+
+	return TRUE;
+}
+
 GListModel *glame_item_get_children(GlameItem *self)
 {
 	GlameItem *child;

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameProperties" parent="AdwDialog">
+    <property name="content-width">480</property>
+    <property name="default-widget">apply</property>
+    <property name="focus-widget">name</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">False</property>
+            <property name="show-end-title-buttons">False</property>
+            <child type="start">
+              <object class="GtkButton">
+                <property name="label" translatable="yes">_Cancel</property>
+                <property name="use-underline">True</property>
+                <signal name="clicked" handler="cancel_clicked" swapped="yes"/>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="apply">
+                <property name="label" translatable="yes">_Apply</property>
+                <property name="use-underline">True</property>
+                <signal name="clicked" handler="apply_clicked" swapped="yes"/>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwEntryRow" id="name">
+                    <property name="title" translatable="yes">Name</property>
+                    <property name="activates-default">True</property>
+                    <signal name="changed" handler="name_changed" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSpinRow" id="samplerate">
+                    <property name="title" translatable="yes">Sample Rate</property>
+                    <property name="subtitle" translatable="yes">In Hz, without resampling the audio</property>
+                    <property name="numeric">True</property>
+                    <property name="width-chars">7</property>
+                    <property name="update-policy">if-valid</property>
+                    <property name="adjustment">
+                      <object class="GtkAdjustment"/>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="position_row">
+                    <property name="title" translatable="yes">Stereo Position</property>
+                    <child type="suffix">
+                      <object class="GtkScale" id="position">
+                        <property name="width-request">240</property>
+                        <property name="has-origin">False</property>
+                        <property name="valign">center</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Stereo Position</property>
+                        </accessibility>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

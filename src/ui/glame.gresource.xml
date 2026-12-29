@@ -6,6 +6,7 @@
     <file preprocess="xml-stripblanks">glame_import.ui</file>
     <file preprocess="xml-stripblanks">glame_network_node.ui</file>
     <file preprocess="xml-stripblanks">glame_preferences.ui</file>
+    <file preprocess="xml-stripblanks">glame_properties.ui</file>
     <file preprocess="xml-stripblanks">glame_swapfile_page.ui</file>
     <file preprocess="xml-stripblanks">glame_tree.ui</file>
     <file preprocess="xml-stripblanks">glame_window.ui</file>
