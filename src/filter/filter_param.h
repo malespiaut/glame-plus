@@ -230,7 +230,8 @@ char *filterparam_to_string(const filter_param_t *param);
         gldb_delete_item(&param->entry); } while (0)
 
 /* Redirects parameter set/query operations (by copy!) to the specified
- * parameter. Returns 0 on success, -1 on error. */
+ * parameter. Copies the hints for the GUI, and FILTERPARAM_LABEL if both have
+ * the same label. Returns 0 on success, -1 on error. */
 int filterparam_redirect(filter_param_t *source, filter_param_t *dest);
 
 

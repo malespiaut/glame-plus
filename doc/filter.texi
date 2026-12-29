@@ -426,6 +426,8 @@ Delete a parameter out of its database.
 Redirects parameter set/query operations (by copy!) to the specified
 parameter. Note that this is only useful for redirections of externally
 visible parameters from a macro filter to one of its direct cilds.
+Copies the hints for the GUI, and @code{FILTERPARAM_LABEL} if both parameters
+have the same label.
 Returns 0 on success, -1 on error.
 @end deftypefun
 
