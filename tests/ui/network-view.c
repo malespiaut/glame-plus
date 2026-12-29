@@ -1,6 +1,7 @@
 /* The network view shows a network and follows its changes. */
 
 #include "glame_network_node.h"
+#include "glame_network_pipe.h"
 #include "glame_network_view.h"
 #include "glconfig.h"
 #include "glscript.h"
@@ -84,14 +85,33 @@ static int count_children(GtkWidget *widget)
 	return n;
 }
 
+/* The others are nodes. */
+static int count_pipes(fixture_t *fixture)
+{
+	GtkWidget *child = gtk_widget_get_first_child(fixture->view);
+	int n = 0;
+
+	for (; child; child = gtk_widget_get_next_sibling(child)) {
+		n += GLAME_IS_NETWORK_PIPE(child);
+	}
+
+	return n;
+}
+
+static int count_nodes(fixture_t *fixture)
+{
+	return count_children(fixture->view) - count_pipes(fixture);
+}
+
 static GtkWidget *find_node(fixture_t *fixture, const char *name)
 {
 	filter_t *filter = filter_get_node(fixture->net, name);
 	GtkWidget *node = gtk_widget_get_first_child(fixture->view);
 
 	g_assert_nonnull(filter);
-	while (node && glame_network_node_get_filter(GLAME_NETWORK_NODE(node))
-	       != filter) {
+	while (node && (!GLAME_IS_NETWORK_NODE(node)
+			|| glame_network_node_get_filter(
+				GLAME_NETWORK_NODE(node)) != filter)) {
 		node = gtk_widget_get_next_sibling(node);
 	}
 
@@ -211,7 +231,7 @@ static void test_load(GtkWindow *window)
 
 	show(&fixture, window, TWO_NODES);
 	ui_save_png(GTK_WINDOW(fixture.window), "network-load.png");
-	g_assert_cmpint(count_children(fixture.view), ==, 2);
+	g_assert_cmpint(count_nodes(&fixture), ==, 2);
 
 	left = find_node(&fixture, "left");
 	right = find_node(&fixture, "right");
@@ -250,7 +270,7 @@ static void test_plugin(GtkWindow *window)
 	     "    (filter-expand echo)"
 	     "    (filter-delete echo)))");
 	ui_save_png(GTK_WINDOW(fixture.window), "network-echo2.png");
-	g_assert_cmpint(count_children(fixture.view), ==, 5);
+	g_assert_cmpint(count_nodes(&fixture), ==, 5);
 
 	extend = find_node(&fixture, "extend");
 	port = gtk_widget_get_first_child(get_part(extend, "inputs"));
@@ -283,7 +303,7 @@ static void test_add_and_delete(GtkWindow *window)
 
 	eval(&fixture, TWO_NODES);
 	redraw(&fixture);
-	g_assert_cmpint(count_children(fixture.view), ==, 2);
+	g_assert_cmpint(count_nodes(&fixture), ==, 2);
 	/* The newest one is on top. */
 	g_assert_true(gtk_widget_get_last_child(fixture.view)
 		      == find_node(&fixture, "right"));
@@ -291,7 +311,7 @@ static void test_add_and_delete(GtkWindow *window)
 	eval(&fixture,
 	     "(lambda (net)" FIND_NODE
 	     "  (filter-delete (find-node net \"left\")))");
-	g_assert_cmpint(count_children(fixture.view), ==, 1);
+	g_assert_cmpint(count_nodes(&fixture), ==, 1);
 	g_assert_nonnull(find_node(&fixture, "right"));
 
 	eval(&fixture,
@@ -464,8 +484,10 @@ static void test_focus_scrolls(GtkWindow *window)
 
 	gtk_widget_grab_focus(find_node(&fixture, "right"));
 	gtk_widget_child_focus(fixture.window, GTK_DIR_TAB_BACKWARD);
+	/* The ports of a node follow it. */
 	g_assert_true(gtk_window_get_focus(GTK_WINDOW(fixture.window))
-		      == left);
+		      == gtk_widget_get_first_child(
+			      get_part(left, "outputs")));
 	redraw(&fixture);
 	area = get_area(&fixture, left);
 	g_assert_cmpfloat(area.origin.x + area.size.width, <=, WIDTH);
@@ -556,6 +578,630 @@ static void test_delete_network(GtkWindow *window)
 	gtk_window_destroy(GTK_WINDOW(fixture.window));
 }
 
+/* Two sources above each other, and two nodes that take their data. */
+#define FOUR_NODES \
+	"(lambda (net)" \
+	"  (define (add plugin name x y)" \
+	"    (let ((node (filter-add-node net" \
+	"                  (filter-new (plugin-get plugin)) name)))" \
+	"      (set-property! node \"canvas_x\" x)" \
+	"      (set-property! node \"canvas_y\" y)" \
+	"      node))" \
+	"  (add \"sine\" \"top\" \"0\" \"0\")" \
+	"  (add \"sine\" \"bottom\" \"0\" \"200\")" \
+	"  (add \"mix\" \"mix\" \"300\" \"0\")" \
+	"  (add \"extend\" \"extend\" \"300\" \"200\"))"
+
+/* Calls a procedure with pairs of nodes that it connects. */
+#define CONNECT(...) \
+	"(lambda (net)" FIND_NODE \
+	"  (define (connect source dest)" \
+	"    (filter-connect (find-node net source) \"out\"" \
+	"                    (find-node net dest) \"in\"))" \
+	__VA_ARGS__ ")"
+
+static GtkWidget *get_port(fixture_t *fixture, const char *name,
+			   const char *side)
+{
+	return gtk_widget_get_first_child(
+		get_part(find_node(fixture, name), side));
+}
+
+static graphene_point_t get_center(fixture_t *fixture, GtkWidget *widget)
+{
+	graphene_rect_t area = get_area(fixture, widget);
+	graphene_point_t center;
+
+	graphene_rect_get_center(&area, &center);
+
+	return center;
+}
+
+/* Pulls a pipe out of source to the middle of target, without a drop. */
+static graphene_point_t pull_pipe(fixture_t *fixture, GtkWidget *source,
+				  GtkWidget *target)
+{
+	graphene_point_t start = get_center(fixture, source);
+	graphene_point_t end = get_center(fixture, target);
+
+	begin_drag(fixture, source);
+	drag_to(fixture, end.x - start.x, end.y - start.y);
+
+	return GRAPHENE_POINT_INIT(end.x - start.x, end.y - start.y);
+}
+
+static void drag_pipe(fixture_t *fixture, GtkWidget *source, GtkWidget *target)
+{
+	graphene_point_t offset = pull_pipe(fixture, source, target);
+
+	g_signal_emit_by_name(find_controller(fixture->view,
+					      GTK_TYPE_GESTURE_DRAG),
+			      "drag-end", (double)offset.x, (double)offset.y);
+}
+
+static gboolean is_accepting(GtkWidget *port)
+{
+	return gtk_widget_has_css_class(port, "accepting");
+}
+
+/* The message or the values that a node shows, or NULL. */
+static const char *get_shown_text(GtkWidget *node)
+{
+	if (!gtk_widget_get_visible(get_part(node, "popover"))) {
+		return NULL;
+	}
+
+	return gtk_label_get_text(GTK_LABEL(get_part(node, "values")));
+}
+
+static int count_connections(fixture_t *fixture, const char *source,
+			     const char *dest)
+{
+	filter_t *node = filter_get_node(fixture->net, source);
+	filter_pipe_t *pipe;
+	int n = 0;
+
+	glame_list_foreach(&node->connections, filter_pipe_t, list, pipe) {
+		n += filterport_filter(filterpipe_connection_dest(pipe))
+			== filter_get_node(fixture->net, dest);
+	}
+
+	return n;
+}
+
+static void test_connect(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *top, *bottom, *mix;
+
+	show(&fixture, window, FOUR_NODES);
+	top = get_port(&fixture, "top", "outputs");
+	bottom = get_port(&fixture, "bottom", "outputs");
+	mix = get_port(&fixture, "mix", "inputs");
+
+	pull_pipe(&fixture, top, mix);
+	g_assert_true(is_accepting(mix));
+	g_assert_true(is_accepting(get_port(&fixture, "extend", "inputs")));
+	g_assert_false(is_accepting(bottom));
+	g_assert_false(is_accepting(get_port(&fixture, "mix", "outputs")));
+	g_assert_null(get_shown_text(find_node(&fixture, "mix")));
+	ui_save_png(GTK_WINDOW(fixture.window), "network-pull.png");
+
+	drag_pipe(&fixture, top, mix);
+	g_assert_cmpint(count_connections(&fixture, "top", "mix"), ==, 1);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	g_assert_false(is_accepting(mix));
+
+	/* From the input to the output. */
+	drag_pipe(&fixture, mix, bottom);
+	g_assert_cmpint(count_connections(&fixture, "bottom", "mix"), ==, 1);
+	g_assert_cmpint(count_pipes(&fixture), ==, 2);
+
+	/* The ports are still the same ones. */
+	g_assert_true(top == get_port(&fixture, "top", "outputs"));
+	drag_pipe(&fixture, get_port(&fixture, "mix", "outputs"),
+		  get_port(&fixture, "extend", "inputs"));
+	g_assert_cmpint(count_pipes(&fixture), ==, 3);
+	ui_save_png(GTK_WINDOW(fixture.window), "network-pipes.png");
+
+	/* Pipes from elsewhere are shown from the start. */
+	gtk_scrolled_window_set_child(
+		GTK_SCROLLED_WINDOW(gtk_window_get_child(
+			GTK_WINDOW(fixture.window))),
+		fixture.view = glame_network_view_new(fixture.net));
+	redraw(&fixture);
+	g_assert_cmpint(count_pipes(&fixture), ==, 3);
+	finish(&fixture);
+}
+
+static void test_refused(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *top, *extend, *node;
+	const char *used = "The input is already connected";
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"bottom\" \"extend\")"));
+	redraw(&fixture);
+	top = get_port(&fixture, "top", "outputs");
+	extend = get_port(&fixture, "extend", "inputs");
+	node = find_node(&fixture, "extend");
+
+	/* The reason shows before and after the drop. */
+	pull_pipe(&fixture, top, extend);
+	g_assert_false(is_accepting(extend));
+	g_assert_cmpstr(get_shown_text(node), ==, used);
+	drag_to(&fixture, 0, 100);
+	g_assert_null(get_shown_text(node));
+	drag_pipe(&fixture, top, extend);
+	g_assert_cmpstr(get_shown_text(node), ==, used);
+	g_assert_cmpint(count_connections(&fixture, "top", "extend"), ==, 0);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+
+	drag_pipe(&fixture, top, get_port(&fixture, "bottom", "outputs"));
+	g_assert_cmpstr(get_shown_text(find_node(&fixture, "bottom")), ==,
+			"A pipe goes from an output to an input");
+
+	/* Neither the source itself nor another place says anything. */
+	drag_pipe(&fixture, top, top);
+	g_assert_null(get_shown_text(find_node(&fixture, "top")));
+	drag_pipe(&fixture, top, fixture.view);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	expect_position(&fixture, "top", "0", "0");
+	finish(&fixture);
+}
+
+static GtkWidget *get_focus(fixture_t *fixture)
+{
+	return gtk_window_get_focus(GTK_WINDOW(fixture->window));
+}
+
+static GtkWidget *get_popover(gpointer pipe)
+{
+	return gtk_widget_get_first_child(pipe);
+}
+
+static gboolean has_text(gpointer pipe)
+{
+	return gtk_widget_get_visible(get_popover(pipe));
+}
+
+static gboolean has_no_text(gpointer pipe)
+{
+	return !has_text(pipe);
+}
+
+static void test_delete_pipe(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *pipe;
+	filter_t *top;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"
+			       "(connect \"bottom\" \"mix\")"));
+	redraw(&fixture);
+	pipe = gtk_widget_pick(
+		fixture.view,
+		get_center(&fixture, get_part(find_node(&fixture, "top"),
+					      "outputs")).x + 20,
+		get_center(&fixture, get_port(&fixture, "top", "outputs")).y,
+		GTK_PICK_DEFAULT);
+	g_assert_true(GLAME_IS_NETWORK_PIPE(pipe));
+
+	/* A click selects it. */
+	g_signal_emit_by_name(
+		find_controller(fixture.view, GTK_TYPE_GESTURE_DRAG),
+		"drag-begin",
+		(double)get_center(&fixture, get_part(
+			find_node(&fixture, "top"), "outputs")).x + 20,
+		(double)get_center(&fixture, get_port(&fixture, "top",
+						      "outputs")).y);
+	g_assert_true(get_focus(&fixture) == pipe);
+	ui_save_png(GTK_WINDOW(fixture.window), "network-selected.png");
+
+	/* Not while the network runs. */
+	top = filter_get_node(fixture.net, "top");
+	top->state = STATE_LAUNCHED;
+	gtk_widget_activate_action(fixture.view, "network.delete", NULL);
+	g_assert_cmpint(count_pipes(&fixture), ==, 2);
+	g_assert_true(get_focus(&fixture) == pipe);
+	top->state = STATE_UNDEFINED;
+
+	/* The reason goes away without the pointer. */
+	g_assert_true(has_text(pipe));
+	ui_wait_until(has_no_text, pipe);
+
+	gtk_widget_activate_action(fixture.view, "network.delete", NULL);
+	g_assert_cmpint(count_connections(&fixture, "top", "mix"), ==, 0);
+	g_assert_cmpint(count_connections(&fixture, "bottom", "mix"), ==, 1);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	g_assert_true(get_focus(&fixture)
+		      == get_port(&fixture, "top", "outputs"));
+
+	/* Only pipes, not what has the focus now. */
+	gtk_widget_activate_action(fixture.view, "network.delete", NULL);
+	g_assert_cmpint(count_nodes(&fixture), ==, 4);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	finish(&fixture);
+}
+
+/* A click must not take away what it hits, a long pipe or half a node. */
+static void test_click_stays(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkAdjustment *adjustment;
+	GtkWidget *pipe, *port;
+	double y;
+
+	show(&fixture, window, FOUR_NODES);
+	filter_set_property(filter_get_node(fixture.net, "mix"), "canvas_x",
+			    "1500");
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"));
+	redraw(&fixture);
+	adjustment = get_adjustment(&fixture, GTK_ORIENTATION_HORIZONTAL);
+	gtk_adjustment_set_value(adjustment, 600);
+	redraw(&fixture);
+
+	/* The ports have the same height, so the pipe is straight. */
+	pipe = gtk_widget_get_first_child(fixture.view);
+	y = get_center(&fixture, pipe).y;
+	g_assert_true(gtk_widget_pick(fixture.view, 250, y, GTK_PICK_DEFAULT)
+		      == pipe);
+	g_signal_emit_by_name(find_controller(fixture.view,
+					      GTK_TYPE_GESTURE_DRAG),
+			      "drag-begin", 250.0, y);
+	g_assert_true(get_focus(&fixture) == pipe);
+	g_assert_cmpfloat(gtk_adjustment_get_value(adjustment), ==, 600);
+
+	/* Only the output of the node is visible. */
+	port = get_port(&fixture, "top", "outputs");
+	gtk_adjustment_set_value(adjustment, 600
+				 + get_area(&fixture, port).origin.x - 5);
+	redraw(&fixture);
+	y = gtk_adjustment_get_value(adjustment);
+	begin_drag(&fixture, port);
+	g_assert_true(get_focus(&fixture) == port);
+	g_assert_cmpfloat(gtk_adjustment_get_value(adjustment), ==, y);
+
+	/* The keyboard still scrolls to the pipe. */
+	gtk_adjustment_set_value(adjustment, 600);
+	redraw(&fixture);
+	gtk_widget_grab_focus(pipe);
+	g_assert_cmpfloat(gtk_adjustment_get_value(adjustment), <, 200);
+	finish(&fixture);
+}
+
+static void test_scheme_pipes(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"
+			       "(connect \"top\" \"extend\")"
+			       "(connect \"bottom\" \"mix\")"));
+	redraw(&fixture);
+	g_assert_cmpint(count_pipes(&fixture), ==, 3);
+
+	/* The pipes to a network end at nodes inside of it. */
+	eval(&fixture, CONNECT(
+		"(filter-collapse \"sub\" (list (find-node net \"mix\")))"));
+	redraw(&fixture);
+	g_assert_cmpint(count_pipes(&fixture), ==, 3);
+	g_assert_cmpint(count_nodes(&fixture), ==, 4);
+	g_assert_true(gtk_widget_get_child_visible(
+			      gtk_widget_get_first_child(fixture.view)));
+	eval(&fixture, CONNECT(
+		"(define port (car (filter-ports (find-node net \"top\"))))"
+		"(for-each pipe-delete (port-pipes port))"));
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	eval(&fixture, CONNECT("(filter-expand (find-node net \"sub\"))"));
+	redraw(&fixture);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+
+	/* A node takes its pipes along. */
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"));
+	g_assert_cmpint(count_pipes(&fixture), ==, 2);
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"mix\"))"));
+	g_assert_cmpint(count_pipes(&fixture), ==, 0);
+	redraw(&fixture);
+	finish(&fixture);
+}
+
+/* The pipes of a collapsed node are at the ports inside of it. */
+static void test_remove_collapsed(GtkWindow *window)
+{
+	const char *collapse[] = {
+		CONNECT("(filter-collapse \"sub\""
+			"  (list (find-node net \"mix\")))"),
+		CONNECT("(filter-collapse \"sub\" (list"
+			"  (filter-collapse \"inner\""
+			"    (list (find-node net \"mix\")))))") };
+	fixture_t fixture;
+	SCM sub;
+	size_t i;
+
+	for (i = 0; i < G_N_ELEMENTS(collapse); i++) {
+		show(&fixture, window, FOUR_NODES);
+		eval(&fixture, CONNECT("(connect \"top\" \"mix\")"
+				       "(connect \"bottom\" \"mix\")"
+				       "(connect \"mix\" \"extend\")"));
+		sub = scm_gc_protect_object(eval(&fixture, collapse[i]));
+		redraw(&fixture);
+		g_assert_cmpint(count_pipes(&fixture), ==, 3);
+
+		eval(&fixture, CONNECT(
+			"(filter-remove (find-node net \"sub\"))"));
+		redraw(&fixture);
+		g_assert_cmpint(count_nodes(&fixture), ==, 3);
+		g_assert_cmpint(count_pipes(&fixture), ==, 0);
+
+		scm_call_1(scm_c_eval_string("filter-delete"), sub);
+		scm_gc_unprotect_object(sub);
+		redraw(&fixture);
+		finish(&fixture);
+	}
+}
+
+/* Returns the source of the pipe at this place in the view, or NULL. */
+static const char *pick_source(fixture_t *fixture, double x, double y)
+{
+	GtkWidget *widget = gtk_widget_pick(fixture->view, x, y,
+					    GTK_PICK_DEFAULT);
+
+	if (!widget || !GLAME_IS_NETWORK_PIPE(widget)) {
+		return NULL;
+	}
+
+	return filter_name(filterport_filter(filterpipe_connection_source(
+		glame_network_pipe_get_pipe(GLAME_NETWORK_PIPE(widget)))));
+}
+
+static void test_crossing(GtkWindow *window)
+{
+	fixture_t fixture;
+	graphene_rect_t from, to;
+	double left, right, center, middle, quarter;
+	int i;
+
+	show(&fixture, window, FOUR_NODES);
+	/* In both orders, because the later pipe is on top. */
+	for (i = 0; i < 2; i++) {
+		eval(&fixture, i == 0
+		     ? CONNECT("(connect \"top\" \"extend\")"
+			       "(connect \"bottom\" \"mix\")")
+		     : CONNECT("(connect \"bottom\" \"mix\")"
+			       "(connect \"top\" \"extend\")"));
+		redraw(&fixture);
+		ui_save_png(GTK_WINDOW(fixture.window),
+			    "network-crossing.png");
+
+		from = get_area(&fixture, get_port(&fixture, "top",
+						   "outputs"));
+		to = get_area(&fixture, get_port(&fixture, "extend",
+						 "inputs"));
+		left = from.origin.x + from.size.width;
+		right = to.origin.x;
+		center = (left + right) / 2;
+		middle = (from.origin.y + to.origin.y + from.size.height) / 2;
+
+		/* At the ends. */
+		quarter = from.origin.y + from.size.height / 2;
+		g_assert_cmpstr(pick_source(&fixture, left + 5, quarter),
+				==, "top");
+		g_assert_cmpstr(pick_source(&fixture, right - 5, quarter),
+				==, "bottom");
+
+		/* The curves go through their middle, and are steep there.
+		 * Close to it, both are near enough, but one is nearer. */
+		g_assert_nonnull(pick_source(&fixture, center, middle));
+		g_assert_cmpstr(pick_source(&fixture, center + 3, middle + 4),
+				==, "top");
+		g_assert_cmpstr(pick_source(&fixture, center - 3, middle - 4),
+				==, "top");
+		g_assert_cmpstr(pick_source(&fixture, center + 3, middle - 4),
+				==, "bottom");
+		g_assert_cmpstr(pick_source(&fixture, center - 3, middle + 4),
+				==, "bottom");
+
+		/* Between the curves there is nothing. */
+		g_assert_null(pick_source(&fixture, center, quarter));
+		g_assert_null(pick_source(&fixture, center + 40, middle));
+
+		eval(&fixture, CONNECT(
+			"(for-each"
+			" (lambda (name)"
+			"   (for-each pipe-delete"
+			"             (port-pipes (car (filter-ports"
+			"                               (find-node net name))))))"
+			" '(\"top\" \"bottom\"))"));
+		g_assert_cmpint(count_pipes(&fixture), ==, 0);
+	}
+	finish(&fixture);
+}
+
+/* Two pipes between the same ports must not hide each other. */
+static void test_double_pipe(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *first, *second;
+	graphene_rect_t area;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"
+			       "(connect \"top\" \"mix\")"));
+	redraw(&fixture);
+	area = get_area(&fixture, get_port(&fixture, "top", "outputs"));
+	first = gtk_widget_pick(fixture.view,
+				area.origin.x + area.size.width + 5,
+				area.origin.y + area.size.height / 3,
+				GTK_PICK_DEFAULT);
+	second = gtk_widget_pick(fixture.view,
+				 area.origin.x + area.size.width + 5,
+				 area.origin.y + area.size.height * 2 / 3,
+				 GTK_PICK_DEFAULT);
+	g_assert_true(GLAME_IS_NETWORK_PIPE(first));
+	g_assert_true(GLAME_IS_NETWORK_PIPE(second));
+	g_assert_true(first != second);
+	finish(&fixture);
+}
+
+static void test_pipe_params(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *pipe;
+	GtkEventController *motion;
+	const char *text;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"));
+	redraw(&fixture);
+	pipe = gtk_widget_get_first_child(fixture.view);
+	motion = find_controller(pipe, GTK_TYPE_EVENT_CONTROLLER_MOTION);
+	glame_config_set_long("edit_filter/popupTimeout", 100);
+
+	g_signal_emit_by_name(motion, "enter", 10.0, 10.0);
+	g_assert_false(has_text(pipe));
+	ui_wait_until(has_text, pipe);
+	text = gtk_label_get_text(GTK_LABEL(gtk_popover_get_child(
+		GTK_POPOVER(get_popover(pipe)))));
+	g_test_message("%s", text);
+	g_assert_true(g_str_has_prefix(text, "Pipe from top out to mix in\n"
+				       "Samplerate: 44100\n"
+				       "Position: 0.00\n"
+				       "Dest params:\n"));
+	g_signal_emit_by_name(motion, "leave");
+	g_assert_false(has_text(pipe));
+
+	/* The pipe may go away before or while they show. */
+	g_signal_emit_by_name(motion, "enter", 10.0, 10.0);
+	ui_wait_until(has_text, pipe);
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"top\"))"
+			       "(connect \"bottom\" \"mix\")"));
+	redraw(&fixture);
+	pipe = gtk_widget_get_first_child(fixture.view);
+	g_signal_emit_by_name(find_controller(
+				      pipe, GTK_TYPE_EVENT_CONTROLLER_MOTION),
+			      "enter", 10.0, 10.0);
+	finish(&fixture);
+}
+
+static void test_keyboard(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *top, *mix, *extend;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"bottom\" \"extend\")"));
+	top = get_port(&fixture, "top", "outputs");
+	mix = get_port(&fixture, "mix", "inputs");
+	extend = get_port(&fixture, "extend", "inputs");
+
+	gtk_widget_grab_focus(find_node(&fixture, "top"));
+	gtk_widget_child_focus(fixture.window, GTK_DIR_TAB_FORWARD);
+	g_assert_true(get_focus(&fixture) == top);
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(gtk_widget_has_css_class(top, "source"));
+	g_assert_true(is_accepting(mix));
+
+	/* A refusal leaves the choice to the user. */
+	gtk_widget_grab_focus(extend);
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_cmpstr(get_shown_text(find_node(&fixture, "extend")), ==,
+			"The input is already connected");
+	g_assert_true(is_accepting(mix));
+
+	gtk_widget_grab_focus(mix);
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_cmpint(count_connections(&fixture, "top", "mix"), ==, 1);
+	g_assert_true(get_focus(&fixture) == mix);
+	g_assert_false(is_accepting(mix));
+	g_assert_false(gtk_widget_has_css_class(top, "source"));
+
+	/* The source again gives up. */
+	gtk_widget_grab_focus(top);
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(is_accepting(mix));
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_false(is_accepting(mix));
+
+	/* The source may go away, with its node or alone. */
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(is_accepting(mix));
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"top\"))"));
+	g_assert_false(is_accepting(mix));
+	filterportdb_add_port(
+		filter_portdb(filter_get_node(fixture.net, "extend")), "new",
+		FILTER_PORTTYPE_ANY, FILTER_PORTFLAG_OUTPUT, FILTERPORT_END);
+	gtk_widget_grab_focus(find_port(find_node(&fixture, "extend"),
+					"outputs", "new"));
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(is_accepting(mix));
+	eval(&fixture, CONNECT(
+		"(for-each (lambda (port)"
+		"            (if (string=? (port-label port) \"new\")"
+		"                (port-delete port)))"
+		"          (filter-ports (find-node net \"extend\")))"));
+	g_assert_false(is_accepting(mix));
+
+	gtk_widget_grab_focus(mix);
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(gtk_widget_has_css_class(mix, "source"));
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+	finish(&fixture);
+}
+
+/* Its node has no pipes, whose end would update the view too. */
+static void test_delete_source(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *mix, *extend;
+
+	show(&fixture, window, FOUR_NODES);
+	mix = get_port(&fixture, "mix", "inputs");
+	extend = get_port(&fixture, "extend", "inputs");
+
+	gtk_widget_grab_focus(get_port(&fixture, "top", "outputs"));
+	gtk_widget_activate_action(fixture.view, "network.connect", NULL);
+	g_assert_true(is_accepting(mix));
+	g_assert_true(is_accepting(extend));
+
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"top\"))"));
+	ui_save_png(GTK_WINDOW(fixture.window), "network-no-source.png");
+	g_assert_false(is_accepting(mix));
+	g_assert_false(is_accepting(extend));
+	finish(&fixture);
+}
+
+/* While the user pulls a pipe out of a port. */
+static void test_delete_pulled(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"bottom\" \"mix\")"));
+	redraw(&fixture);
+	pull_pipe(&fixture, get_port(&fixture, "top", "outputs"),
+		  get_port(&fixture, "mix", "inputs"));
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"mix\"))"));
+	drag_to(&fixture, 100, 0);
+	redraw(&fixture);
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"top\"))"));
+	drag_to(&fixture, 50, 0);
+	redraw(&fixture);
+
+	pull_pipe(&fixture, get_port(&fixture, "bottom", "outputs"),
+		  get_port(&fixture, "extend", "inputs"));
+	delete_network(&fixture);
+	g_assert_null(gtk_widget_get_first_child(fixture.view));
+	drag_to(&fixture, 50, 0);
+	redraw(&fixture);
+	g_signal_emit_by_name(find_controller(fixture.view,
+					      GTK_TYPE_GESTURE_DRAG),
+			      "drag-end", 50.0, 0.0);
+	gtk_window_destroy(GTK_WINDOW(fixture.window));
+}
+
 /* The network does not belong to the view. */
 static void test_delete_view(GtkWindow *window)
 {
@@ -584,6 +1230,18 @@ void add_tests(void)
 	ui_add_test("/network-view/focus-scrolls", test_focus_scrolls);
 	ui_add_test("/network-view/values", test_values);
 	ui_add_test("/network-view/immutable", test_immutable);
+	ui_add_test("/network-view/connect", test_connect);
+	ui_add_test("/network-view/refused", test_refused);
+	ui_add_test("/network-view/delete-pipe", test_delete_pipe);
+	ui_add_test("/network-view/click-stays", test_click_stays);
+	ui_add_test("/network-view/scheme-pipes", test_scheme_pipes);
+	ui_add_test("/network-view/remove-collapsed", test_remove_collapsed);
+	ui_add_test("/network-view/crossing", test_crossing);
+	ui_add_test("/network-view/double-pipe", test_double_pipe);
+	ui_add_test("/network-view/pipe-params", test_pipe_params);
+	ui_add_test("/network-view/keyboard", test_keyboard);
+	ui_add_test("/network-view/delete-source", test_delete_source);
+	ui_add_test("/network-view/delete-pulled", test_delete_pulled);
 	ui_add_test("/network-view/delete-network", test_delete_network);
 	ui_add_test("/network-view/delete-view", test_delete_view);
 }

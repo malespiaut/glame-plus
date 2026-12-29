@@ -22,7 +22,8 @@ networknode {
   color: @view_fg_color;
 }
 
-networknode:focus-visible {
+/* Not while one of its ports has the focus. */
+networknode:focus:focus-visible {
   outline: 2px solid @accent_color;
   outline-offset: 1px;
 }
@@ -48,6 +49,27 @@ networkport.output {
 
 networkport.control {
   background-color: @blue_3;
+}
+
+networkport:focus-visible {
+  outline: 2px solid @accent_color;
+}
+
+/* While the user connects ports. */
+networkport.source, networkport.accepting {
+  background-color: @accent_bg_color;
+}
+
+networkport.accepting {
+  box-shadow: 0 0 0 3px alpha(@accent_color, 0.5);
+}
+
+networkpipe {
+  color: @view_fg_color;
+}
+
+networkpipe:hover, networkpipe:focus {
+  color: @accent_color;
 }
 
 /* Ports that the network offers as its own. */

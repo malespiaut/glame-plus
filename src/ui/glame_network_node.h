@@ -11,7 +11,8 @@
 #include "filter.h"
 
 /* Shows the icon, the name and the ports of a filter in a network. Follows
- * changes of the filter, and leaves its parent when the filter is deleted. */
+ * changes of the filter, and leaves its parent when the filter is deleted.
+ * Emits "changed" after it followed a change, for example of the ports. */
 #define GLAME_TYPE_NETWORK_NODE (glame_network_node_get_type())
 G_DECLARE_FINAL_TYPE(GlameNetworkNode, glame_network_node,
 		     GLAME, NETWORK_NODE, GtkWidget)
@@ -27,10 +28,28 @@ void glame_network_node_sync(GlameNetworkNode *self);
 void glame_network_node_get_pos(GlameNetworkNode *self, double *x, double *y);
 void glame_network_node_set_pos(GlameNetworkNode *self, double x, double y);
 
-/* Returns whether widget, inside a node, is one of its ports. */
-gboolean glame_network_node_is_port(GtkWidget *widget);
+/* Returns the port that widget, inside a node, shows, or NULL. */
+filter_port_t *glame_network_node_get_port(GtkWidget *widget);
 
-/* Hides the parameter values, until the pointer enters again. */
+/* Returns the widget that shows port, or NULL. It stays the same as long as
+ * the port exists. */
+GtkWidget *glame_network_node_find_port(GlameNetworkNode *self,
+					filter_port_t *port);
+
+/* How long a message at a node or a pipe shows. */
+#define GLAME_NETWORK_MESSAGE_SECONDS 5
+
+/* Shows a message at a widget inside the node for some seconds. */
+void glame_network_node_show_text(GlameNetworkNode *self, GtkWidget *widget,
+				  const char *text);
+
+/* Hides the message or the parameter values, until the pointer enters again. */
 void glame_network_node_popdown(GlameNetworkNode *self);
+
+/* Appends text, which can have any encoding. */
+void glame_network_append_text(GString *string, const char *text);
+
+/* Appends a line with the name and the value of a parameter. */
+void glame_network_append_value(GString *text, filter_param_t *param);
 
 #endif
