@@ -57,11 +57,18 @@ int import_get_stats(const char *filename, import_stats_t *stats,
 		     import_progress_t progress, void *data,
 		     const char **message);
 
+typedef enum {
+	IMPORT_KEEP_LEVEL,
+	/* Scale all channels by the same factor, so that the highest sample
+	 * reaches full scale. Does nothing if the file is silent. */
+	IMPORT_NORMALIZE
+} import_level_t;
+
 /* Imports a file into a new group with one swfile per channel. Resamples to
- * rate, unless it is 0. The progress function may be NULL. You have to insert
- * the group into the tree yourself. Returns NULL on error or if cancelled, and
- * then leaves nothing in the swapfile. */
-gpsm_grp_t *import_file(const char *filename, int rate,
+ * rate, unless it is 0, and then sets the level. The progress function may be
+ * NULL. You have to insert the group into the tree yourself. Returns NULL on
+ * error or if cancelled, and then leaves nothing in the swapfile. */
+gpsm_grp_t *import_file(const char *filename, int rate, import_level_t level,
 			import_progress_t progress, void *data,
 			const char **message);
 

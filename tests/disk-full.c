@@ -39,14 +39,14 @@ ssize_t __wrap_sw_write(swfd_t fd, const void *buf, size_t count)
 	return __real_sw_write(fd, buf, count);
 }
 
-/* Write a silent 16 bit mono WAV file. */
+/* Write a 16 bit mono WAV file. */
 static void write_wav(const char *filename)
 {
 	/* The sizes are 40036 and 40000 bytes, the rate is 8000 Hz. */
 	static const unsigned char header[44] =
 		"RIFF\x64\x9c\0\0WAVEfmt \x10\0\0\0\1\0\1\0"
 		"\x40\x1f\0\0\x80\x3e\0\0\2\0\x10\0data\x40\x9c\0";
-	static const short samples[FRAMES];
+	static const short samples[FRAMES] = { 16384 };
 	FILE *file = fopen(filename, "w");
 
 	if (!file || fwrite(header, sizeof(header), 1, file) != 1
@@ -70,14 +70,15 @@ static int count_files(void)
 }
 
 /* The import must fail with the right message and leave no file. */
-static void check_import(const char *name, int rate, size_t limit)
+static void check_import(const char *name, int rate, import_level_t level,
+			 size_t limit)
 {
 	const char *message = NULL;
 	int files = count_files(), passed;
 	gpsm_grp_t *grp;
 
 	space = limit;
-	grp = import_file("in.wav", rate, NULL, NULL, &message);
+	grp = import_file("in.wav", rate, level, NULL, NULL, &message);
 	passed = !grp && message && strstr(message, "disk may be full")
 		&& count_files() == files;
 	printf("%s %s.\n", name, passed ? "passed" : "failed");
@@ -92,11 +93,14 @@ static void run_tests(void)
 		exit(1);
 	}
 	write_wav("in.wav");
-	check_import("Import to a full disk", 0, TRACK_SIZE / 2);
+	check_import("Import to a full disk", 0, IMPORT_KEEP_LEVEL,
+		     TRACK_SIZE / 2);
+	check_import("Normalize to a full disk", 0, IMPORT_NORMALIZE,
+		     TRACK_SIZE + TRACK_SIZE / 2);
 	/* Enough for the import, but not for the copy with twice the rate. */
 	if (plugin_get("Resample")) {
 		check_import("Resample to a full disk", 2 * RATE,
-			     2 * TRACK_SIZE);
+			     IMPORT_KEEP_LEVEL, 2 * TRACK_SIZE);
 	}
 	exit(0);
 }

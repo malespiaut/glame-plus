@@ -111,7 +111,7 @@ disk_full = executable('disk-full', 'disk-full.c',
   export_dynamic: true)
 test('disk full', find_program('run-test.sh'),
   args: [disk_full, '/dev/null',
-    srfftw.found() and sfftw.found() ? '2' : '1'],
+    srfftw.found() and sfftw.found() ? '3' : '2'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
@@ -190,7 +190,7 @@ import_thread = executable('import-thread', 'import-thread.c',
   link_args: fast_math,
   export_dynamic: true)
 test('import thread', find_program('run-test.sh'),
-  args: [import_thread, '/dev/null', '1'],
+  args: [import_thread, '/dev/null', '5'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
