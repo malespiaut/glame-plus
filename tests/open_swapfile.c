@@ -488,6 +488,61 @@ static void test_failed_creat(void)
 	      && errno == ENAMETOOLONG);
 }
 
+static void open_unreadable(void)
+{
+	char command[64];
+
+	snprintf(command, sizeof(command), "chmod 0 $S/%lX", track_name);
+	shell(command);
+	sw_open(track_name, O_RDWR);
+}
+
+/* This error happens while the track is locked and not saved. */
+static void cut_mapped(void)
+{
+	swfd_t fd = sw_open(track_name, O_RDWR);
+
+	sw_ftruncate(fd, 500 * SAMPLE_SIZE);
+	sw_mmap(NULL, PROT_READ, MAP_SHARED, fd);
+	sw_lseek(fd, 100 * SAMPLE_SIZE, SEEK_SET);
+	sw_sendfile(SW_NOFILE, fd, 100 * SAMPLE_SIZE, SWSENDFILE_CUT);
+}
+
+/* The error must end the process. */
+static void check_panic(const char *name, void (*func)(void))
+{
+	char text[64];
+	int status;
+	pid_t pid;
+
+	creat_project();
+	fflush(stdout);
+	pid = fork();
+	if (pid == 0) {
+		struct rlimit no_core = { 0, 0 };
+
+		setrlimit(RLIMIT_CORE, &no_core);
+		alarm(20);
+		swapfile_open(swapfile, 0);
+		func();
+		_exit(0);
+	}
+	waitpid(pid, &status, 0);
+	shell("chmod -R u+rw $S");
+	snprintf(text, sizeof(text), "%s: ends GLAME", name);
+	check(text, status != 0
+	      && !(WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM));
+
+	snprintf(text, sizeof(text), "%s: refused", name);
+	check_refused(text, EUCLEAN);
+}
+
+static void test_panic(void)
+{
+	check_panic("Unreadable file", open_unreadable);
+	check_panic("Error in an edit", cut_mapped);
+}
+
 static void run_tests(void)
 {
 	test_restart();
@@ -499,6 +554,7 @@ static void run_tests(void)
 	test_failed_repair();
 	test_failed_save();
 	test_failed_creat();
+	test_panic();
 
 	exit(0);
 }

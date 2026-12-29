@@ -139,7 +139,7 @@ open_swapfile = executable('open_swapfile', 'open_swapfile.c',
   link_args: '-Wl,--wrap=mkdir,--wrap=write',
   export_dynamic: true)
 test('open swapfile', find_program('run-test.sh'),
-  args: [open_swapfile, '/dev/null', '69'],
+  args: [open_swapfile, '/dev/null', '73'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

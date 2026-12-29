@@ -212,6 +212,13 @@ static void file_put(struct swfile *f, int flags)
 	file_check(f);
 }
 
+/* A panic can happen while its thread holds locks, or while other threads wait
+ * for them. So it must not wait: it only syncs what is not locked. */
+static int lock_for_sync(pthread_mutex_t *mx)
+{
+	return swap.panic ? pthread_mutex_trylock(mx) : pthread_mutex_lock(mx);
+}
+
 static void file_sync()
 {
 	int i;
@@ -219,12 +226,14 @@ static void file_sync()
 	/* Loop through all hashed swfiles, syncing the cluster tree
 	 * to disk, if it is modified and consistent.
 	 */
-	LOCKFILES;
+	if (lock_for_sync(&filesmx) != 0) {
+		return;
+	}
 	for (i=0; i<(1<<8); i++) {
 		struct swfile *f = hash_getslot_swfile(i);
 		while (f) {
-			if (f->flags & SWF_DIRTY) {
-				LOCKFILE(f);
+			if (f->flags & SWF_DIRTY
+			    && lock_for_sync(&f->mx) == 0) {
 				if (f->flags & SWF_DIRTY
 				    && ctree_check(f->clusters) == 0)
 					_file_writeclusters(f);
