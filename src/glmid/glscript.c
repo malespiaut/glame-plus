@@ -175,7 +175,7 @@ int glscript_init()
 #endif /* DEBUG */
 
 	/* Redirect output/error to console - redirected again after
-	 * gui/glame_console init.
+	 * ui/glame_console init.
 	 * Unbuffered like guiles own ports, else a terminal shows nothing. */
 	scm_set_current_output_port(
 		scm_fdes_to_port(dup(1), isatty(1) ? "w0" : "w",

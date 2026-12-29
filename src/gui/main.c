@@ -41,7 +41,6 @@
 #include "gpsm.h"
 #include "clipboard.h"
 #include "glame_accelerator.h"
-#include "glame_console.h"
 #include "network_utils.h"
 #include "importexport.h"
 
@@ -57,7 +56,6 @@ static GtkWidget *app;
  static void edit_file_cb(GtkWidget *menu, void *data); 
  static void record_wave_cb(GtkWidget *menu, void *data);
  static void import_cb(GtkWidget *menu, void *data); 
- static void show_console_cb(GtkWidget *menu, void *blah); 
  static void emptytrash_cb(GtkWidget *menu, void *blah); 
  static void sync_cb(GtkWidget *menu, void *blah); 
  static void gui_quit(GtkWidget *widget, gpointer data); 
@@ -71,7 +69,6 @@ static GtkWidget *app;
  	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_ITEM (N_("Empty [deleted]"), N_("Kills [deleted] folder"), emptytrash_cb, NULL), 
  	GNOMEUIINFO_SEPARATOR, 
- 	GNOMEUIINFO_ITEM (N_("Show _console"), N_("Shows the GLAME console"), show_console_cb, NULL), 
  	GNOMEUIINFO_ITEM (N_("Sync"), N_("Syncs meta to disk"), sync_cb, NULL), 
  	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_MENU_EXIT_ITEM (gui_quit, NULL), 
@@ -120,11 +117,6 @@ static GnomeUIInfo menubar_uiinfo[] =
    GNOMEUIINFO_END 
  }; 
 
-
-static void show_console_cb(GtkWidget *menu, void * blah) 
-{ 
-	glame_console_show(); 
-} 
 
 static void sync_cb(GtkWidget *menu, void * blah) 
 { 
@@ -436,21 +428,6 @@ static void gui_main()
 	/* Connect auto-horizontal-resize callback. */
 	gtk_signal_connect(GTK_OBJECT(swapfile), "size_request",
 			   (GtkSignalFunc)resize_horiz_cb, app);
-
-	/* Pop up console. */
-	glame_console_init();
-	glame_console_printf("%s%s%s",
-_("    GLAME version "), VERSION, _(", Copyright (C) 1999-2004 by\n"
-"    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
-"    Daniel Kobras and others.\n"
-"    GLAME comes with ABSOLUTELY NO WARRANTY. This is free software,\n"
-"    and you are welcome to redistribute it under certain conditions.\n\n"));
-#ifndef HAVE_LADSPA
-	glame_console_printf("WARNING! This copy of GLAME was compiled without LADSPA plugin support\n");
-#endif
-#ifndef HAVE_LIBGLADE
-	glame_console_printf("WARNING! This copy of GLAME was compiled without libglade support\n");
-#endif
 
 	/* Main event loop */
        	gtk_main();

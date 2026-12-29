@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameConsole" parent="AdwWindow">
+    <property name="title" translatable="yes">Console</property>
+    <property name="default-width">600</property>
+    <property name="default-height">400</property>
+    <property name="hide-on-close">True</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <property name="bottom-bar-style">raised</property>
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <child type="start">
+              <object class="GtkButton">
+                <property name="icon-name">edit-clear-all-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Clear Output</property>
+                <property name="action-name">console.clear</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="vadjustment">
+              <object class="GtkAdjustment">
+                <signal name="notify::upper" handler="height_changed"/>
+              </object>
+            </property>
+            <property name="child">
+              <object class="GtkTextView" id="view">
+                <property name="editable">False</property>
+                <property name="cursor-visible">False</property>
+                <property name="accepts-tab">False</property>
+                <property name="monospace">True</property>
+                <property name="wrap-mode">char</property>
+                <property name="top-margin">6</property>
+                <property name="bottom-margin">6</property>
+                <property name="left-margin">6</property>
+                <property name="right-margin">6</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Output</property>
+                </accessibility>
+              </object>
+            </property>
+          </object>
+        </property>
+        <child type="bottom">
+          <object class="GtkEntry" id="entry">
+            <property name="placeholder-text" translatable="yes">Scheme Command</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">6</property>
+            <property name="margin-start">6</property>
+            <property name="margin-end">6</property>
+            <accessibility>
+              <property name="label" translatable="yes">Scheme Command</property>
+            </accessibility>
+            <signal name="activate" handler="entry_activated" swapped="yes"/>
+            <style>
+              <class name="monospace"/>
+            </style>
+            <child>
+              <object class="GtkShortcutController">
+                <child>
+                  <object class="GtkShortcut">
+                    <property name="trigger">Up|KP_Up</property>
+                    <property name="action">action(console.previous)</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkShortcut">
+                    <property name="trigger">Down|KP_Down</property>
+                    <property name="action">action(console.next)</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+    <!-- After the content: it must be in the window already. -->
+    <property name="focus-widget">entry</property>
+  </template>
+</interface>

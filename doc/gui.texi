@@ -244,11 +244,6 @@ folder so you can undo deletes by just moving items back. Emptying the
 @code{[deleted]} folder can also be done by deleting the @code{[deleted]}
 folder itself.
 
-@item Show console
-By selecting @code{Show console}, you get access to the
-powerful backend of glame that can be controlled via a scheme scripting
-language. Or just watch the error logs that pop up here as well.
-
 @item Sync
 Syncs the metadata of the swapfile to disk. That's mostly a debugging aid that
 you usually should not need to invoke.
@@ -274,6 +269,20 @@ external LADSPA plugins or custom filternetworks you didn't put into
 the default GLAME search directory.
 @end table
 
+
+By selecting @code{Console} in the main menu, you get access to the
+powerful backend of glame that can be controlled via a scheme scripting
+language. Type a command and press @kbd{Enter}. The up and down arrow keys
+bring back earlier commands. The console also shows error messages, such as
+those of the filters in a network that you run there. It keeps the last 200000
+characters. Closing it does not clear it.
+
+GLAME does not react to anything else while a command runs. To interrupt a
+command that takes too long, press @kbd{Ctrl+C} in the terminal where you
+started @file{glame}, or send the signal @code{SIGINT} with
+@code{pkill -INT -x glame}. This stops scheme code and @code{net-run}. Other
+procedures of GLAME finish their work first. If no command is running, it
+ends GLAME without saving the project.
 
 From the main menu you can open the preferences dialog, from
 the @code{Help} menu you can invoke a gnome help browser with this

@@ -69,6 +69,9 @@ the GUI must behave, together with `doc/gui.texi`.
 - GLAME locks its swapfile and reads `~/.glamerc`. Give each test its own HOME.
 - SMOB finalizers must run on the main thread. See `glscript_init()`, and
   `glame_application.c` for how they run while only the GTK main loop does.
+- An uncaught Scheme error ends GLAME without saving. Signal handlers of the
+  user can throw in any Guile call, so `src/ui/` blocks asyncs on the main
+  thread. See `run_code()` in `glame_console.c`.
 - `LC_NUMERIC` must stay `C`, or saved numbers break in some languages.
 - Load Scheme files with `primitive-load`, not `load`, which writes compiled
   copies to the user's cache.
