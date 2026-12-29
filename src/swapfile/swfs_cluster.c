@@ -284,6 +284,7 @@ static struct swcluster *cluster_get(long name, int flags, s32 known_size)
 	struct swcluster *c;
 
 	LOCKCLUSTERS;
+	clusters_getcnt++;
 	if (!(c = hash_find_swcluster(name))) {
 		c = _cluster_stat(name, known_size);
 		clusters_misscnt++;
@@ -302,11 +303,9 @@ static struct swcluster *cluster_get(long name, int flags, s32 known_size)
 		cluster_put(c, 0);
 		return NULL;
 	}
-	clusters_getcnt++;
 
 	/* Read the files list, if required. */
-	if ((flags & CLUSTERGET_READFILES)
-	    && (c->flags & SWC_NOT_IN_CORE)) {
+	if (flags & CLUSTERGET_READFILES) {
 		LOCKCLUSTER(c);
 		if (c->flags & SWC_NOT_IN_CORE)
 			if (_cluster_readfiles(c) == -1) {
@@ -387,8 +386,10 @@ static struct swcluster *cluster_alloc(s32 size)
 		cid = rand();
 	}
 
+	LOCKCLUSTERS;
 	if ((c = _cluster_creat(cid)))
 		c->size = size;
+	UNLOCKCLUSTERS;
 
 	pthread_mutex_unlock(&mx);
 
@@ -767,6 +768,8 @@ static ssize_t cluster_read(struct swcluster *c, void *buf,
 	ssize_t res;
 
 	LOCKCLUSTER(c);
+	/* Another thread may have truncated the cluster meanwhile. */
+	count = offset < c->size ? MIN(count, c->size - offset) : 0;
 	res = _cluster_read(c, buf, count, offset);
 	UNLOCKCLUSTER(c);
 
@@ -807,16 +810,24 @@ static ssize_t cluster_write(struct swcluster *c, const void *buf,
  * Internal helpers. No locking.
  */
 
-/* Shrink the fdlru to honour the max size set. Caller needs to hold FD lock. */
+/* Shrink the fdlru to honour the max size set. Caller needs to hold FD lock.
+ * Skips clusters that are locked, as another thread may be using their fd. */
 static void __cluster_fdlru_shrink()
 {
-	while (clusters_fdlru_cnt > clusters_fdlru_maxcnt) {
-		struct swcluster *c2;
-		c2 = glame_list_gettail(&clusters_fdlru, struct swcluster, fdlru);
-		close(c2->fd);
-		c2->fd = -1;
-		glame_list_del_init(&c2->fdlru);
-		clusters_fdlru_cnt--;
+	struct swcluster *c2, *prev;
+
+	c2 = glame_list_gettail(&clusters_fdlru, struct swcluster, fdlru);
+	while (c2 && clusters_fdlru_cnt > clusters_fdlru_maxcnt) {
+		prev = glame_list_getprev(&clusters_fdlru, c2,
+					  struct swcluster, fdlru);
+		if (pthread_mutex_trylock(&c2->mx) == 0) {
+			close(c2->fd);
+			c2->fd = -1;
+			glame_list_del_init(&c2->fdlru);
+			clusters_fdlru_cnt--;
+			UNLOCKCLUSTER(c2);
+		}
+		c2 = prev;
 	}
 }
 
@@ -1110,9 +1121,17 @@ static int _cluster_is_unused(struct swcluster *c)
  * _cluster_put(), which loses it. Returns -1 on error. */
 static int _cluster_save(struct swcluster *c)
 {
+	int res = 0;
+
 	if (_cluster_is_unused(c))
 		return 0;
-	if ((c->flags & SWC_CREAT) && _cluster_needdata(c) == -1) {
+	if (c->flags & SWC_CREAT) {
+		/* Nobody else uses c, but the lock keeps its file open. */
+		LOCKCLUSTER(c);
+		res = _cluster_needdata(c);
+		UNLOCKCLUSTER(c);
+	}
+	if (res == -1) {
 		check_failed();
 		return -1;
 	}
@@ -1136,13 +1155,13 @@ static void _cluster_put(struct swcluster *c)
 	if (c->map_addr)
 		_cluster_killmap(c);
         /* and close the file. */
+	LOCKFDS;
 	if (c->fd != -1) {
-		LOCKFDS;
 		glame_list_del(&c->fdlru);
 		clusters_fdlru_cnt--;
 		close(c->fd);
-		UNLOCKFDS;
 	}
+	UNLOCKFDS;
 
 	/* If there are no users (files) left, unlink the
 	 * on-disk representations, if there are any. But if a file could

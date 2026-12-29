@@ -1023,10 +1023,10 @@ swfd_t sw_open(long name, int flags)
 	/* Alloc fd. */
 	if (!(fd = (struct swfd *)malloc(sizeof(struct swfd))))
 		return -1;
-	if (hash_find_swfd((((long)fd)>>2)))
-		DERROR("swfd_t hash clash!??");
 
 	LOCK;
+	if (hash_find_swfd((((long)fd)>>2)))
+		DERROR("swfd_t hash clash!??");
 	f = file_get(name, FILEGET_READCLUSTERS);
 
 	/* File is unlinked. */
@@ -1343,10 +1343,10 @@ ssize_t sw_read(swfd_t fd, void *buf, size_t count)
  * position to the array pointed to by buf. */
 ssize_t sw_read(swfd_t fd, void *buf, size_t count)
 {
-	size_t dcnt, cnt;
+	size_t cnt;
 	struct swfd *_fd;
 	struct swcluster *c;
-	s64 coff;
+	s64 coff, size;
 	ssize_t res;
 	int err = 0;
 
@@ -1365,32 +1365,34 @@ ssize_t sw_read(swfd_t fd, void *buf, size_t count)
 
 	/* Check, if we will cross the file end and correct
 	 * the count appropriately. */
-	if (_fd->file->clusters->size <= _fd->offset)
+	size = file_size(_fd->file);
+	if (size <= _fd->offset)
 		count = 0;
-	else if (_fd->file->clusters->size < _fd->offset + count)
-		count -= _fd->offset + count - _fd->file->clusters->size;
+	else if (size < _fd->offset + count)
+		count = size - _fd->offset;
 
 	cnt = count;
 	while (cnt > 0) {
+		coff = -1;
 		if (!(c = file_getcluster(_fd->file, _fd->offset, &coff, 0))) {
+			/* Without a start, the file has become shorter and
+			 * ends here. */
+			err = coff != -1;
+			break;
+		}
+
+		/* Reads at most to the end of the cluster. Gets 0 if another
+		 * thread has just split it before this offset. Then the file
+		 * has another cluster here, so look again. */
+		res = cluster_read(c, &((char *)buf)[count-cnt], cnt,
+				   _fd->offset - coff);
+		cluster_put(c, 0);
+		if (res == -1) {
 			err = 1;
 			break;
 		}
-
-		dcnt = MIN(c->size - (_fd->offset - coff), cnt);
-		if ((res = cluster_read(c, &((char *)buf)[count-cnt], dcnt,
-					_fd->offset - coff)) != dcnt) {
-			if (res == -1)
-				err = 1;
-			else
-				cnt -= res;
-			cluster_put(c, 0);
-			break;
-		}
-
-		cluster_put(c, 0);
-		_fd->offset += dcnt;
-		cnt -= dcnt;
+		_fd->offset += res;
+		cnt -= res;
 	}
 
 	if (err && (count-cnt == 0))

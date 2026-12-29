@@ -209,7 +209,6 @@ static void file_put(struct swfile *f, int flags)
 			_file_writeclusters(f);
 		UNLOCKFILE(f);
 	}
-	file_check(f);
 }
 
 /* A panic can happen while its thread holds locks, or while other threads wait
@@ -261,6 +260,17 @@ static void file_cleanup()
 	}
 }
 
+static s64 file_size(struct swfile *f)
+{
+	s64 size;
+
+	LOCKFILE(f);
+	size = f->clusters->size;
+	UNLOCKFILE(f);
+
+	return size;
+}
+
 static struct swcluster *file_getcluster(struct swfile *f,
 					 s64 offset, s64 *cstart,
 					 int flags)
@@ -286,13 +296,11 @@ static struct swcluster *file_getcluster(struct swfile *f,
 	 * correct reference on the file. */
 	if (!(c = cluster_get(cid, flags, csize)))
 		SWAPFILE_MARK_UNCLEAN("Cannot get cluster");
-	UNLOCKFILE(f);
-	if (!c)
-		return NULL;
 #ifdef SWDEBUG /* FIXME: s/PANIC/SWAPFILE_MARK_UNCLEAN()/ ?? */
-	if (cluster_checkfileref(c, f->name) == -1)
+	if (c && cluster_checkfileref(c, f->name) == -1)
 		SWPANIC("Cluster in ctree w/o correct fileref");
 #endif
+	UNLOCKFILE(f);
 
 	return c;
 }
