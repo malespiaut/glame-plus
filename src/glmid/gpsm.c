@@ -2932,24 +2932,34 @@ void gpsm_position_transform(gpsm_item_t *source, gpsm_grp_t *dest,
 }
 
 
-int gpsm_group_common_samplerate(gpsm_grp_t *grp)
+/* Compares the tracks at any depth below grp with *samplerate, which is -1
+ * until the first track sets it. Returns -1 if one differs, else 0. */
+static int compare_samplerates(gpsm_grp_t *grp, int *samplerate)
 {
 	gpsm_item_t *item;
-	int samplerate = -1;
 
 	gpsm_grp_foreach_item(grp, item) {
-		int sr;
 		if (GPSM_ITEM_IS_GRP(item)) {
-			sr = gpsm_group_common_samplerate((gpsm_grp_t *)item);
-			if (sr == -1)
-				continue;
-		} else
-			sr = gpsm_swfile_samplerate(item);
-
-		if (samplerate == -1)
-			samplerate = sr;
-		else if (sr != samplerate)
+			if (compare_samplerates((gpsm_grp_t *)item,
+						samplerate) == -1) {
+				return -1;
+			}
+		} else if (*samplerate == -1) {
+			*samplerate = gpsm_swfile_samplerate(item);
+		} else if (gpsm_swfile_samplerate(item) != *samplerate) {
 			return -1;
+		}
+	}
+
+	return 0;
+}
+
+int gpsm_group_common_samplerate(gpsm_grp_t *grp)
+{
+	int samplerate = -1;
+
+	if (compare_samplerates(grp, &samplerate) == -1) {
+		return -1;
 	}
 
 	return samplerate;

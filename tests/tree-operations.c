@@ -417,6 +417,38 @@ static void test_copy(void)
 	      " p@0,2( empty@0,0( ) a@0,0( 1@0,0 ) )");
 }
 
+static void test_samplerate(void)
+{
+	gpsm_grp_t *project, *outer, *inner;
+	gpsm_item_t *track, *other;
+	int result;
+
+	project = add_group(gpsm_root(), "p", 0, 0);
+	add_group(project, "empty", 0, 0);
+	result = gpsm_group_common_samplerate(project) == -1;
+	track = add_track(project, "1", 0, 1, 5);
+	outer = add_group(project, "a", 0, 2);
+	add_group(outer, "empty", 0, 0);
+	inner = add_group(outer, "b", 0, 1);
+	add_track(inner, "2", 0, 0, 5);
+	other = add_track(inner, "3", 0, 1, 5);
+	result = result && gpsm_group_common_samplerate(project) == 44100;
+
+	/* The groups with different samplerates come after a track. */
+	gpsm_swfile_set_samplerate((gpsm_swfile_t *)other, 8000);
+	result = result && gpsm_group_common_samplerate(inner) == -1
+		&& gpsm_group_common_samplerate(outer) == -1
+		&& gpsm_group_common_samplerate(project) == -1;
+
+	/* Now they come before it. */
+	gpsm_item_remove(track);
+	gpsm_item_place(project, track, 0, 5);
+	result = result && gpsm_group_common_samplerate(project) == -1;
+	check("Finding the common samplerate of nested groups", result,
+	      " p@0,0( empty@0,0( ) a@0,2( empty@0,0( )"
+	      " b@0,1( 2@0,0 3@0,1 ) ) 1@0,5 )");
+}
+
 static void run_tests(void)
 {
 	swapfile_creat(swapfile, 0);
@@ -427,6 +459,7 @@ static void run_tests(void)
 	test_replace();
 	test_flatten_audio();
 	test_copy();
+	test_samplerate();
 	gpsm_close();
 	exit(0);
 }
