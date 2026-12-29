@@ -331,6 +331,10 @@ static void test_other_files(void)
 static int mkdirs_left = -1;
 static int writes_left = -1;
 
+/* How many writes fail then. -1 is all. Not all fail on a real full disk,
+ * where a file can still change without growing. */
+static int writes_failing = -1;
+
 int __real_mkdir(const char *name, mode_t mode);
 int __wrap_mkdir(const char *name, mode_t mode);
 
@@ -353,6 +357,9 @@ ssize_t __wrap_write(int fd, const void *buf, size_t size);
 ssize_t __wrap_write(int fd, const void *buf, size_t size)
 {
 	if (writes_left == 0) {
+		if (writes_failing > 0 && --writes_failing == 0) {
+			writes_left = -1;
+		}
 		errno = ENOSPC;
 		return -1;
 	}
@@ -416,6 +423,53 @@ static void test_failed_repair(void)
 	check_refused("Still needs repair", EUCLEAN);
 }
 
+/* Saves a changed tree with a disk that is full after some writes. Returns
+ * whether that was enough. The old tree must stay if it was not. */
+static int save_on_full_disk(int writes, int failing, int *correct)
+{
+	pid_t pid;
+	int saved;
+
+	creat_project();
+	fflush(stdout);
+	pid = fork();
+	if (pid == 0) {
+		/* GLAME may abort here, with this signal. */
+		signal(SIGSEGV, _exit);
+		gpsm_init(swapfile, 5);
+		gpsm_item_place(gpsm_root(),
+				(gpsm_item_t *)gpsm_newgrp("new"), 0, 1);
+		writes_left = writes;
+		writes_failing = failing;
+		gpsm_close();
+		_exit(0);
+	}
+	waitpid(pid, NULL, 0);
+
+	*correct &= gpsm_init(swapfile, 5) == 0 && has_track("project");
+	saved = gpsm_find_grp_label(gpsm_root(), NULL, "new") != NULL;
+	gpsm_close();
+
+	return saved;
+}
+
+static void check_failed_save(const char *name, int failing)
+{
+	int correct = 1, writes = 0;
+
+	while (writes < 100
+	       && !save_on_full_disk(writes, failing, &correct)) {
+		writes++;
+	}
+	check(name, correct && writes > 0 && writes < 100);
+}
+
+static void test_failed_save(void)
+{
+	check_failed_save("Old tree kept on a full disk", -1);
+	check_failed_save("Old tree kept after a write error", 1);
+}
+
 static void test_failed_creat(void)
 {
 	char name[300];
@@ -443,6 +497,7 @@ static void run_tests(void)
 	test_many_clusters();
 	test_other_files();
 	test_failed_repair();
+	test_failed_save();
 	test_failed_creat();
 
 	exit(0);
