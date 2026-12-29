@@ -37,10 +37,15 @@ On startup, @file{glame} will present you with an application window in
 well-known GNOME design that contains a tree view of the so-called
 @dfn{swapfile} currently in use. Representations of all the sound tracks you
 want to edit will be stored here, so it's certainly a wise idea to put the
-swapfile on a partition with plenty of free space. By default, the swapfile
-resides in @file{~/.glameswap}, but you can configure its location in the
+swapfile on a partition with plenty of free space. When you start @file{glame}
+for the first time, it asks where to put the swapfile, by default in
+@file{~/.glameswap}. Later, you can configure its location in the
 preferences window available from the @dfn{Settings} menu. Note that you need to
 restart @file{glame} for the change to become active.
+
+If @file{glame} cannot open the swapfile, it tells you why, for example that
+another GLAME uses it, and what you can do. After a crash, it offers to repair
+the swapfile. It never does so without asking you.
 
 Within the swapfile, individual audio tracks are combined to @dfn{projects}.
 You can create new projects using the entry @dfn{New Project} in the

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameSwapfilePage" parent="AdwBin">
+    <property name="child">
+      <object class="AdwStatusPage" id="status_page">
+        <property name="child">
+          <object class="AdwClamp">
+            <property name="maximum-size">400</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <child>
+                  <object class="GtkSpinner" id="spinner">
+                    <property name="spinning">True</property>
+                    <property name="height-request">32</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPreferencesGroup">
+                    <child>
+                      <object class="AdwActionRow" id="location">
+                        <property name="title" translatable="yes">Swapfile</property>
+                        <property name="use-markup">False</property>
+                        <property name="subtitle-selectable">True</property>
+                        <child type="suffix">
+                          <object class="GtkButton" id="browse">
+                            <property name="label" translatable="yes">Choose _Folder…</property>
+                            <property name="use-underline">True</property>
+                            <property name="valign">center</property>
+                            <property name="action-name">swapfile.browse</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">12</property>
+                    <property name="halign">center</property>
+                    <child>
+                      <object class="GtkButton" id="continue_button">
+                        <property name="label" translatable="yes">_Continue</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">swapfile.create</property>
+                        <style>
+                          <class name="pill"/>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="repair_button">
+                        <property name="label" translatable="yes">_Repair</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">swapfile.repair</property>
+                        <style>
+                          <class name="pill"/>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="retry_button">
+                        <property name="label" translatable="yes">_Try Again</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">swapfile.retry</property>
+                        <style>
+                          <class name="pill"/>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="create_button">
+                        <property name="label" translatable="yes">Create _New Swapfile</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">swapfile.create</property>
+                        <style>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="choose_button">
+                        <property name="label" translatable="yes">Choose _Another Place</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">swapfile.choose</property>
+                        <style>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+        <style>
+          <class name="compact"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>
