@@ -22,7 +22,7 @@ tests = {
   'undo': ['6'],
   'config': ['2'],
   'networks': ['1'],
-  'start-wait': ['2'],
+  'start-wait': ['3'],
   'samples': ['3'],
   'export': [(18 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],

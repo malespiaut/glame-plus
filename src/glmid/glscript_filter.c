@@ -71,7 +71,7 @@ struct launchcontext_smob {
 };
 #define SCM2LAUNCHCONTEXTSMOB(s) ((struct launchcontext_smob *)SCM_SMOB_DATA(s))
 #define launchcontext_p(s) (SCM_SMOB_PREDICATE(launchcontext_smob_tag, (s)))
-SCM launchcontext2scm(filter_launchcontext_t *context);
+SCM launchcontext2scm(filter_launchcontext_t *context, SCM s_net);
 filter_launchcontext_t *scm2launchcontext(SCM launchcontext_smob);
 
 static size_t free_launchcontext(SCM launchcontext_smob)
@@ -81,7 +81,8 @@ static size_t free_launchcontext(SCM launchcontext_smob)
 	return sizeof(struct launchcontext_smob);
 }
 
-SCM launchcontext2scm(filter_launchcontext_t *context)
+/* The context keeps its network, to report the errors of the filters. */
+SCM launchcontext2scm(filter_launchcontext_t *context, SCM s_net)
 {
 	struct launchcontext_smob *smob;
 	SCM launchcontext_smob;
@@ -92,7 +93,8 @@ SCM launchcontext2scm(filter_launchcontext_t *context)
 	smob = (struct launchcontext_smob *)malloc(sizeof(struct launchcontext_smob));
 	smob->context = context;
 
-	SCM_NEWSMOB(launchcontext_smob, launchcontext_smob_tag, smob);
+	SCM_NEWSMOB2(launchcontext_smob, launchcontext_smob_tag, smob,
+		     SCM_UNPACK(s_net));
 
 	filter_launchcontext_ref(context);
 	return launchcontext_smob;
@@ -604,6 +606,52 @@ static SCM gls_get_property(SCM s_obj, SCM s_label)
 
 
 
+/* Prints why filters have failed. A node may be a network itself. */
+static SCM print_errors_body(void *data)
+{
+	filter_t *net = data;
+	SCM s_port = scm_current_error_port();
+	filter_t *node;
+
+	filter_foreach_node(net, node) {
+		if (FILTER_IS_NETWORK(node)) {
+			print_errors_body(node);
+		} else if (filter_has_error(node)) {
+			scm_display(scm_makfrom0str(filter_name(node)), s_port);
+			scm_puts(": ", s_port);
+			scm_display(scm_makfrom0str(filter_errstr(node)
+				? filter_errstr(node) : "unknown error"),
+				s_port);
+			scm_newline(s_port);
+		}
+	}
+
+	return SCM_UNSPECIFIED;
+}
+
+static SCM ignore_error(void *data, SCM key, SCM args)
+{
+	return SCM_UNSPECIFIED;
+}
+
+/* If the error port cannot be written, for example because the disk is full,
+ * the caller still has to get the glame-error. */
+static void print_errors(filter_t *net)
+{
+	scm_internal_catch(scm_from_utf8_symbol("system-error"),
+			   print_errors_body, net, ignore_error, NULL);
+}
+
+/* Does nothing if the network has been deleted. */
+static void print_context_errors(SCM s_context)
+{
+	SCM s_net = SCM_SMOB_OBJECT_2(s_context);
+
+	if (SCM2FILTERSMOB(s_net)->filter) {
+		print_errors(SCM2FILTERSMOB(s_net)->filter);
+	}
+}
+
 static SCM gls_filter_launch(SCM s_net, SCM s_bufsize)
 {
 	filter_launchcontext_t *c;
@@ -611,17 +659,21 @@ static SCM gls_filter_launch(SCM s_net, SCM s_bufsize)
 	SCM_ASSERT(SCM_UNBNDP(s_bufsize) || gh_exact_p(s_bufsize),
 		   s_bufsize, SCM_ARG2, "filter-launch");
 	if (!(c = filter_launch(scm2filter(s_net),
-				SCM_UNBNDP(s_bufsize) ? _GLAME_WBUFSIZE : glame_scm2long(s_bufsize))))
+				SCM_UNBNDP(s_bufsize) ? _GLAME_WBUFSIZE : glame_scm2long(s_bufsize)))) {
+		print_errors(scm2filter(s_net));
 		GLAME_THROW();
-	return launchcontext2scm(c);
+	}
+	return launchcontext2scm(c, s_net);
 }
 
 static SCM gls_filter_start(SCM s_context)
 {
 	SCM_ASSERT(launchcontext_p(s_context), s_context,
 		   SCM_ARG1, "filter-start");
-	if (filter_start(scm2launchcontext(s_context)) == -1)
+	if (filter_start(scm2launchcontext(s_context)) == -1) {
+		print_context_errors(s_context);
 		GLAME_THROW();
+	}
 	return SCM_UNSPECIFIED;
 }
 
@@ -657,6 +709,7 @@ static SCM gls_filter_wait(SCM s_context)
 	/* Cleanup. */
 	sigaction(SIGINT, &oldsa, NULL);
 
+	print_context_errors(s_context);
 	if (res == -1)
 		GLAME_THROW();
 	return SCM_UNSPECIFIED;
