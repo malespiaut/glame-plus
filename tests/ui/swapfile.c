@@ -5,10 +5,12 @@
 
 #include <glib/gstdio.h>
 #include <stdlib.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
 #include "glame_swapfile_page.h"
 #include "glame_window.h"
 #include "gpsm.h"
+#include "swapfile.h"
 #include "ui_test.h"
 
 static char *home_path(const char *name)
@@ -200,6 +202,48 @@ static void test_damaged(GtkWindow *window)
 	g_free(lock);
 }
 
+/* The file of the project tree becomes unreadable while GLAME runs. */
+static void end_by_error(void)
+{
+	char *swapfile = home_path(".glameswap");
+	char *tree = home_path(".glameswap/0");
+	int status;
+	pid_t pid = fork();
+
+	if (pid == 0) {
+		struct rlimit no_core = { 0, 0 };
+
+		setrlimit(RLIMIT_CORE, &no_core);
+		if (swapfile_open(swapfile, 0) == 0) {
+			g_chmod(tree, 0);
+			sw_open(0, O_RDWR);
+		}
+		_exit(0);
+	}
+	waitpid(pid, &status, 0);
+	g_assert_cmpint(status, !=, 0);
+	g_assert_cmpint(g_chmod(tree, 0600), ==, 0);
+	g_free(tree);
+	g_free(swapfile);
+}
+
+static void test_ended_by_error(GtkWindow *window)
+{
+	AdwStatusPage *status_page = ADW_STATUS_PAGE(
+		gtk_widget_get_template_child(GTK_WIDGET(get_page(window)),
+			GLAME_TYPE_SWAPFILE_PAGE, "status_page"));
+
+	expect_state(window, GLAME_SWAPFILE_DAMAGED);
+	ui_save_png(window, "swapfile-ended-by-error.png");
+	g_assert_true(g_str_has_suffix(
+		adw_status_page_get_description(status_page),
+		"\nCannot read file metadata (Permission denied)"));
+
+	activate(window, "swapfile.repair");
+	expect_state(window, GLAME_SWAPFILE_OPEN);
+	expect_project();
+}
+
 static void set_mode(int mode)
 {
 	char *path = home_path(".glameswap");
@@ -291,6 +335,8 @@ void add_tests(void)
 	add_start("/swapfile/in-use", lock_by_other, test_in_use);
 	ui_add_test("/swapfile/closed-while-opening", test_restart);
 	add_start("/swapfile/damaged", lock_by_crashed, test_damaged);
+	add_start("/swapfile/ended-by-error", end_by_error,
+		  test_ended_by_error);
 	add_start("/swapfile/no-permission", forbid, test_no_permission);
 	add_start("/swapfile/unreadable-file", forbid_file,
 		  test_no_permission);

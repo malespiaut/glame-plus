@@ -81,9 +81,11 @@ extern "C" {
  * Initialization/cleanup
  */
 
-/* Registers a handler that gets executed if the swapfile subsystem
- * is about to commit suicide. The message may be a hint to the user. */
-void swapfile_register_panic_handler(void (*handler)(const char *));
+/* If the swapfile subsystem cannot go on, it ends the process. Returns the
+ * reason, if that happened to the last process that used this swapfile, and
+ * sets error to what was in errno then. Free the reason with free(). Returns
+ * NULL if it did not happen, or after swapfile_fsck(). */
+char *swapfile_panic_reason(const char *name, int *error);
 
 /* Tries to open an existing swap file/partition. Never repairs it.
  * Returns 0 on success, -1 on failure. Then errno is

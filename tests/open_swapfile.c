@@ -508,11 +508,13 @@ static void cut_mapped(void)
 	sw_sendfile(SW_NOFILE, fd, 100 * SAMPLE_SIZE, SWSENDFILE_CUT);
 }
 
-/* The error must end the process. */
-static void check_panic(const char *name, void (*func)(void))
+/* The error must end the process. The next one finds the reason until it has
+ * repaired the swapfile. */
+static void check_panic(const char *name, void (*func)(void),
+			const char *expected, int expected_error)
 {
-	char text[64];
-	int status;
+	char text[64], *reason;
+	int status, error = 0;
 	pid_t pid;
 
 	creat_project();
@@ -535,12 +537,30 @@ static void check_panic(const char *name, void (*func)(void))
 
 	snprintf(text, sizeof(text), "%s: refused", name);
 	check_refused(text, EUCLEAN);
+	reason = swapfile_panic_reason(swapfile, &error);
+	snprintf(text, sizeof(text), "%s: reason", name);
+	check(text, reason && strcmp(reason, expected) == 0
+	      && error == expected_error);
+	free(reason);
+
+	gpsm_init(swapfile, 5);
+	snprintf(text, sizeof(text), "%s: no reason after the repair", name);
+	check(text, gpsm_root() && !swapfile_panic_reason(swapfile, &error));
+	gpsm_close();
 }
 
 static void test_panic(void)
 {
-	check_panic("Unreadable file", open_unreadable);
-	check_panic("Error in an edit", cut_mapped);
+	int error;
+
+	creat_project();
+	lock_by_crashed();
+	check("No reason after another crash",
+	      !swapfile_panic_reason(swapfile, &error));
+	check_panic("Unreadable file", open_unreadable,
+		    "Cannot read file metadata", EACCES);
+	check_panic("Error in an edit", cut_mapped,
+		    "Splitting mapped cluster", 0);
 }
 
 static void run_tests(void)

@@ -89,7 +89,6 @@ static pthread_mutex_t swmx = PTHREAD_MUTEX_INITIALIZER;
 #define LOCK do { pthread_mutex_lock(&swmx); } while (0)
 #define UNLOCK do { pthread_mutex_unlock(&swmx); } while (0)
 
-static void (* panic_handler)(const char *msg) = NULL;
 #ifdef HAVE_HCC
 static void do_panic(const char *msg) __attribute__((noreturn));
 #else
@@ -150,11 +149,26 @@ static int fsck_check_clusters(int fix);
 /* Fatal error handling.
  */
 
+/* Adds the reason to the .lock file, which stays until the repair. It exists
+ * already, so this can work even if the disk is full. */
+static void save_panic_reason(const char *msg, int error)
+{
+	char str[256];
+	int fd;
+
+	snprintf(str, 255, "%s/.lock", swap.files_base);
+	if ((fd = open(str, O_WRONLY|O_APPEND)) == -1) {
+		return;
+	}
+	dprintf(fd, "Error %i: %s\n", error, msg);
+	close(fd);
+}
+
 static void do_panic(const char *msg)
 {
+	/* First, because the next panic of any thread ends the process. */
+	save_panic_reason(msg, errno);
 	swap.panic = 1;
-	if (panic_handler)
-		panic_handler(msg);
 	file_sync();
 	PANIC(msg);
 }
@@ -304,9 +318,22 @@ static int _swapfile_init(const char *name, int force)
 	return 0;
 }
 
-void swapfile_register_panic_handler(void (*handler)(const char *))
+char *swapfile_panic_reason(const char *name, int *error)
 {
-	panic_handler = handler;
+	char str[256], reason[256];
+	FILE *f;
+	int cnt;
+
+	snprintf(str, 255, "%s/.lock", name);
+	if (!(f = fopen(str, "r"))) {
+		return NULL;
+	}
+	/* The first lines are the pid and the version. */
+	cnt = fscanf(f, "%*i GLAME %*[^\n] Error %i: %255[^\n]",
+		     error, reason);
+	fclose(f);
+
+	return cnt == 2 ? strdup(reason) : NULL;
 }
 
 int swapfile_open(const char *name, int flags)
