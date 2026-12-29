@@ -5,9 +5,10 @@ option('fftw', type: 'feature', description: 'FFT plugins, need single precision
 option('gui', type: 'feature', description: 'The graphical program glame')
 option('ladspa', type: 'feature', description: 'LADSPA plugins')
 option('lame', type: 'feature', description: 'MP3 output')
+option('mad', type: 'feature', description: 'MP3 import')
 option('oss', type: 'feature', description: 'OSS audio input and output')
 option('sgi', type: 'feature', description: 'IRIX audio output')
-option('vorbis', type: 'feature', description: 'Ogg Vorbis output')
+option('vorbis', type: 'feature', description: 'Ogg Vorbis import and output')
 
 option('asm', type: 'boolean', value: true, description: 'Fast assembler routines')
 option('simd', type: 'boolean', value: true, description: 'Fast SIMD routines')

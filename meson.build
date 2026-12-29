@@ -31,6 +31,8 @@ srfftw = cc.find_library('srfftw', has_headers: 'srfftw.h',
   required: get_option('fftw'))
 lame = cc.find_library('mp3lame', has_headers: 'lame/lame.h',
   required: get_option('lame'))
+mad = cc.find_library('mad', has_headers: 'mad.h',
+  required: get_option('mad'))
 sgi = cc.find_library('audio', has_headers: 'dmedia/audio.h',
   required: get_option('sgi'))
 vorbis = []
@@ -117,6 +119,7 @@ macros = {
   'HAVE_LIBXML': libxml.found(),
   'HAVE_AUDIOFILE': audiofile.found(),
   'HAVE_LADSPA': have_ladspa,
+  'HAVE_LIBMAD': mad.found(),
   'HAVE_LIBVORBISFILE': vorbis[0].found(),
   'ALSA_H_IN_SYS': alsa.found()
     and not cc.has_header('alsa/asoundlib.h', dependencies: alsa),

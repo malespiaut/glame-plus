@@ -52,7 +52,7 @@ echo '(begin (swapfile-creat (string-append (getenv "HOME") "/.glameswap") 0) (q
 	"$cglame" > /dev/null 2>&1
 
 check "Scripts from GLAME_SCRIPT_PATH" \
-	"(and (plugin-get \"echo2\") (defined? 'gpsm-import) (defined? 'test-glame))"
+	"(and (plugin-get \"echo2\") (defined? 'save-eff) (defined? 'test-glame))"
 check "Working directory ignored" \
 	"(not (defined? 'from-cwd))"
 

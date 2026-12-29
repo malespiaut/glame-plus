@@ -585,42 +585,12 @@
 ; Big section of GPSM stuff --- mainzelm's task
 ;
 
-; Adds as much plugin nodes and connections to node as possible.
-; Evaluates to a list of ( pipe . node ) pairs.
-(define (node-connect-nodes net node plugin)
-  (letrec ((ncn (lambda ()
-		  (let ((si (net-add-node net plugin)))
-		    (catch 'glame-error
-			   (lambda ()
-			     (cons
-			       (cons (filter-connect node "out" si "in") si)
-			       (ncn)))
-			   (lambda args
-			     (filter-delete si)
-			     '()))))))
-    (ncn)))
-
-(define (gpsm-import filename)
-  (let* ((net (net-new))
-	 (grp (gpsm-newgrp filename))
-	 (rf (net-add-node net "read-file" (list "filename" filename)))
-	 (pipe-so (node-connect-nodes net rf "swapfile-out"))
-	 (swfile-pipe
-	   (map
-	     (lambda (pso)
-	       (let ((swfile (gpsm-newswfile "bla")))
-		 (filter-set-param! (cdr pso) "filename" (gpsm-swfile-filename swfile))
-		 (gpsm-item-place grp swfile 0 (gpsm-item-vsize grp))
-		 (cons swfile (car pso))))
-	     pipe-so)))
-    (net-run net)
-    (for-each
-     (lambda (sp)
-       (gpsm-swfile-set-samplerate! (car sp) (pipe-samplerate (cdr sp)))
-       (gpsm-swfile-set-position! (car sp) (pipe-position (cdr sp)))
-       (gpsm-invalidate-swapfile (gpsm-swfile-filename (car sp))))
-     swfile-pipe)
-    grp))
+(add-help 'gpsm-import '(filename [rate|#f [progress]])
+	  "import a file into a new gpsm group, resampled to rate. Calls progress with the finished fraction, return #f from it to cancel.")
+(add-help 'import-get-info '(filename)
+	  "list the format, sample rate, number of channels and number of frames of a file")
+(add-help 'import-get-stats '(filename [progress])
+	  "list the RMS and the DC offset of a file")
 
 (define gpsm-grp-find-item
   (lambda (grp hpos vpos)

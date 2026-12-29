@@ -298,7 +298,7 @@ static int swapfile_out_f(filter_t *n)
 				sbuf_unref(buf);
 				FILTER_ERROR_STOP("Error writing to swapfile");
 			}
-			if (res != cnt*SAMPLE_SIZE) {
+			if (res != (cnt - (offset < 0 ? -offset : 0))*SAMPLE_SIZE) {
 				sbuf_unref(buf);
 				FILTER_ERROR_STOP("No longer can write (disk full?)");
 			}
