@@ -268,7 +268,8 @@ static void start_job(GlameSwapfilePage *self, operation_t operation)
 	request = g_new0(request_t, 1);
 	request->operation = operation;
 	request->path = g_strdup(self->path);
-	glame_config_get_long("swapfile/maxundo", &request->maxundo);
+	request->maxundo = glame_config_get_long_with_default(
+		"swapfile/maxundo", 5);
 
 	self->job = glame_job_new(job_func, request, free_request);
 	g_signal_connect_object(self->job, "finished",

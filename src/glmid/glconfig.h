@@ -58,6 +58,8 @@ void glame_config_set(const char *key, SCM s_value);
  * from/into GLAME config space. 
  * Note that for glame_config_get_string a newly allocated string
  * is returned that you have to free yourself.
+ * If the value has another type, the functions with a default return the
+ * default and keep the value, and the others return -1.
  */
 
 void glame_config_set_string(const char *key, const char *value);

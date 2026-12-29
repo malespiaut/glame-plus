@@ -61,7 +61,7 @@ void sc_main()
 		save_swapfile_path();
 	if (!swfname)
 		glame_config_get_string("swapfile/defaultpath", &swfname);
-	glame_config_get_long("swapfile/maxundo", &maxundo);
+	maxundo = glame_config_get_long_with_default("swapfile/maxundo", 5);
 	if (swfname && gpsm_init(swfname, maxundo) == -1)
 		exit(1);
 
