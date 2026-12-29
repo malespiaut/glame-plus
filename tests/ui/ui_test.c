@@ -101,6 +101,8 @@ void ui_save_png(GtkWindow *window, const char *name)
 	GdkTexture *texture;
 	char *filename;
 
+	/* A list that drops rows in the first frame also drops its picture. */
+	wait_for_frame(GTK_WIDGET(window));
 	wait_for_frame(GTK_WIDGET(window));
 
 	paintable = gtk_widget_paintable_new(GTK_WIDGET(window));

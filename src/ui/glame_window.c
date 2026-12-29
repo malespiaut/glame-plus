@@ -7,13 +7,14 @@
 #include "glame_window.h"
 #include "glame_preferences.h"
 #include "glame_swapfile_page.h"
+#include "glame_tree.h"
 
 struct _GlameWindow {
 	AdwApplicationWindow parent_instance;
 
 	GtkStack *stack;
 	GlameSwapfilePage *swapfile_page;
-	GtkWidget *project;	/* empty until there is a project tree */
+	GlameTree *tree;
 };
 
 G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -36,11 +37,15 @@ static void swapfile_state_changed(GlameWindow *self)
 	}
 	if (glame_swapfile_page_state(self->swapfile_page)
 	    == GLAME_SWAPFILE_OPEN) {
-		gtk_stack_set_visible_child(self->stack, self->project);
+		glame_tree_set_root(self->tree, gpsm_root());
+		gtk_stack_set_visible_child(self->stack,
+					    GTK_WIDGET(self->tree));
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.preferences", TRUE);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.console", TRUE);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.rename", TRUE);
 	}
 }
 
@@ -78,6 +83,17 @@ static void console_action(GtkWidget *widget, const char *name,
 	glame_app_show_console(GLAME_APPLICATION(app));
 }
 
+static void rename_action(GtkWidget *widget, const char *name,
+			  GVariant *parameter)
+{
+	/* The keyboard shortcut also works while a dialog is open. */
+	if (adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(widget))) {
+		return;
+	}
+	glame_tree_rename(GLAME_WINDOW(widget)->tree);
+}
+
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
@@ -85,19 +101,21 @@ static void glame_window_class_init(GlameWindowClass *class)
 	GTK_WINDOW_CLASS(class)->close_request = glame_window_close_request;
 
 	g_type_ensure(GLAME_TYPE_SWAPFILE_PAGE);
+	g_type_ensure(GLAME_TYPE_TREE);
 	gtk_widget_class_set_template_from_resource(widget_class,
 		"/io/github/malespiaut/Glame/glame_window.ui");
 	gtk_widget_class_bind_template_child(widget_class, GlameWindow, stack);
 	gtk_widget_class_bind_template_child(widget_class, GlameWindow,
 					     swapfile_page);
-	gtk_widget_class_bind_template_child(widget_class, GlameWindow,
-					     project);
+	gtk_widget_class_bind_template_child(widget_class, GlameWindow, tree);
 	gtk_widget_class_bind_template_callback(widget_class,
 						swapfile_state_changed);
 	gtk_widget_class_install_action(widget_class, "win.preferences", NULL,
 					preferences_action);
 	gtk_widget_class_install_action(widget_class, "win.console", NULL,
 					console_action);
+	gtk_widget_class_install_action(widget_class, "win.rename", NULL,
+					rename_action);
 }
 
 static void glame_window_init(GlameWindow *self)
@@ -109,6 +127,7 @@ static void glame_window_init(GlameWindow *self)
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.preferences",
 				      FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.console", FALSE);
+	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.rename", FALSE);
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)

@@ -7,6 +7,7 @@ ui_tests = {
   'param': 'C.UTF-8',
   'finalizers': 'C.UTF-8',
   'forward': 'C.UTF-8',
+  'tree': 'C.UTF-8',
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
   'network-view': 'C.UTF-8',

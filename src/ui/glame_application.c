@@ -53,6 +53,7 @@ static void glame_application_startup(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
 	static const char *preferences_keys[] = { "<Control>comma", NULL };
+	static const char *rename_keys[] = { "F2", NULL };
 
 	G_APPLICATION_CLASS(glame_application_parent_class)->startup(app);
 
@@ -65,6 +66,8 @@ static void glame_application_startup(GApplication *app)
 	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
 					      "win.preferences",
 					      preferences_keys);
+	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
+					      "win.rename", rename_keys);
 
 	self->after_gc = g_source_new(&after_gc_funcs, sizeof(GSource));
 	g_source_attach(self->after_gc, NULL);
