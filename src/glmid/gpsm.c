@@ -2917,3 +2917,24 @@ int gpsm_group_common_samplerate(gpsm_grp_t *grp)
 
 	return samplerate;
 }
+
+
+
+
+/*
+ * Operations on the tree.
+ */
+
+int gpsm_is_special_label(const char *label)
+{
+	return strcmp(label, GPSM_GRP_UNRECOGNIZED_LABEL) == 0
+		|| strcmp(label, GPSM_GRP_DELETED_LABEL) == 0
+		|| strcmp(label, GPSM_GRP_CLIPBOARD_LABEL) == 0;
+}
+
+int gpsm_item_is_special(gpsm_item_t *item)
+{
+	return root && item && GPSM_ITEM_IS_GRP(item)
+		&& gpsm_item_parent(item) == root
+		&& gpsm_is_special_label(gpsm_item_label(item));
+}
