@@ -71,7 +71,8 @@ the GUI must behave, together with `doc/gui.texi`.
 - `LC_NUMERIC` must stay `C`, or saved numbers break in some languages.
 - Load Scheme files with `primitive-load`, not `load`, which writes compiled
   copies to the user's cache.
-- Engine signals run in the thread that emits them.
+- Engine signals run in the thread that emits them. UI code gets them on the
+  main thread through `glame_forward_new()`, never `glsig_add_handler()`.
 - Three `glame-error` lines at startup are normal without FFTW 2.
 
 ## Commands
