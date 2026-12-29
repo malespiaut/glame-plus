@@ -8,7 +8,7 @@ tests = {
   'networks': ['1'],
   'start-wait': ['2'],
   'samples': ['3'],
-  'export': [(17 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
+  'export': [(18 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
   'files': [(3 + (vorbis[0].found() ? 2 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
