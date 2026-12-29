@@ -649,6 +649,43 @@ static gboolean scroll(fixture_t *fixture, GdkModifierType state, double dy)
 	return handled;
 }
 
+static void count_change(GlameWaveView *view, int *changes)
+{
+	(*changes)++;
+}
+
+static void test_changed(GtkWindow *window)
+{
+	fixture_t fixture;
+	GlameWaveView *view;
+	int changes = 0;
+
+	init_fixture(&fixture);
+	add_track(&fixture, 0, NULL, WIDTH * 1000);
+	show(&fixture, window, WIDTH, TRACK_HEIGHT);
+	view = GLAME_WAVE_VIEW(fixture.view);
+	g_signal_connect(view, "changed", G_CALLBACK(count_change), &changes);
+	glame_wave_view_set_marker(view, 10);
+	g_assert_cmpint(changes, >, 0);
+	changes = 0;
+	glame_wave_view_set_selection(view, 10, 20);
+	g_assert_cmpint(changes, >, 0);
+	changes = 0;
+	g_signal_emit_by_name(get_toggle(&fixture, 0, 0), "clicked");
+	g_assert_cmpint(changes, >, 0);
+
+	glame_wave_view_zoom_to(view, WIDTH * 100, WIDTH * 10);
+	g_assert_cmpfloat(get_zoom(&fixture), ==, 10);
+	expect_near(to_sample(&fixture, 0), WIDTH * 100, 1e-6);
+	/* The end stays at the edge. */
+	glame_wave_view_zoom_to(view, WIDTH * 999, WIDTH * 10);
+	expect_near(to_sample(&fixture, WIDTH), WIDTH * 1000, 1e-6);
+	glame_wave_view_zoom_to(view, 5, 1);
+	g_assert_cmpfloat(get_zoom(&fixture), ==, GLAME_WAVE_VIEW_MIN_ZOOM);
+
+	finish(&fixture);
+}
+
 static void test_zooming(GtkWindow *window)
 {
 	const double x = 100;
@@ -1791,6 +1828,7 @@ void add_tests(void)
 	ui_add_test("/wave-view/edits", test_edits);
 	ui_add_test("/wave-view/positions", test_positions);
 	ui_add_test("/wave-view/zooming", test_zooming);
+	ui_add_test("/wave-view/changed", test_changed);
 	ui_add_test("/wave-view/changes", test_changes);
 	ui_add_test("/wave-view/click", test_click);
 	ui_add_test("/wave-view/select", test_select);
