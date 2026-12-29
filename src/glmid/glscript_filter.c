@@ -43,6 +43,38 @@ long pipe_smob_tag;
 long port_smob_tag;
 long param_smob_tag;
 
+/* The part goes away, maybe along with its filter: forget it. */
+static void part_deleted_cb(glsig_handler_t *h, long sig, va_list va)
+{
+	struct pointer_smob *smob = glsig_handler_private(h);
+
+	smob->pointer = NULL;
+}
+
+SCM part2scm(void *part, glsig_emitter_t *emitter, long signal, long smob_tag)
+{
+	SCM s_part = pointer2scm(part, smob_tag);
+	struct pointer_smob *smob = SCM2POINTERSMOB(s_part);
+
+	smob->on_delete = glsig_add_handler(emitter, signal, part_deleted_cb,
+					    smob);
+	glsig_dont_copy_handler(smob->on_delete);
+
+	return s_part;
+}
+
+static size_t free_part(SCM s_part)
+{
+	struct pointer_smob *smob = SCM2POINTERSMOB(s_part);
+
+	if (smob->pointer) {
+		glsig_delete_handler(smob->on_delete);
+	}
+	free(smob);
+
+	return 0;
+}
+
 static int print_param(SCM param_smob, SCM port, scm_print_state *pstate)
 {
 	struct pointer_smob *param = SCM2POINTERSMOB(param_smob);
@@ -50,6 +82,11 @@ static int print_param(SCM param_smob, SCM port, scm_print_state *pstate)
 	char buf[256], *val;
 
 	p = (filter_param_t *)param->pointer;
+	if (!p) {
+		scm_puts("#<deleted param>", port);
+		return 1;
+	}
+
 	snprintf(buf, 255, "#<param %s %s>",
 		 filterparam_label(p),
 		 val = filterparam_to_string(p));
@@ -350,7 +387,6 @@ static SCM gls_port_delete(SCM s_obj)
 	filter_port_t *port;
 	SCM_ASSERT(port_p(s_obj), s_obj, SCM_ARG1, "port-delete");
 	port = scm2port(s_obj);
-	scminvalidateport(s_obj);
 	filterport_delete(port);
 	return SCM_UNSPECIFIED;
 }
@@ -422,7 +458,6 @@ static SCM gls_pipe_delete(SCM s_obj)
 	filter_pipe_t *pipe;
 	SCM_ASSERT(pipe_p(s_obj), s_obj, SCM_ARG1, "pipe-delete");
 	pipe = scm2pipe(s_obj);
-	scminvalidatepipe(s_obj);
 	filterpipe_delete(pipe);
 	return SCM_UNSPECIFIED;
 }
@@ -494,7 +529,6 @@ static SCM gls_param_delete(SCM s_obj)
 	filter_param_t *param;
 	SCM_ASSERT(param_p(s_obj), s_obj, SCM_ARG1, "param-delete");
 	param = scm2param(s_obj);
-	scminvalidateparam(s_obj);
 	filterparam_delete(param);
 	return SCM_UNSPECIFIED;
 }
@@ -1136,14 +1170,17 @@ int glscript_init_filter()
 	/* Register the pipe, param, port and plugin SMOB to guile. */
 	pipe_smob_tag = scm_make_smob_type("pipe",
 					   sizeof(struct pointer_smob));
+	scm_set_smob_free(pipe_smob_tag, free_part);
 	scm_set_smob_print(pipe_smob_tag, print_pointer);
 	scm_set_smob_equalp(pipe_smob_tag, equalp_pointer);
 	port_smob_tag = scm_make_smob_type("port",
 					   sizeof(struct pointer_smob));
+	scm_set_smob_free(port_smob_tag, free_part);
 	scm_set_smob_print(port_smob_tag, print_pointer);
 	scm_set_smob_equalp(port_smob_tag, equalp_pointer);
 	param_smob_tag = scm_make_smob_type("param",
 					    sizeof(struct pointer_smob));
+	scm_set_smob_free(param_smob_tag, free_part);
 	scm_set_smob_print(param_smob_tag, print_param);
 	scm_set_smob_equalp(param_smob_tag, equalp_pointer);
 	plugin_smob_tag = scm_make_smob_type("plugin",

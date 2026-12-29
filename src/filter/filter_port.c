@@ -253,7 +253,8 @@ static filter_port_t *portdb_alloc_item()
 	p->flags = FILTER_PORTFLAG_INPUT;
 	p->connect = NULL;
 
-	/* Init the parameter database is deferred until add. */
+	/* The parameter database gets its filter on add. */
+	filterparamdb_init(&p->params, NULL);
 
 	GLAME_INIT_LIST_HEAD(&p->pipes);
 	p->nr_pipes = 0;
@@ -276,6 +277,7 @@ static void portdb_op_delete(gldb_item_t *item)
 	/* Delete all other stuff. But notify the associated
 	 * filter about the change before deleting the signal
 	 * handlers. */
+	filterparamdb_delete(&p->params);
 	glsdb_delete(&p->properties);
 	if (p->entry.db)
 		glsig_emit(&p->emitter, GLSIG_FILTER_CHANGED,
