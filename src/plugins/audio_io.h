@@ -45,4 +45,12 @@ filter_t *aio_generic_register_output(plugin_t *pl, char *name,
 				     const char *defaultdevice);
 
 
+/* Whether a device can play and record at a sample rate when it runs at real.
+ * Allows 1% fuzz. */
+static inline int aio_rate_fits(int rate, int real)
+{
+	return real >= rate - rate / 100 && real <= rate + rate / 100;
+}
+
+
 #endif

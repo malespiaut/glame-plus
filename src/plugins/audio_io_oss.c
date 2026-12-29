@@ -277,11 +277,11 @@ _fmt_retry:
 		FILTER_ERROR_CLEANUP("No supported sample formats found");
 	}
 
-	/* Allow 1% fuzz between desired and real sample rate. */
 	rrate=rate;
 	if (ioctl(dev, SNDCTL_DSP_SPEED, &rrate) == -1 ||
-	    (rrate > rate + rate/100) || (rrate < rate - rate/100))
+	    !aio_rate_fits(rate, rrate)) {
 		FILTER_ERROR_CLEANUP("Unsupported sample rate.");
+	}
 	DPRINTF("Hardware sample rate: %d.\n", rate);
 
 	if (ioctl(dev, SNDCTL_DSP_GETBLKSIZE, &blksz) == -1)
@@ -382,7 +382,7 @@ static int oss_audio_in_f(filter_t *n)
 	char	*dev = "/dev/dsp";
 	long	arg;
 	int	dsp;
-	int	channels, ch, rate = GLAME_DEFAULT_SAMPLERATE;
+	int	channels, ch, rate = GLAME_DEFAULT_SAMPLERATE, real_rate;
 	int	width, length, endless = 0;
 	float	nsamples = 0.0, maxsamples = 0.0;
 
@@ -435,8 +435,11 @@ static int oss_audio_in_f(filter_t *n)
 	if (ioctl(dsp, SNDCTL_DSP_CHANNELS, &channels) == -1)
 		FILTER_ERROR_CLEANUP("Couldn't set stereo!");
 
-	if (ioctl(dsp, SNDCTL_DSP_SPEED, &rate) == -1)
-		FILTER_ERROR_CLEANUP("Couldn't set sample rate!");
+	real_rate = rate;
+	if (ioctl(dsp, SNDCTL_DSP_SPEED, &real_rate) == -1 ||
+	    !aio_rate_fits(rate, real_rate)) {
+		FILTER_ERROR_CLEANUP("Unsupported sample rate.");
+	}
 
 	if (ioctl(dsp, SNDCTL_DSP_GETBLKSIZE, &buf_size)==-1 || buf_size==-1)
 		FILTER_ERROR_CLEANUP("Couldn't get bufsize!");

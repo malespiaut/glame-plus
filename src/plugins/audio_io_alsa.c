@@ -47,6 +47,9 @@ configure code shamelessly stolen from Paul Barton Davis
 */
 pthread_mutex_t audio_io_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+/* What configure_pcm() returns if the device cannot run at the rate. */
+#define UNSUPPORTED_RATE -2
+
 int configure_pcm(snd_pcm_t * handle,
 		  snd_pcm_hw_params_t * hw_params,
 		  snd_pcm_sw_params_t * sw_params,
@@ -54,6 +57,7 @@ int configure_pcm(snd_pcm_t * handle,
 		  int rate, snd_pcm_uframes_t periodsize, int nperiods)
 {
 	int err, format, dir = 0;
+	unsigned int real_rate = rate;
 	snd_pcm_uframes_t buffer_size;
 
 	if ((err = snd_pcm_hw_params_any(handle, hw_params)) < 0) {
@@ -84,11 +88,12 @@ int configure_pcm(snd_pcm_t * handle,
 	}
 
 	if ((err =
-	     snd_pcm_hw_params_set_rate_near(handle, hw_params, &rate,
-					     0)) < 0) {
+	     snd_pcm_hw_params_set_rate_near(handle, hw_params, &real_rate,
+					     0)) < 0
+	    || !aio_rate_fits(rate, real_rate)) {
 		DPRINTF("ALSA: cannot set sample/frame rate to %d\n",
 			rate);
-		return -1;
+		return UNSUPPORTED_RATE;
 	}
 
 	/*      nchns = snd_pcm_hw_params_get_channels_max (hw_params); */
@@ -315,6 +320,9 @@ static int alsa_audio_in_f(filter_t * n)
 	    configure_pcm(handle, params, swparams, chancnt, rate,
 			  GLAME_WBUFSIZE, 4);
 	pthread_mutex_unlock(&audio_io_mutex);
+	if (err == UNSUPPORTED_RATE) {
+		FILTER_ERROR_CLEANUP("Unsupported sample rate.");
+	}
 	if (err == -1)
 		FILTER_ERROR_CLEANUP
 		    ("configuration of audio device failed");
@@ -511,6 +519,9 @@ static int alsa_audio_out_f(filter_t * n)
 			  GLAME_WBUFSIZE, 4);
 	pthread_mutex_unlock(&audio_io_mutex);
 
+	if (err == UNSUPPORTED_RATE) {
+		FILTER_ERROR_CLEANUP("Unsupported sample rate.");
+	}
 	if (err == -1)
 		FILTER_ERROR_CLEANUP
 		    ("configuration of audio device failed");
