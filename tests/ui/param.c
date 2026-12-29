@@ -263,6 +263,54 @@ static void test_number(GtkWindow *window)
 	free_fixture(&fixture);
 }
 
+/* A LADSPA control with a range below 0.0001 has such a step. */
+static void test_small_step(GtkWindow *window)
+{
+	/* The value is between two texts with as many decimals as the step. */
+	const double start = 0.00000125, step = 0.0000001;
+	const GType types[] = { GTK_TYPE_SCALE, GLAME_TYPE_KNOB,
+				GTK_TYPE_SPIN_BUTTON };
+	const char *widgets[] = { "slider", "knob", NULL };
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(types); i++) {
+		fixture_t fixture;
+		filter_param_t *param;
+		GtkWidget *control;
+
+		init_fixture(&fixture);
+		param = add_number(&fixture, "small", FILTER_PARAMTYPE_DOUBLE,
+				   start, widgets[i]);
+		filterparam_set_range(param, 0.0, 0.00001, step, 0.000001);
+		show_panel(&fixture);
+		control = find(fixture.panel, types[i]);
+		ui_press_key(control, GDK_KEY_Up, 0);
+		g_assert_cmpfloat_with_epsilon(filterparam_val_double(param),
+					       start + step, 1e-12);
+		ui_press_key(control, GDK_KEY_Down, 0);
+		ui_press_key(control, GDK_KEY_Down, 0);
+		g_assert_cmpfloat_with_epsilon(filterparam_val_double(param),
+					       start - step, 1e-12);
+		if (types[i] == GTK_TYPE_SCALE) {
+			g_assert_true(ui_has_label(fixture.panel,
+						   "0.00000115"));
+			ui_save_png(fixture.window, "param-small-step.png");
+		}
+		if (types[i] == GTK_TYPE_SPIN_BUTTON) {
+			GtkWidget *row = find(fixture.panel,
+					      ADW_TYPE_SPIN_ROW);
+
+			g_assert_cmpstr(gtk_editable_get_text(
+					GTK_EDITABLE(row)), ==, "0.00000115");
+			filterparam_set_double(param, 0.00000123456789);
+			adw_spin_row_update(ADW_SPIN_ROW(row));
+			g_assert_cmpfloat(filterparam_val_double(param), ==,
+					  0.00000123456789);
+		}
+		free_fixture(&fixture);
+	}
+}
+
 static void test_choice(GtkWindow *window)
 {
 	fixture_t fixture;
@@ -873,6 +921,7 @@ void add_tests(void)
 	ui_add_test("/param/slider", test_slider);
 	ui_add_test("/param/knob", test_knob);
 	ui_add_test("/param/number", test_number);
+	ui_add_test("/param/small-step", test_small_step);
 	ui_add_test("/param/choice", test_choice);
 	ui_add_test("/param/text", test_text);
 	ui_add_test("/param/file", test_file);
