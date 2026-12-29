@@ -263,6 +263,90 @@
 		  (temporary-files "."))))
 	'("The tracks have different sample rates" #t ()))
 
+; A file size limit stands in for a full disk.
+(sigaction SIGXFSZ SIG_IGN)
+(define (export-with-limit type bytes)
+  (setrlimit 'fsize bytes #f)
+  (let ((error (error-of (lambda ()
+			   (gpsm-export stereo "old.wav" `((type . ,type)))))))
+    (setrlimit 'fsize #f #f)
+    error))
+
+; With room for all but the last byte, only the end of the file is missing.
+(swtest "Full disk over an existing file"
+	(lambda ()
+	  (write-text "old.wav" old-text)
+	  (filter-map
+	   (lambda (type)
+	     (gpsm-export stereo "size" `((type . ,(car type))))
+	     (let ((errors (map (lambda (bytes)
+				  (export-with-limit (car type) bytes))
+				(list 1000 (- (stat:size (stat "size")) 1)))))
+	       (and (not (and (every string? errors)
+			      (old-file-kept? "old.wav")
+			      (null? (temporary-files "."))))
+		    (cons (car type) errors))))
+	   (export-types)))
+	'())
+; The FLAC encoder does not start if it cannot write its header, or with such a
+; sample rate. libaudiofile then returned a file that crashed GLAME. Run the
+; filter itself on a full disk, because gpsm-export does not write to devices.
+(define (write-flac fname)
+  (let ((net (net-new)))
+    (nodes-connect
+     (list (net-add-node net "swapfile-in"
+			 (list "filename" (gpsm-swfile-filename mono)))
+	   (net-add-node net "write-file" (list "filename" fname)
+			 '("compression" 530)))) ; AF_COMPRESSION_FLAC
+    (error-of (lambda () (net-run net)))))
+(if (assoc "aiff" (export-types))
+    (swtest "FLAC encoder that does not start"
+	    (lambda ()
+	      (symlink "/dev/full" "full.flac")
+	      (write-flac "full.flac")
+	      (setrlimit 'fsize 10 #f)
+	      (write-flac "short.flac")
+	      (setrlimit 'fsize #f #f)
+	      (write-text "old.flac" old-text)
+	      (let ((track (make-track left 0.0)))
+		(gpsm-swfile-set-samplerate! track 88211)
+		(list (string? (error-of (lambda ()
+					   (gpsm-export track "old.flac"))))
+		      (old-file-kept? "old.flac")
+		      (temporary-files "."))))
+	    '(#t #t ())))
+; A network, because gpsm-export does not show the problem if only one track is
+; empty. The encoder got too few channels, and the filter crashed.
+(define (ogg-channels . tracks)
+  (let* ((net (net-new))
+	 (writer (net-add-node net "write_oggvorbis_file"
+			       '("filename" "net.ogg"))))
+    (for-each (lambda (track)
+		(nodes-connect
+		 (list (net-add-node net "swapfile-in"
+				     (list "filename"
+					   (gpsm-swfile-filename track)))
+		       writer)))
+	      tracks)
+    (net-run net)
+    (bytevector-u8-ref (file-bytes "net.ogg") 39)))
+(if (assoc "ogg vorbis" (export-types))
+    (swtest "Ogg Vorbis with empty tracks"
+	    (lambda ()
+	      (let ((full (make-track (make-list 30000 0.25) 0.0))
+		    (empty (make-track '() 0.0)))
+		(list (ogg-channels full empty)
+		      (ogg-channels empty full)
+		      (ogg-channels empty empty))))
+	    '(2 2 2)))
+; Vorbis has no mode for such a rate.
+(swtest "Ogg Vorbis with a bad sample rate"
+	(lambda ()
+	  (let ((track (make-track left 0.0)))
+	    (gpsm-swfile-set-samplerate! track 1000000)
+	    (string? (error-of (lambda () (gpsm-export track "f.ogg"))))))
+	#t)
+
 ; Root may write anywhere but in /proc.
 (define locked-dir (if (zero? (getuid)) "/proc" "locked"))
 (mkdir "locked")

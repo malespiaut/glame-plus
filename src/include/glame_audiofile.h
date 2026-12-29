@@ -43,6 +43,7 @@ int glame_get_filetype_by_name(char*);
 
 #ifdef HAVE_AUDIOFILE
 #include <audiofile.h>
+#include <af_vfs.h>
 #else
 
 #ifndef AUDIOFILE_H
@@ -611,3 +612,8 @@ int afSeekMisc (AFfilehandle, int miscellaneousid, int offset);
 
 #endif /* AUDIOFILE_H */
 #endif /* !HAVE_AUDIOFILE */
+
+/* Creates filename for writing. Sets *failed to 1 if a write error happens,
+ * until afCloseFile() returns. */
+AFfilehandle glame_open_writer(const char *filename, AFfilesetup setup,
+			       int *failed);
