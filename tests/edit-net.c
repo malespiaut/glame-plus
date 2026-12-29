@@ -254,8 +254,7 @@ static int fake_stereo_f(filter_t *n)
 	FILTER_RETURN;
 }
 
-/* Registers the filter, because ports are only in order in an instance. */
-static void add_stereo_plugin(void)
+static filter_t *new_fake_stereo(void)
 {
 	static const char *ports[] = { "in", "in2", "out", "out2" };
 	filter_t *effect = filter_creat(NULL);
@@ -269,7 +268,8 @@ static void add_stereo_plugin(void)
 				      : FILTER_PORTFLAG_OUTPUT,
 				      FILTERPORT_END);
 	}
-	glame_create_plugin(effect, "fake_stereo");
+
+	return effect;
 }
 
 static filter_t *new_effect(const char *plugin, const char *param, double val)
@@ -445,7 +445,7 @@ static void test_volume(void)
 static void test_stereo(void)
 {
 	gpsm_grp_t *grp = new_tracks();
-	filter_t *effect = filter_instantiate(plugin_get("fake_stereo"));
+	filter_t *effect = new_fake_stereo();
 	edit_net_t n;
 	int res;
 
@@ -1075,7 +1075,6 @@ static void run_tests(void)
 				    fake_out_f, "");
 	aio_generic_register_input(plugin_get("audio_in"), "audio_in",
 				   fake_in_f, "");
-	add_stereo_plugin();
 
 	test_volume();
 	test_stereo();
