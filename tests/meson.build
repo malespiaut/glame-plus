@@ -157,6 +157,19 @@ test('gpsm signals', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame.
+insert_before = executable('insert-before', 'insert-before.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('insert before', find_program('run-test.sh'),
+  args: [insert_before, '/dev/null', '25'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 # Like edit-net.
 filter_changed = executable('filter-changed', 'filter-changed.c',
   include_directories: inc,

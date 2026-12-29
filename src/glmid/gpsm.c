@@ -1472,6 +1472,49 @@ int gpsm_vbox_insert(gpsm_grp_t *vbox, gpsm_item_t *item,
 	return 0;
 }
 
+int gpsm_can_insert_before(gpsm_grp_t *grp, gpsm_item_t *item,
+			   gpsm_item_t *before)
+{
+	return root && grp && GPSM_ITEM_IS_GRP(grp)
+		&& item && !is_inside(grp, item)
+		&& (!before || gpsm_item_parent(before) == grp)
+		&& box_type(grp) != BOX_NONE;
+}
+
+int gpsm_insert_before(gpsm_grp_t *grp, gpsm_item_t *item,
+		       gpsm_item_t *before)
+{
+	gpsm_grp_t *parent;
+	gpsm_item_t *it;
+	long hpos, vpos = 0;
+
+	if (!gpsm_can_insert_before(grp, item, before)) {
+		return -1;
+	}
+
+	if (box_type(grp) == BOX_HBOX) {
+		insert_item(grp, item, before, before
+			    ? gpsm_item_hposition(before)
+			    : gpsm_item_hsize(grp), 0, BOX_HBOX);
+		return 0;
+	}
+
+	parent = gpsm_item_parent(item);
+	hpos = parent && box_type(parent) == BOX_HBOX
+		? 0 : gpsm_item_hposition(item);
+	/* Not at the position of before, which can be a reserved one far
+	 * down, like GPSM_GRP_UNRECOGNIZED_VPOS. */
+	gpsm_grp_foreach_item(grp, it) {
+		if (it == before) {
+			break;
+		}
+		vpos = gpsm_item_vposition(it) + gpsm_item_vsize(it);
+	}
+	insert_item(grp, item, before, hpos, vpos, BOX_VBOX);
+
+	return 0;
+}
+
 void gpsm_item_remove(gpsm_item_t *item)
 {
 	gpsm_grp_t *grp;

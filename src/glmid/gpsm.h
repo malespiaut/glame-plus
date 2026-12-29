@@ -387,6 +387,20 @@ int gpsm_hbox_insert(gpsm_grp_t *hbox, gpsm_item_t *item,
 int gpsm_vbox_insert(gpsm_grp_t *vbox, gpsm_item_t *item,
 		     long hposition, long vposition);
 
+/* Checks, if gpsm_insert_before() would work: grp must be a hbox or a
+ * vbox, and not the item itself or a group below it. Returns 1 or 0. */
+int gpsm_can_insert_before(gpsm_grp_t *grp, gpsm_item_t *item,
+			   gpsm_item_t *before);
+
+/* Inserts the item into grp, in front of its item before, or at the end
+ * if that is NULL. Moves it, if it is already in a group. The following
+ * items make room, vertically if grp is a vbox. There the item starts
+ * where the one in front of it ends, also if before is further down. The
+ * item keeps its hposition, except in or from a hbox, where that is its
+ * place in the sequence. Returns 0 on success, -1 on failure. */
+int gpsm_insert_before(gpsm_grp_t *grp, gpsm_item_t *item,
+		       gpsm_item_t *before);
+
 /* Removes the specified gpsm-item from its current group. The
  * items position will be (0,0) after this operation. If the
  * item was not member of a group this is a NOP. Successive
