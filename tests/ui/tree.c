@@ -439,9 +439,9 @@ static graphene_point_t row_point(int position, double part)
 	return point;
 }
 
-static GdkContentProvider *start_drag(guint position)
+static GdkContentProvider *start_drag(int position, double part)
 {
-	graphene_point_t point = row_point(position, 0.5);
+	graphene_point_t point = row_point(position, part);
 	GdkContentProvider *content = NULL;
 
 	g_signal_emit_by_name(get_controller(GTK_TYPE_DRAG_SOURCE), "prepare",
@@ -471,7 +471,7 @@ static gboolean drag_row(GtkWindow *window, guint from, int to, double part,
 
 	/* The rows need their positions. */
 	ui_save_png(window, "tree-drag.png");
-	content = start_drag(from);
+	content = start_drag(from, 0.5);
 	g_assert_nonnull(content);
 	g_value_init(&value, GLAME_TYPE_ITEM);
 	g_assert_true(gdk_content_provider_get_value(content, &value, NULL));
@@ -670,10 +670,12 @@ static void test_drag(GtkWindow *window)
 		expect_tree(whole_tree);
 	}
 	/* The engine finds this one by its name. */
-	g_assert_null(start_drag(6));
+	g_assert_null(start_drag(6, 0.5));
+	/* Below all rows. */
+	g_assert_null(start_drag(-1, 0.95));
 
 	/* The mark goes away with the pointer. */
-	content = start_drag(2);
+	content = start_drag(2, 0.5);
 	point = row_point(5, 0.5);
 	drop = get_controller(GTK_TYPE_DROP_TARGET);
 	g_signal_emit_by_name(drop, "motion", (double)point.x,

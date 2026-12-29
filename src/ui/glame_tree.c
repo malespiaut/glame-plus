@@ -402,12 +402,15 @@ static GtkWidget *pick_row(GlameTree *self, double x, double y)
 }
 
 /* The user can move the name column, so look in all cells. Returns NULL for a
- * header. */
+ * header or the list itself. */
 static GtkTreeListRow *find_list_row(GtkWidget *widget)
 {
 	GtkTreeListRow *row = NULL;
 	GtkWidget *child;
 
+	if (GTK_IS_LIST_BASE(widget)) {
+		return NULL;
+	}
 	if (GTK_IS_TREE_EXPANDER(widget)) {
 		return gtk_tree_expander_get_list_row(
 			GTK_TREE_EXPANDER(widget));
@@ -661,12 +664,9 @@ static void right_pressed(GtkGestureClick *gesture, int n_press,
 			  double x, double y, GlameTree *self)
 {
 	GtkWidget *widget = pick_row(self, x, y);
-	GtkTreeListRow *row = NULL;
+	GtkTreeListRow *row = widget ? find_list_row(widget) : NULL;
 	graphene_point_t point;
 
-	if (widget && !GTK_IS_LIST_BASE(widget)) {
-		row = find_list_row(widget);
-	}
 	if (!row || !gtk_widget_compute_point(GTK_WIDGET(self->view),
 					      GTK_WIDGET(self),
 					      &GRAPHENE_POINT_INIT(x, y),
