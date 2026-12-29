@@ -88,6 +88,13 @@ Build and test with Meson, normal and with AddressSanitizer:
     meson setup build-asan -Db_sanitize=address
     meson test -C build-asan --setup=asan
 
+ThreadSanitizer finds races between threads. It needs a build of its own and
+works for tests of the engine in C, such as `swapfile threads`, and for tests of
+the GUI that open no window, such as `ui peaks`:
+
+    meson setup build-tsan -Db_sanitize=thread
+    meson test -C build-tsan -t 4 'swapfile threads' 'ui peaks'
+
 `tests/run-test.sh` gives each test its own HOME. Add a test as `tests/NAME.scm`
 and a line in `tests/meson.build`.
 
