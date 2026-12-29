@@ -578,6 +578,59 @@ undo. @code{gpsm-op-redo-and-forget} does not remember the current state
 for later undo.
 @end defun
 
+To write an item to a file, use the following procedures:
+
+@defun gpsm-export item filename [settings [progress]]
+Exports the item. @code{settings} is a list of pairs like
+@code{'((type . "wave") (render . mono))}. The keys are
+
+@table @code
+@item type
+The file type, a name from @code{export-types}. If it is missing, the
+extension of the filename selects the type.
+@item format
+@itemx compression
+The sample format and the compression, names from @code{export-types}.
+The defaults are @code{"16 bit signed"} and the first compression of the
+type.
+@item render
+One of the symbols @code{original}, @code{mono} and @code{stereo}. The
+default is @code{original}, one channel for each track. If the file type
+cannot hold that many channels, this renders to stereo, or to mono if it
+cannot hold two either. For example, Ogg Vorbis files have at most two
+channels, and @code{smp} files only one. MP3 files are always rendered, to
+stereo by default.
+@item mp3-quality
+@itemx mp3-mode
+@itemx mp3-bitrate
+@itemx ogg-quality
+Values for the encoding parameters of the filters @file{write-mp3-file}
+and @file{write-oggvorbis-file}.
+@item title
+@itemx artist
+@itemx album
+@itemx year
+@itemx comment
+@itemx track
+@itemx genre
+Tags for MP3 and Ogg Vorbis files.
+@end table
+
+@code{progress} is a procedure that is called repeatedly with the part
+that is done, from 0.0 to 1.0. If it returns @code{#f}, the export is
+cancelled.
+
+Evaluates to @code{#t}, or to @code{#f} if cancelled. Throws
+@code{glame-error} with a message on error. An existing file is replaced
+only after everything is written.
+@end defun
+
+@defun export-types
+Evaluates to a list of the file types that can be written. Each one looks
+like @code{("wave" "wav" ("none" "16 bit signed" ...) ...)}: the name, the
+extension and, for each compression, the sample formats that it supports.
+@end defun
+
 
 The following operations change or combine tracks. A range is in samples,
 relative to the item. All take an optional procedure @var{progress}. They
