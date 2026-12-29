@@ -6,7 +6,7 @@ ui_args = [
   '-DADW_VERSION_MIN_REQUIRED=ADW_VERSION_1_5',
   '-DADW_VERSION_MAX_ALLOWED=ADW_VERSION_1_5',
 ]
-ui_deps = [gtk, adwaita, guile, libxml]
+ui_deps = [gtk, adwaita, guile, dependency('bdw-gc'), libxml]
 
 libglameui = static_library('glameui',
   'glame_application.c',
