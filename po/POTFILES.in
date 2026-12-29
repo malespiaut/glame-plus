@@ -1,8 +1,6 @@
 src/gui/main.c
 src/gui/glame_accelerator.c
 src/gui/waveeditgui.c
-src/gui/edit_filter/canvasfilter.c
-src/gui/edit_filter/canvaspipe.c
 src/gui/edit_filter/canvasport.c
 src/gui/edit_filter/filtereditgui.c
 src/gui/tree/gltree.c
