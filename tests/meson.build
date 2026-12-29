@@ -126,7 +126,7 @@ gpsm_signals = executable('gpsm-signals', 'gpsm-signals.c',
   link_args: fast_math,
   export_dynamic: true)
 test('gpsm signals', find_program('run-test.sh'),
-  args: [gpsm_signals, '/dev/null', '4'],
+  args: [gpsm_signals, '/dev/null', '5'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

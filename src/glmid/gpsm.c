@@ -845,6 +845,15 @@ void gpsm_item_destroy(gpsm_item_t *item)
 	if (GPSM_ITEM_IS_SWFILE(item))
 		hash_remove_swfile((gpsm_swfile_t *)item);
 
+	/* Recursively delete all childs. Do it before the signal, because
+	 * their signals still lead to this group. */
+	if (GPSM_ITEM_IS_GRP(item)) {
+		struct glame_list_head *tmp;
+		gpsm_item_t *i;
+		gpsm_grp_safe_foreach_item(item, tmp, i)
+			gpsm_item_destroy(i);
+	}
+
 	/* Send out the GPSM_SIG_ITEM_DESTROY signal. */
 	glsig_emit(&item->emitter, GPSM_SIG_ITEM_DESTROY, item);
 
@@ -875,13 +884,6 @@ void gpsm_item_destroy(gpsm_item_t *item)
 			}
 			sw_unlink(swfile->filename);
 		}
-	} else if (GPSM_ITEM_IS_GRP(item)) {
-		gpsm_grp_t *group = (gpsm_grp_t *)item;
-		struct glame_list_head *tmp;
-		gpsm_item_t *i;
-		/* Recursively delete all childs. */
-		glame_list_safe_foreach(&group->items, gpsm_item_t, list, tmp, i)
-			gpsm_item_destroy(i);
 	}
 
 	/* Cleanup common parts and free the item. */

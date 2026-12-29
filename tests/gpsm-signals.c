@@ -1,4 +1,5 @@
-/* Groups tell when their common samplerate may have changed.
+/* Groups tell when their common samplerate may have changed, and when they are
+ * destroyed.
  *
  * usage: gpsm-signals -c SWAPFILE, see run-test.sh */
 
@@ -20,6 +21,14 @@ static int seen_rate;
 static void see_rate(glsig_handler_t *handler, long sig, va_list va)
 {
 	seen_rate = gpsm_group_common_samplerate(glsig_handler_private(handler));
+}
+
+/* The number of items that a group had when it said that it is destroyed. */
+static int seen_items = -1;
+
+static void see_items(glsig_handler_t *handler, long sig, va_list va)
+{
+	seen_items = gpsm_grp_nritems(glsig_handler_private(handler));
 }
 
 static void check(const char *name, int rate)
@@ -55,6 +64,12 @@ static void run_tests(void)
 	check("Adding a track", -1);
 	gpsm_item_remove((gpsm_item_t *)other);
 	check("Removing a track", 96000);
+
+	glsig_add_handler(gpsm_item_emitter(group), GPSM_SIG_ITEM_DESTROY,
+			  see_items, group);
+	gpsm_item_destroy((gpsm_item_t *)group);
+	printf("Destroying the items of a group first %s.\n",
+	       seen_items == 0 ? "passed" : "failed");
 
 	gpsm_item_destroy((gpsm_item_t *)other);
 	gpsm_close();
