@@ -14,11 +14,13 @@ ui_tests = {
   'job': 'C.UTF-8',
   'export': 'C.UTF-8',
   'network-view': 'C.UTF-8',
+  'peaks': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
 ui_link_args = {
   'import': ['-Wl,--wrap=import_file'],
+  'peaks': ['-Wl,--wrap=sw_read,--wrap=sw_open,--wrap=sw_close'],
 }
 foreach name, locale : ui_tests
   program = executable('test-' + name, name + '.c', 'ui_test.c',
