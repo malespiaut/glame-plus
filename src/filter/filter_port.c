@@ -415,32 +415,47 @@ int filterport_redirect(filter_port_t *source, filter_port_t *dest)
 	return 0;
 }
 
+/* Returns a pipe that was connected to port of a network and ends at a
+ * node somewhere inside of net, or NULL. Looks at all nodes, because the
+ * ports that lead there can be gone. */
+static filter_pipe_t *find_inner_pipe(filter_port_t *port, filter_t *net)
+{
+	filter_pipe_t *pipe;
+	filter_port_t *inner;
+	filter_t *node;
+
+	filter_foreach_node(net, node) {
+		filterportdb_foreach_port(filter_portdb(node), inner) {
+			filterport_foreach_pipe(inner, pipe) {
+				if (pipe->real_source == port
+				    || pipe->real_dest == port) {
+					return pipe;
+				}
+			}
+		}
+		if ((pipe = find_inner_pipe(port, node))) {
+			return pipe;
+		}
+	}
+
+	return NULL;
+}
+
 void filterport_delete(filter_port_t *port)
 {
-	const char *map_node, *map_label;
-	filter_t *node, *net = filterport_filter(port);
-	filter_port_t *dport;
+	filter_t *net = filterport_filter(port);
+	filter_pipe_t *pipe;
 
 	if (!port || FILTER_IS_PLUGIN(net))
 		return;
 
-	/* If connections to this port get redirected, delete all
-	 * pipes at the destination that originate here. */
-	if ((map_node = filterport_get_property(port, FILTERPORT_MAP_NODE))
-	    && (map_label = filterport_get_property(port,
-						    FILTERPORT_MAP_LABEL))
-	    && (node = filter_get_node(net, map_node))
-	    && (dport = filterportdb_get_port(filter_portdb(node),
-					      map_label))) {
-		filter_pipe_t *pipe;
-	again:
-		filterport_foreach_pipe(dport, pipe) {
-			if (pipe->real_source == port
-			    || pipe->real_dest == port) {
-				filterpipe_delete(pipe);
-				goto again;
-			}
+	/* The pipes of a network are at the ports inside of it. */
+	while ((pipe = find_inner_pipe(port, net))) {
+		/* It would keep a pointer to the port. */
+		if (!filterpipe_can_delete(pipe)) {
+			return;
 		}
+		filterpipe_delete(pipe);
 	}
 
 	gldb_delete_item(&port->entry);
