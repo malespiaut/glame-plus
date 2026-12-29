@@ -182,7 +182,10 @@ static filter_t *add_output(filter_t *net, filter_t *render, gpsm_grp_t *grp,
 	filter_t *out;
 	filter_pipe_t *pipe;
 
-	if (!(track = gpsm_newswfile(label))) {
+	/* The pipe tells the samplerate below. Do not read one from the
+	 * configuration, that works only in the main thread. */
+	if (!(track = gpsm_newswfile_with(label, GLAME_DEFAULT_SAMPLERATE,
+					  position))) {
 		return NULL;
 	}
 	if (gpsm_vbox_insert(grp, (gpsm_item_t *)track, 0,
