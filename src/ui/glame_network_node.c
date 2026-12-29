@@ -28,13 +28,18 @@ struct _GlameNetworkNode {
 
 	filter_t *filter;
 	glame_forward_t *forward;
-	guint timeout;		/* until the values show */
+	guint timeout;		/* shows the values or hides a message */
 };
 
 G_DEFINE_FINAL_TYPE(GlameNetworkNode, glame_network_node, GTK_TYPE_WIDGET)
 
+static guint changed_signal;
+
+/* From a widget to its filter_port_t. */
+#define PORT_KEY "glame-port"
+
 /* GTK only takes UTF-8. A path or a LADSPA label can be anything. */
-static void append_text(GString *string, const char *text)
+void glame_network_append_text(GString *string, const char *text)
 {
 	char *valid = g_utf8_make_valid(text, -1);
 
@@ -98,25 +103,37 @@ static gboolean is_external(filter_port_t *port)
 
 static GtkWidget *new_port(filter_port_t *port)
 {
+	/* AdwBin and GtkBox refuse the focus for themselves. */
+	GtkWidget *widget = g_object_new(GTK_TYPE_DRAWING_AREA,
+		"css-name", "networkport",
+		"accessible-role", GTK_ACCESSIBLE_ROLE_BUTTON,
+		"focusable", TRUE, "vexpand", TRUE, NULL);
+
+	g_object_set_data(G_OBJECT(widget), PORT_KEY, port);
+	gtk_widget_add_css_class(widget, filterport_is_input(port)
+				 ? "input" : "output");
+
+	return widget;
+}
+
+static void sync_port(GtkWidget *widget, filter_port_t *port)
+{
 	const char *description = filterport_get_property(port,
 		FILTERPORT_DESCRIPTION);
 	gboolean is_input = filterport_is_input(port);
 	GString *text = g_string_new(NULL);
-	GtkWidget *widget;
 	char *label;
 
-	widget = g_object_new(ADW_TYPE_BIN, "css-name", "networkport",
-			      "accessible-role", GTK_ACCESSIBLE_ROLE_IMG,
-			      "vexpand", TRUE, NULL);
-	gtk_widget_add_css_class(widget, is_input ? "input" : "output");
 	if (filterport_get_property(port, "!CONTROL")) {
 		gtk_widget_add_css_class(widget, "control");
 	}
 	if (is_external(port)) {
 		gtk_widget_add_css_class(widget, "external");
+	} else {
+		gtk_widget_remove_css_class(widget, "external");
 	}
 
-	append_text(text, filterport_label(port));
+	glame_network_append_text(text, filterport_label(port));
 	label = g_strdup_printf(is_input ? _("Input %s") : _("Output %s"),
 				text->str);
 	gtk_accessible_update_property(GTK_ACCESSIBLE(widget),
@@ -126,10 +143,26 @@ static GtkWidget *new_port(filter_port_t *port)
 
 	if (description && *description) {
 		g_string_append(text, ": ");
-		append_text(text, description);
+		glame_network_append_text(text, description);
 	}
 	gtk_widget_set_tooltip_text(widget, text->str);
 	g_string_free(text, TRUE);
+}
+
+filter_port_t *glame_network_node_get_port(GtkWidget *widget)
+{
+	return g_object_get_data(G_OBJECT(widget), PORT_KEY);
+}
+
+GtkWidget *glame_network_node_find_port(GlameNetworkNode *self,
+					filter_port_t *port)
+{
+	GtkWidget *widget = gtk_widget_get_first_child(
+		filterport_is_input(port) ? self->inputs : self->outputs);
+
+	while (widget && glame_network_node_get_port(widget) != port) {
+		widget = gtk_widget_get_next_sibling(widget);
+	}
 
 	return widget;
 }
@@ -143,16 +176,53 @@ static void remove_children(GtkWidget *widget)
 	}
 }
 
+static gboolean has_port(filter_t *filter, filter_port_t *wanted)
+{
+	filter_port_t *port;
+
+	filterportdb_foreach_port(filter_portdb(filter), port) {
+		if (port == wanted) {
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+/* Removes the ports in box that the filter does not have anymore. */
+static void remove_ports(GlameNetworkNode *self, GtkWidget *box)
+{
+	GtkWidget *widget = gtk_widget_get_first_child(box);
+
+	while (widget) {
+		GtkWidget *next = gtk_widget_get_next_sibling(widget);
+
+		if (!has_port(self->filter,
+			      glame_network_node_get_port(widget))) {
+			gtk_box_remove(GTK_BOX(box), widget);
+		}
+		widget = next;
+	}
+}
+
+/* Keeps the widgets, because one can have the focus. The filter has its newest
+ * port last. */
 static void show_ports(GlameNetworkNode *self)
 {
 	filter_port_t *port;
 
-	remove_children(self->inputs);
-	remove_children(self->outputs);
+	remove_ports(self, self->inputs);
+	remove_ports(self, self->outputs);
 	filterportdb_foreach_port(filter_portdb(self->filter), port) {
-		gtk_box_append(GTK_BOX(filterport_is_input(port)
-				       ? self->inputs : self->outputs),
-			       new_port(port));
+		GtkWidget *widget = glame_network_node_find_port(self, port);
+
+		if (!widget) {
+			widget = new_port(port);
+			gtk_box_append(GTK_BOX(filterport_is_input(port)
+					       ? self->inputs : self->outputs),
+				       widget);
+		}
+		sync_port(widget, port);
 	}
 }
 
@@ -161,7 +231,7 @@ void glame_network_node_sync(GlameNetworkNode *self)
 	const char *immutable = filter_get_property(self->filter, "immutable");
 	GString *name = g_string_new(NULL);
 
-	append_text(name, filter_name(self->filter));
+	glame_network_append_text(name, filter_name(self->filter));
 	gtk_label_set_text(self->name, name->str);
 	g_string_free(name, TRUE);
 
@@ -198,11 +268,6 @@ void glame_network_node_set_pos(GlameNetworkNode *self, double x, double y)
 	set_coordinate(self, "canvas_y", y);
 }
 
-gboolean glame_network_node_is_port(GtkWidget *widget)
-{
-	return g_str_equal(gtk_widget_get_css_name(widget), "networkport");
-}
-
 
 /* Parameter values, while the pointer rests on the node.
  */
@@ -217,12 +282,12 @@ static gboolean is_connected(filter_t *filter, filter_param_t *param)
 		&& filterport_nrpipes(port) > 0;
 }
 
-static void append_value(GString *text, filter_param_t *param)
+void glame_network_append_value(GString *text, filter_param_t *param)
 {
 	char *value;
 
 	g_string_append_c(text, '\n');
-	append_text(text, filterparam_label(param));
+	glame_network_append_text(text, filterparam_label(param));
 	g_string_append(text, ": ");
 
 	if (FILTER_PARAM_IS_BUF(param)) {
@@ -230,7 +295,7 @@ static void append_value(GString *text, filter_param_t *param)
 		return;
 	}
 	value = filterparam_to_string(param);
-	append_text(text, value ? value : _("unset"));
+	glame_network_append_text(text, value ? value : _("unset"));
 	free(value);
 }
 
@@ -242,21 +307,22 @@ static gboolean show_values(gpointer data)
 
 	self->timeout = 0;
 
-	append_text(text, filter_name(self->filter));
+	glame_network_append_text(text, filter_name(self->filter));
 	filterparamdb_foreach_param(filter_paramdb(self->filter), param) {
 		if (!filterparam_get_property(param, FILTERPARAM_HIDDEN)
 		    && !is_connected(self->filter, param)) {
-			append_value(text, param);
+			glame_network_append_value(text, param);
 		}
 	}
 	if (filter_has_error(self->filter) && filter_errstr(self->filter)) {
 		g_string_append_c(text, '\n');
 		g_string_append(text, _("Error: "));
-		append_text(text, filter_errstr(self->filter));
+		glame_network_append_text(text, filter_errstr(self->filter));
 	}
 
 	gtk_label_set_text(self->values, text->str);
 	g_string_free(text, TRUE);
+	gtk_popover_set_pointing_to(self->popover, NULL);
 	gtk_popover_popup(self->popover);
 
 	return G_SOURCE_REMOVE;
@@ -268,6 +334,35 @@ void glame_network_node_popdown(GlameNetworkNode *self)
 	if (self->popover) {
 		gtk_popover_popdown(self->popover);
 	}
+}
+
+static gboolean hide_text(gpointer data)
+{
+	GlameNetworkNode *self = data;
+
+	self->timeout = 0;
+	gtk_popover_popdown(self->popover);
+
+	return G_SOURCE_REMOVE;
+}
+
+void glame_network_node_show_text(GlameNetworkNode *self, GtkWidget *widget,
+				  const char *text)
+{
+	graphene_rect_t bounds;
+
+	glame_network_node_popdown(self);
+	if (gtk_widget_compute_bounds(widget, GTK_WIDGET(self), &bounds)) {
+		GdkRectangle place = { bounds.origin.x, bounds.origin.y,
+				       bounds.size.width,
+				       bounds.size.height };
+
+		gtk_popover_set_pointing_to(self->popover, &place);
+	}
+	gtk_label_set_text(self->values, text);
+	gtk_popover_popup(self->popover);
+	self->timeout = g_timeout_add_seconds(GLAME_NETWORK_MESSAGE_SECONDS,
+					      hide_text, self);
 }
 
 static void pointer_enter(GlameNetworkNode *self)
@@ -306,11 +401,35 @@ static void filter_signal(glsig_handler_t *handler, long sig, va_list va)
 	glame_network_node_sync(self);
 	/* It may have a new position. */
 	gtk_widget_queue_resize(GTK_WIDGET(self));
+	g_signal_emit(self, changed_signal, 0);
 }
 
 filter_t *glame_network_node_get_filter(GlameNetworkNode *self)
 {
 	return self->filter;
+}
+
+/* Tab goes to the node, then to its ports. GTK leaves out the children of a
+ * widget that can have the focus. */
+static gboolean move_focus(GtkWidget *widget, GtkDirectionType direction)
+{
+	GlameNetworkNode *self = GLAME_NETWORK_NODE(widget);
+	GtkWidget *ports = gtk_widget_get_parent(self->inputs);
+	gboolean is_inside = gtk_widget_get_focus_child(widget) != NULL;
+
+	if (gtk_widget_is_focus(widget)) {
+		return direction == GTK_DIR_TAB_FORWARD
+			&& gtk_widget_child_focus(ports, direction);
+	}
+	if ((is_inside || direction == GTK_DIR_TAB_BACKWARD)
+	    && gtk_widget_child_focus(ports, direction)) {
+		return TRUE;
+	}
+	if (is_inside && direction != GTK_DIR_TAB_BACKWARD) {
+		return FALSE;
+	}
+
+	return gtk_widget_grab_focus(widget);
 }
 
 static void glame_network_node_unmap(GtkWidget *widget)
@@ -338,6 +457,11 @@ static void glame_network_node_class_init(GlameNetworkNodeClass *class)
 
 	G_OBJECT_CLASS(class)->dispose = glame_network_node_dispose;
 	widget_class->unmap = glame_network_node_unmap;
+	widget_class->focus = move_focus;
+
+	changed_signal = g_signal_new("changed", GLAME_TYPE_NETWORK_NODE,
+				      G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+				      G_TYPE_NONE, 0);
 
 	gtk_widget_class_set_css_name(widget_class, "networknode");
 	gtk_widget_class_set_accessible_role(widget_class,
