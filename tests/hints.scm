@@ -176,3 +176,21 @@ Sinusoider</property>    </widget></glade-interface>")))
 	      (filternetwork-add-param curve-net curve-node "none" "none" ""))
 	    (lambda args 'error)))
 	'error)
+
+; A parameter still leads to a new one with the old name, but another type.
+(define type-inner (net-new))
+(define type-node (net-add-node type-inner "pipe-in"))
+(filternetwork-add-param type-inner type-node "rate" "value" "a number")
+(define type-outer (net-new))
+(filter-add-node type-outer type-inner "inner")
+(filternetwork-add-param type-outer type-inner "value" "number" "a number")
+(param-delete (node-param type-inner "value"))
+(param-set! (node-param type-node "cmd") "text")
+(filternetwork-add-param type-inner type-node "cmd" "value" "a text")
+(swtest "A redirected parameter of another type"
+	(lambda ()
+	  (catch 'glame-error
+	    (lambda () (param-set! (node-param type-outer "number") 22050))
+	    (lambda args #f))
+	  (param->string (node-param type-inner "value")))
+	"\"text\"")

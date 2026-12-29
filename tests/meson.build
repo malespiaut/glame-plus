@@ -32,7 +32,7 @@ tests = {
   'plugin-nodes': ['10'],
   'delete-port': ['7'],
   'collapse': ['11'],
-  'hints': ['12'],
+  'hints': ['13'],
   'save-network': ['3'],
   'list-filter': ['1'],
   'error': ['1'],
