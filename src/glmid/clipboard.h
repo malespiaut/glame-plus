@@ -31,6 +31,7 @@
 #endif
 
 #include "gpsm.h"
+#include "gpsmop.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,6 +67,11 @@ int clipboard_can_paste(gpsm_item_t *item);
  * saved in the clipboard. Returns 0 on success, -1 on error. */
 int clipboard_delete(gpsm_item_t *item, long pos, long size);
 
+/* Does a "crop" operation on the specified gpsm subtree: deletes everything
+ * outside of the range [pos, pos + size[. Returns 0 on success, -1 on
+ * error. */
+int clipboard_crop(gpsm_item_t *item, long pos, long size);
+
 /* Does a "cut" operation on the specified gpsm subtree in the
  * range [pos, pos + size[. The contents of this range are
  * saved in the clipboard. Returns 0 on success, -1 on error. */
@@ -86,10 +92,26 @@ int clipboard_paste(gpsm_item_t *item, long pos);
  * Returns 0 on success, -1 on error. */
 int clipboard_replace(gpsm_item_t *item, long pos);
 
-/* Does a "mix" (add) operation on the specified gpsm subtree at the
- * position pos. The contents of the clipboard do not change.
- * Returns 0 on success, -1 on error. */
-int clipboard_mix(gpsm_item_t *item, long pos);
+
+/* A "mix" operation adds the clipboard to the specified gpsm subtree at the
+ * position pos, up to the end of each track. It has to read all samples, so
+ * the long part can run in another thread.
+ *
+ * Returns NULL on error. The clipboard and the tracks can change afterwards,
+ * but clipboard_mix_commit() takes back what changed in the tracks. */
+typedef struct clipboard_mix clipboard_mix_t;
+clipboard_mix_t *clipboard_mix_new(gpsm_item_t *item, long pos);
+
+/* The long part. It changes only copies, and may run in any thread. Returns 0
+ * on success, -1 on error or if cancelled. */
+int clipboard_mix_run(clipboard_mix_t *mix, gpsmop_progress_t progress,
+		      void *data);
+
+/* Gives the tracks the result, as one undo step. Returns 0 on success, or -1
+ * and changes nothing on error. */
+int clipboard_mix_commit(clipboard_mix_t *mix);
+
+void clipboard_mix_free(clipboard_mix_t *mix);
 
 
 #ifdef __cplusplus

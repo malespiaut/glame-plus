@@ -229,6 +229,27 @@ int clipboard_delete(gpsm_item_t *item, long pos, long size)
 	return op ? gpsm_op_finish(op, delete_range(item, pos, size)) : -1;
 }
 
+static int crop_range(gpsm_item_t *item, long pos, long size)
+{
+	long behind;
+
+	if (!item || pos < 0 || size <= 0)
+		return -1;
+
+	behind = gpsm_item_hsize(item) - (pos + size);
+	if (behind > 0 && delete_range(item, pos + size, behind) == -1)
+		return -1;
+
+	return pos > 0 ? delete_range(item, 0, pos) : 0;
+}
+
+int clipboard_crop(gpsm_item_t *item, long pos, long size)
+{
+	struct op *op = gpsm_op_save(item);
+
+	return op ? gpsm_op_finish(op, crop_range(item, pos, size)) : -1;
+}
+
 
 /* Cut and copy operations. Mode 1 == cut, 2 == copy. */
 static int clipboard_cut_copy(gpsm_item_t *item, long pos, long size,
@@ -339,61 +360,122 @@ int clipboard_replace(gpsm_item_t *item, long pos)
 	return op ? gpsm_op_finish(op, paste_tracks(item, pos, 0)) : -1;
 }
 
-static int mix_tracks(gpsm_item_t *item, long pos)
+
+struct clipboard_mix {
+	gpsm_grp_t *tracks;	/* links */
+	gpsm_swfile_t **copies;	/* of the tracks */
+	gpsm_grp_t *clip;
+	long pos;
+};
+
+clipboard_mix_t *clipboard_mix_new(gpsm_item_t *item, long pos)
 {
-	gpsm_swfile_t *source, *dest;
+	clipboard_mix_t *mix;
 
-	if (!item || pos < 0 || !clipboard_can_paste(item))
-		return -1;
+	if (pos < 0 || !clipboard_can_paste(item)
+	    || !(mix = ALLOC(clipboard_mix_t))) {
+		return NULL;
+	}
+	mix->tracks = GPSM_ITEM_IS_GRP(item) ? gpsm_grp_link((gpsm_grp_t *)item)
+		: gpsm_collect_swfiles(item);
+	mix->copies = gpsmop_copy_tracks(mix->tracks);
+	mix->clip = clipboard_get();
+	mix->pos = pos;
+	if (!mix->copies
+	    || gpsm_grp_nritems(mix->clip) != gpsm_grp_nritems(root)) {
+		clipboard_mix_free(mix);
+		return NULL;
+	}
 
-	/* mix from single file into single file is simple. */
-	source = (gpsm_swfile_t *)gpsm_grp_first(root);
-	if (GPSM_ITEM_IS_SWFILE(item))
-		dest = (gpsm_swfile_t *)item;
-	else
-		dest = (gpsm_swfile_t *)gpsm_grp_first(item);
-	goto entry;
+	return mix;
+}
 
-	do {
-		swfd_t sfd, dfd;
-		SAMPLE ss[4096], ds[4096];
-		long cnt, size, done, i;
+typedef struct {
+	gpsmop_progress_t progress;
+	void *data;
+	double done, total;	/* in samples */
+} mix_progress_t;
 
-		dest = (gpsm_swfile_t *)gpsm_grp_next(item, dest);
+/* Adds size samples of source from start on to dest at pos. */
+static int mix_one(gpsm_swfile_t *dest, long pos, gpsm_swfile_t *source,
+		   long start, long size, mix_progress_t *progress)
+{
+	SAMPLE ss[4096], ds[4096];
+	swfd_t sfd = sw_open(gpsm_swfile_filename(source), O_RDONLY);
+	swfd_t dfd = sw_open(gpsm_swfile_filename(dest), O_RDWR);
+	int res = sfd == -1 || dfd == -1 ? -1 : 0;
+	long done, i;
+	ssize_t bytes;
 
-	entry:
-		size = MIN(gpsm_item_hsize(source), gpsm_item_hsize(dest) - pos);
-		sfd = sw_open(gpsm_swfile_filename(source), O_RDONLY);
-		dfd = sw_open(gpsm_swfile_filename(dest), O_RDWR);
-
-		for (done = 0; done < size; done += cnt) {
-			cnt = MIN(sizeof(ss)/SAMPLE_SIZE, size - done);
-			sw_lseek(dfd, (pos + done)*SAMPLE_SIZE, SEEK_SET);
-			if (sw_read(sfd, ss, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE
-			    || sw_read(dfd, ds, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
-				break;
-			for (i = 0; i < cnt; i++)
-				ds[i] += ss[i];
-			sw_lseek(dfd, (pos + done)*SAMPLE_SIZE, SEEK_SET);
-			if (sw_write(dfd, ds, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
-				break;
+	for (done = 0; done < size && res == 0; done += i) {
+		bytes = MIN(sizeof(ss), (size - done) * SAMPLE_SIZE);
+		sw_lseek(sfd, (start + done) * SAMPLE_SIZE, SEEK_SET);
+		sw_lseek(dfd, (pos + done) * SAMPLE_SIZE, SEEK_SET);
+		if (sw_read(sfd, ss, bytes) != bytes
+		    || sw_read(dfd, ds, bytes) != bytes) {
+			res = -1;
 		}
+		for (i = 0; i < bytes / SAMPLE_SIZE && res == 0; i++) {
+			ds[i] += ss[i];
+		}
+		sw_lseek(dfd, (pos + done) * SAMPLE_SIZE, SEEK_SET);
+		if (res == 0 && sw_write(dfd, ds, bytes) != bytes) {
+			res = -1;
+		}
+		progress->done += i;
+		if (progress->progress && progress->progress(
+			    progress->done / progress->total,
+			    progress->data) != 0) {
+			res = -1;
+		}
+	}
+	sw_close(sfd);
+	sw_close(dfd);
 
-		sw_close(sfd);
-		sw_close(dfd);
-		if (done < size)
+	return res;
+}
+
+int clipboard_mix_run(clipboard_mix_t *mix, gpsmop_progress_t progress,
+		      void *data)
+{
+	mix_progress_t state = { progress, data, 0, 1 };
+	gpsm_item_t *track, *source;
+	gpsm_swfile_t *copy;
+	long pos, start;
+	int i = 0;
+
+	/* At least what is really mixed */
+	gpsm_grp_foreach_item(mix->clip, source) {
+		state.total += gpsm_item_hsize(source);
+	}
+	source = gpsm_grp_first(mix->clip);
+	gpsm_grp_foreach_item(mix->tracks, track) {
+		/* The track may start behind the position. */
+		pos = mix->pos - gpsm_item_hposition(track);
+		start = MAX(0, -pos);
+		pos = MAX(0, pos);
+		copy = mix->copies[i++];
+		if (mix_one(copy, pos, (gpsm_swfile_t *)source, start,
+			    MIN(gpsm_item_hsize(source) - start,
+				gpsm_item_hsize(copy) - pos),
+			    &state) == -1) {
 			return -1;
-
-		gpsm_notify_swapfile_change(gpsm_swfile_filename(dest), pos, size);
-
-	} while ((source = (gpsm_swfile_t *)gpsm_grp_next(root, source)));
+		}
+		source = gpsm_grp_next(mix->clip, source);
+	}
 
 	return 0;
 }
 
-int clipboard_mix(gpsm_item_t *item, long pos)
+int clipboard_mix_commit(clipboard_mix_t *mix)
 {
-	struct op *op = gpsm_op_save(item);
+	return gpsmop_commit(mix->tracks, mix->copies);
+}
 
-	return op ? gpsm_op_finish(op, mix_tracks(item, pos)) : -1;
+void clipboard_mix_free(clipboard_mix_t *mix)
+{
+	gpsmop_free_copies(mix->tracks, mix->copies);
+	gpsm_item_destroy((gpsm_item_t *)mix->tracks);
+	gpsm_item_destroy((gpsm_item_t *)mix->clip);
+	free(mix);
 }
