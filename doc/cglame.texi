@@ -261,7 +261,8 @@ or filter loading.
 @defunx filter-pause filter
 @defunx filter-wait filter
 @defunx filter-terminate filter
-These procedures handle filter network execution.
+These procedures handle filter network execution. If filters fail, a line with
+the name and the reason of each of them goes to the current error port.
 @end defun
 
 

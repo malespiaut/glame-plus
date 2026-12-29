@@ -34,3 +34,15 @@
 		     (lambda () (filter-wait context) 'finished)
 		     (lambda args 'error)))))
 	'finished)
+
+(swtest "Reason why a network fails"
+	(lambda ()
+	  (let ((out (open-output-string)))
+	    (with-error-to-port out
+	      (lambda ()
+		(catch 'glame-error
+		       (lambda () (net-run (failing-net)))
+		       (lambda args #f))))
+	    (->bool (string-contains (get-output-string out)
+				     "swapfile-in: no input filename"))))
+	#t)
