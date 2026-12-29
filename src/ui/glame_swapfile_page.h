@@ -35,4 +35,10 @@ glame_swapfile_state_t glame_swapfile_page_state(GlameSwapfilePage *self);
 /* Selects a swapfile, or the folder that contains it or will contain it. */
 void glame_swapfile_page_select(GlameSwapfilePage *self, const char *folder);
 
+/* Returns the swapfile for a folder that the user chose, see above. */
+char *glame_swapfile_in_folder(const char *folder);
+
+/* Returns a short text for what is in errno, such as "Disk Full". */
+const char *glame_swapfile_error_text(int error);
+
 #endif

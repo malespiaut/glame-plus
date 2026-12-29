@@ -189,7 +189,7 @@ static int check_directory(const char *name)
 /* Checks for correct swapfile directory setup:
  * - main directories, clusters.data & clusters.meta
  * - hash directories. */
-static int check_layout(const char *name)
+int swapfile_check(const char *name)
 {
 	static const char *bases[] = { "clusters.data", "clusters.meta" };
 	char str[256];
@@ -251,7 +251,7 @@ static int _swapfile_init(const char *name, int force)
 		errno = ENAMETOOLONG;
 		return -1;
 	}
-	if (check_layout(name) == -1)
+	if (swapfile_check(name) == -1)
 		return -1;
 
 	/* Try to place a .lock file exclusievely. */

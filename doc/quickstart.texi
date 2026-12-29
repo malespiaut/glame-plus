@@ -57,8 +57,8 @@ Angelina-bitch ditched you, remember? Let's wipe her from your song completely.)
 The Waveedit GUI is mostly driven from a pop-up menu attached to the right mouse
 button. Have a guess what @dfn{Play All} might do? Well, try it out. If you
 can't hear a single note, check your mixer settings with an external mixer
-program, and if all seems to be right, go back to the @dfn{Settings} menu in the
-Swapfile GUI and check your Audio I/O preferences. Working now? Good. Want to
+program, and if all seems to be right, go back to the main menu in the
+Swapfile GUI and check your Audio preferences. Working now? Good. Want to
 know how zoom in and out work? Ah, no, you figured that out yourself. Now you
 have to identify the places in the song where your voice trembles Angelina. To
 make it easier for you, during playback a vertical line will mark the region
@@ -169,7 +169,7 @@ a box running GLAME, that's all you'll need to hook them up.
 Let's get the setup straight first.  In the preferences dialog... Pardon me?
 How to get to the preferences?  Gee, guess you need a couple of Angelinas and
 Heathers still, until you're ready for Bozo.  Found it now?  Fine.  In the
-preferences dialog, there's a little fine-tuning to do on @dfn{Audio I/O}
+preferences dialog, there's a little fine-tuning to do on @dfn{Audio}
 for a spiffy full-duplex setup, meaning that we're going to play and record
 at the same time.  Select OSS and configure @file{/dev/dsp} for input, and
 @file{/dev/dsp1} for output.  This'll work if your sound card is fancy enough

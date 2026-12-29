@@ -9,6 +9,7 @@
 #include <libguile.h>
 #include "glame_application.h"
 #include "glame_window.h"
+#include "glconfig.h"
 #include "glmid.h"
 #include "gpsm.h"
 
@@ -58,8 +59,15 @@ static GSourceFuncs after_gc_funcs = {
 static void glame_application_startup(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
+	static const char *preferences_keys[] = { "<Control>comma", NULL };
 
 	G_APPLICATION_CLASS(glame_application_parent_class)->startup(app);
+
+	/* Before the swapfile opens. */
+	glame_config_apply();
+	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
+					      "win.preferences",
+					      preferences_keys);
 
 	self->after_gc = g_source_new(&after_gc_funcs, sizeof(GSource));
 	g_source_attach(self->after_gc, NULL);

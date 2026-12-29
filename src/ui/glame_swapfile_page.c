@@ -346,14 +346,23 @@ glame_swapfile_state_t glame_swapfile_page_state(GlameSwapfilePage *self)
 
 void glame_swapfile_page_select(GlameSwapfilePage *self, const char *folder)
 {
-	char *data = g_build_filename(folder, "clusters.data", NULL);
+	set_path(self, glame_swapfile_in_folder(folder));
+}
 
-	if (g_file_test(data, G_FILE_TEST_IS_DIR)) {
-		set_path(self, g_strdup(folder));
-	} else {
-		set_path(self, g_build_filename(folder, SWAPFILE_NAME, NULL));
-	}
+char *glame_swapfile_in_folder(const char *folder)
+{
+	char *data = g_build_filename(folder, "clusters.data", NULL);
+	gboolean is_swapfile = g_file_test(data, G_FILE_TEST_IS_DIR);
+
 	g_free(data);
+
+	return is_swapfile ? g_strdup(folder)
+		: g_build_filename(folder, SWAPFILE_NAME, NULL);
+}
+
+const char *glame_swapfile_error_text(int error)
+{
+	return _(state_info[state_for_error(error)].title);
 }
 
 static void glame_swapfile_page_finalize(GObject *object)

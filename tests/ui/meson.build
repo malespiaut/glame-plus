@@ -2,6 +2,7 @@
 ui_tests = {
   'window': 'C.UTF-8',
   'swapfile': 'C.UTF-8',
+  'preferences': 'C.UTF-8',
   'finalizers': 'C.UTF-8',
   'forward': 'C.UTF-8',
   'job': 'C.UTF-8',
@@ -10,7 +11,7 @@ ui_tests = {
 foreach name, locale : ui_tests
   program = executable('test-' + name, name + '.c', 'ui_test.c',
     c_args: ui_args,
-    include_directories: [inc, include_directories('../../src/ui')],
+    include_directories: [inc, include_directories('../../src/ui', '../../src/plugins')],
     dependencies: ui_deps,
     link_whole: libglameui,
     link_with: engine,
@@ -18,8 +19,9 @@ foreach name, locale : ui_tests
     export_dynamic: true)
   ui_env = uninstalled_env
   ui_env.set('LC_ALL', locale)
+  ui_env.set('CGLAME', cglame.full_path())
   test('ui ' + name, find_program('../run-ui.sh'),
     args: program,
     env: ui_env,
-    depends: uninstalled_files)
+    depends: [uninstalled_files, cglame])
 endforeach
