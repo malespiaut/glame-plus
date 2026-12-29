@@ -1304,72 +1304,138 @@ int gpsm_vbox_can_insert(gpsm_grp_t *grp, gpsm_item_t *item,
 	return 1;
 }
 
-/* Transparently handle item moving top-down / back-front. */
-static void __gpsm_item_insert_space_after(gpsm_grp_t *grp, struct glame_list_head *node, long dx, long dy)
+/* What a group was like before an operation changed its items. */
+typedef enum { BOX_NONE, BOX_VBOX, BOX_HBOX } box_type_t;
+typedef struct {
+	long hsize;
+	long vsize;
+	box_type_t type;
+} layout_t;
+
+/* Groups that are both, like all with one item, count as a vbox. */
+static box_type_t box_type(gpsm_grp_t *grp)
 {
-	long old_hsize[256], old_vsize[256]; /* FIXME: should be ever enough */
-	int olds = 0, i;
-	gpsm_grp_t *parent;
+	if (gpsm_grp_is_vbox(grp)) {
+		return BOX_VBOX;
+	}
 
-	if (!grp)
-		return;
+	return gpsm_grp_is_hbox(grp) ? BOX_HBOX : BOX_NONE;
+}
 
-	/* Remember old BB sizes. */
-	parent = grp;
-	do {
-		old_hsize[olds] = gpsm_item_hsize(parent);
-		old_vsize[olds] = gpsm_item_vsize(parent);
-		parent = gpsm_item_parent(parent);
-		olds++;
-	} while (parent);
+static int nr_levels(gpsm_grp_t *grp)
+{
+	int levels = 0;
 
-	/* Go up the boxes, moving items. */
-	parent = grp;
-	i = 0;
-	do {
-		struct glame_list_head *nodei;
-		int is_hbox, is_vbox;
-		DPRINTF("Iterating through %s [%li,%li]\n", gpsm_item_label(parent), gpsm_item_hsize(parent), gpsm_item_vsize(parent));
-		is_hbox = gpsm_grp_is_hbox(parent);
-		is_vbox = gpsm_grp_is_vbox(parent);
-		nodei = parent->items.prev;
-		while (nodei != node) {
-			gpsm_item_t *item = glame_list_entry(nodei, gpsm_item_t, list);
-			DPRINTF("Considering %s\n", gpsm_item_label(item));
-			if (is_hbox) {
-				DPRINTF("X shift by %li\n", dx);
-				item->hposition += dx;
-			}
-			if (is_vbox) {
-				DPRINTF("Y shift by %li\n", dy);
-				item->vposition += dy;
-			}
-			glsig_emit(gpsm_item_emitter(item), GPSM_SIG_ITEM_CHANGED, item);
-			nodei = nodei->prev;
+	for (; grp; grp = gpsm_item_parent(grp)) {
+		levels++;
+	}
+
+	return levels;
+}
+
+/* Saves the layout of grp and of all groups around it. */
+static void save_layout(gpsm_grp_t *grp, layout_t *layout)
+{
+	for (; grp; grp = gpsm_item_parent(grp)) {
+		layout->hsize = gpsm_item_hsize(grp);
+		layout->vsize = gpsm_item_vsize(grp);
+		layout->type = box_type(grp);
+		layout++;
+	}
+}
+
+/* Moves the items after node by dx and dy. Then the items after each group
+ * around them move by as much as that group grew or shrank since
+ * save_layout(). */
+static void shift_items(gpsm_grp_t *grp, struct glame_list_head *node,
+			long dx, long dy, const layout_t *layout)
+{
+	for (;;) {
+		struct glame_list_head *it = grp->items.prev;
+
+		for (; (dx || dy) && it != node; it = it->prev) {
+			gpsm_item_t *item = glame_list_entry(it, gpsm_item_t,
+							     list);
+
+			item->hposition += dx;
+			item->vposition += dy;
+			glsig_emit(&item->emitter, GPSM_SIG_ITEM_CHANGED, item);
 		}
-		DPRINTF("%s is now [%li,%li]\n", gpsm_item_label(parent), gpsm_item_hsize(parent), gpsm_item_vsize(parent));
-		dx = gpsm_item_hsize(parent) - old_hsize[i];
-		dy = gpsm_item_vsize(parent) - old_vsize[i];
-		DPRINTF("dx/dy now %li/%li\n", dx, dy);
-		/* if (dx == 0 && dy == 0)
-		   return; */
 
-		node = &parent->item.list;
-		parent = gpsm_item_parent(parent);
-		i++;
-	} while (parent);
+		dx = gpsm_item_hsize(grp) - layout->hsize;
+		dy = gpsm_item_vsize(grp) - layout->vsize;
+		node = &grp->item.list;
+		if (!(grp = gpsm_item_parent(grp))) {
+			return;
+		}
+		layout++;
+		if (layout->type != BOX_HBOX) {
+			dx = 0;
+		}
+		if (layout->type != BOX_VBOX) {
+			dy = 0;
+		}
+	}
 }
-static void _gpsm_item_insert_space_after(gpsm_item_t *item, long dx, long dy)
+
+/* Closes the gap that the item leaves, preferably in the direction of type. */
+static void remove_item(gpsm_item_t *item, box_type_t type)
 {
-	DPRINTF("Inserting space %li/%li after %s\n", dx, dy, gpsm_item_label(item));
-	__gpsm_item_insert_space_after(gpsm_item_parent(item),
-				       &item->list, dx, dy);
+	gpsm_grp_t *parent = gpsm_item_parent(item);
+
+	/* FIXME: whats the removal semantic we want to have? */
+	if (type == BOX_HBOX && gpsm_grp_is_hbox(parent)) {
+		gpsm_hbox_cut(item);
+	} else if (box_type(parent) == BOX_VBOX) {
+		gpsm_vbox_cut(item);
+	} else if (box_type(parent) == BOX_HBOX) {
+		gpsm_hbox_cut(item);
+	} else {
+		DPRINTF("WARNING: doing ordinary remove on insert\n");
+		gpsm_item_remove(item);
+	}
 }
-static void _gpsm_item_insert_space_before(gpsm_item_t *item, long dx, long dy)
+
+/* Where an item in front of succ starts, or at the end if that is NULL. */
+static long insert_position(gpsm_grp_t *grp, gpsm_item_t *succ,
+			    box_type_t type)
 {
-	DPRINTF("Inserting space %li/%li before %s\n", dx, dy, gpsm_item_label(item));
-	__gpsm_item_insert_space_after(gpsm_item_parent(item),
-				       item->list.prev, dx, dy);
+	if (type == BOX_HBOX) {
+		return succ ? gpsm_item_hposition(succ) : gpsm_item_hsize(grp);
+	}
+
+	return succ ? gpsm_item_vposition(succ) : gpsm_item_vsize(grp);
+}
+
+/* Inserts item before succ, or at the end if that is NULL. The items behind it
+ * make room in the direction of type. */
+static void insert_item(gpsm_grp_t *grp, gpsm_item_t *item, gpsm_item_t *succ,
+			long hpos, long vpos, box_type_t type)
+{
+	layout_t layout[nr_levels(grp)];
+	long *pos = type == BOX_HBOX ? &hpos : &vpos;
+
+	/* Removing the item moves what is behind it, but not its own place. */
+	if (succ == item) {
+		succ = gpsm_grp_next(grp, item);
+		remove_item(item, type);
+	} else if (gpsm_item_parent(item)) {
+		*pos -= insert_position(grp, succ, type);
+		remove_item(item, type);
+		*pos += insert_position(grp, succ, type);
+	}
+
+	/* Register an item changed signal handler to the new item
+	 * to update the parents boundingbox, if necessary. */
+	glsig_add_handler(&item->emitter,
+			  GPSM_SIG_ITEM_CHANGED|GPSM_SIG_ITEM_REMOVE,
+			  handle_itemchange, item);
+
+	save_layout(grp, layout);
+	_place_tail(grp, item, succ, hpos, vpos);
+	shift_items(grp, &item->list,
+		    type == BOX_HBOX ? gpsm_item_hsize(item) : 0,
+		    type == BOX_VBOX ? gpsm_item_vsize(item) : 0, layout);
 }
 
 int gpsm_hbox_insert(gpsm_grp_t *hbox, gpsm_item_t *item,
@@ -1380,53 +1446,11 @@ int gpsm_hbox_insert(gpsm_grp_t *hbox, gpsm_item_t *item,
 	if (!root || !gpsm_hbox_can_insert(hbox, item, hposition, vposition))
 		return -1;
 
-	/* Find insertion point FIRST, because removing the item
-	 * may invalidate insertion position
-	 * - succ will point to the successor. */
 	gpsm_grp_foreach_item(hbox, succ) {
 		if (gpsm_item_hposition(succ) >= hposition)
 			break;
 	}
-	/* Insertion position == current position? Fixup for item removal. */
-	if (succ == item)
-		succ = glame_list_getnext(&hbox->items, succ, gpsm_item_t, list);
-	/* Remember insertion vposition relative to succ+space/tail. */
-	if (succ)
-		hposition = gpsm_item_hposition(succ) + gpsm_item_hsize(item) - hposition;
-	else
-		hposition = gpsm_item_hsize(hbox) - hposition;
-
-	if (gpsm_item_parent(item)) {
-		/* Cut out the item first - closing the gap it leaves.
-		 * FIXME: whats the removal semantic we want to have? */
-		if (gpsm_grp_is_hbox(gpsm_item_parent(item)))
-			gpsm_hbox_cut(item);
-		else if (gpsm_grp_is_vbox(gpsm_item_parent(item)))
-			gpsm_vbox_cut(item);
-		else {
-			DPRINTF("WARNING: doing ordinary remove on hbox_insert\n");
-			gpsm_item_remove(item);
-		}
-	}
-
-	/* Register an item changed signal handler to the new item
-	 * to update the parents boundingbox, if necessary. */
-	glsig_add_handler(&item->emitter,
-			  GPSM_SIG_ITEM_CHANGED|GPSM_SIG_ITEM_REMOVE,
-			  handle_itemchange, item);
-
-	/* Move all nodes beginning at succ by item hsize. */
-	if (succ)
-		_gpsm_item_insert_space_before(succ, gpsm_item_hsize(item), 0);
-	else
-		_gpsm_item_insert_space_after((gpsm_item_t *)hbox,
-					      gpsm_item_hsize(item), 0);
-
-	/* Do the insertion. */
-	_place_tail(hbox, item, succ,
-		    succ ? gpsm_item_hposition(succ) - hposition
-		    : gpsm_item_hsize(hbox) - hposition,
-		    vposition);
+	insert_item(hbox, item, succ, hposition, vposition, BOX_HBOX);
 
 	return 0;
 }
@@ -1439,52 +1463,11 @@ int gpsm_vbox_insert(gpsm_grp_t *vbox, gpsm_item_t *item,
 	if (!root || !gpsm_vbox_can_insert(vbox, item, hposition, vposition))
 		return -1;
 
-	/* Find insertion point FIRST, because removing the item
-	 * may invalidate insertion position
-	 * - succ will point to the successor. */
 	gpsm_grp_foreach_item(vbox, succ) {
 		if (gpsm_item_vposition(succ) >= vposition)
 			break;
 	}
-	/* Insertion position == current position? Fixup for item removal. */
-	if (succ == item)
-		succ = glame_list_getnext(&vbox->items, succ, gpsm_item_t, list);
-	/* Remember insertion vposition relative to succ+space/tail. */
-	if (succ)
-		vposition = gpsm_item_vposition(succ) + gpsm_item_vsize(item) - vposition;
-	else
-		vposition = gpsm_item_vsize(vbox) - vposition;
-
-	if (gpsm_item_parent(item)) {
-		/* Cut out the item first - closing the gap it leaves.
-		 * FIXME: whats the removal semantic we want to have? */
-		if (gpsm_grp_is_vbox(gpsm_item_parent(item)))
-			gpsm_vbox_cut(item);
-		else if (gpsm_grp_is_hbox(gpsm_item_parent(item)))
-			gpsm_hbox_cut(item);
-		else {
-			DPRINTF("WARNING: doing ordinary remove on vbox_insert\n");
-			gpsm_item_remove(item);
-		}
-	}
-
-	/* Register an item changed signal handler to the new item
-	 * to update the parents boundingbox, if necessary. */
-	glsig_add_handler(&item->emitter,
-			  GPSM_SIG_ITEM_CHANGED|GPSM_SIG_ITEM_REMOVE,
-			  handle_itemchange, item);
-
-	/* Move all nodes beginning at succ by item vsize. */
-	if (succ)
-		_gpsm_item_insert_space_before(succ, 0, gpsm_item_vsize(item));
-	else
-		_gpsm_item_insert_space_after((gpsm_item_t *)vbox,
-					      0, gpsm_item_vsize(item));
-
-	/* Do the insertion. */
-	_place_tail(vbox, item, succ, hposition,
-		    succ ? gpsm_item_vposition(succ) - vposition
-		    : gpsm_item_vsize(vbox) - vposition);
+	insert_item(vbox, item, succ, hposition, vposition, BOX_VBOX);
 
 	return 0;
 }
@@ -1513,52 +1496,41 @@ void gpsm_item_remove(gpsm_item_t *item)
 	glsig_emit(&item->emitter, GPSM_SIG_ITEM_CHANGED, item);
 }
 
+/* Removes the item, and closes the gap in the direction of type. */
+static void cut_item(gpsm_item_t *item, box_type_t type)
+{
+	gpsm_grp_t *parent = gpsm_item_parent(item);
+	struct glame_list_head *node = item->list.prev;
+	layout_t layout[nr_levels(parent)];
+
+	save_layout(parent, layout);
+	gpsm_item_remove(item);
+	shift_items(parent, node,
+		    type == BOX_HBOX ? -gpsm_item_hsize(item) : 0,
+		    type == BOX_VBOX ? -gpsm_item_vsize(item) : 0, layout);
+}
+
 int gpsm_hbox_cut(gpsm_item_t *item)
 {
-	gpsm_item_t *succ;
-	gpsm_grp_t *parent;
-
-	if (!root || !item || !(parent = gpsm_item_parent(item))
-	    || !gpsm_grp_is_hbox(parent))
+	if (!root || !item || !gpsm_item_parent(item)
+	    || !gpsm_grp_is_hbox(gpsm_item_parent(item)))
 		return -1;
 
-	/* First remove the item, remember successor */
-	succ = glame_list_getnext(&parent->items, item, gpsm_item_t, list);
-	gpsm_item_remove(item);
-
-	/* Then close the gap it left. */
-	if (succ)
-		_gpsm_item_insert_space_before(succ, -gpsm_item_hsize(item), 0);
-	else if (parent)
-		_gpsm_item_insert_space_after((gpsm_item_t *)parent,
-					      -gpsm_item_hsize(item), 0);
+	cut_item(item, BOX_HBOX);
 
 	return 0;
 }
 
 int gpsm_vbox_cut(gpsm_item_t *item)
 {
-	gpsm_item_t *succ;
-	gpsm_grp_t *parent;
-
-	if (!root || !item || !(parent = gpsm_item_parent(item))
-	    || !gpsm_grp_is_vbox(parent))
+	if (!root || !item || !gpsm_item_parent(item)
+	    || !gpsm_grp_is_vbox(gpsm_item_parent(item)))
 		return -1;
 
-	/* First remove the item, remember successor */
-	succ = glame_list_getnext(&parent->items, item, gpsm_item_t, list);
-	gpsm_item_remove(item);
-
-	/* Then close the gap it left. */
-	if (succ)
-		_gpsm_item_insert_space_before(succ, 0, -gpsm_item_vsize(item));
-	else if (parent)
-		_gpsm_item_insert_space_after((gpsm_item_t *)parent,
-					      0, -gpsm_item_vsize(item));
+	cut_item(item, BOX_VBOX);
 
 	return 0;
 }
-
 
 
 
