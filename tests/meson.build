@@ -29,6 +29,7 @@ tests = {
   'files': [files_count.to_string()],
   'stale-handle': ['4'],
   'hints': ['5'],
+  'save-network': ['1'],
   'error': ['1'],
   'exit': ['1', '3'],
 }
