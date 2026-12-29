@@ -102,7 +102,6 @@ static void *launcher(void *node)
 	sigaddset(&sset, SIGPIPE);
 	pthread_sigmask(SIG_BLOCK, &sset, NULL);
 #endif
-	atomic_inc(&c->val);
 
 	n->glerrno = n->f(n);
 
@@ -124,31 +123,22 @@ static void *launcher(void *node)
 		}
 	}
 
+	/* signal net failure */
+	if (n->glerrno != 0) {
+		atomic_inc(&c->result);
+	}
+
+	/* The filter may have returned without being ready. */
+	filter_after_init_hook(n);
+
 	/* no error? just quit */
 	if (n->glerrno == 0) {
 		DPRINTF("filter %s completed.\n", n->name);
 		pthread_exit(NULL);
 	}
 
-	/* failure is more complex */
 	DPRINTF("%s had failure (errstr=\"%s\")\n",
 		n->name, n->glerrstr);
-
-	/* signal net failure */
-	atomic_inc(&c->result);
-
-	/* increment filter ready semaphore if still in startup
-	 * phase */
-	if (c->state <= STATE_LAUNCHED) {
-		pthread_mutex_lock(&c->cond_mx);
-		if (atomic_dec_and_test(&c->val))
-			pthread_cond_broadcast(&c->cond);
-		else
-			pthread_cond_wait(&c->cond, &c->cond_mx);
-		pthread_mutex_unlock(&c->cond_mx);
-	}
-
-	DPRINTF("%s exiting after error\n", n->name);
 	pthread_exit((void *)-1);
 
 	return NULL;
@@ -160,12 +150,14 @@ static int launch_node(filter_t *n)
 	if (n->state != STATE_INITIALIZED)
 		return -1;
 
-	/* launch filter thread */
+	/* launch filter thread, which changes the state when it is ready */
 	DPRINTF("issuing pthread_create for node %s\n", n->name);
-	if (pthread_create(&n->thread, NULL, launcher, n) != 0)
-		return -1;
-	n->net->launch_context->nr_threads++;
 	n->state = STATE_LAUNCHED;
+	if (pthread_create(&n->thread, NULL, launcher, n) != 0) {
+		n->state = STATE_INITIALIZED;
+		return -1;
+	}
+	n->net->launch_context->nr_threads++;
 
 	return 0;
 }
@@ -283,7 +275,7 @@ static filter_launchcontext_t *_launchcontext_alloc(int bufsize, filter_t *net)
 
 	pthread_mutex_init(&c->cond_mx, NULL);
 	pthread_cond_init(&c->cond, NULL);
-	ATOMIC_INIT(c->val, 0);
+	c->nr_ready = 0;
 
 	ATOMIC_INIT(c->result, 0);
 	c->net = net;
@@ -313,7 +305,6 @@ void filter_launchcontext_unref(filter_launchcontext_t **c_)
 	ATOMIC_RELEASE(c->result);
 	pthread_mutex_destroy(&c->cond_mx);
 	pthread_cond_destroy(&c->cond);
-	ATOMIC_RELEASE(c->val);
 	ATOMIC_RELEASE(c->refcnt);
 	free(c);
 	*c_ = NULL;
@@ -330,6 +321,13 @@ static void *waiter(void *context)
 	sigaddset(&sset, SIGINT);
 	pthread_sigmask(SIG_BLOCK, &sset, NULL);
 #endif
+
+	/* A network without nodes must not finish before it is started. */
+	pthread_mutex_lock(&c->cond_mx);
+	while (c->state != STATE_RUNNING) {
+		pthread_cond_wait(&c->cond, &c->cond_mx);
+	}
+	pthread_mutex_unlock(&c->cond_mx);
 
 	DPRINTF("waiting for network to finish\n");
 	c->net->ops->wait(c->net);
@@ -364,7 +362,6 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 	if (!c)
 		return NULL;
 	net->launch_context = c;
-	atomic_set(&c->val, 1);
 
 	DPRINTF("initting nodes\n");
 	if (net->ops->init(net) == -1)
@@ -374,21 +371,19 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 	if (net->ops->launch(net) == -1)
 		goto out;
 
-	/* need to wait for all nodes to complete initialization
-	 * - FIXME polling is broken
-	 * - FIXME - doesnt work anyway, racy wrt concurrently
-	 *         increasing/decreasing val */
 	DPRINTF("waiting for nodes to complete initialization\n");
-	while (atomic_read(&c->val) != 1)
-		usleep(1000);
+	pthread_mutex_lock(&c->cond_mx);
+	while (c->nr_ready < c->nr_threads) {
+		pthread_cond_wait(&c->cond, &c->cond_mx);
+	}
+	c->state = STATE_LAUNCHED;
+	pthread_mutex_unlock(&c->cond_mx);
 
 	DPRINTF("launching waiter\n");
 	_launchcontext_ref(c); /* for waiter */
 	if (pthread_create(&c->waiter, NULL, waiter, c) != 0)
 		goto out;
 	c->has_waiter = 1;
-
-	c->state = STATE_LAUNCHED;
 	DPRINTF("all nodes launched.\n");
 
 	/* pass reference to caller */
@@ -402,22 +397,21 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 	return NULL;
 }
 
+/* Lets the nodes run, which wait in filter_after_init_hook(). */
+static void release_nodes(filter_launchcontext_t *c)
+{
+	pthread_mutex_lock(&c->cond_mx);
+	c->state = STATE_RUNNING;
+	pthread_cond_broadcast(&c->cond);
+	pthread_mutex_unlock(&c->cond_mx);
+}
+
 int filter_start(filter_launchcontext_t *context)
 {
-	if (!context || context->state >= STATE_RUNNING)
+	if (!context || context->state != STATE_LAUNCHED)
 		return -1;
 
-	DPRINTF("waiting for nodes to complete initialization.\n");
-
-	/* Change the state before releasing the nodes: a failed node reads it,
-	 * and the waiter resets it when the network finishes. */
-	pthread_mutex_lock(&context->cond_mx);
-	context->state = STATE_RUNNING;
-	if (atomic_dec_and_test(&context->val))
-		pthread_cond_broadcast(&context->cond);
-	else
-		pthread_cond_wait(&context->cond, &context->cond_mx);
-	pthread_mutex_unlock(&context->cond_mx);
+	release_nodes(context);
 
 	if (ATOMIC_VAL(context->result) != 0)
 		goto out;
@@ -463,19 +457,10 @@ void filter_terminate(filter_launchcontext_t *context)
 	if (!context)
 		return;
 
+	/* signal threads to bail out at next FILTER_CHECK_STOP */
+	atomic_inc(&context->result);
 	if (context->state == STATE_LAUNCHED) {
-		/* signal initialization error and let threads terminate */
-		atomic_inc(&context->result);
-		pthread_mutex_lock(&context->cond_mx);
-		context->state = STATE_RUNNING;
-		if (atomic_dec_and_test(&context->val))
-			pthread_cond_broadcast(&context->cond);
-		else
-			pthread_cond_wait(&context->cond, &context->cond_mx);
-		pthread_mutex_unlock(&context->cond_mx);
-	} else {
-		/* signal threads to bail out at next FILTER_CHECK_STOP */
-		atomic_inc(&context->result);
+		release_nodes(context);
 	}
 
 	/* "safe" cleanup */
@@ -486,22 +471,27 @@ void filter_terminate(filter_launchcontext_t *context)
 
 
 /* Hooks for filter synchronization. Used by FILTER_AFTER_INIT
- * and FILTER_CHECK_STOP macros from filter.h only.
+ * and FILTER_CHECK_STOP macros from filter.h and by launcher() only.
  */
 
+/* Counts the node as ready, once, and waits until the network runs. */
 int filter_after_init_hook(filter_t *f)
 {
+	filter_launchcontext_t *c = f->net->launch_context;
+
 	DPRINTF("%s seems ready for signalling\n", f->name);
 
-	pthread_mutex_lock(&f->net->launch_context->cond_mx);
-	if (atomic_dec_and_test(&f->net->launch_context->val))
-		pthread_cond_broadcast(&f->net->launch_context->cond);
-	else
-		pthread_cond_wait(&f->net->launch_context->cond,
-				  &f->net->launch_context->cond_mx);
-	pthread_mutex_unlock(&f->net->launch_context->cond_mx);
+	pthread_mutex_lock(&c->cond_mx);
+	if (f->state == STATE_LAUNCHED) {
+		f->state = STATE_RUNNING;
+		c->nr_ready++;
+		pthread_cond_broadcast(&c->cond);
+	}
+	while (c->state != STATE_RUNNING) {
+		pthread_cond_wait(&c->cond, &c->cond_mx);
+	}
+	pthread_mutex_unlock(&c->cond_mx);
 
 	/* still check, if any filter had an error */
-	return ATOMIC_VAL(f->net->launch_context->result);
+	return ATOMIC_VAL(c->result);
 }
-

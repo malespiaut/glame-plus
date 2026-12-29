@@ -153,8 +153,9 @@ static int connect_once(filter_port_t *port, filter_pipe_t *pipe)
 	return 0;
 }
 
-/* Sends half of its input, or fails after the first buffer. */
-enum { HALVE, FAIL };
+/* Sends half of its input, or fails: after the first buffer, before the network
+ * starts, without telling that it is ready, or in the cleanup path. */
+enum { HALVE, FAIL, FAIL_INIT, FAIL_SILENTLY, FAIL_CLEANUP };
 
 static int fake_effect_f(filter_t *n)
 {
@@ -165,12 +166,19 @@ static int fake_effect_f(filter_t *n)
 	long mode = filterparam_val_long(filterparamdb_get_param(
 		filter_paramdb(n), "mode"));
 	filter_buffer_t *buf;
+
+	if (mode == FAIL_INIT) {
+		FILTER_ERROR_RETURN("fake error");
+	}
+	if (mode == FAIL_SILENTLY) {
+		filter_set_error(n, "fake error");
+		return -1;
+	}
+
 	FILTER_AFTER_INIT;
 
-	/* If a filter fails before filter_start() returns, it may hang (#69). If
-	 * the network ends before, filter_is_ready() may stay 0 (#60). */
-	while (*(volatile int *)&n->launch_context->state <= STATE_LAUNCHED) {
-		usleep(1000);
+	if (mode == FAIL_CLEANUP) {
+		FILTER_ERROR_CLEANUP("fake error");
 	}
 
 	while ((buf = sbuf_get(in))) {
@@ -562,6 +570,93 @@ static void test_error(void)
 	      res && is_original(grp)
 	      && !gpsm_op_can_undo((gpsm_item_t *)grp));
 	gpsm_item_destroy((gpsm_item_t *)grp);
+}
+
+/* Filters that fail while the network starts. A mistake in the start only
+ * shows sometimes, as a test that hangs. */
+static void test_fail_at_once(void)
+{
+	static const struct {
+		const char *name;
+		long mode;
+	} fails[] = {
+		{ "Fail after the first buffer", FAIL },
+		{ "Fail before the start", FAIL_INIT },
+		{ "Fail without being ready", FAIL_SILENTLY },
+		{ "Fail after being ready", FAIL_CLEANUP },
+	};
+	gpsm_grp_t *grp = new_tracks();
+	size_t i;
+	int j, res;
+
+	for (i = 0; i < sizeof(fails) / sizeof(fails[0]); i++) {
+		res = 1;
+		for (j = 0; j < 500; j++) {
+			res &= apply(grp, new_fake_effect(fails[i].mode),
+				     APPLY_KEEP_LENGTH) == -1;
+		}
+		check(fails[i].name, res && is_original(grp));
+	}
+	gpsm_item_destroy((gpsm_item_t *)grp);
+}
+
+/* Tells that a node runs, and ends. */
+static volatile int node_runs;
+
+static int fake_node_f(filter_t *n)
+{
+	FILTER_AFTER_INIT;
+	node_runs = 1;
+	FILTER_BEFORE_CLEANUP;
+	FILTER_RETURN;
+}
+
+/* A network waits for filter_start(), however late, and then ends. */
+static int waits_for_start(filter_t *net)
+{
+	filter_launchcontext_t *context;
+	int waited, res;
+
+	node_runs = 0;
+	if (!(context = filter_launch(net, _GLAME_WBUFSIZE))) {
+		return 0;
+	}
+	usleep(1000);
+	waited = !node_runs && !filter_is_ready(context);
+	res = filter_start(context) == 0
+		&& filter_wait(context) == 0
+		&& filter_is_ready(context);
+	filter_launchcontext_unref(&context);
+
+	return waited && res;
+}
+
+static void test_start(void)
+{
+	filter_t *net = filter_creat(NULL);
+	filter_t *nodes[NR_TRACKS];
+	int i, res = 1;
+
+	for (i = 0; i < NR_TRACKS; i++) {
+		nodes[i] = filter_creat(NULL);
+		nodes[i]->f = fake_node_f;
+		filter_add_node(net, nodes[i], "node");
+	}
+	for (i = 0; i < 200; i++) {
+		res &= waits_for_start(net);
+	}
+	check("Nodes wait for the start", res);
+
+	/* It stays a network without its nodes. */
+	for (i = 0; i < NR_TRACKS; i++) {
+		filter_delete(nodes[i]);
+	}
+	res = 1;
+	for (i = 0; i < 200; i++) {
+		res &= waits_for_start(net);
+	}
+	check("Start a network without nodes", res);
+	filter_delete(net);
 }
 
 /* Applies a fake effect like a GUI, which must not wait. */
@@ -962,6 +1057,8 @@ static void run_tests(void)
 	test_length();
 	test_offset();
 	test_error();
+	test_fail_at_once();
+	test_start();
 	test_polling();
 	test_preview();
 	for (i = 0; i < sizeof(rules) / sizeof(rules[0]); i++) {
