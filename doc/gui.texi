@@ -381,29 +381,35 @@ begins at the marker if nothing is selected. With @kbd{Ctrl} and @kbd{Shift} the
 move the other edge. The steps are smaller the further you zoom in, down to a
 single sample.
 
-Using the @code{Play all}, @code{Play selection} and @code{Play from marker} commands the whole wave,
-the selected part or the part from the current marker position will be sent to the default audio output device. Using the
-@code{Record at marker} and @code{Record into selection} commands you can
-sample from the default audio input device either starting at the marker
-position and until you press the @code{STOP} button, or just inside the
-selection. Using the record button from the toolbar also records starting
-from the marker position unless a selection is active in which case
-recording is done only into the selected part but playback will start
-at the marker position.
+The play button in the title bar plays the selection, or from the marker to the
+end if nothing is selected. The menu next to it has @code{Play All},
+@code{Play Selection} and @code{Play from Marker}. The marker follows the
+playback. If the wave does not fit into the window, the view scrolls, unless you
+turn that off in the preferences. While it plays, the button stops it, and no
+window can edit the same wave. Afterwards the marker returns to its old place,
+except after playing from the marker.
 
-Using the play button from the toolbar will start playing either the
-current selection or from the marker position if no selection is active and
-will advance it until you either press the stop button (which will appear at
-the place of the play button after start) or the wave has ended. Playing can be
-reached through the @code{Space} keyboard shortcut which starts playing
-from the current marker position. Using @code{Ctrl-Space} you can play the
-current selection or the whole file, if nothing is selected.  Pressing
-@code{Shift-Space} will loop the current selection or the whole wave.
+With @code{Loop Playback}, playback repeats until you stop it. A change of this
+toggle counts from the next start on.
+
+The record button records into the selection, or at the marker if nothing is
+selected. The menu next to it has @code{Record at Marker} and @code{Record into
+Selection}. A recording at the marker goes on until you press the stop button,
+also past the end of the wave. If the marker is before the selection,
+@code{Record into Selection} plays from the marker on, but records only into the
+selection. @code{Undo} removes a whole recording.
+
+The @code{Space} key plays from the marker, @code{Ctrl-Space} plays the
+selection, or the whole wave if nothing is selected, and @code{Shift-Space} does
+the same in a loop. @code{r} records at the marker. While GLAME plays or
+records, each of these keys stops it.
+
+If you close the window, playback and recording stop.
 
 Note that for all of the recording and playback functionality you need to
-adjust the @code{record}, @code{mute} and @code{active} toggle buttons
+adjust the @code{Record}, @code{Mute} and @code{Active} toggle buttons
 to the left of each track.  Tracks that are not in recording mode
-(activated, red @code{record} button) are not recorded into.  Tracks
+(activated @code{Record} button) are not recorded into.  Tracks
 that are not muted are played back even during recording.  Inactive
 tracks do not show the active selection and are not affected by effects
 and operations you apply.
@@ -704,7 +710,7 @@ The @code{Wave Editor} page has one entry:
 @item Scroll While Playing
 Whether the wave view should scroll while playing. This is usually
 a good idea, but on slow machines disabling this may fix dropouts
-during playback.
+during playback. The marker still moves.
 
 @end table
 

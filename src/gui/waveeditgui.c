@@ -55,22 +55,9 @@ static WaveeditGui *active_waveedit = NULL;
 
 
 
-static void loop_play_set_cb(GtkWidget *button, WaveeditGui *window)
-{
-	window->loop_play = gtk_toggle_tool_button_get_active (GTK_TOGGLE_TOOL_BUTTON(button));
-}		
-	
-static void scroll_play_set_cb(GtkWidget *button, WaveeditGui *window)
-{
-	window->scroll_play = gtk_toggle_tool_button_get_active (GTK_TOGGLE_TOOL_BUTTON(button));
-}
-
 /*
- * Complex stuff like apply, play, record, etc.
+ * Complex stuff like apply, etc.
  */
-
-static void recordtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview);
-static void playtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview);
 
 /* Menu event - Apply operation. */
 static void applyop_cb(GtkWidget *bla, plugin_t *plugin)
@@ -98,273 +85,6 @@ static void applyop_cb(GtkWidget *bla, plugin_t *plugin)
 
 	DPRINTF("%s finished.\n", plugin_name(plugin));
 }
-
-/* Generic play/record stuff. */
-static void play_cleanup(glsig_handler_t *handler,
-			 long sig, va_list va)
-{
-	WaveeditGui *waveedit;
-	long xruns;
-	waveedit = (WaveeditGui *)glsig_handler_private(handler);
-	waveedit->locked = 0;
-
-	/* restore marker position, if "valid". */
-	if (waveedit->pm_marker >= -1)
-		gtk_wave_view_set_marker(GTK_WAVE_VIEW(waveedit->waveview),
-					 waveedit->pm_marker);
-
-	/* Restore normal play and record button.  */
-	gtk_tool_button_set_stock_id (GTK_TOOL_BUTTON (active_waveedit->playbutton),GTK_STOCK_MEDIA_PLAY);
-	gtk_widget_show_all(GTK_WIDGET(active_waveedit->playbutton));
-	/* Exchange rec. buttons */
-	gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON (active_waveedit->recbutton),glame_load_icon_widget("record_stopped.png",24,24));
-	gtk_widget_show_all(GTK_WIDGET(active_waveedit->recbutton));
-	
-	if (filter_has_error (waveedit->pm.net))
-		glame_network_error_dialog(waveedit->pm.net, _("Cannot play/record wave"));
-
-	xruns = edit_net_play_finish(&waveedit->pm);
-	if (xruns > 0) {
-		char msg[64];
-		snprintf(msg, 64, "Had %li XRUNs", xruns);
-		glame_warning_dialog(msg, NULL);
-	}
-
-	edit_net_cleanup(&waveedit->pm);
-}
-static void play_update_marker(glsig_handler_t *handler,
-			       long sig, va_list va)
-{
-	WaveeditGui *waveedit;
-	long pos;
-
-	waveedit = (WaveeditGui *)glsig_handler_private(handler);
-	pos = edit_net_position(&waveedit->pm);
-	if (gtk_wave_view_range_visible(GTK_WAVE_VIEW(waveedit->waveview),
-		    			waveedit->pm.start, waveedit->pm.length))
-		gtk_wave_view_set_marker(GTK_WAVE_VIEW(waveedit->waveview), pos);
-	else
-		gtk_wave_view_set_marker_and_scroll(GTK_WAVE_VIEW(waveedit->waveview), pos);
-}
-static const char *play_error(edit_net_error_t error)
-{
-	switch (error) {
-	case EDIT_NET_NO_OUTPUT:
-		return _("No audio output support");
-	case EDIT_NET_NO_INPUT:
-		return _("No audio input support");
-	case EDIT_NET_NOTHING_TO_PLAY:
-		return _("You did not mark any track for playback?");
-	case EDIT_NET_NOTHING_TO_RECORD:
-		return _("You did not mark any track for recording?");
-	case EDIT_NET_TOO_MANY_TRACKS:
-		return _("Your audio device cannot record to so much tracks");
-	default:
-		return _("Error constructing recording/playing network");
-	}
-}
-static void play(GtkWaveView *waveview,
-		 gint32 start, gint32 end, gint32 rec_start,
-		 gboolean restore_marker, gboolean loop,
-		 gboolean extend, gboolean enable_record)
-{
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	GtkSwapfileBuffer *swapfile = GTK_SWAPFILE_BUFFER(wavebuffer);
-	gpsm_item_t *item = (gpsm_item_t *)gtk_swapfile_buffer_get_item(swapfile);
-	edit_net_error_t error;
-	glsig_emitter_t *emitter;
-	int *tracks;
-	int i, options;
-
-	/* Check loop button */
-	if (!loop) loop = active_waveedit->loop_play;
-	
-	DPRINTF("play: start %i, end %i, rec_start %i, restore_marker %i, loop %i, extend %i, enable_record %i\n", start, end, rec_start, restore_marker, loop, extend, enable_record);
-
-	/* A simple state machine with two states:
-	 * - not playing, a button press will start playing
-	 * - playing, a button press will stop playing
-	 */
-
-	if (active_waveedit->pm.net) {
-		/* Playing state - abort the network.
-		 * Cleanup will happen automatically. */
-
-		filter_terminate(active_waveedit->pm.net->launch_context);
-		return;
-	}
-
-	/* Nothing to play or record at the end of the wave. */
-	if (end == start && !(extend && enable_record)) {
-		return;
-	}
-
-	/* Not playing state - create the network.
-	 */
-
-	/* Read flags from waveview. */
-	tracks = (int *)alloca(sizeof(int)*gtk_wave_buffer_get_num_channels(wavebuffer));
-	for (i=gtk_wave_buffer_get_num_channels(wavebuffer)-1; i>=0; i--) {
-		tracks[i] = 0;
-		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_RECORD))
-			tracks[i] |= TRACK_RECORD;
-		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_MUTE))
-			tracks[i] |= TRACK_MUTE;
-		if (gtk_wave_view_get_flag(waveview, i, GTK_WAVE_VIEW_FLAG_SOLO))
-			tracks[i] |= TRACK_SOLO;
-	}
-	options = (loop ? EDIT_NET_LOOP : 0) | (extend ? EDIT_NET_EXTEND : 0)
-		| (enable_record ? EDIT_NET_RECORD : 0);
-
-	active_waveedit->pm_marker = -1000;
-	if (restore_marker)
-		active_waveedit->pm_marker = gtk_wave_view_get_marker(waveview);
-
-	error = edit_net_play(&active_waveedit->pm, item, tracks,
-			      start, end - start, rec_start, options);
-	if (error != EDIT_NET_OK) {
-		edit_net_cleanup(&active_waveedit->pm);
-		glame_error_dialog(play_error(error), NULL);
-		return;
-	}
-
-	emitter = glame_network_notificator_creat(active_waveedit->pm.net);
-	if (active_waveedit->scroll_play)	
-		glsig_add_handler(emitter, GLSIG_NETWORK_TICK,
-				  play_update_marker, active_waveedit);
-	glsig_add_handler(emitter, GLSIG_NETWORK_DONE,
-			  play_cleanup, active_waveedit);
-	if (glame_network_notificator_run(emitter, 10) == -1) {
-		glame_network_error_dialog(active_waveedit->pm.net, _("Cannot play/record wave"));
-		edit_net_cleanup(&active_waveedit->pm);
-		return;
-	}
-
-	/* Exchange play for stop button.  */
-	gtk_tool_button_set_stock_id (GTK_TOOL_BUTTON (active_waveedit->playbutton),GTK_STOCK_MEDIA_STOP);
-	gtk_widget_show_all(GTK_WIDGET(active_waveedit->playbutton));
-	/* Exchange rec. buttons */
-	if (enable_record) {
-gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON (active_waveedit->recbutton),NULL);
-	gtk_tool_button_set_stock_id (GTK_TOOL_BUTTON (active_waveedit->recbutton),GTK_STOCK_MEDIA_RECORD);
-	gtk_widget_show_all(GTK_WIDGET(active_waveedit->recbutton));
-	}
-	
-	active_waveedit->locked = 1;
-}
-
-static void playtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview)
-{
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	gint32 start, end;
-
-	/* Choose between playing the actual selection and from
-	 * the current marker position (where the first one restores
-	 * marker position after play). */
-	gtk_wave_view_get_selection(waveview, &start, &end);
-	end = start + end;
-	if (end - start <= 0) {
-		start = MAX(0, gtk_wave_view_get_marker (waveview));
-		end = gtk_wave_buffer_get_length(wavebuffer);
-		play(waveview, start, end, start, FALSE, FALSE, TRUE, FALSE);
-	} else
-		play(waveview, start, end, start, TRUE, FALSE, FALSE, FALSE);
-}
-
-static void recordtoolbar_cb(GtkWidget *bla, GtkWaveView *waveview)
-{
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	gint32 start, end;
-
-	/* Choose between playing the actual selection and from
-	 * the current marker position (where the first one restores
-	 * marker position after play). */
-	gtk_wave_view_get_selection(waveview, &start, &end);
-	end = start + end;
-	if (end - start <= 0) {
-		start = MAX(0, gtk_wave_view_get_marker (waveview));
-		end = gtk_wave_buffer_get_length(wavebuffer);
-		play(waveview, start, end, start, FALSE, FALSE, TRUE, TRUE);
-	} else
-		play(waveview, start, end, start, TRUE, FALSE, FALSE, TRUE);
-}
-
-
-static void playmarker_cb(GtkWidget *bla, void *foo)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	gint32 start, end;
-
-	/* Play from marker to end, dont restore marker position. */
-	start = MAX(0, gtk_wave_view_get_marker (waveview));
-	end = gtk_wave_buffer_get_length(wavebuffer);
-	play(waveview, start, end, start, FALSE, FALSE, FALSE, FALSE);
-}
-
-static void playselection_cb(GtkWidget *widget, void *foo)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	gint32 start, end;
-
-	/* Play the current selection, restore marker at stop. */
-	gtk_wave_view_get_selection(waveview, &start, &end);
-	end = start + end;
-	if (end - start <= 0) {
-		glame_error_dialog(_("Nothing selected"), NULL);
-		return;
-	}
-	play(waveview, start, end, start, TRUE, FALSE, FALSE, FALSE);
-}
-
-static void playall_cb(GtkWidget *widget, void *foo)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	gint32 start, end;
-
-	/* Play whole track, restore marker at stop. */
-	start = 0;
-	end = gtk_wave_buffer_get_length(wavebuffer);
-	play(waveview, start, end, start, TRUE, FALSE, FALSE, FALSE);
-}
-
-static void recordmarker_cb(GtkWidget *widget, void *foo)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	GtkWaveBuffer *wavebuffer = gtk_wave_view_get_buffer(waveview);
-	gint32 start, end;
-
-	/* Record from marker, dont restore marker position. */
-	start = MAX(0, gtk_wave_view_get_marker (waveview));
-	end = gtk_wave_buffer_get_length(wavebuffer);
-	play(waveview, start, end, start, FALSE, FALSE, TRUE, TRUE);
-}
-
-static void recordselection_cb(GtkWidget *widget, void *foo)
-{
-	GtkWaveView *waveview = GTK_WAVE_VIEW(active_waveedit->waveview);
-	gint32 start, end, marker, rec_start;
-
-	/* Play the current selection, restore marker at stop. */
-	gtk_wave_view_get_selection(waveview, &start, &end);
-	end = start + end;
-	rec_start = start;
-	if (end - start <= 0) {
-		glame_error_dialog(_("Nothing selected"), NULL);
-		return;
-	}
-	/* check for play-before-record
-	 * do this if the marker is set before the selection */
-	marker = gtk_wave_view_get_marker (waveview);
-	if (marker >= 0 && marker < start)
-		start = marker;
-	play(waveview, start, end, rec_start, TRUE, FALSE, FALSE, TRUE);
-}
-
-
-
-
 
 static void apply_custom_cb(GtkWidget * foo, GtkWaveView *waveview)
 {
@@ -446,34 +166,12 @@ static GnomeUIInfo dummy1_menu[] = {
 	GNOMEUIINFO_END
 };
 static GnomeUIInfo rmb_menu[] = {
-	GNOMEUIINFO_ITEM(N_("Play all"), NULL, playall_cb, NULL),
-	GNOMEUIINFO_ITEM(N_("Play selection"), NULL, playselection_cb, NULL),	
-	GNOMEUIINFO_ITEM(N_("Play from marker"), NULL, playmarker_cb, NULL),	
-	GNOMEUIINFO_SEPARATOR,
-	GNOMEUIINFO_ITEM(N_("Record at marker"), NULL, recordmarker_cb, NULL),	
-	GNOMEUIINFO_ITEM(N_("Record into selection"), NULL, recordselection_cb, NULL),	
-	GNOMEUIINFO_SEPARATOR,
 	GNOMEUIINFO_SUBTREE(N_("Apply operation"), dummy1_menu),
 	GNOMEUIINFO_ITEM(N_("Apply custom..."), NULL, apply_custom_cb, NULL),
 	GNOMEUIINFO_SEPARATOR,
 	GNOMEUIINFO_END
 };
-#define RMB_MENU_PLAY_SELECTION_INDEX 1
-#define RMB_MENU_RECORD_SELECTION_INDEX 5
-#define RMB_MENU_APPLY_OP_INDEX 7
-
-static GnomeUIInfo play_menu[] = {
-	GNOMEUIINFO_ITEM(N_("all"), NULL, playall_cb, NULL),
-	GNOMEUIINFO_ITEM(N_("selection"), NULL, playselection_cb, NULL),	
-	GNOMEUIINFO_ITEM(N_("from marker"), NULL, playmarker_cb, NULL),	
-	GNOMEUIINFO_END
-};
-
-static GnomeUIInfo record_menu[] = {
-	GNOMEUIINFO_ITEM(N_("at marker"), NULL, recordmarker_cb, NULL),	
-	GNOMEUIINFO_ITEM(N_("into selection"), NULL, recordselection_cb, NULL),	
-	GNOMEUIINFO_END
-};
+#define RMB_MENU_APPLY_OP_INDEX 0
 
 /* Somehow only select "operations" */
 static int choose_ops(plugin_t *plugin)
@@ -490,10 +188,6 @@ static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 {
 	GtkWidget *menu;
 	GtkMenu *op_menu;
-	gint32 sel_start, sel_length;
-
-	/* Get stuff we need for enabling/disabling items. */
-	gtk_wave_view_get_selection(waveview, &sel_start, &sel_length);
 
 	/* Build the menu, fixup lots of stuff. */
 	menu = gnome_popup_menu_new(rmb_menu);
@@ -501,11 +195,6 @@ static GtkWidget *waveedit_build_menu(GtkWaveView *waveview)
 	op_menu = glame_gui_build_plugin_menu(choose_ops, applyop_cb);
 	gtk_widget_show(GTK_WIDGET(op_menu));
 	gtk_menu_item_set_submenu(GTK_MENU_ITEM(rmb_menu[RMB_MENU_APPLY_OP_INDEX].widget), GTK_WIDGET(op_menu));
-
-	gtk_widget_set_sensitive(rmb_menu[RMB_MENU_PLAY_SELECTION_INDEX].widget,
-				 (sel_length > 0) ? TRUE : FALSE);
-	gtk_widget_set_sensitive(rmb_menu[RMB_MENU_RECORD_SELECTION_INDEX].widget,
-				 (sel_length > 0) ? TRUE : FALSE);
 
 	return menu;
 }
@@ -517,7 +206,7 @@ static gint waveedit_rmb_cb(GtkWidget *widget, GdkEventButton *event,
 	GtkWaveView *waveview = GTK_WAVE_VIEW (widget);
 	GtkWidget *menu;
   
-	if (event->button != 3 || active_waveedit->locked)
+	if (event->button != 3)
 		return FALSE;
 
 	menu = waveedit_build_menu(waveview);
@@ -793,9 +482,6 @@ static void waveedit_gui_init(WaveeditGui *waveedit)
 	waveedit->swfiles = NULL;
 	waveedit->waveview = NULL;
 	waveedit->wavebuffer = NULL;
-	waveedit->toolbar = NULL;
-	waveedit->locked = 0;
-	memset(&waveedit->pm, 0, sizeof(waveedit->pm));
 }
 
 GtkType waveedit_gui_get_type(void)
@@ -822,8 +508,6 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	WaveeditGui *window;
 	gpsm_grp_t *swfiles;
 	int num_channels;
-	GtkToolItem  *button, *scroll_button, *separator;
-	GtkWidget *menu;
 
 	/* Create a data source object. We need a gpsm_grp_t for
 	 * gtk_swapfile_buffer_new which is "flat", i.e. entirely
@@ -885,53 +569,6 @@ WaveeditGui *glame_waveedit_gui_new(const char *title, gpsm_item_t *item)
 	num_channels = gtk_wave_buffer_get_num_channels (gtk_wave_view_get_buffer(GTK_WAVE_VIEW(window->waveview)));
 	gtk_window_set_default_size (GTK_WINDOW (window), 1000, (50 + 100 * (MIN (num_channels, 6))));
 	
-	/* Add the toolbar. */
-	window->toolbar = gtk_toolbar_new();
-	gtk_toolbar_set_show_arrow(GTK_TOOLBAR(window->toolbar), TRUE);
-
-	menu = gnome_popup_menu_new(play_menu);
-	window->playbutton = gtk_menu_tool_button_new_from_stock(GTK_STOCK_MEDIA_PLAY);
-	gtk_menu_tool_button_set_menu(GTK_MENU_TOOL_BUTTON (window->playbutton), menu);
-	gtk_toolbar_insert(GTK_TOOLBAR(window->toolbar),window->playbutton, -1);
-	g_signal_connect((gpointer)window->playbutton, "clicked",
-	                   G_CALLBACK (playtoolbar_cb),window->waveview);
-
-	menu = gnome_popup_menu_new(record_menu);
-	window->recbutton = gtk_menu_tool_button_new_from_stock(GTK_STOCK_MEDIA_RECORD);
-	gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON (window->recbutton),
-					 glame_load_icon_widget("record_stopped.png",24,24));
-	gtk_tool_button_set_label(GTK_TOOL_BUTTON(window->recbutton),_("Record"));
-	gtk_menu_tool_button_set_menu(GTK_MENU_TOOL_BUTTON (window->recbutton), menu);
-	gtk_toolbar_insert(GTK_TOOLBAR(window->toolbar),window->recbutton, -1);
-	g_signal_connect((gpointer)window->recbutton, "clicked",
-	                   G_CALLBACK (recordtoolbar_cb),window->waveview);
-
-	separator = gtk_separator_tool_item_new();
-	gtk_toolbar_insert(GTK_TOOLBAR(window->toolbar), separator, -1);
-	
-	button = gtk_toggle_tool_button_new();
-	gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON(button),glame_load_icon_widget("repeat.png",24,24));
-	gtk_tool_button_set_label(GTK_TOOL_BUTTON(button),_("Loop"));
-	gtk_toolbar_insert(GTK_TOOLBAR(window->toolbar), button, -1);
-	g_signal_connect ((gpointer) button, "clicked",
-	                   G_CALLBACK (loop_play_set_cb), window);
-			
-	scroll_button = gtk_toggle_tool_button_new();
-	gtk_tool_button_set_icon_widget (GTK_TOOL_BUTTON(scroll_button),glame_load_icon_widget("scroll.png",24,24));
-	gtk_tool_button_set_label(GTK_TOOL_BUTTON(scroll_button),_("Scroll"));
-	gtk_toolbar_insert(GTK_TOOLBAR(window->toolbar),scroll_button, -1);
-	g_signal_connect ((gpointer)scroll_button, "clicked",
-	                   G_CALLBACK (scroll_play_set_cb), window);
-
-	if (glame_config_get_long_with_default("waveedit/scroll", 1)){ 
-		gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(scroll_button), TRUE);
-		window->scroll_play = 1;
-	} 
-	
-	gtk_widget_show_all(window->toolbar); 
-	
-	gnome_app_set_toolbar(GNOME_APP(window), GTK_TOOLBAR(window->toolbar));
-
 	/* Install the rmb menu and enter/leave callbacks. */
 	gtk_signal_connect(GTK_OBJECT(window->waveview), "button_press_event",
 			   (GtkSignalFunc)waveedit_rmb_cb, NULL);

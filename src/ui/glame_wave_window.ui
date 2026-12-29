@@ -4,6 +4,7 @@
   <requires lib="libadwaita" version="1.5"/>
   <template class="GlameWaveWindow" parent="AdwApplicationWindow">
     <signal name="notify::is-active" handler="queue_update"/>
+    <signal name="notify::focus-widget" handler="focus_changed"/>
     <property name="content">
       <object class="AdwToolbarView" id="toolbar_view">
         <property name="reveal-bottom-bars">False</property>
@@ -21,6 +22,28 @@
                 <property name="icon-name">edit-redo-symbolic</property>
                 <property name="tooltip-text" translatable="yes">Redo</property>
                 <property name="action-name">wave.redo</property>
+              </object>
+            </child>
+            <child type="start">
+              <object class="AdwSplitButton" id="play">
+                <property name="action-name">wave.play</property>
+                <property name="icon-name">media-playback-start-symbolic</property>
+                <property name="dropdown-tooltip" translatable="yes">What to Play</property>
+                <property name="menu-model">play_menu</property>
+              </object>
+            </child>
+            <child type="start">
+              <object class="AdwSplitButton" id="record">
+                <property name="action-name">wave.record</property>
+                <property name="icon-name">media-record-symbolic</property>
+                <property name="dropdown-tooltip" translatable="yes">Where to Record</property>
+                <property name="menu-model">record_menu</property>
+              </object>
+            </child>
+            <child type="start">
+              <object class="GtkToggleButton" id="loop">
+                <property name="icon-name">media-playlist-repeat-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Loop Playback</property>
               </object>
             </child>
             <child type="end">
@@ -153,6 +176,46 @@
         <attribute name="label" translatable="yes">Cr_op to Selection</attribute>
         <attribute name="action">wave.crop</attribute>
       </item>
+    </section>
+    <section>
+      <submenu id="play_menu">
+        <attribute name="label" translatable="yes">Pla_y</attribute>
+        <item>
+          <attribute name="label" translatable="yes">Play _All</attribute>
+          <attribute name="action">wave.play-all</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Play _Selection</attribute>
+          <attribute name="action">wave.play-selection</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Play from _Marker</attribute>
+          <attribute name="action">wave.play-marker</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">S_top</attribute>
+          <attribute name="action">wave.stop</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Loop</attribute>
+          <attribute name="action">win.loop</attribute>
+        </item>
+      </submenu>
+      <submenu id="record_menu">
+        <attribute name="label" translatable="yes">Record</attribute>
+        <item>
+          <attribute name="label" translatable="yes">Record at _Marker</attribute>
+          <attribute name="action">wave.record-marker</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Record into _Selection</attribute>
+          <attribute name="action">wave.record-selection</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">S_top</attribute>
+          <attribute name="action">wave.stop</attribute>
+        </item>
+      </submenu>
     </section>
     <section>
       <item>

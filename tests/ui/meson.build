@@ -20,6 +20,7 @@ ui_tests = {
   'wave-view': 'C.UTF-8',
   'wave-window': 'C.UTF-8',
   'apply': 'C.UTF-8',
+  'play': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
