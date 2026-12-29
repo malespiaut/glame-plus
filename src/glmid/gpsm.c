@@ -2048,14 +2048,11 @@ static int _gpsm_get_swfiles(gpsm_item_t *root, gpsm_swfile_t ***files)
 
 int gpsm_op_prepare(gpsm_item_t *item)
 {
-	struct op *op;
+	struct op *op, *redo;
+	int i;
 
 	if (!item)
 		return -1;
-
-	/* We need to possibly kill off a redo-record. */
-	if ((op = _op_get(item)))
-		_op_kill_redo(op);
 
 	/* Start new op. */
 	if (!(op = _op_prepare(item)))
@@ -2065,6 +2062,15 @@ int gpsm_op_prepare(gpsm_item_t *item)
 	if (_op_cow(op) == -1) {
 		free(op);
 		return -1;
+	}
+
+	/* The new op makes all redos of its files invalid, also those
+	 * that share only some of the files. */
+	for (i=0; i<op->nrpairs; i++) {
+		redo = _op_find_filename(op->pair[i].file);
+		if (redo && redo->is_undo) {
+			_op_delete(redo);
+		}
 	}
 
 	_op_add(op);

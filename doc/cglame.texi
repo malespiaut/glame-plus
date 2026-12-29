@@ -574,7 +574,8 @@ swapfiles via the following procedures:
 
 @defun gpsm-op-prepare item
 Prepares the subtree specified by the provided item for later undo,
-i.e. restoring of the current state.
+i.e. restoring of the current state. A pending redo of any of its swapfiles
+is dropped.
 @end defun
 
 @defun gpsm-op-forget item

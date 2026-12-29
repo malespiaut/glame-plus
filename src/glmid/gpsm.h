@@ -465,6 +465,7 @@ void gpsm_invalidate_swapfile(long filename);
  */
 
 /* Save the current state of the provided subtree for later undo.
+ * Drops the pending redos of its files, unless it fails.
  * Returns 0 on success, -1 on failure. */
 int gpsm_op_prepare(gpsm_item_t *item);
 
