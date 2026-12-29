@@ -10,7 +10,7 @@ if lame.found() and mad.found()
   files_count += 16
 endif
 if srfftw.found() and sfftw.found()
-  files_count += 1
+  files_count += 2
 endif
 
 # Name: number of checks, and the exit status if it is not 0.

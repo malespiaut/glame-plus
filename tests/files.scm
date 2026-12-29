@@ -290,6 +290,14 @@
       (swtest "Resample"
 	      (lambda () (import-lengths "long.wav" new-rate))
 	      (make-list 2 (list new-rate (/ (* 20 frames new-rate) rate))))
+      (swtest "Resample to twice the rate"
+	      (lambda ()
+		(let* ((grp (gpsm-import "long.wav" (* 2 rate)))
+		       (samples (append-map imported-samples
+					    (gpsm-grp-items grp))))
+		  (list (length samples)
+			(< (apply max (map abs samples)) 40000))))
+	      (list (* 80 frames) #t))
       (swtest "Cancel while resampling"
 	      (lambda ()
 		(clean-import (lambda ()

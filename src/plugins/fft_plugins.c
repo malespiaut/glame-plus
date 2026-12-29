@@ -634,6 +634,8 @@ static int fft_resample_f(filter_t *n)
 		inb=sbuf_make_private(inb);
 		blocks=sbuf_size(inb)/bsize;
 		outb=sbuf_make_private(sbuf_alloc(nbsize*blocks,n));
+		/* A higher rate adds frequencies that the input lacks. */
+		memset(sbuf_buf(outb), 0, nbsize*blocks*SAMPLE_SIZE);
 		for(i=0;i<blocks;i++) {
 			memcpy(sbuf_buf(outb)+i*nbsize,sbuf_buf(inb)+i*bsize,len*SAMPLE_SIZE);
 			memcpy(sbuf_buf(outb)+(i+1)*nbsize-len,sbuf_buf(inb)+(i+1)*bsize-len,len*SAMPLE_SIZE);
