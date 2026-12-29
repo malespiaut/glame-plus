@@ -240,7 +240,7 @@
 		 (in (net-add-node net "swapfile_in"
 				   (list "filename" (gpsm-swfile-filename item))))
 		 (out (net-add-node net "swapfile_out"
-				    '("filename" 777) '("drop" -10)
+				    '("filename" 777) '("drop" 10)
 				    '("flags" 3))))
 	    (filter-connect in "out" out "in")
 	    (catch 'glame-error (lambda () (net-run net)) (lambda args #f))
