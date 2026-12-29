@@ -1173,7 +1173,7 @@ char *mixer_knob_formatter(gfloat lower, gfloat val, gpointer data)
 
 	if (lower > 300) {	/*freq mid/high: display as x/1000K */
 		snprintf(buf, 1023,
-			 "(lambda (x) (string-append (number-&gt;string (/ (round (* x 1)) 1000)) \"K\"))");
+			 "(lambda (x) (string-append (number->string (/ (round (* x 1)) 1000)) \"K\"))");
 	} else if ((int) (lower * 10) == (int) ((-M_PI) * 10)) {
 		snprintf(buf, 1023, " (lambda (x)\n" 
                           "(if (= (round (* 10 x)) \n"
@@ -1184,12 +1184,12 @@ char *mixer_knob_formatter(gfloat lower, gfloat val, gpointer data)
                            " 0 )\"CENTER\" \n"
                            "(if (= (round(* 10 x)) \n"
                            " 1 )\"CENTER\"       \n"
-                           "(number-&gt;string (/(round (* x 10))10)) )))))");
+                           "(number->string (/(round (* x 10))10)) )))))");
 	}
 	/* it seems we need to extend the centered area between 0 and 0.1 */
 	else
 		snprintf(buf, 1023,
-			 " (lambda (x) (number-&gt;string (/(round (* x 10))10)))");
+			 " (lambda (x) (number->string (/(round (* x 10))10)))");
 	return g_strdup(buf);
 }
 
@@ -1201,7 +1201,7 @@ GtkWidget *glame_param_slider_new(filter_param_t * param,
 				  gfloat step_increment,
 				  gfloat page_increment, gfloat page_size)
 {
-	char xml[1512], formatted[1024];
+	char *format;
 	GtkWidget *hbox, *vbox, *label, *widget, *button, *toggle_button;
 
 	r[buttons_count] =
@@ -1211,32 +1211,12 @@ GtkWidget *glame_param_slider_new(filter_param_t * param,
 		return NULL;
 	}
 
-	snprintf(formatted, 1023,
-		 mixer_knob_formatter(lower, value, NULL));
-	snprintf(xml, 1511,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>" 
-		 "<widget class=\"GtkKnob\" id=\"widget\">" 
-		 "<property name=\"can_focus\">True</property>"
-		 "<property name=\"draw_value\">True</property>"
-		 "<property name=\"value_pos\">GTK_POS_TOP</property>"
-		 "<property name=\"digits\">1</property>"
-		 "<property name=\"policy\">GTK_UPDATE_CONTINUOUS</property>"
-		 "<property name=\"value\">%.3f</property>" 
-		 "<property name=\"lower\">%.3f</property>"
-		 "<property name=\"upper\">%.3f</property>" 
-		 "<property name=\"step\">%.3f</property>"
-		 "<property name=\"page\">%.3f</property>" 
-		 "<property name=\"page_size\">%.3f</property>"
-		 "<property name=\"formatter\">%s</property>" 
-		 "<property name=\"tick\">%.3f</property>"
-		 "</widget>" 
-"</glade-interface>", 
-		 value, lower, upper,
-		 step_increment, page_increment, page_size, formatted,
-		 value);
-	filterparam_set_property(param, FILTERPARAM_GLADEXML, strdup(xml));
+	format = mixer_knob_formatter(lower, value, NULL);
+	filterparam_set_property(param, FILTERPARAM_WIDGET, "knob");
+	filterparam_set_range(param, lower, upper,
+			      step_increment, page_increment);
+	filterparam_set_property(param, FILTERPARAM_FORMAT, format);
+	g_free(format);
 	hbox = gtk_hbox_new(FALSE, 0);
 	vbox = gtk_vbox_new(FALSE, 0);
 	gtk_box_pack_start(GTK_BOX(hbox), GTK_WIDGET(vbox), FALSE, FALSE,

@@ -292,6 +292,7 @@ int write_mp3_file_register(plugin_t * pl)
 	
 	param = filterparamdb_add_param_string(filter_paramdb(f), "filename",
 					       FILTER_PARAMTYPE_FILENAME, NULL,
+					       FILTERPARAM_WIDGET, "file",
 					       FILTERPARAM_END);
 	param = filterparamdb_add_param_string(filter_paramdb(f), "Id3tag_Title",
 					       FILTER_PARAMTYPE_STRING,NULL, 
@@ -318,73 +319,40 @@ int write_mp3_file_register(plugin_t * pl)
 	param = filterparamdb_add_param_long(filter_paramdb(f), "lame encoding quality", FILTER_PARAMTYPE_LONG,2,
 					     FILTERPARAM_DESCRIPTION, 
 					     "Lame encoding quality\n",
-					     FILTERPARAM_GLADEXML,
-					     "<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">0 (slow)\n"
-"1\n"
-"2 (recommended)\n"
-"3\n"
-"4\n"
-"5 (standard)\n"
-"6\n"
-"7\n"
-"8\n"
-"9</property>"
-"    </widget>"
-"</glade-interface>",
+					     FILTERPARAM_WIDGET, "choice",
+					     FILTERPARAM_CHOICES,
+					     FILTERPARAM_CHOICE("0 (slow)") "\n"
+					     "1\n"
+					     FILTERPARAM_CHOICE("2 (recommended)") "\n"
+					     "3\n"
+					     "4\n"
+					     FILTERPARAM_CHOICE("5 (standard)") "\n"
+					     "6\n"
+					     "7\n"
+					     "8\n"
+					     "9",
 				    FILTERPARAM_LABEL, "Lame encoding quality",
 				    FILTERPARAM_END);
 
 		param = filterparamdb_add_param_long(filter_paramdb(f), "lame encoding bitrate", FILTER_PARAMTYPE_LONG, 8 ,
 				    FILTERPARAM_DESCRIPTION, 
 				    "Lame encoding bitrate\n",
-				    FILTERPARAM_GLADEXML,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">32\n"
-"40\n"
-"48\n"
-"56\n"
-"64\n"
-"80\n"
-"96\n"
-"112\n"
-"128\n"
-"160\n"
-"192\n"
-"224\n"
-"256\n"
-"320</property>"
-"    </widget>"
-"</glade-interface>",
+				    FILTERPARAM_WIDGET, "choice",
+				    FILTERPARAM_CHOICES,
+				    "32\n40\n48\n56\n64\n80\n96\n112\n128\n"
+				    "160\n192\n224\n256\n320",
 				    FILTERPARAM_LABEL, "Lame encoding bitrate",
 				    FILTERPARAM_END);
 
 	
 		param = filterparamdb_add_param_double(filter_paramdb(f), "lame mode", FILTER_PARAMTYPE_LONG,1,
 						     FILTERPARAM_DESCRIPTION, "Lame mode \n",
-						     FILTERPARAM_GLADEXML,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">0 stereo\n"
-"1 joint stereo\n"
-"2 dual channel\n"
-"3 mono</property>"
-"    </widget>"
-"</glade-interface>",
+						     FILTERPARAM_WIDGET, "choice",
+						     FILTERPARAM_CHOICES,
+						     FILTERPARAM_CHOICE("0 stereo") "\n"
+						     FILTERPARAM_CHOICE("1 joint stereo") "\n"
+						     FILTERPARAM_CHOICE("2 dual channel") "\n"
+						     FILTERPARAM_CHOICE("3 mono"),
 				    FILTERPARAM_LABEL, "Lame mode",
 				    FILTERPARAM_END);
 	

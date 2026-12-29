@@ -342,6 +342,7 @@ int read_file_register(plugin_t *pl)
 			  read_file_pos_changed, NULL);
 	param = filterparamdb_add_param_string(filter_paramdb(f), "filename",
 				   FILTER_PARAMTYPE_FILENAME, NULL,
+				   FILTERPARAM_WIDGET, "file",
 				   FILTERPARAM_END);
 	param->set = read_file_set_filename;
 	filterparamdb_add_param_pos(filter_paramdb(f));
@@ -529,7 +530,7 @@ int write_file_register(plugin_t *pl)
 	filter_t *f;
 	filter_port_t *in;
 	filter_param_t *param;
-	char *xmlparam;
+	char *choices;
 	int i;
 
 	if (!(f = filter_creat(NULL)))
@@ -543,43 +544,33 @@ int write_file_register(plugin_t *pl)
 	in->connect = write_file_connect_in;
 	param = filterparamdb_add_param_string(filter_paramdb(f), "filename",
 					       FILTER_PARAMTYPE_FILENAME, NULL,
+					       FILTERPARAM_WIDGET, "file",
 					       FILTERPARAM_END);
 
-	/* construct xmlstring for filetype parameter */
+	/* construct the choices of the filetype parameter */
 
  	af_typecnt = afQueryLong(AF_QUERYTYPE_FILEFMT, AF_QUERY_ID_COUNT,0 ,0 ,0);
 	af_indices = NULL;
 
 	if (af_typecnt>0) {
-		xmlparam = ALLOCN(4096, char);
-		strcat(xmlparam, 
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">auto");
+		choices = ALLOCN(4096, char);
+		strcat(choices, FILTERPARAM_CHOICE("auto"));
 		
 		af_indices = afQueryPointer(AF_QUERYTYPE_FILEFMT, AF_QUERY_IDS, 0 ,0, 0);	
 		for(i=0; i<af_typecnt; i++) {
 			char blah[256];
 			sprintf(blah, "\n%s", (char*)afQueryPointer(AF_QUERYTYPE_FILEFMT, AF_QUERY_LABEL, af_indices[i] ,0 ,0));
-			strcat(xmlparam, blah);
+			strcat(choices, blah);
 		}
-
-		strcat(xmlparam,
-"      </property>"
-"    </widget>"
-"</glade-interface>"
-			);
 
 		filterparamdb_add_param_long(filter_paramdb(f),"filetype", 
 					     FILTER_PARAMTYPE_LONG, 0, 
 					     FILTERPARAM_DESCRIPTION,
 					     "filetype", 
-					     FILTERPARAM_GLADEXML, xmlparam,
+					     FILTERPARAM_WIDGET, "choice",
+					     FILTERPARAM_CHOICES, choices,
 					     FILTERPARAM_END);
+		free(choices);
 	}
 
 	filterparamdb_add_param_long(filter_paramdb(f), "sampleformat",

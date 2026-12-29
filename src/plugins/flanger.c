@@ -324,19 +324,12 @@ int flanger_register(plugin_t *p)
 				    "(1) ramp up\n" 
 				    "(2) ramp down\n"
 				    "(3) fractal",
-				    FILTERPARAM_GLADEXML,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">Sine\n"
-"Ramp up\n"
-"Ramp down\n"
-"Fractal</property>"
-"    </widget>"
-"</glade-interface>",
+				    FILTERPARAM_WIDGET, "choice",
+				    FILTERPARAM_CHOICES,
+				    FILTERPARAM_CHOICE("Sine") "\n"
+				    FILTERPARAM_CHOICE("Ramp up") "\n"
+				    FILTERPARAM_CHOICE("Ramp down") "\n"
+				    FILTERPARAM_CHOICE("Fractal"),
 				    FILTERPARAM_LABEL, "LFO Type",
 				    FILTERPARAM_END);
 	param->set = flanger_set_param;

@@ -297,7 +297,6 @@ int write_oggvorbis_file_register(plugin_t * pl)
 	filter_t *f;
 	filter_port_t *in;
 	filter_param_t *param;
-	/* char *xmlparam; */
 
 
 
@@ -315,6 +314,7 @@ int write_oggvorbis_file_register(plugin_t * pl)
 	param =
 	    filterparamdb_add_param_string(filter_paramdb(f), "filename",
 					   FILTER_PARAMTYPE_FILENAME, NULL,
+					   FILTERPARAM_WIDGET, "file",
 					   FILTERPARAM_END);
 	param =
 	    filterparamdb_add_param_string(filter_paramdb(f),
@@ -358,25 +358,19 @@ int write_oggvorbis_file_register(plugin_t * pl)
 					 FILTER_PARAMTYPE_LONG,2,
 					 FILTERPARAM_DESCRIPTION,
 					 "Vorbis encoding quality (vbr)\n",
-					 FILTERPARAM_GLADEXML,
-					 "<?xml version=\"1.0\" standalone=\"no\"?>"
-					 "<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-					 "<glade-interface>"
-					 "    <widget class=\"GtkComboBox\" id=\"widget\">"
-					 "      <property name=\"visible\">True</property>"
-					 "      <property name=\"can_focus\">True</property>"
-					 "<property name=\"items\" translatable=\"yes\">0 (roughly 64kb/s)\n"
-					 "0.1 (roughly 80kb/s)\n"
-					 "0.2 (roughly 96kb/s)\n"
-					 "0.3 (roughly 112kb/s)\n"
-					 "0.4 (roughly 128kb/s)\n"
-					 "0.5 (roughly 160kb/s)\n"
-	 				 "0.6 (roughly 192kb/s)\n" 
-				         "0.7 (roughly 224kb/s)\n"
-					 "0.8 (roughly 256kb/s)\n"
-					 "0.9 (roughly 320kb/s)\n"
-					 "1 (roughly 500kb/s)</property>"			 					                            "       </widget>"
-					 "</glade-interface>",
+					 FILTERPARAM_WIDGET, "choice",
+					 FILTERPARAM_CHOICES,
+					 FILTERPARAM_CHOICE("0 (roughly 64kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.1 (roughly 80kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.2 (roughly 96kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.3 (roughly 112kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.4 (roughly 128kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.5 (roughly 160kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.6 (roughly 192kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.7 (roughly 224kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.8 (roughly 256kb/s)") "\n"
+					 FILTERPARAM_CHOICE("0.9 (roughly 320kb/s)") "\n"
+					 FILTERPARAM_CHOICE("1 (roughly 500kb/s)"),
 					 FILTERPARAM_LABEL,
 					 "Vorbis encoding quality (vbr)",
 					 FILTERPARAM_END);
