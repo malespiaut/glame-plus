@@ -85,6 +85,7 @@ struct ctree {
 
 #define CTREESIZE(height) (4*(1<<height)*sizeof(s64))
 #define CTREEMAXCNT(height) (1<<(height))
+#define CTREEMAXHEIGHT 25 /* Above, CTREESIZE() does not fit in an int. */
 
 #define CTREE64(h) (s64 *)(h)
 #define CTREE32(h) (s32 *)(h)

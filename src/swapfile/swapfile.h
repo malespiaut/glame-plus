@@ -85,12 +85,13 @@ extern "C" {
  * is about to commit suicide. The message may be a hint to the user. */
 void swapfile_register_panic_handler(void (*handler)(const char *));
 
-/* Tries to open an existing swap file/partition.
- * Returns 0 on success, -1 on failure.
- * Failures can be
- *  - missing swap file/parition
- *  - in use swap
- *  - unclean swap */
+/* Tries to open an existing swap file/partition. Never repairs it.
+ * Returns 0 on success, -1 on failure. Then errno is
+ *  - ENOENT for a missing swapfile
+ *  - ENOTDIR if there is something else in its place
+ *  - EBUSY if another process uses it
+ *  - EUCLEAN if it is damaged or was not closed, see swapfile_fsck()
+ *  - what the system reports, such as EACCES or ENOSPC */
 int swapfile_open(const char *name, int flags);
 
 /* Syncs the in memory caches and metadata to disk. Does not sync
@@ -101,13 +102,15 @@ void swapfile_sync();
  * and marks it clean. */
 void swapfile_close();
 
-/* Tries to create an empty swapfile on name of size size. */
+/* Tries to create an empty swapfile on name of size size. Returns -1 and
+ * sets errno on failure, EEXIST if there is anything at that place. */
 int swapfile_creat(const char *name, size_t size);
 
-/* Tries to recover from unclean shutdown. Returns -1, if fsck
- * cannot be performed or failed, 0 if swapfile is clean, 1 if
- * swapfile was modified. Provide force == 1 to force a complete
- * fsck, even if swapfile is clean. */
+/* Tries to recover from unclean shutdown. Returns -1 and sets errno, if
+ * fsck cannot be performed or failed. An error such as EACCES or ENOSPC
+ * ends it early, but costs no samples: run it again later. Returns 0 if
+ * swapfile is clean, 1 if swapfile was modified. Provide force == 1 to
+ * force a complete fsck, even if swapfile is clean. */
 int swapfile_fsck(const char *name, int force);
 
 

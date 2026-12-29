@@ -916,7 +916,10 @@ static struct swcluster *_cluster_stat(long name, s32 known_size)
 #endif
 		snprintf(sd, 255, "%s/%lX/%lX", swap.clusters_data_base,
 			 name & 0xff, name >> 8);
-		if (stat(sd, &dstat) == -1) {
+		if (stat(sd, &dstat) == -1
+		    || (SWCHECKING() && access(sd, R_OK|W_OK) == -1)) {
+			if (errno != ENOENT)
+				check_failed();
 			pthread_mutex_destroy(&c->mx);
 			free(c);
 			return NULL;
@@ -937,8 +940,8 @@ static struct swcluster *_cluster_stat(long name, s32 known_size)
 
 /* Reads the list of cluster users into memory. It is an error
  * to call this operation on a SWC_DIRTY cluster. For clusters
- * which already have the list this is a nop. Any internal error
- * causes a SWPANIC. Clears SWC_NOT_IN_CORE flag. */
+ * which already have the list this is a nop. Returns -1 on error.
+ * Clears SWC_NOT_IN_CORE flag. */
 static int _cluster_readfiles(struct swcluster *c)
 {
 	int fd;
@@ -952,14 +955,21 @@ static int _cluster_readfiles(struct swcluster *c)
 	/* Load files list. */
 	if ((fd = __cluster_meta_open(c->name, O_RDWR)) == -1
 	    || fstat(fd, &stat) == -1) {
+		if (fd == -1 && errno == ENOENT)
+			return -1;
+		check_failed();
 		if (fd != -1)
 			close(fd);
 		return -1;
 	}
-	if (!(c->files = (long *)malloc(stat.st_size)))
-		SWPANIC("no memory for files list");
+	if (!(c->files = (long *)malloc(stat.st_size))) {
+		SWFAIL("no memory for files list");
+		close(fd);
+		return -1;
+	}
 	c->files_cnt = stat.st_size/sizeof(long);
 	if (swread(fd, c->files, stat.st_size) != stat.st_size) {
+		check_failed();
 		SWAPFILE_MARK_UNCLEAN("cannot read cluster metadata");
 		close(fd);
 		free(c->files);
@@ -980,13 +990,14 @@ static int _cluster_readfiles(struct swcluster *c)
  * SWC_DIRTY flag is cleared. Also for SWC_NOT_IN_CORE this
  * is a nop, too.
  * Failure is not permitted at any stage of this operation,
- * so we SWPANIC in this case. */
+ * so we SWPANIC in this case, but see SWFAIL(). */
 static void _cluster_writefiles(struct swcluster *c)
 {
 	int fd, size;
 
 	if (!(c->flags & SWC_DIRTY)
-	    || c->flags & SWC_NOT_IN_CORE)
+	    || c->flags & SWC_NOT_IN_CORE
+	    || swap.error)
 		return;
 
 	/* Open the metadatafile for writing (creating it, if it
@@ -995,8 +1006,12 @@ static void _cluster_writefiles(struct swcluster *c)
 	size = c->files_cnt*sizeof(long);
 	if ((fd = __cluster_meta_open(c->name, O_RDWR|O_CREAT)) == -1
 	    || ftruncate(fd, size) == -1
-	    || swwrite(fd, c->files, size) != size)
-		SWPANIC("cannot write cluster metadata");
+	    || swwrite(fd, c->files, size) != size) {
+		SWFAIL("cannot write cluster metadata");
+		if (fd != -1)
+			close(fd);
+		return;
+	}
 	c->flags &= ~SWC_DIRTY;
 	close(fd);
 	clusters_writefilescnt++;
@@ -1104,8 +1119,8 @@ static void _cluster_put(struct swcluster *c)
 	}
 
 	/* If there are no users (files) left, unlink the
-	 * on-disk representations. */
-	if (!(c->flags & SWC_NOT_IN_CORE) && c->files_cnt == 0) {
+	 * on-disk representations. Fsck still looks for users. */
+	if (!SWCHECKING() && !(c->flags & SWC_NOT_IN_CORE) && c->files_cnt == 0) {
 		snprintf(s, 255, "%s/%lX/%lX", swap.clusters_meta_base,
 			 c->name & 0xff, c->name >> 8);
 		unlink(s);

@@ -436,60 +436,83 @@ static void scan_swap(void)
 
 int gpsm_init(const char *swapfile, int maxundo)
 {
-	xmlDocPtr doc;
-	char *xml;
+	return gpsm_open(swapfile, maxundo, GPSM_REPAIR);
+}
+
+/* Returns the xml of the tree from swapfile 0, or NULL. */
+static char *read_tree(void)
+{
+	struct sw_stat st;
+	char *xml = NULL;
 	swfd_t fd;
-	gpsm_grp_t *lost;
 
-	if (root)
-		return -1;
-
-	/* Open the swapfile. */
-	if (swapfile_open(swapfile, 0) == -1) {
-		if (errno != EBUSY) {
-			perror("ERROR: Unable to open swap");
-			return -1;
-		}
-		fprintf(stderr, "WARNING: Unclean swap - running fsck\n");
-		if (swapfile_fsck(swapfile, 0) == -1) {
-			perror("ERROR: Fsck failed");
-			return -1;
-		}
-		fprintf(stderr, "WARNING: Fsck successful\n");
-		if (swapfile_open(swapfile, 0) == -1) {
-			perror("ERROR: Still cannot open swap");
-			return -1;
-		}
-	}
-
-	/* Read swapfile 0 into a character buffer for libxml. */
-	if ((fd = sw_open(0, O_RDONLY)) != -1) {
-		struct sw_stat st;
-		if (sw_fstat(fd, &st) == -1
-		    || !(xml = malloc(st.size+1))) {
-			sw_close(fd);
-			return -1;
-		}
-		if (sw_read(fd, xml, st.size) != st.size) {
-			sw_close(fd);
-			free(xml);
-			return -1;
-		}
-		xml[st.size] = '\0';
-		sw_close(fd);
-	} else {
-empty:
+	if ((fd = sw_open(0, O_RDONLY)) == -1) {
 		/* Seems to be empty swapfile - use "default" xml. */
-		xml = strdup(""
+		return strdup(""
 "<?xml version=\"1.0\"?>\n"
 "<swapfile/>\n");
 	}
 
-	/* Try to parse the xml string. */
-	if (!(doc = xmlParseMemory(xml, strlen(xml)))) {
-		/* Doh. Failed. Startup with empty meta. */
+	if (sw_fstat(fd, &st) == 0
+	    && (xml = malloc(st.size+1))
+	    && sw_read(fd, xml, st.size) != st.size) {
 		free(xml);
-		goto empty;
+		xml = NULL;
+	}
+	if (xml)
+		xml[st.size] = '\0';
+	sw_close(fd);
+
+	return xml;
+}
+
+/* Like perror(), but keeps errno. Returns -1. */
+static int open_error(const char *msg)
+{
+	int err = errno;
+
+	perror(msg);
+	errno = err;
+
+	return -1;
+}
+
+int gpsm_open(const char *swapfile, int maxundo, gpsm_repair_t repair)
+{
+	xmlDocPtr doc = NULL;
+	char *xml;
+	gpsm_grp_t *lost;
+
+	if (root) {
+		errno = EINVAL;
+		return -1;
+	}
+
+	/* Open the swapfile. */
+	if (swapfile_open(swapfile, 0) == -1) {
+		if (errno != EUCLEAN || repair == GPSM_NO_REPAIR) {
+			return open_error("ERROR: Unable to open swap");
+		}
+		fprintf(stderr, "WARNING: Unclean swap - running fsck\n");
+		if (swapfile_fsck(swapfile, 0) == -1) {
+			return open_error("ERROR: Unable to repair swap");
+		}
+		fprintf(stderr, "WARNING: Fsck successful\n");
+		if (swapfile_open(swapfile, 0) == -1) {
+			return open_error("ERROR: Still cannot open swap");
+		}
+	}
+
+	/* Try to parse the xml string. */
+	if ((xml = read_tree())) {
+		doc = xmlParseMemory(xml, strlen(xml));
+		free(xml);
+	}
+	if (!doc && repair == GPSM_NO_REPAIR) {
+		fprintf(stderr, "ERROR: The project tree is damaged\n");
+		swapfile_close();
+		errno = EUCLEAN;
+		return -1;
 	}
 
 	/* Init the op list. */
@@ -511,7 +534,9 @@ empty:
 	lost->item.hsize = 0;
 	lost->item.vsize = 0;
 	gpsm_placement_checks = 0;
-	insert_childs(root, xmlDocGetRootElement(doc), lost);
+	/* Without a tree, scan_swap() still finds the tracks. */
+	if (doc)
+		insert_childs(root, xmlDocGetRootElement(doc), lost);
 	gpsm_placement_checks = 1;
 	if (gpsm_item_vsize(lost) != 0)
 		gpsm_item_place(root, (gpsm_item_t *)lost,
@@ -520,7 +545,6 @@ empty:
 	/* Search for not xml-ed swapfile. */
 	scan_swap();
 
-	free(xml);
 	xmlFreeDoc(doc);
 
 	return 0;

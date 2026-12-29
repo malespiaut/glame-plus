@@ -78,6 +78,8 @@ static struct {
 	char *clusters_meta_base;
 	struct glame_list_head fds;
 	int fsck, ro, clean, panic;
+	int check; /* looks for damage, must not change anything */
+	int error; /* errno of what ended the check or the repair */
 } swap = { NULL, NULL, NULL, };
 #define SWAPFILE_OK() (swap.files_base != NULL)
 #define SWAPFILE_RW() (SWAPFILE_OK() && (!swap.ro || swap.fsck))
@@ -94,6 +96,18 @@ static void do_panic(const char *msg) __attribute__((noreturn));
 static void do_panic(const char *msg) __attribute__((noreturn));
 #endif
 #define SWPANIC(msg) do { if (swap.panic) PANIC(msg); else do_panic(msg); } while (0)
+
+/* Checking and repairing end at an error that is not damage, such as
+ * EACCES or ENOSPC, and write or delete nothing from then on. */
+#define SWCHECKING() (swap.check || swap.fsck)
+static void check_failed(void)
+{
+	if (SWCHECKING() && !swap.error) {
+		swap.error = errno;
+		swap.clean = 0;
+	}
+}
+#define SWFAIL(msg) do { if (SWCHECKING()) check_failed(); else SWPANIC(msg); } while (0)
 
 
 /* We want to have a clean (static) namespace... */
@@ -150,84 +164,124 @@ static void do_panic(const char *msg)
  * Initialization/cleanup
  */
 
+/* The names inside a swapfile are built in buffers of 256 characters. */
+#define MAX_NAME_LENGTH \
+	(254 - sizeof("/clusters.data/FF/") - 2*sizeof(long))
+
+static int check_directory(const char *name)
+{
+	struct stat st;
+
+	if (stat(name, &st) == -1)
+		return -1;
+	if (!S_ISDIR(st.st_mode)) {
+		errno = ENOTDIR;
+		return -1;
+	}
+	if ((st.st_mode & S_IRWXU) != S_IRWXU) {
+		errno = EACCES;
+		return -1;
+	}
+
+	return 0;
+}
+
+/* Checks for correct swapfile directory setup:
+ * - main directories, clusters.data & clusters.meta
+ * - hash directories. */
+static int check_layout(const char *name)
+{
+	static const char *bases[] = { "clusters.data", "clusters.meta" };
+	char str[256];
+	long hash;
+	int i;
+
+	if (check_directory(name) == -1)
+		return -1;
+
+	for (i = 0; i < 2; i++) {
+		snprintf(str, 255, "%s/%s", name, bases[i]);
+		if (check_directory(str) == -1)
+			goto err;
+		for (hash = 0; hash < 256; hash++) {
+			snprintf(str, 255, "%s/%s/%lX", name, bases[i], hash);
+			if (check_directory(str) == -1) {
+				if (i == 0 && hash == 0)
+					fprintf(stderr,
+"HASH missing - maybe you're running a 0.4 swap?\n"
+"Try using glame-convert.sh to convert it to 0.5 format\n");
+				goto err;
+			}
+		}
+	}
+
+	return 0;
+
+ err:
+	/* Something is there, but it is not a swapfile. */
+	if (errno == ENOENT)
+		errno = ENOTDIR;
+	return -1;
+}
+
+/* A lock is stale if its process is gone, or if this process left it
+ * behind when it closed an unclean swapfile. */
+static int lock_is_stale(const char *lock)
+{
+	FILE *f;
+	long pid;
+	int cnt;
+
+	if (!(f = fopen(lock, "r")))
+		return 0;
+	cnt = fscanf(f, "%li", &pid);
+	fclose(f);
+
+	return cnt != 1 || pid == getpid()
+		|| (kill(pid, 0) == -1 && errno == ESRCH);
+}
+
 static int _swapfile_init(const char *name, int force)
 {
 	char str[256];
-	struct stat st;
-	long hash;
-	int fd;
+	int fd, err, stale = 0;
 	FILE *f;
 
-	/* Check for correct swapfile directory setup:
-	 * - main directories, clusters.data & clusters.meta
-	 * - hash directories. */
-	if (stat(name, &st) == -1
-	    || !S_ISDIR(st.st_mode) || !((st.st_mode & S_IRWXU) == S_IRWXU)) {
-		errno = ENOENT;
+	if (strlen(name) > MAX_NAME_LENGTH) {
+		errno = ENAMETOOLONG;
 		return -1;
 	}
-	snprintf(str, 255, "%s/clusters.data", name);
-	if (stat(str, &st) == -1
-	    || !S_ISDIR(st.st_mode) || !((st.st_mode & S_IRWXU) == S_IRWXU)) {
-		errno = ENOENT;
+	if (check_layout(name) == -1)
 		return -1;
-	}
-	snprintf(str, 255, "%s/clusters.meta", name);
-	if (stat(str, &st) == -1
-	    || !S_ISDIR(st.st_mode) || !((st.st_mode & S_IRWXU) == S_IRWXU)) {
-		errno = ENOENT;
-		return -1;
-	}
-	for (hash = 0; hash < 256; hash++) {
-		snprintf(str, 255, "%s/clusters.data/%lX", name, hash);
-		if (stat(str, &st) == -1
-		    || !S_ISDIR(st.st_mode)
-		    || !((st.st_mode & S_IRWXU) == S_IRWXU)) {
-			if (hash == 0)
-				fprintf(stderr,
-"HASH missing - maybe you're running a 0.4 swap?\n"
-"Try using glame-convert.sh to convert it to 0.5 format\n");
-			errno = ENOENT;
-			return -1;
-		}
-	}
-	for (hash = 0; hash < 256; hash++) {
-		snprintf(str, 255, "%s/clusters.meta/%lX", name, hash);
-		if (stat(str, &st) == -1
-		    || !S_ISDIR(st.st_mode)
-		    || !((st.st_mode & S_IRWXU) == S_IRWXU)) {
-			errno = ENOENT;
-			return -1;
-		}
-	}
 
 	/* Try to place a .lock file exclusievely. */
 	snprintf(str, 255, "%s/.lock", name);
-	if ((fd = open(str, O_RDWR|O_CREAT|O_EXCL, 0666)) == -1 && !force) {
-		errno = EBUSY;
-		return -1;
-	}
-	if (fd == -1) {
-		long pid;
-		if (!(f = fopen(str, "r+")))
-			return -1;
-		if (fscanf(f, "%li", &pid) == 1) {
-			if (kill(pid, 0) == 0 || errno != ESRCH) {
-				fclose(f);
-				errno = EBUSY;
-				return -1;
-			}
-		}
-		fclose(f);
-		unlink(str);
-		if ((fd = open(str, O_RDWR|O_CREAT|O_EXCL, 0666)) == -1) {
+	fd = open(str, O_RDWR|O_CREAT|O_EXCL, 0666);
+	if (fd == -1 && errno == EEXIST) {
+		if (!lock_is_stale(str)) {
 			errno = EBUSY;
 			return -1;
 		}
+		if (!force) {
+			errno = EUCLEAN;
+			return -1;
+		}
+		/* Never without a lock, or the damage would be forgotten. */
+		stale = 1;
+		fd = open(str, O_WRONLY|O_TRUNC);
 	}
+	if (fd == -1)
+		return -1;
 	f = fdopen(fd, "w");
 	fprintf(f, "%li\nGLAME " VERSION "\n", (long)getpid());
-	fclose(f);
+	if (fclose(f) != 0) {
+		/* Without our pid, others would think that it is stale. */
+		err = errno;
+		if (!stale)
+			unlink(str);
+		errno = err;
+		return -1;
+	}
 
 	/* Initialize swap structure. */
 	swap.files_base = strdup(name);
@@ -240,6 +294,8 @@ static int _swapfile_init(const char *name, int force)
 	swap.ro = 0;
 	swap.clean = 1;
 	swap.panic = 0;
+	swap.check = 0;
+	swap.error = 0;
 
 	/* Initialize cluster subsystem. */
 	if (cluster_init(2048, 128, 256, 256*1024*1024) == -1)
@@ -253,12 +309,6 @@ void swapfile_register_panic_handler(void (*handler)(const char *))
 	panic_handler = handler;
 }
 
-/* Tries to open an existing swap file/partition.
- * Returns 0 on success, -1 on failure.
- * Failures can be
- *  - missing swap file/parition
- *  - in use swap
- *  - unclean swap */
 int swapfile_open(const char *name, int flags)
 {
 	if (SWAPFILE_OK()) {
@@ -270,15 +320,18 @@ int swapfile_open(const char *name, int flags)
 		return -1;
 
 	/* Do basic fsck to check if we're really clean. */
+	swap.check = 1;
 	if (/* fsck_scan_clusters(0) == 1
 	       || */ fsck_check_files(0) == 1
-	    /* || fsck_check_clusters(0) == 1 */) {
-		/* Doh - unclean - close swap, but leave .lock */
-		swap.clean = 0;
+	    /* || fsck_check_clusters(0) == 1 */ || swap.error) {
+		/* Doh - unclean - close swap, but leave .lock. After an
+		 * error nobody knows, so the next time has to check again. */
+		swap.clean = swap.error != 0;
 		swapfile_close();
-		errno = EBUSY;
+		errno = swap.error ? swap.error : EUCLEAN;
 		return -1;
 	}
+	swap.check = 0;
 
 	return 0;
 }
@@ -323,14 +376,11 @@ void swapfile_close()
 	swap.clusters_meta_base = NULL;
 }
 
-/* Tries to create an empty swapfile on name of size size. */
-int swapfile_creat(const char *name, size_t size)
+static int creat_directories(const char *name)
 {
 	char s[256];
 	long i;
 
-	if (mkdir(name, 0777) == -1)
-		return -1;
 	snprintf(s, 255, "%s/clusters.meta", name);
 	if (mkdir(s, 0777) == -1)
 		return -1;
@@ -351,8 +401,79 @@ int swapfile_creat(const char *name, size_t size)
 	return 0;
 }
 
+static void remove_directories(const char *name)
+{
+	char s[256];
+	long i;
 
-/* FSCK helpers. */
+	for (i=0; i<256; i++) {
+		snprintf(s, 255, "%s/clusters.meta/%lX", name, i);
+		rmdir(s);
+		snprintf(s, 255, "%s/clusters.data/%lX", name, i);
+		rmdir(s);
+	}
+	snprintf(s, 255, "%s/clusters.meta", name);
+	rmdir(s);
+	snprintf(s, 255, "%s/clusters.data", name);
+	rmdir(s);
+	rmdir(name);
+}
+
+/* Tries to create an empty swapfile on name of size size. */
+int swapfile_creat(const char *name, size_t size)
+{
+	int err;
+
+	if (strlen(name) > MAX_NAME_LENGTH) {
+		errno = ENAMETOOLONG;
+		return -1;
+	}
+	if (mkdir(name, 0777) == -1)
+		return -1;
+	if (creat_directories(name) == 0)
+		return 0;
+
+	/* Leave no half of a swapfile behind, for example on a full disk. */
+	err = errno;
+	remove_directories(name);
+	errno = err;
+
+	return -1;
+}
+
+
+/* FSCK helpers. They stop if swap.error is set. */
+static void fsck_unlink(const char *name)
+{
+	if (unlink(name) == -1 && errno != ENOENT)
+		check_failed();
+}
+static void fsck_unlink_cluster(long name)
+{
+	char s[256];
+
+	snprintf(s, 255, "%s/%lX/%lX", swap.clusters_meta_base,
+		 name & 0xff, name >> 8);
+	fsck_unlink(s);
+	snprintf(s, 255, "%s/%lX/%lX", swap.clusters_data_base,
+		 name & 0xff, name >> 8);
+	fsck_unlink(s);
+}
+/* GLAME writes no empty clusters, but leaves one behind if it dies while
+ * creating a cluster. A tree of only empty clusters cannot be opened. */
+static int fsck_has_samples(long name)
+{
+	struct swcluster *cluster;
+	int empty;
+
+	cluster = cluster_get(name, CLUSTERGET_READFILES, -1);
+	if (!cluster)
+		return 0;
+	empty = cluster->size == 0;
+	cluster_put(cluster, empty ? CLUSTERPUT_FREE : 0);
+
+	return !empty;
+}
 static int fsck_scan_clusters(int fix)
 {
 	int unclean = 0;
@@ -363,19 +484,20 @@ static int fsck_scan_clusters(int fix)
 	long name, name2;
 	struct swcluster *cluster;
 
-	/* Loop over all metas, deleting un-gettable clusters. */
-	for (name2 = 0; name2 < 256; name2++) {
+	/* Loop over all metas, deleting un-gettable and empty
+	 * clusters. */
+	for (name2 = 0; name2 < 256 && !swap.error; name2++) {
 		snprintf(s, 255, "%s/%lX", swap.clusters_meta_base, name2);
 		dir = opendir(s);
 		if (!dir) {
 			DPRINTF("WARNING! Missing hash directory %lX\n", name2);
 			if (!fix)
 				return 1;
-			if (mkdir(s, 0777) == -1)
-				DPRINTF("ERROR recreating hash directory %s\n", s);
+			if (errno != ENOENT || mkdir(s, 0777) == -1)
+				check_failed();
 			continue;
 		}
-		while ((e = readdir(dir))) {
+		while (!swap.error && (e = readdir(dir))) {
 			if (sscanf(e->d_name, "%lX", &name) != 1) {
 				if (strcmp(e->d_name, ".") != 0
 				    && strcmp(e->d_name, "..") != 0) {
@@ -385,11 +507,8 @@ static int fsck_scan_clusters(int fix)
 			}
 			name = name2 | (name << 8);
 
-			cluster = cluster_get(name, CLUSTERGET_READFILES, -1);
-			if (cluster) {
-				cluster_put(cluster, 0);
+			if (fsck_has_samples(name) || swap.error)
 				continue;
-			}
 			/* Unclean - remove stale cluster, if fix is set. */
 			if (!fix) {
 				closedir(dir);
@@ -397,31 +516,25 @@ static int fsck_scan_clusters(int fix)
 			}
 			unclean = 1;
 			DPRINTF("Deleting stale cluster %lX\n", name);
-			snprintf(s, 255, "%s/%lX/%lX", swap.clusters_meta_base,
-				 name & 0xff, name >> 8);
-			unlink(s);
-			snprintf(s, 255, "%s/%lX/%lX", swap.clusters_data_base,
-				 name & 0xff, name >> 8);
-			unlink(s);
-
+			fsck_unlink_cluster(name);
 		}
 		closedir(dir);
 	}
 
-	/* Loop over all datas, deleting un-gettable clusters, but trying
-	 * to fix missing meta. */
-	for (name2 = 0; name2 < 256; name2++) {
+	/* Loop over all datas, deleting un-gettable and empty
+	 * clusters, but trying to fix missing meta. */
+	for (name2 = 0; name2 < 256 && !swap.error; name2++) {
 		snprintf(s, 255, "%s/%lX", swap.clusters_data_base, name2);
 		dir = opendir(s);
 		if (!dir) {
 			DPRINTF("WARNING! Missing hash directory %lX\n", name2);
 			if (!fix)
 				return 1;
-			if (mkdir(s, 0777) == -1)
-				DPRINTF("ERROR recreating hash directory %s\n", s);
+			if (errno != ENOENT || mkdir(s, 0777) == -1)
+				check_failed();
 			continue;
 		}
-		while ((e = readdir(dir))) {
+		while (!swap.error && (e = readdir(dir))) {
 			if (sscanf(e->d_name, "%lX", &name) != 1) {
 				if (strcmp(e->d_name, ".") != 0
 				    && strcmp(e->d_name, "..") != 0) {
@@ -451,14 +564,13 @@ static int fsck_scan_clusters(int fix)
 						cluster_put(cluster, 0);
 					}
 					close(fd);
-				} else
-					DPRINTF("FAILED recreating metadata!\n");
+				} else {
+					check_failed();
+					continue;
+				}
 			}
-			cluster = cluster_get(name, CLUSTERGET_READFILES, -1);
-			if (cluster) {
-				cluster_put(cluster, 0);
+			if (fsck_has_samples(name) || swap.error)
 				continue;
-			}
 			/* Unclean - remove stale cluster, if fix is set. */
 			if (!fix) {
 				closedir(dir);
@@ -466,11 +578,7 @@ static int fsck_scan_clusters(int fix)
 			}
 			unclean = 1;
 			DPRINTF("Deleting stale cluster %lX\n", name);
-			unlink(s);
-			snprintf(s, 255, "%s/%lX/%lX", swap.clusters_data_base,
-				 name & 0xff, name >> 8);
-			unlink(s);
-
+			fsck_unlink_cluster(name);
 		}
 		closedir(dir);
 	}
@@ -505,6 +613,8 @@ static int fsck_file(struct swfile *file, int fix)
 		/* Not existing cluster? -> remove it from ctree. */
 		if (cluster)
 			goto check_size;
+		if (swap.error)
+			break;
 		if (!fix)
 			return 1;
 		unclean = 1;
@@ -519,8 +629,10 @@ static int fsck_file(struct swfile *file, int fix)
 		/* Non-matching size. Fix the ctree. */
 		if (cluster->size == CSIZE(file->clusters, i))
 			goto check_references;
-		if (!fix)
+		if (!fix) {
+			cluster_put(cluster, 0);
 			return 1;
+		}
 		unclean = 1;
 		DPRINTF("Fixing ctree cluster size at pos %i from %li to %li\n", i, (long)CSIZE(file->clusters, i), (long)cluster->size);
 		ctree_replace1(file->clusters, i,
@@ -539,8 +651,10 @@ static int fsck_file(struct swfile *file, int fix)
 				cnt--;
 		if (cnt == 0)
 			goto next_cluster;
-		if (!fix)
+		if (!fix) {
+			cluster_put(cluster, 0);
 			return 1;
+		}
 		unclean = 1;
 		DPRINTF("Fixing incorrect number of references %lX -> %lX (off by %i)\n", file->name, cluster->name, cnt);
 		for (; cnt<0; ++cnt)
@@ -562,8 +676,9 @@ static int fsck_check_files(int fix)
 	int unclean = 0;
 
 	/* Loop over all files and try to "touch" them. */
-	dir = sw_opendir();
-	while ((nm = sw_readdir(dir)) != -1) {
+	if (!(dir = sw_opendir()))
+		check_failed();
+	while (!swap.error && (nm = sw_readdir(dir)) != -1) {
 		struct swfile *file;
 
 		/* Get the file. */
@@ -571,22 +686,28 @@ static int fsck_check_files(int fix)
 		if (!file || (file->flags & SWF_NOT_IN_CORE)) {
 			if (file)
 				file_put(file, 0);
-			if (!fix)
+			if (swap.error)
+				break;
+			if (!fix) {
+				sw_closedir(dir);
 				return 1;
+			}
 			DPRINTF("Deleting stale file %lX\n", nm);
 			snprintf(s, 255, "%s/%lX", swap.files_base, nm);
-			unlink(s);
+			fsck_unlink(s);
 			unclean = 1;
 			continue;
 		}
 
 		/* Check it. */
-		unclean |= fsck_file(file, 1);
-		if (unclean && !fix)
-			return 1;
+		unclean |= fsck_file(file, fix);
 
 		/* Finished with the file. */
 		file_put(file, 0);
+		if (unclean && !fix) {
+			sw_closedir(dir);
+			return 1;
+		}
 	}
 	sw_closedir(dir);
 
@@ -601,6 +722,10 @@ static int fsck_cluster(struct swcluster *cluster, int fix)
 	for (i=0; i<cluster->files_cnt; i++) {
 		/* Get the file referenced. */
 		file = file_get(cluster->files[i], FILEGET_READCLUSTERS);
+		if (swap.error) {
+			file_put(file, 0);
+			return unclean;
+		}
 
 		/* If the file referenced does not exist - delete
 		 * the reference. */
@@ -646,10 +771,13 @@ static int fsck_check_clusters(int fix)
 	struct swfile *file = NULL;
 
 	/* Loop over all clusters, checking files & references. */
-	for (name2 = 0; name2 < 256; name2++) {
+	for (name2 = 0; name2 < 256 && !swap.error; name2++) {
 		snprintf(s, 255, "%s/%lX", swap.clusters_meta_base, name2);
-		dir = opendir(s);
-		while ((e = readdir(dir))) {
+		if (!(dir = opendir(s))) {
+			check_failed();
+			break;
+		}
+		while (!swap.error && (e = readdir(dir))) {
 			if (sscanf(e->d_name, "%lX", &name) != 1)
 				continue;
 			name = name2 | (name << 8);
@@ -661,6 +789,10 @@ static int fsck_check_clusters(int fix)
 			
 			/* Fix the cluster. */
 			unclean |= fsck_cluster(cluster, fix);
+			if (swap.error) {
+				cluster_put(cluster, 0);
+				continue;
+			}
 			if (unclean && !fix)
 				return 1;
 
@@ -673,6 +805,7 @@ static int fsck_check_clusters(int fix)
 				if (cluster->size & (SAMPLE_SIZE-1)) {
 					DPRINTF("Killing odd-sized (%li) cluster %lX\n", (long)cluster->size, name);
 					cluster_put(cluster, CLUSTERPUT_FREE);
+					fsck_unlink_cluster(name);
 					goto out_freed;
 				}
 				if (!file) {
@@ -730,15 +863,22 @@ int swapfile_fsck(const char *name, int force)
 	unclean |= fsck_scan_clusters(1);
 
 	/* Loop over all files and try to "touch" them. */
-	unclean |= fsck_check_files(1);
+	if (!swap.error)
+		unclean |= fsck_check_files(1);
 
 	/* Loop over all clusters and remove stale references to
 	 * non-existing files and wrong references. */
-	unclean |= fsck_check_clusters(1);
+	if (!swap.error)
+		unclean |= fsck_check_clusters(1);
 
-	/* Force deletion of .lock and close the swap. */
-	swap.clean = 1;
+	/* Force deletion of .lock and close the swap. This still writes, and
+	 * the .lock stays after an error. */
+	swap.clean = !swap.error;
 	swapfile_close();
+	if (swap.error) {
+		errno = swap.error;
+		return -1;
+	}
 
 	return unclean;
 }
@@ -791,6 +931,7 @@ SWDIR *sw_opendir()
 long sw_readdir(SWDIR *d)
 {
     	struct dirent *e;
+	char s[32];
 	long name;
 
 	if (!SWAPFILE_OK() || !d) {
@@ -802,8 +943,12 @@ long sw_readdir(SWDIR *d)
 		if (strcmp(e->d_name, "clusters.meta") == 0
 		    || strcmp(e->d_name, "clusters.data") == 0)
 			continue;
-		if (sscanf(e->d_name, "%lX", &name) == 1)
-		    	return name;
+		/* Only names that we write, not backup or data.txt. */
+		if (sscanf(e->d_name, "%lX", &name) != 1)
+			continue;
+		snprintf(s, sizeof(s), "%lX", name);
+		if (strcmp(s, e->d_name) == 0)
+			return name;
 	}
 	return -1;
 }

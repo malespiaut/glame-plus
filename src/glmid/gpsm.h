@@ -251,10 +251,19 @@ struct gpsm_swfile_s {
 typedef int (*gpsmop_func_t)(gpsm_item_t *, long, long);
 
 
+typedef enum {
+	GPSM_NO_REPAIR,	/* fail with EUCLEAN instead */
+	GPSM_REPAIR
+} gpsm_repair_t;
+
 /* Initializes the gpsm subsystem using the specified swapfile
  * (the gpsm subsystem metadata is stored in swapfile file 0).
- * Returns 0 on success and -1 on error (which is the sign for
- * swapfile corruption or already initialized gpsm). */
+ * If the swapfile is damaged, or was not closed, repair decides.
+ * Returns 0 on success and -1 on error. Then errno is set like by
+ * swapfile_open(), or to EINVAL if gpsm is already initialized. */
+int gpsm_open(const char *swapfile, int maxundo, gpsm_repair_t repair);
+
+/* Like gpsm_open() with GPSM_REPAIR. */
 int gpsm_init(const char *swapfile, int maxundo);
 
 /* Changes (or just queries, if max < 0) the maximum number of states
