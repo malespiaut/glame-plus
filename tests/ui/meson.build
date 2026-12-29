@@ -3,6 +3,7 @@ ui_tests = {
   'window': 'C.UTF-8',
   'finalizers': 'C.UTF-8',
   'forward': 'C.UTF-8',
+  'job': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 foreach name, locale : ui_tests

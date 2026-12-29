@@ -50,7 +50,8 @@ the GUI must behave, together with `doc/gui.texi`.
 - `G_DECLARE_FINAL_TYPE`, `.ui` templates in a GResource, `GAction` for every
   command, `GListModel` with `GtkColumnView`, `snapshot()` for drawing, event
   controllers, `GtkFileDialog`, `AdwDialog`.
-- No nested main loops, and no waiting on the main thread.
+- No nested main loops, and no waiting on the main thread. Run networks and
+  long engine functions in a `GlameJob`.
 - Same features as the old GUI, in modern form: separate windows for the
   project, the wave editor and the network editor.
 - Scheme stays a feature. Keep the `waveedit-*` and `editfilter-*` procedures

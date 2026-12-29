@@ -452,6 +452,12 @@ int filter_is_ready(filter_launchcontext_t *context)
 	return context->state < STATE_LAUNCHED ? 1 : 0;
 }
 
+void filter_cancel(filter_launchcontext_t *context)
+{
+	/* signal threads to bail out at next FILTER_CHECK_STOP */
+	atomic_inc(&context->result);
+}
+
 void filter_terminate(filter_launchcontext_t *context)
 {
 	if (!context)
