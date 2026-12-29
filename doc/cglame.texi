@@ -280,7 +280,8 @@ names being just cardinal numbers.
 These procedures control the swapfile subsystem. @code{swapfile-open}
 initializes the subsystem from the swapfile at the specified location.
 @code{swapfile-creat} tries to create a new swapfile at the specified
-location, @code{swapfile-close} cleans up and closes the subsystem.
+location, @code{swapfile-close} cleans up and closes the subsystem,
+after saving the gpsm tree if there is one.
 @end defun
 
 @defun swdir? dir
@@ -421,7 +422,7 @@ available:
 These procedures handle initialization and cleanup of the gpsm
 and the swapfile subsystem. As path you need to specify the path
 to the to be used swapfile. @code{gpsm-sync} syncs all gpsm
-metadata to disk.
+metadata to disk. Leaving @command{cglame} does so, too.
 @end defun
 
 The gpsm subsystem builds on a tree of gpsm items which are derived

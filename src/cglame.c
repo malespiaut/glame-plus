@@ -161,8 +161,5 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-	fprintf(stderr, "quitting.\n");
-	gpsm_close();
-
 	return 0;
 }

@@ -25,6 +25,7 @@
 
 #include <glame_guile_compat.h>
 #include "swapfile.h"
+#include "gpsm.h"
 #include "glscript.h"
 
 
@@ -133,6 +134,8 @@ static SCM gls_swapfile_open(SCM s_name)
 
 static SCM gls_swapfile_close()
 {
+	/* Or the tree would go to the next swapfile that opens. */
+	gpsm_close();
 	swapfile_close();
 	return SCM_UNSPECIFIED;
 }
