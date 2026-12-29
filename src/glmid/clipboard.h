@@ -53,6 +53,9 @@ long clipboard_vsize();
 gpsm_grp_t *clipboard_get();
 
 
+/* The operations below change nothing if they fail, for example because the
+ * disk is full. They do not save an undo step, see gpsm_op_prepare(). */
+
 /* Returns 1, if the clipboard can paste into the provided subtree.
  * Pasting is only possible, if the number of tracks match. */
 int clipboard_can_paste(gpsm_item_t *item);

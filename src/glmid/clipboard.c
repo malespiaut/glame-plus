@@ -122,7 +122,7 @@ int copy_one(gpsm_swfile_t *dest, gpsm_swfile_t *source,
 			   SWSENDFILE_INSERT|extra_flags);
 	if (dest)
 		gpsm_invalidate_swapfile(gpsm_swfile_filename(dest));
-	if (extra_flags == SWSENDFILE_CUT)
+	if (extra_flags == SWSENDFILE_CUT && res == 0)
 		gpsm_notify_swapfile_cut(gpsm_swfile_filename(source),
 					 start, length);
 	if (dest)
@@ -194,7 +194,7 @@ static int paste_one(gpsm_swfile_t *dest, gpsm_swfile_t *source,
 }
 
 
-int clipboard_delete(gpsm_item_t *item, long pos, long size)
+static int delete_range(gpsm_item_t *item, long pos, long size)
 {
 	gpsm_item_t *it;
 
@@ -218,6 +218,13 @@ int clipboard_delete(gpsm_item_t *item, long pos, long size)
 	}
 
 	return 0;
+}
+
+int clipboard_delete(gpsm_item_t *item, long pos, long size)
+{
+	struct op *op = gpsm_op_save(item);
+
+	return op ? gpsm_op_finish(op, delete_range(item, pos, size)) : -1;
 }
 
 
@@ -275,7 +282,10 @@ static int clipboard_cut_copy(gpsm_item_t *item, long pos, long size,
 
 int clipboard_cut(gpsm_item_t *item, long pos, long size)
 {
-	return clipboard_cut_copy(item, pos, size, SWSENDFILE_CUT);
+	struct op *op = gpsm_op_save(item);
+
+	return op ? gpsm_op_finish(op, clipboard_cut_copy(item, pos, size,
+							  SWSENDFILE_CUT)) : -1;
 }
 
 int clipboard_copy(gpsm_item_t *item, long pos, long size)
@@ -283,7 +293,8 @@ int clipboard_copy(gpsm_item_t *item, long pos, long size)
 	return clipboard_cut_copy(item, pos, size, 0);
 }
 
-int clipboard_paste(gpsm_item_t *item, long pos)
+/* Pastes or replaces, depending on the flags for sw_sendfile. */
+static int paste_tracks(gpsm_item_t *item, long pos, int flags)
 {
 	gpsm_swfile_t *source, *dest;
 
@@ -294,14 +305,14 @@ int clipboard_paste(gpsm_item_t *item, long pos)
 	source = (gpsm_swfile_t *)gpsm_grp_first(root);
 	if (GPSM_ITEM_IS_SWFILE(item))
 		return paste_one((gpsm_swfile_t *)item, source,
-				 pos, SWSENDFILE_INSERT);
+				 pos, flags);
 
 	/* now for the complicated multi-file to group case. */
 	dest = (gpsm_swfile_t *)gpsm_grp_first(item);
 	do {
 		if (paste_one(dest, source,
 			      pos - gpsm_item_hposition(dest),
-			      SWSENDFILE_INSERT) == -1)
+			      flags) == -1)
 			return -1;
 
 		source = (gpsm_swfile_t *)gpsm_grp_next(root, source);
@@ -309,37 +320,24 @@ int clipboard_paste(gpsm_item_t *item, long pos)
 	} while (source && dest);
 
 	return 0;
+}
+
+int clipboard_paste(gpsm_item_t *item, long pos)
+{
+	struct op *op = gpsm_op_save(item);
+
+	return op ? gpsm_op_finish(op, paste_tracks(item, pos,
+						    SWSENDFILE_INSERT)) : -1;
 }
 
 int clipboard_replace(gpsm_item_t *item, long pos)
 {
-	gpsm_swfile_t *source, *dest;
+	struct op *op = gpsm_op_save(item);
 
-	if (!item || pos < 0 || !clipboard_can_paste(item))
-		return -1;
-
-	/* paste from single file into single file is simple. */
-	source = (gpsm_swfile_t *)gpsm_grp_first(root);
-	if (GPSM_ITEM_IS_SWFILE(item))
-		return paste_one((gpsm_swfile_t *)item, source,
-				 pos, 0);
-
-	/* now for the complicated multi-file to group case. */
-	dest = (gpsm_swfile_t *)gpsm_grp_first(item);
-	do {
-		if (paste_one(dest, source,
-			      pos - gpsm_item_hposition(dest),
-			      0) == -1)
-			return -1;
-
-		source = (gpsm_swfile_t *)gpsm_grp_next(root, source);
-		dest = (gpsm_swfile_t *)gpsm_grp_next(item, dest);
-	} while (source && dest);
-
-	return 0;
+	return op ? gpsm_op_finish(op, paste_tracks(item, pos, 0)) : -1;
 }
 
-int clipboard_mix(gpsm_item_t *item, long pos)
+static int mix_tracks(gpsm_item_t *item, long pos)
 {
 	gpsm_swfile_t *source, *dest;
 
@@ -356,54 +354,44 @@ int clipboard_mix(gpsm_item_t *item, long pos)
 
 	do {
 		swfd_t sfd, dfd;
-		SAMPLE *ss, *ds;
-		long spos, dpos, cnt, size;
-		struct sw_stat sstat, dstat;
+		SAMPLE ss[4096], ds[4096];
+		long cnt, size, done, i;
 
 		dest = (gpsm_swfile_t *)gpsm_grp_next(item, dest);
 
 	entry:
-		size = cnt = MIN(gpsm_item_hsize(source), gpsm_item_hsize(dest) - pos);
+		size = MIN(gpsm_item_hsize(source), gpsm_item_hsize(dest) - pos);
 		sfd = sw_open(gpsm_swfile_filename(source), O_RDONLY);
 		dfd = sw_open(gpsm_swfile_filename(dest), O_RDWR);
 
-		while (cnt > 0) {
-			sw_lseek(sfd, (size - cnt)*SAMPLE_SIZE, SEEK_SET);
-			sw_lseek(dfd, (pos + size - cnt)*SAMPLE_SIZE, SEEK_SET);
-			sw_fstat(sfd, &sstat);
-			sw_fstat(dfd, &dstat);
-			if (sstat.cluster_size & 3 || dstat.cluster_size & 3)
-				DPRINTF("Bogous cluster size\n");
-			spos = size - cnt - sstat.cluster_start/SAMPLE_SIZE;
-			dpos = pos + size - cnt - dstat.cluster_start/SAMPLE_SIZE;
-
-			if (!(dpos*SAMPLE_SIZE < dstat.cluster_size
-			      && spos*SAMPLE_SIZE < sstat.cluster_size)) {
-				DPRINTF("Bogous cluster setup?\n");
+		for (done = 0; done < size; done += cnt) {
+			cnt = MIN(sizeof(ss)/SAMPLE_SIZE, size - done);
+			sw_lseek(dfd, (pos + done)*SAMPLE_SIZE, SEEK_SET);
+			if (sw_read(sfd, ss, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE
+			    || sw_read(dfd, ds, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
 				break;
-			}
-
-			ss = (SAMPLE *)sw_mmap(0, PROT_READ, MAP_SHARED, sfd);
-			ds = (SAMPLE *)sw_mmap(0, PROT_READ|PROT_WRITE,
-					       MAP_SHARED, dfd);
-			while (cnt > 0
-			       && dpos*SAMPLE_SIZE < dstat.cluster_size
-			       && spos*SAMPLE_SIZE < sstat.cluster_size) {
-				ds[dpos] += ss[spos];
-				dpos++;
-				spos++;
-				cnt--;
-			}
-			sw_munmap(ss);
-			sw_munmap(ds);
+			for (i = 0; i < cnt; i++)
+				ds[i] += ss[i];
+			sw_lseek(dfd, (pos + done)*SAMPLE_SIZE, SEEK_SET);
+			if (sw_write(dfd, ds, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
+				break;
 		}
 
 		sw_close(sfd);
 		sw_close(dfd);
+		if (done < size)
+			return -1;
 
 		gpsm_notify_swapfile_change(gpsm_swfile_filename(dest), pos, size);
 
 	} while ((source = (gpsm_swfile_t *)gpsm_grp_next(root, source)));
 
 	return 0;
+}
+
+int clipboard_mix(gpsm_item_t *item, long pos)
+{
+	struct op *op = gpsm_op_save(item);
+
+	return op ? gpsm_op_finish(op, mix_tracks(item, pos)) : -1;
 }

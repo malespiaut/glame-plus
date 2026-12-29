@@ -397,6 +397,17 @@ save the actual state for later redo.
 @end deftypefun
 
 @tindex gpsm_item_t
+@deftypefun {struct op *} gpsm_op_save (gpsm_item_t *@var{item})
+Saves the tracks of the provided subtree while an operation changes them.
+This is not an undo step.  Returns NULL on error.
+@end deftypefun
+
+@deftypefun int gpsm_op_finish (struct op *@var{op}, int @var{result})
+Ends an operation that began with @code{gpsm_op_save}.  Restores the
+tracks if @var{result} is -1.  Returns @var{result}.
+@end deftypefun
+
+@tindex gpsm_item_t
 @deftypefun int gpsm_op_can_redo (gpsm_item_t *@var{item})
 Returns 1 if redo is pending for the subtree item and can be redone at
 this point, else returns 0.

@@ -44,6 +44,7 @@ static int fade(gpsm_item_t *item, long start, long length, int in)
 	
 	long		pre_off;
 	float		gain, dg, sgain;
+	int		res = -1;
 
 	dg 	= 1.0 / (float)length;
 	sgain 	= 0.0;
@@ -57,7 +58,8 @@ static int fade(gpsm_item_t *item, long start, long length, int in)
 
 	DPRINTF("now fade from %ld to %ld\n", start, start+length);
 	
-	gpsm_op_prepare(item);
+	if (gpsm_op_prepare(item) == -1)
+		return -1;
 	
 	grp=gpsm_collect_swfiles(item);
 	if (grp == NULL)
@@ -65,11 +67,8 @@ static int fade(gpsm_item_t *item, long start, long length, int in)
 
 	gpsm_grp_foreach_item(grp, file) {
 		swfd_t fd;
-		struct sw_stat stat;
-		SAMPLE *s, *os;
-		long max, done, fstart, fend, pos;
-		size_t cnt;
-		int offset;
+		SAMPLE s[4096];
+		long max, done, fstart, fend, cnt, i;
 		
 		fstart = start - gpsm_item_hposition(file);
 		fend = fstart + length;
@@ -89,37 +88,37 @@ static int fade(gpsm_item_t *item, long start, long length, int in)
 		gain = sgain + (float)pre_off * dg;
 		fd   = sw_open(gpsm_swfile_filename(file), O_RDWR);
 		done = 0;
-		pos  = fstart*SAMPLE_SIZE;
 		max  = MIN(fend, gpsm_item_hsize(file)) - fstart;
 		
 		while (done < max) {
-			sw_lseek(fd, pos, SEEK_SET);
-			sw_fstat(fd, &stat);
-		
-			offset = pos - stat.cluster_start;
-			
-			os = s = (SAMPLE *) sw_mmap(0, PROT_READ | PROT_WRITE, 
-					       MAP_SHARED, fd);
-			s += offset/SAMPLE_SIZE;
-			cnt = stat.cluster_size - offset;
-			pos += cnt;
-
-			cnt /= SAMPLE_SIZE;
-			done += cnt;
-			if (done > max)
-				cnt -= done - max;
-			
-			while (cnt--) {
-				*s++ *= gain;
+			cnt = MIN(sizeof(s)/SAMPLE_SIZE, max - done);
+			sw_lseek(fd, (fstart + done)*SAMPLE_SIZE, SEEK_SET);
+			if (sw_read(fd, s, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
+				break;
+			for (i = 0; i < cnt; i++) {
+				s[i] *= gain;
 				gain += dg;
 			}
-			sw_munmap(os);
+			sw_lseek(fd, (fstart + done)*SAMPLE_SIZE, SEEK_SET);
+			if (sw_write(fd, s, cnt*SAMPLE_SIZE) != cnt*SAMPLE_SIZE)
+				break;
+			done += cnt;
 		}
 		sw_close(fd);
+		if (done < max)
+			goto out;
 		gpsm_notify_swapfile_change(gpsm_swfile_filename(file), 
 					    fstart, done);
 	}
-	return 0;
+	res = 0;
+
+ out:
+	gpsm_item_destroy((gpsm_item_t *)grp);
+	/* An error, for example a full disk, must leave the samples as
+	 * they were. */
+	if (res == -1)
+		gpsm_op_undo_and_forget(item);
+	return res;
 }
 
 static int fadein_gpsm(gpsm_item_t *item, long start, long length) 
