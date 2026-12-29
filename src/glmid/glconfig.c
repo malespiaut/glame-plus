@@ -25,6 +25,7 @@
 #include <config.h>
 #endif
 
+#include <limits.h>
 #include "glconfig.h"
 #include "filter.h"
 #include "glplugin.h"
@@ -88,13 +89,24 @@ void glame_config_set(const char *key, SCM s_value)
 
 
 
+/* Too large integers would also throw an exception. */
+static int is_long(SCM s_value)
+{
+	return scm_is_signed_integer(s_value, LONG_MIN, LONG_MAX);
+}
+
 char *glame_config_get_string_with_default(const char *key, const char *def)
 {
 	char cmd[256];
 	int len;
+	SCM s_res;
 	snprintf(cmd, 255, "(glame-config-get '%s \"%s\")", key, def);
 	/* FIXME: execute with catch. */
-	return glame_scm2newstr(gh_eval_str(cmd), &len);	
+	s_res = gh_eval_str(cmd);
+	if (!gh_string_p(s_res)) {
+		return strdup(def);
+	}
+	return glame_scm2newstr(s_res, &len);
 }
 
 int glame_config_get_string(const char *key, char **value)
@@ -119,9 +131,11 @@ void glame_config_set_string(const char *key, const char *value)
 long glame_config_get_long_with_default(const char *key, long def)
 {
 	char cmd[256];
+	SCM s_res;
 	snprintf(cmd, 255, "(glame-config-get '%s %li)", key, def);
 	/* FIXME: execute with catch. */
-	return glame_scm2long(gh_eval_str(cmd));	
+	s_res = gh_eval_str(cmd);
+	return is_long(s_res) ? glame_scm2long(s_res) : def;
 }
 
 int glame_config_get_long(const char *key, long *value)
@@ -131,8 +145,7 @@ int glame_config_get_long(const char *key, long *value)
 	snprintf(cmd, 255, "(glame-config-get '%s)", key);
 	/* FIXME: execute with catch. */
 	s_res = glame_gh_safe_eval_str(cmd);
-	if (!gh_number_p(s_res)
-	    || !gh_exact_p(s_res))
+	if (!is_long(s_res))
 		return -1;
 	*value = glame_scm2long(s_res);
 	return 0;
@@ -148,9 +161,11 @@ void glame_config_set_long(const char *key, long value)
 double glame_config_get_double_with_default(const char *key, double def)
 {
 	char cmd[256];
+	SCM s_res;
 	snprintf(cmd, 255, "(glame-config-get '%s %.9f)", key, def);
 	/* FIXME: execute with catch. */
-	return gh_scm2double(gh_eval_str(cmd));
+	s_res = gh_eval_str(cmd);
+	return scm_is_real(s_res) ? gh_scm2double(s_res) : def;
 }
 
 int glame_config_get_double(const char *key, double *value)
@@ -160,7 +175,7 @@ int glame_config_get_double(const char *key, double *value)
 	snprintf(cmd, 255, "(glame-config-get '%s)", key);
 	/* FIXME: execute with catch. */
 	s_res = glame_gh_safe_eval_str(cmd);
-	if (!gh_number_p(s_res))
+	if (!scm_is_real(s_res))
 		return -1;
 	*value = gh_scm2double(s_res);
 	return 0;

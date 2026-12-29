@@ -536,6 +536,34 @@ static void test_close(GtkWindow *window)
 	g_free(folder);
 }
 
+/* A hand edited ~/.glamerc with values of the wrong type. */
+static void test_wrong_type(GtkWindow *window)
+{
+	GtkWidget *dialog = open_dialog(window);
+
+	g_assert_cmpint(gpsm_set_max_saved_ops(-1), ==, 5);
+	g_assert_cmpfloat(get_number(dialog, "undo"), ==, 5);
+	g_assert_cmpfloat(get_number(dialog, "cache"), ==, 256);
+	g_assert_true(adw_switch_row_get_active(get_row(dialog, "scroll")));
+	g_assert_cmpstr(get_plugin(dialog, "output_plugin"), ==, "audio_out");
+	close_dialog(dialog);
+}
+
+static void write_wrong_types(void)
+{
+	char *path = home_path(".glameswap");
+	char *config = g_strdup_printf("(define glame-config '("
+		"(swapfile/defaultpath . \"%s\")"
+		"(swapfile/maxundo . \"five\")"
+		"(swapfile/maxvm 1 2)"
+		"(waveedit/scroll . \"no\")"
+		"(audio_io/output_plugin . 5)))", path);
+
+	write_file(".glamerc", config);
+	g_free(config);
+	g_free(path);
+}
+
 /* Runs a test in a new process, which reads ~/.glamerc again. */
 static void run_process(gconstpointer path)
 {
@@ -578,4 +606,6 @@ void add_tests(void)
 	add_process("unusual", test_unusual);
 	add_process("too-large", test_too_large);
 	add_process("close", test_close);
+	g_test_add_func("/preferences/write-wrong-types", write_wrong_types);
+	add_process("wrong-type", test_wrong_type);
 }

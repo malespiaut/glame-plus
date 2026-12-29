@@ -127,6 +127,11 @@ test('first run', find_program('first-run.sh'),
   env: uninstalled_env,
   depends: uninstalled_files)
 
+test('config types', find_program('config-types.sh'),
+  args: cglame,
+  env: uninstalled_env,
+  depends: uninstalled_files)
+
 # For build directories configured with -Db_sanitize=address. The leak checker is
 # off because GLAME does not free everything at exit.
 add_test_setup('asan',
