@@ -181,8 +181,11 @@ extern "C" {
  * pipe on success, or NULL on error. */
 filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest);
 
+/* Returns 0 if a plugin needs the pipe or it is in use, 1 otherwise. */
+int filterpipe_can_delete(filter_pipe_t *pipe);
+
 /* Breaks a previously established connection and deletes the associated
- * pipe. */
+ * pipe. Does nothing if filterpipe_can_delete() returns 0. */
 void filterpipe_delete(filter_pipe_t *pipe);
 
 /* Checks, if a pipe is inside a feedback loop. Returns 1 if this is

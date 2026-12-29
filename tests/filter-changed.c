@@ -51,6 +51,30 @@ static void check(const char *name, watch_t *watch, int nr_nodes)
 	watch->nr_nodes = -1;
 }
 
+/* A handle of the node asks its context if the node still runs. */
+static void test_context(void)
+{
+	filter_t *net = filter_creat(NULL);
+	filter_t *source = filter_instantiate(plugin_get("sine"));
+	filter_t *dest = filter_instantiate(plugin_get("null"));
+	filter_launchcontext_t *context;
+
+	filter_add_node(net, source, "source");
+	filter_add_node(net, dest, "dest");
+	filterport_connect(filterportdb_get_port(filter_portdb(source), "out"),
+			   filterportdb_get_port(filter_portdb(dest), "in"));
+	context = filter_launch(net, 1024);
+	filter_start(context);
+	filter_terminate(context);
+	filter_launchcontext_unref(&context);
+
+	filter_remove(source);
+	printf("Forget the last run %s.\n",
+	       source->launch_context ? "failed" : "passed");
+	filter_delete(source);
+	filter_delete(net);
+}
+
 static void run_tests(void)
 {
 	filter_t *net = filter_creat(NULL);
@@ -98,6 +122,8 @@ static void run_tests(void)
 
 	filter_remove(nodes[0]);
 	check("Remove a node", &net_watch, 2);
+
+	test_context();
 
 	exit(0);
 }

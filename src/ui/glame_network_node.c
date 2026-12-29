@@ -75,6 +75,11 @@ static gboolean is_external(filter_port_t *port)
 	filter_t *filter = filterport_filter(port);
 	filter_port_t *external;
 
+	/* Another thread removed it, and that signal is on its way. */
+	if (!filter->net) {
+		return FALSE;
+	}
+
 	filterportdb_foreach_port(filter_portdb(filter->net), external) {
 		const char *node = filterport_get_property(external,
 			FILTERPORT_MAP_NODE);

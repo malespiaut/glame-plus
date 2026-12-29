@@ -128,6 +128,21 @@ static void filter_deleted_cb(glsig_handler_t *h, long sig, va_list va)
 	smob->filter = NULL;
 }
 
+/* filter2scm() makes a new handle each time. */
+static int has_handle(filter_t *filter)
+{
+	glsig_handler_t *h;
+
+	glame_list_foreach(&filter_emitter(filter)->handlers, glsig_handler_t,
+			   list, h) {
+		if (h->handler == filter_deleted_cb) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 static size_t free_filter(SCM filter_smob)
 {
 	struct filter_smob *filter = SCM2FILTERSMOB(filter_smob);
@@ -135,9 +150,10 @@ static size_t free_filter(SCM filter_smob)
 	if (filter->filter)
 		glsig_delete_handler(filter->on_delete);
 
-	/* Delete the filter, if it is neither plugin, nor part
-	 * of a network and not running. */
+	/* Delete the filter along with its last handle, if it is
+	 * neither plugin, nor part of a network and not running. */
 	if (filter->filter
+	    && !has_handle(filter->filter)
 	    && !FILTER_IS_PART_OF_NETWORK(filter->filter)
 	    && !FILTER_IS_PLUGIN(filter->filter)
 	    && filter_is_ready(filter->filter->launch_context) != 0) {
