@@ -125,6 +125,15 @@ static gboolean glame_window_close_request(GtkWindow *window)
 		->close_request(window);
 }
 
+void glame_window_force_close(GlameWindow *self)
+{
+	if (is_opening(self)) {
+		gtk_widget_set_visible(GTK_WIDGET(self), FALSE);
+		return;
+	}
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 static void preferences_action(GtkWidget *widget, const char *name,
 			       GVariant *parameter)
 {

@@ -5,7 +5,9 @@
  */
 
 #include <locale.h>
+#include <signal.h>
 #include <gc/gc.h>
+#include <glib-unix.h>
 #include <libguile.h>
 #include "glame_application.h"
 #include "glame_console.h"
@@ -14,10 +16,14 @@
 #include "glmid.h"
 #include "gpsm.h"
 
+/* Ctrl+C, kill, and the end of the session or terminal. */
+static const int quit_signals[] = { SIGINT, SIGTERM, SIGHUP };
+
 struct _GlameApplication {
 	AdwApplication parent_instance;
 
 	GSource *after_gc;
+	guint signal_ids[G_N_ELEMENTS(quit_signals)];	/* 0: ignored */
 	GlameConsole *console;
 };
 
@@ -49,6 +55,43 @@ static GSourceFuncs after_gc_funcs = {
 	.dispatch = after_gc_dispatch,
 };
 
+/* Nobody may be there to answer, so no window asks about changes. The windows
+ * cancel their jobs, and GLAME quits when these have stopped. */
+static gboolean quit_signal_received(gpointer app)
+{
+	GList *windows = g_list_copy_deep(gtk_application_get_windows(app),
+					  (GCopyFunc)g_object_ref, NULL);
+	GList *item;
+
+	for (item = windows; item; item = item->next) {
+		if (GLAME_IS_WINDOW(item->data)) {
+			glame_window_force_close(item->data);
+		} else {
+			gtk_window_destroy(item->data);
+		}
+	}
+	g_list_free_full(windows, g_object_unref);
+
+	return G_SOURCE_CONTINUE;
+}
+
+static void watch_signals(GlameApplication *self)
+{
+	struct sigaction old;
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(quit_signals); i++) {
+		/* nohup and shells let a program ignore some of them. */
+		if (sigaction(quit_signals[i], NULL, &old) == 0
+		    && old.sa_handler == SIG_IGN) {
+			continue;
+		}
+		self->signal_ids[i] = g_unix_signal_add(quit_signals[i],
+							quit_signal_received,
+							self);
+	}
+}
+
 static void glame_application_startup(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
@@ -74,17 +117,25 @@ static void glame_application_startup(GApplication *app)
 
 	self->after_gc = g_source_new(&after_gc_funcs, sizeof(GSource));
 	g_source_attach(self->after_gc, NULL);
+
+	watch_signals(self);
 }
 
 static void glame_application_shutdown(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
+	guint i;
 
 	/* Errors go to the terminal again. */
 	gtk_window_destroy(GTK_WINDOW(self->console));
 
 	/* Saves the project tree. */
 	gpsm_close();
+
+	/* Not earlier, or a second signal would interrupt the saving. */
+	for (i = 0; i < G_N_ELEMENTS(self->signal_ids); i++) {
+		g_clear_handle_id(&self->signal_ids[i], g_source_remove);
+	}
 
 	g_source_destroy(self->after_gc);
 	g_source_unref(self->after_gc);

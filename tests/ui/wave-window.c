@@ -317,8 +317,12 @@ static void answer(gpointer window, const char *response)
 
 	g_assert_true(ADW_IS_ALERT_DIALOG(dialog));
 	g_object_add_weak_pointer(G_OBJECT(dialog), (gpointer *)&dialog);
-	g_signal_emit_by_name(dialog, "response", response);
+	/* In the order of libadwaita. The answer may destroy the window. */
+	g_object_ref(dialog);
 	adw_dialog_force_close(dialog);
+	g_signal_emit(dialog, g_signal_lookup("response", ADW_TYPE_ALERT_DIALOG),
+		      g_quark_from_string(response), response);
+	g_object_unref(dialog);
 	ui_wait_until(is_finalized, &dialog);
 }
 

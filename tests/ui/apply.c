@@ -737,8 +737,11 @@ static void test_unsaved(GtkWindow *window)
 	question = get_dialog(window);
 	g_assert_true(ADW_IS_ALERT_DIALOG(question));
 	g_object_add_weak_pointer(G_OBJECT(window), (gpointer *)&window);
-	g_signal_emit_by_name(question, "response", "discard");
+	/* In the order of libadwaita. The answer destroys the window. */
+	g_object_ref(question);
 	adw_dialog_force_close(question);
+	g_signal_emit_by_name(question, "response::discard", "discard");
+	g_object_unref(question);
 	ui_wait_until(is_finalized, &window);
 }
 
