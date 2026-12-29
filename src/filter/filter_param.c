@@ -473,10 +473,54 @@ void filterparam_set_range(filter_param_t *param, double min, double max,
 	}
 }
 
+/* Returns the string as a Scheme literal, to be freed by the caller. */
+static char *quote_string(const char *str)
+{
+	char *buf, *b;
+
+	if (!(buf = b = malloc(2*strlen(str) + 3)))
+		return NULL;
+
+	*b++ = '"';
+	while (*str) {
+		if (*str == '"' || *str == '\\')
+			*b++ = '\\';
+		*b++ = *str++;
+	}
+	*b++ = '"';
+	*b = '\0';
+
+	return buf;
+}
+
+/* Undoes quote_string(). Returns a copy of any other text. */
+static char *unquote_string(const char *text)
+{
+	const char *t = text;
+	char *buf, *b;
+
+	if (*t++ != '"' || !(buf = b = malloc(strlen(text))))
+		return strdup(text);
+
+	while (*t && *t != '"') {
+		if (*t == '\\' && (t[1] == '"' || t[1] == '\\'))
+			t++;
+		*b++ = *t++;
+	}
+	*b = '\0';
+
+	/* The closing quote must be the end of the text. */
+	if (strcmp(t, "\"") != 0) {
+		free(buf);
+		return strdup(text);
+	}
+
+	return buf;
+}
+
 int filterparam_from_string(filter_param_t *param, const char *val)
 {
 	filter_param_t p;
-	char s[512];
 	int res;
 
 	if (!param || !val)
@@ -487,9 +531,9 @@ int filterparam_from_string(filter_param_t *param, const char *val)
 	} else if (FILTER_PARAM_IS_DOUBLE(param)) {
 		res = sscanf(val, " %lf ", &p.u.f);
 	} else if (FILTER_PARAM_IS_STRING(param)) {
-		if ((res = sscanf(val, " \"%511[^\"]\" ", s)) != 1)
-			res = sscanf(val, " %511[^\"] ", s);
-		p.u.string = s;
+		if (!(p.u.string = unquote_string(val)))
+			return -1;
+		res = 1;
 	} else if (FILTER_PARAM_IS_BUF(param)) {
 		filter_buffer_t *buf;
 		unsigned char byte, *b;
@@ -516,7 +560,9 @@ int filterparam_from_string(filter_param_t *param, const char *val)
 
 	res = filterparam_set(param, (void *)&p.u);
 
-	if (FILTER_PARAM_IS_BUF(param))
+	if (FILTER_PARAM_IS_STRING(param))
+		free(p.u.string);
+	else if (FILTER_PARAM_IS_BUF(param))
 		fbuf_unref(p.u.buf);
 
 	return res;
@@ -534,7 +580,7 @@ char *filterparam_to_string(const filter_param_t *param)
 	else if (FILTER_PARAM_IS_DOUBLE(param))
 		snprintf(buf, 511, "%f", param->u.f);
 	else if (FILTER_PARAM_IS_STRING(param) && param->u.string)
-		snprintf(buf, 511, "\"%s\"", param->u.string);
+		return quote_string(param->u.string);
 	else if (FILTER_PARAM_IS_BUF(param) && param->u.buf) {
 		const char CHARS[16] = "0123456789ABCDEF";
 		char *str, *chr;

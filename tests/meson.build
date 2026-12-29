@@ -29,7 +29,7 @@ tests = {
   'files': [files_count.to_string()],
   'stale-handle': ['4'],
   'hints': ['5'],
-  'save-network': ['1'],
+  'save-network': ['3'],
   'error': ['1'],
   'exit': ['1', '3'],
 }
@@ -69,6 +69,11 @@ endif
 test('sample formats', executable('sample_formats', 'sample_formats.c',
   include_directories: inc,
   dependencies: libm))
+
+test('string params', executable('string-params', 'string-params.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
 
 if oss_header != ''
   test('oss endian', executable('oss_endian', 'oss_endian.c',

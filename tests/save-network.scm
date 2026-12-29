@@ -21,3 +21,22 @@
 					      "rate")
 				  "comment")))
 	#t)
+
+; String parameters.
+(define strings
+  (list "" "say \"hi\"" "\"" "C:\\dir\\" "two\nlines" (make-string 600 #\y)))
+(define (set-and-get set-node get-node)
+  (map (lambda (value)
+	 (param-set! (node-param (set-node) "cmd") value)
+	 (param-value (node-param (get-node) "cmd")))
+       strings))
+(define (first-node) (car (filter-nodes net)))
+(swtest "Strings set from Scheme"
+	(lambda () (set-and-get first-node first-node))
+	strings)
+(define (saved-node)
+  (set! loaded-net (load-net (filter->string net)))
+  (car (filter-nodes loaded-net)))
+(swtest "Strings in a saved network"
+	(lambda () (set-and-get first-node saved-node))
+	strings)
