@@ -665,3 +665,34 @@ int filterparam_redirect(filter_param_t *source, filter_param_t *dest)
 
 	return 0;
 }
+
+filter_param_t *filterparam_export(filter_param_t *param, filter_t *net,
+				   const char *label, const char *description)
+{
+	filter_param_t *exported;
+
+	if (!param || !net) {
+		return NULL;
+	}
+
+	/* The new parameter takes a reference to the buffer. */
+	if (FILTER_PARAM_IS_BUF(param)) {
+		fbuf_ref(param->u.buf);
+	}
+	exported = filterparamdb_add_param(filter_paramdb(net), label,
+					   filterparam_type(param),
+					   filterparam_val(param),
+					   FILTERPARAM_DESCRIPTION,
+					   description, FILTERPARAM_END);
+	if (!exported) {
+		if (FILTER_PARAM_IS_BUF(param)) {
+			fbuf_unref(param->u.buf);
+		}
+		return NULL;
+	}
+
+	filterparam_redirect(exported, param);
+	copy_property(exported, param, FILTERPARAM_DEFAULT);
+
+	return exported;
+}

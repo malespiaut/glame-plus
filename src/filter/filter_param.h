@@ -234,6 +234,12 @@ char *filterparam_to_string(const filter_param_t *param);
  * the same label. Returns 0 on success, -1 on error. */
 int filterparam_redirect(filter_param_t *source, filter_param_t *dest);
 
+/* Gives net a parameter that sets param, which belongs to one of its nodes.
+ * Returns the new parameter, or NULL if net already has one with this
+ * label. */
+filter_param_t *filterparam_export(filter_param_t *param, filter_t *net,
+				   const char *label, const char *description);
+
 
 
 /* The API which handles defining/setting/querying parameters.

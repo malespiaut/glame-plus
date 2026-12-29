@@ -156,3 +156,23 @@ Sinusoider</property>    </widget></glade-interface>")))
 			      FILTERPARAM_MAX)
 		(titles loaded-titles)))
 	'("6" "Gain" "Level"))
+
+; The network and the node share the samples of a curve.
+(define curve-net (net-new))
+(define curve-node (net-add-node curve-net "wave"))
+(define curve "\"00112233\"")
+(param-set! (node-param curve-node "wave") curve)
+(filternetwork-add-param curve-net curve-node "wave" "shape" "a curve")
+(swtest "A redirected curve"
+	(lambda ()
+	  (param-delete (node-param curve-net "shape"))
+	  (param->string (node-param curve-node "wave")))
+	curve)
+
+(swtest "Redirecting a parameter that does not exist"
+	(lambda ()
+	  (catch 'glame-error
+	    (lambda ()
+	      (filternetwork-add-param curve-net curve-node "none" "none" ""))
+	    (lambda args 'error)))
+	'error)
