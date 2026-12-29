@@ -52,6 +52,20 @@ typedef struct {
 
 
 
+/* write_file runs this filter's function too, for file names that end in .mp3.
+ * It lacks our settings, so use the defaults. */
+static filter_t *defaults;
+
+static filter_param_t *get_setting(filter_t *n, const char *label)
+{
+	filter_param_t *param;
+
+	param = filterparamdb_get_param(filter_paramdb(n), label);
+	if (!param)
+		param = filterparamdb_get_param(filter_paramdb(defaults), label);
+	return param;
+}
+
 static int write_mp3_file_f(filter_t * n)
 {
 	filter_pipe_t *in;
@@ -89,8 +103,7 @@ static int write_mp3_file_f(filter_t * n)
 	if (!filename)
 		FILTER_ERROR_RETURN("no filename");
 	
-	bitrate = filterparam_val_long(filterparamdb_get_param(
-				filter_paramdb(n), "lame encoding bitrate"));
+	bitrate = filterparam_val_long(get_setting(n, "lame encoding bitrate"));
         if (bitrate < 0 || bitrate > 13)
 		FILTER_ERROR_RETURN("Unsupported bitrate");
 	bitrate = ((int[]){ 32, 40, 48, 56, 64, 80, 96, 112,
@@ -143,7 +156,7 @@ static int write_mp3_file_f(filter_t * n)
 	if(lame_set_in_samplerate(gfp, sampleRate)<0)
 		FILTER_ERROR_CLEANUP("error setting sapmple rate");
 	
-	quality = filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "lame encoding quality"));
+	quality = filterparam_val_long(get_setting(n, "lame encoding quality"));
 	if (lame_set_quality(gfp, quality)<0)
 		FILTER_ERROR_CLEANUP("error setting lame quality.");
 	DPRINTF("qual %i\n",quality);
@@ -151,19 +164,19 @@ static int write_mp3_file_f(filter_t * n)
 	if (lame_set_brate(gfp, bitrate)<0)
 		FILTER_ERROR_CLEANUP("error setting lame bitrate.");
 	
-	mode = filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "lame mode"));
+	mode = filterparam_val_long(get_setting(n, "lame mode"));
 	if (lame_set_mode(gfp, mode)<0)
 		FILTER_ERROR_CLEANUP("error setting lame mode.");
 	DPRINTF("mode  %i\n",mode);
 	
 	lame_set_bWriteVbrTag(gfp,0);
-	id3tag_set_title(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Title")));
-	id3tag_set_artist(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Artist")));
-	id3tag_set_album(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Album")));
-	id3tag_set_year(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Year")));
-	id3tag_set_comment(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Comment")));
-	id3tag_set_track(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Track")));
-	if (id3tag_set_genre(gfp,filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Id3tag_Genre"))))
+	id3tag_set_title(gfp,filterparam_val_string(get_setting(n, "Id3tag_Title")));
+	id3tag_set_artist(gfp,filterparam_val_string(get_setting(n, "Id3tag_Artist")));
+	id3tag_set_album(gfp,filterparam_val_string(get_setting(n, "Id3tag_Album")));
+	id3tag_set_year(gfp,filterparam_val_string(get_setting(n, "Id3tag_Year")));
+	id3tag_set_comment(gfp,filterparam_val_string(get_setting(n, "Id3tag_Comment")));
+	id3tag_set_track(gfp,filterparam_val_string(get_setting(n, "Id3tag_Track")));
+	if (id3tag_set_genre(gfp,filterparam_val_string(get_setting(n, "Id3tag_Genre"))))
 		DPRINTF("Bad genre, default to no genre\n");
 	/* id3tag_add_v2(gfp); */
 	ret_code = lame_init_params(gfp);
@@ -370,6 +383,7 @@ int write_mp3_file_register(plugin_t * pl)
 	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File_I_O");
 
 	filter_register(f, pl);
+	defaults = f;
 
 	return 0;
 }

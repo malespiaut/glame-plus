@@ -366,6 +366,24 @@ int read_file_register(plugin_t *pl)
 
 static int af_typecnt, *af_indices;
 
+/* Keep the filter for types that libaudiofile cannot write in n->priv. Loading
+ * its plugin is only safe here, not in the thread of the running filter. */
+static int write_file_set_filename(filter_param_t *param, const void *val)
+{
+	const char *filename = *(const char **)val, *suffix;
+	filter_t *n = filterparam_filter(param);
+	plugin_t *encoder = NULL;
+
+	if (filename && (suffix = strrchr(filename, '.'))) {
+		if (strcasecmp(suffix, ".ogg") == 0)
+			encoder = plugin_get("write_oggvorbis_file");
+		else if (strcasecmp(suffix, ".mp3") == 0)
+			encoder = plugin_get("write_mp3_file");
+	}
+	n->priv = encoder ? plugin_query(encoder, PLUGIN_FILTER) : NULL;
+	return 0;
+}
+
 static int write_file_f(filter_t *n)
 {
 	filter_pipe_t *in;
@@ -397,6 +415,8 @@ static int write_file_f(filter_t *n)
 
 
 	filetype = filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "filetype"));
+	if (filetype==0 && n->priv)
+		return ((filter_t *)n->priv)->f(n);
 	if (filetype==0 )
 		filetype = glame_get_filetype_by_name(filename);
 	else {
@@ -549,6 +569,7 @@ int write_file_register(plugin_t *pl)
 					       FILTER_PARAMTYPE_FILENAME, NULL,
 					       FILTERPARAM_WIDGET, "file",
 					       FILTERPARAM_END);
+	param->set = write_file_set_filename;
 
 	/* construct the choices of the filetype parameter */
 

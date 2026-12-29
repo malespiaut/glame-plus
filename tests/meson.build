@@ -10,7 +10,8 @@ tests = {
   'samples': ['3'],
   'export': [(17 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
-  'files': [vorbis[0].found() ? '4' : '3'],
+  'files': [(3 + (vorbis[0].found() ? 2 : 0)
+    + (lame.found() ? 1 : 0)).to_string()],
   'stale-handle': ['4'],
   'hints': ['5'],
   'error': ['1'],

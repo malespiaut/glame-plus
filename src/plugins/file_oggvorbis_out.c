@@ -55,6 +55,20 @@ typedef struct {
 } track_t;
 
 
+/* write_file runs this filter's function too, for file names that end in .ogg.
+ * It lacks our settings, so use the defaults. */
+static filter_t *defaults;
+
+static filter_param_t *get_setting(filter_t *n, const char *label)
+{
+	filter_param_t *param;
+
+	param = filterparamdb_get_param(filter_paramdb(n), label);
+	if (!param)
+		param = filterparamdb_get_param(filter_paramdb(defaults), label);
+	return param;
+}
+
 static int write_oggvorbis_file_f(filter_t * n)
 {
 	filter_pipe_t *in;
@@ -144,7 +158,7 @@ static int write_oggvorbis_file_f(filter_t * n)
 
 	/* Vorbis */
 	vorbis_info_init(&vi);
-	quality = filterparam_val_long(filterparamdb_get_param(filter_paramdb(n), "vorbis encoding quality"));
+	quality = filterparam_val_long(get_setting(n, "vorbis encoding quality"));
 	ret = vorbis_encode_init_vbr(&vi, channelCount, sampleRate, quality/10);
 	if (ret)
 	  FILTER_ERROR_STOP
@@ -153,13 +167,13 @@ static int write_oggvorbis_file_f(filter_t * n)
 	/* add  comments  */
 	vorbis_comment_init(&vc);
 	vorbis_comment_add_tag(&vc, "ENCODER", "Glame");
-	vorbis_comment_add_tag(&vc, "TITLE",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Title")));
-	vorbis_comment_add_tag(&vc, "ARTIST",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Artist")));
-	vorbis_comment_add_tag(&vc, "ALBUM",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Album")));
-	vorbis_comment_add_tag(&vc, "YEAR",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Year")));
-	vorbis_comment_add_tag(&vc, "COMMENT",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Comment")));
-	vorbis_comment_add_tag(&vc, "TRACK",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Track")));
-	vorbis_comment_add_tag(&vc, "GENRE",filterparam_val_string(filterparamdb_get_param(filter_paramdb(n), "Genre")));
+	vorbis_comment_add_tag(&vc, "TITLE",filterparam_val_string(get_setting(n, "Title")));
+	vorbis_comment_add_tag(&vc, "ARTIST",filterparam_val_string(get_setting(n, "Artist")));
+	vorbis_comment_add_tag(&vc, "ALBUM",filterparam_val_string(get_setting(n, "Album")));
+	vorbis_comment_add_tag(&vc, "YEAR",filterparam_val_string(get_setting(n, "Year")));
+	vorbis_comment_add_tag(&vc, "COMMENT",filterparam_val_string(get_setting(n, "Comment")));
+	vorbis_comment_add_tag(&vc, "TRACK",filterparam_val_string(get_setting(n, "Track")));
+	vorbis_comment_add_tag(&vc, "GENRE",filterparam_val_string(get_setting(n, "Genre")));
 	
 	/* set up the analysis state and auxiliary encoding storage */
 	vorbis_analysis_init(&vd, &vi);
@@ -392,6 +406,7 @@ int write_oggvorbis_file_register(plugin_t * pl)
 	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File_I_O");
 
 	filter_register(f, pl);
+	defaults = f;
 
 	return 0;
 }

@@ -93,8 +93,10 @@ depends on hardware capabilities.
 Transactions from and to files are handled by the plugins @file{read-file}
 and @file{write-file}. @file{read-file} is guaranteed to be able to read
 WAV files. Anything else is up to helper libraries that may or may not be
-installed on a system. @file{write-file} so far only second guesses the
-desired output format from the suffix of the given filename.
+installed on a system. @file{write-file} guesses the desired output format
+from the suffix of the given filename. For @file{.ogg} and @file{.mp3}, it
+works like @file{write-oggvorbis-file} and @file{write-mp3-file} with their
+default settings, if those plugins are installed.
 
 @subsubheading Common parameters
 @table @code
