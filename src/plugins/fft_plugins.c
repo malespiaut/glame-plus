@@ -51,30 +51,23 @@ static SAMPLE *hanning(int n)
 	return win;
 }
 
-static SAMPLE window_gain(SAMPLE *win, int n, int osamp)
+/* fft and ifft both multiply by the window, and ifft adds up blocks that start
+ * off samples apart. Divides the window by the sum of the squares that meet at
+ * each sample, so that the volume stays the same. */
+static void normalize_window(SAMPLE *win, int n, int off)
 {
-	SAMPLE *s;
-	double max;
-	int i, j, off;
-	
-	off = n / osamp;
-	s = ALLOCN(n, SAMPLE);
+	double sum;
+	int i, j;
 
-	memcpy(s, win, n*SAMPLE_SIZE);
-	
-	for(i=1; i<osamp; i++)
-		for(j=0; j<n; j++)
-			s[j] += win[(j+i*off)%n];
-
-	max = 0;
-	for(i=0; i<n; i++)
-		max += s[i]*s[i];
-
-	max /= n;
-	max = sqrt(max);
-
-	free(s);
-	return (SAMPLE)max;
+	for (j = 0; j < off; j++) {
+		sum = 0.0;
+		for (i = j; i < n; i += off) {
+			sum += win[i] * win[i];
+		}
+		for (i = j; i < n; i += off) {
+			win[i] /= sum;
+		}
+	}
 }
 
 static void fft_update_pipes(filter_t *n, filter_pipe_t *opipe)
@@ -368,7 +361,6 @@ static int ifft_f(filter_t *n)
 	filter_buffer_t *inb;
 	rfftw_plan p;
 	SAMPLE *win, *s;
-	float fak;
 	int osamp, bsize, i, j, ibufcnt, ooff;
 	float gain;
 	double delta = 0.0;
@@ -402,9 +394,7 @@ static int ifft_f(filter_t *n)
 	ooff = bsize / osamp;
 	
 	if (osamp>1) {
-		fak = window_gain(win, bsize, osamp);
-		DPRINTF("fak = %f\n",fak);
-		gain /= fak;
+		normalize_window(win, bsize, ooff);
 	}
 
 	for (j=0; j < bsize; j++)
