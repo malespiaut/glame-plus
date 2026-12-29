@@ -40,6 +40,7 @@ struct filter_launchcontext {
 
 	int nr_threads;
 	pthread_t waiter;
+	int has_waiter;		/* until filter_wait() joins it */
 
 	int state;
 	int bufsize;

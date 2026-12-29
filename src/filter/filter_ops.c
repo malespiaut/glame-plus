@@ -386,6 +386,7 @@ filter_launchcontext_t *filter_launch(filter_t *net, int bufsize)
 	_launchcontext_ref(c); /* for waiter */
 	if (pthread_create(&c->waiter, NULL, waiter, c) != 0)
 		goto out;
+	c->has_waiter = 1;
 
 	c->state = STATE_LAUNCHED;
 	DPRINTF("all nodes launched.\n");
@@ -408,13 +409,15 @@ int filter_start(filter_launchcontext_t *context)
 
 	DPRINTF("waiting for nodes to complete initialization.\n");
 
+	/* Change the state before releasing the nodes: a failed node reads it,
+	 * and the waiter resets it when the network finishes. */
 	pthread_mutex_lock(&context->cond_mx);
+	context->state = STATE_RUNNING;
 	if (atomic_dec_and_test(&context->val))
 		pthread_cond_broadcast(&context->cond);
 	else
 		pthread_cond_wait(&context->cond, &context->cond_mx);
 	pthread_mutex_unlock(&context->cond_mx);
-	context->state = STATE_RUNNING;
 
 	if (ATOMIC_VAL(context->result) != 0)
 		goto out;
@@ -429,11 +432,15 @@ out:
 
 int filter_wait(filter_launchcontext_t *context)
 {
-	if (!context || context->state < STATE_RUNNING)
+	if (!context || context->state == STATE_LAUNCHED)
 		return -1;
 
-	DPRINTF("waiting for waiter to complete\n");
-	pthread_join(context->waiter, NULL);
+	/* The network may have finished already. */
+	if (context->has_waiter) {
+		DPRINTF("waiting for waiter to complete\n");
+		pthread_join(context->waiter, NULL);
+		context->has_waiter = 0;
+	}
 
 	return ATOMIC_VAL(context->result);
 }
@@ -454,12 +461,12 @@ void filter_terminate(filter_launchcontext_t *context)
 		/* signal initialization error and let threads terminate */
 		atomic_inc(&context->result);
 		pthread_mutex_lock(&context->cond_mx);
+		context->state = STATE_RUNNING;
 		if (atomic_dec_and_test(&context->val))
 			pthread_cond_broadcast(&context->cond);
 		else
 			pthread_cond_wait(&context->cond, &context->cond_mx);
 		pthread_mutex_unlock(&context->cond_mx);
-		context->state = STATE_RUNNING;
 	} else {
 		/* signal threads to bail out at next FILTER_CHECK_STOP */
 		atomic_inc(&context->result);

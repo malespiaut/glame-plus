@@ -5,6 +5,7 @@ tests = {
   'gpsm': ['3'],
   'config': ['1'],
   'networks': ['1'],
+  'start-wait': ['2'],
   'samples': ['3'],
   'files': [vorbis[0].found() ? '4' : '3'],
   'stale-handle': ['4'],
