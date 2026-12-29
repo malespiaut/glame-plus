@@ -46,6 +46,46 @@ int gpsmop_normalize(gpsm_item_t *item, long start, long length,
 		     double level, long freq,
 		     gpsmop_progress_t progress, void *data);
 
+/* One band of the equalizer. The gain is in dB. The frequency is in Hz, above
+ * 0 and at most GPSMOP_MAX_BAND_FREQ times the samplerate of the track. */
+typedef struct {
+	double freq, gain;
+} gpsmop_band_t;
+
+#define GPSMOP_MAX_BAND_FREQ 0.49
+
+/* How the mixer treats a track. The gain is in dB, the position as in
+ * gpsm_swfile_position(). A band changes nothing if its gain is 0, and may
+ * then have any frequency. */
+typedef struct {
+	double gain;
+	double position;
+	gpsmop_band_t low, mid, high;
+} gpsmop_channel_t;
+
+typedef enum {
+	GPSMOP_MONO,
+	GPSMOP_STEREO
+} gpsmop_mix_t;
+
+/* Builds the network that reads the range of all tracks and applies the
+ * channels. Its outputs are open, for example for net_apply_audio_out().
+ * There is one channel for each track, in the order of
+ * gpsm_collect_swfiles(). If channels is NULL, the tracks keep their gain
+ * and position. Returns NULL on error, also if the tracks have different
+ * samplerates, or if a band has a gain and its frequency is out of range or
+ * the LADSPA plugin triplePara is missing. */
+filter_t *gpsmop_mix_net(gpsm_item_t *item, long start, long length,
+			 const gpsmop_channel_t *channels, int nr_channels);
+
+/* Mixes the range of all tracks to new tracks, in a new group at the end of
+ * the project. The item stays as it is, so there is nothing to undo.
+ * Returns the group, or NULL on error or if cancelled. */
+gpsm_grp_t *gpsmop_mix(gpsm_item_t *item, long start, long length,
+		       gpsmop_mix_t mode,
+		       const gpsmop_channel_t *channels, int nr_channels,
+		       gpsmop_progress_t progress, void *data);
+
 
 /* For the implementation of operations. */
 

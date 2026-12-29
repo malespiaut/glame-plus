@@ -773,6 +773,63 @@ static SCM gls_gpsm_normalize(SCM s_item, SCM s_start, SCM s_length,
 	return op_result(res, &progress);
 }
 
+/* Reads (gain position [low [mid [high]]]), where a band is (freq gain). */
+static gpsmop_channel_t scm2channel(SCM s_channel)
+{
+	gpsmop_channel_t channel = {
+		.gain = scm_to_double(scm_car(s_channel)),
+		.position = scm_to_double(scm_cadr(s_channel))
+	};
+	gpsmop_band_t *bands[] = { &channel.low, &channel.mid, &channel.high };
+	SCM s_bands = scm_cddr(s_channel);
+	int i;
+
+	for (i = 0; i < 3 && scm_is_pair(s_bands); i++) {
+		bands[i]->freq = scm_to_double(scm_caar(s_bands));
+		bands[i]->gain = scm_to_double(scm_cadar(s_bands));
+		s_bands = scm_cdr(s_bands);
+	}
+	SCM_ASSERT(scm_is_null(s_bands), s_channel, SCM_ARG5, "gpsm-mix");
+
+	return channel;
+}
+
+static SCM gls_gpsm_mix(SCM s_item, SCM s_start, SCM s_length, SCM s_mode,
+			SCM s_channels, SCM s_proc)
+{
+	op_progress_t progress = { s_proc, 0.0, OP_RUNNING };
+	gpsmop_channel_t *channels = NULL;
+	gpsm_grp_t *grp;
+	int stereo, nr = 0, i;
+
+	SCM_ASSERT(gpsmitem_p(s_item) && scm2gpsmitem(s_item), s_item,
+		   SCM_ARG1, "gpsm-mix");
+	stereo = scm_is_eq(s_mode, scm_from_utf8_symbol("stereo"));
+	SCM_ASSERT(stereo || scm_is_eq(s_mode, scm_from_utf8_symbol("mono")),
+		   s_mode, SCM_ARG4, "gpsm-mix");
+	SCM_ASSERT(SCM_UNBNDP(s_proc) || scm_is_true(scm_procedure_p(s_proc)),
+		   s_proc, SCM_ARG6, "gpsm-mix");
+
+	if (!SCM_UNBNDP(s_channels) && !scm_is_null(s_channels)) {
+		nr = scm_to_int(scm_length(s_channels));
+		channels = scm_gc_malloc_pointerless(nr*sizeof(*channels),
+						     "channels");
+		for (i = 0; i < nr; i++) {
+			channels[i] = scm2channel(scm_car(s_channels));
+			s_channels = scm_cdr(s_channels);
+		}
+	}
+
+	grp = gpsmop_mix(scm2gpsmitem(s_item),
+			 scm_to_long(s_start), scm_to_long(s_length),
+			 stereo ? GPSMOP_STEREO : GPSMOP_MONO, channels, nr,
+			 report_to_scm, &progress);
+	if (grp) {
+		return gpsmitem2scm((gpsm_item_t *)grp);
+	}
+	return op_result(-1, &progress);
+}
+
 
 
 
@@ -864,6 +921,7 @@ int glscript_init_gpsm()
 
 	/* gpsm operations. */
 	glame_reg_export ("gpsm-normalize", 4, 2, 0, gls_gpsm_normalize);
+	glame_reg_export ("gpsm-mix", 4, 2, 0, gls_gpsm_mix);
 
 	/* FIXME: search, collect, flatten and transform tobe done
 	 * in scheme.

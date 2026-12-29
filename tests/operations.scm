@@ -1,4 +1,4 @@
-; Operations on tracks: normalize.
+; Operations on tracks: normalize and mix.
 
 (define rate 8000)
 
@@ -124,7 +124,7 @@
 	'(#t #t))
 (swtest "Undo of a group in one step"
 	(lambda ()
-	  (gpsm-op-undo grp)
+	  (gpsm-op-undo-and-forget grp)
 	  (list (same? (read-samples track) quiet)
 		(same? (read-samples second) quieter)
 		(gpsm-op-can-undo? grp)))
@@ -150,3 +150,117 @@
 	     (gpsm-normalize grp 0 (* 2 frames) 1.0 0
 			     (lambda (part) (car part))))))
 	'(#f #t #f))
+
+
+; Mix
+
+(define pi/2 1.5707963)
+(define (sum samples1 samples2)
+  (map + samples1 samples2))
+(define (silence len)
+  (make-list len 0.0))
+(define (mix-samples . args)
+  (map read-samples (reverse (gpsm-grp-items (apply gpsm-mix args)))))
+
+(define pair (new-group '(0 0) (new-track quiet) (new-track quieter)))
+(swtest "Mix two tracks to their sum"
+	(lambda ()
+	  (let ((mix (gpsm-mix pair 0 frames 'mono)))
+	    (list (map (lambda (track)
+			 (list (gpsm-swfile-samplerate track)
+			       (same? (read-samples track)
+				      (sum quiet quieter))))
+		       (gpsm-grp-items mix))
+		  (gpsm-item-label mix)
+		  (equal? (gpsm-item-parent mix) (gpsm-root)))))
+	(list (list (list rate #t)) "Mixed: group" #t))
+
+; One track moves to the left and gets quieter, the other one to the right.
+(swtest "Mix to stereo with gain and position"
+	(lambda ()
+	  (map same?
+	       (mix-samples pair 0 frames 'stereo
+			    (list (list -20 (- pi/2)) (list 0 pi/2)))
+	       (list (scaled 0.1 quiet) quieter)))
+	'(#t #t))
+
+; The second track of grp starts at 1000.
+(swtest "Mix a range of tracks that start apart"
+	(lambda ()
+	  (map same?
+	       (mix-samples grp 500 2000 'mono)
+	       (list (sum (list-head (list-tail quiet 500) 2000)
+			  (append (silence 500) (list-head quieter 1500))))))
+	'(#t))
+
+(swtest "Mix with a wrong number of channels"
+	(lambda ()
+	  (error? (lambda () (gpsm-mix pair 0 frames 'mono '((0 0))))))
+	#t)
+(swtest "Mix different samplerates"
+	(lambda ()
+	  (gpsm-swfile-set-samplerate! second 44100)
+	  (let ((result (error? (lambda () (gpsm-mix grp 0 frames 'mono)))))
+	    (gpsm-swfile-set-samplerate! second rate)
+	    result))
+	#t)
+
+(define (count-swapfiles)
+  (let ((dir (sw-opendir)))
+    (let loop ((count 0))
+      (if (= (sw-readdir dir) -1)
+	  (begin
+	    (sw-closedir dir)
+	    count)
+	  (loop (+ count 1))))))
+(swtest "Cancel mix"
+	(lambda ()
+	  (let ((items (length (gpsm-grp-items (gpsm-root))))
+		(files (count-swapfiles)))
+	    (append (untouched?
+		     (lambda ()
+		       (gpsm-mix grp 0 frames 'stereo '() (lambda (part) #f))))
+		    (list (- (length (gpsm-grp-items (gpsm-root))) items)
+			  (- (count-swapfiles) files)))))
+	'(#f #t #f 0 0))
+
+; The first call comes before the network starts, the second one while it runs.
+(define (cancel-running)
+  (let ((calls 0))
+    (lambda (part)
+      (set! calls (+ calls 1))
+      (< calls 2))))
+(swtest "Cancel a running mix"
+	(lambda ()
+	  (let* ((long (gpsm-newswfile "long"))
+		 (len 5000000)
+		 (fd (sw-open (gpsm-swfile-filename long) O_RDWR)))
+	    (sw-ftruncate fd (* SAMPLE_SIZE len))
+	    (sw-close fd)
+	    (gpsm-invalidate-swapfile (gpsm-swfile-filename long))
+	    (gpsm-mix long 0 len 'mono '() (cancel-running))))
+	#f)
+
+(define (plugin? name)
+  (not (error? (lambda () (plugin-get name)))))
+
+(if (plugin? "triplePara")
+    (swtest "Mix with the equalizer"
+	    (lambda ()
+	      (define (mix-peak . bands)
+		(peak (car (mix-samples (new-group '(0) (new-track quiet))
+					0 frames 'mono
+					(list (append '(0 0) bands))))))
+	      ; A band without gain may have any frequency, but one with gain
+	      ; must stay below half the samplerate.
+	      (list (< 0.198 (mix-peak '(100 6) '(1000 0) '(8000 0)) 0.202)
+		    (< 0.099 (mix-peak '(100 0) '(1000 0) '(3000 6)) 0.101)
+		    (error? (lambda () (mix-peak '(100 6) '(1000 0) '(3999 6))))
+		    (error? (lambda () (mix-peak '(100 6) '(1000 0) '(8000 6))))))
+	    '(#t #t #t #t))
+    (swtest "Mix without the equalizer plugin"
+	    (lambda ()
+	      (error? (lambda ()
+			(gpsm-mix pair 0 frames 'mono
+				  '((0 0 (100 6)) (0 0))))))
+	    #t))

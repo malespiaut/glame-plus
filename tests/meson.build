@@ -3,7 +3,7 @@ tests = {
   'swapfile': ['18'],
   'filter': ['22'],
   'gpsm': ['3'],
-  'operations': ['11'],
+  'operations': ['19'],
   'config': ['1'],
   'networks': ['1'],
   'start-wait': ['2'],
@@ -30,7 +30,7 @@ cglame_io_errors = executable('cglame-io-errors', 'io_errors.c',
   link_args: fast_math + ['-Wl,--wrap=read', '-Wl,--wrap=write'],
   export_dynamic: true)
 test('io-errors', find_program('run-test.sh'),
-  args: [cglame_io_errors, files('io-errors.scm'), '3'],
+  args: [cglame_io_errors, files('io-errors.scm'), '5'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

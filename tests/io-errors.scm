@@ -29,6 +29,8 @@
 	   (= (length (gpsm-grp-items (gpsm-root))) items)))))
 (define (normalize)
   (gpsm-normalize track 0 frames 1.0))
+(define (mix)
+  (gpsm-mix track 0 frames 'stereo))
 
 (swtest "Normalize with a full disk"
 	(lambda ()
@@ -38,6 +40,16 @@
 (swtest "Normalize with a read error"
 	(lambda ()
 	  (map (lambda (size) (fails? normalize "READ_LIMIT" size))
+	       (list start middle)))
+	'(#t #t))
+(swtest "Mix with a full disk"
+	(lambda ()
+	  (map (lambda (size) (fails? mix "WRITE_LIMIT" size))
+	       (list start middle)))
+	'(#t #t))
+(swtest "Mix with a read error"
+	(lambda ()
+	  (map (lambda (size) (fails? mix "READ_LIMIT" size))
 	       (list start middle)))
 	'(#t #t))
 (swtest "Normalize after the errors"
