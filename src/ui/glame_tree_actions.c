@@ -144,6 +144,9 @@ static void ask(context_t *context, const char *heading, const char *body,
 						 ADW_RESPONSE_DESTRUCTIVE);
 	adw_alert_dialog_set_default_response(dialog, "cancel");
 	adw_alert_dialog_set_close_response(dialog, "cancel");
+	/* In a low window, libadwaita would focus "confirm" instead. */
+	adw_dialog_set_focus(ADW_DIALOG(dialog),
+			     adw_dialog_get_default_widget(ADW_DIALOG(dialog)));
 	adw_alert_dialog_choose(dialog, context->widget, NULL, done, data);
 }
 
