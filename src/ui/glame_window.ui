@@ -28,7 +28,7 @@
               </object>
             </child>
             <child>
-              <object class="AdwBin" id="project"/>
+              <object class="GlameTree" id="tree"/>
             </child>
           </object>
         </property>
@@ -36,6 +36,12 @@
     </property>
   </template>
   <menu id="main_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Rename</attribute>
+        <attribute name="action">win.rename</attribute>
+      </item>
+    </section>
     <section>
       <item>
         <attribute name="label" translatable="yes">_Console</attribute>

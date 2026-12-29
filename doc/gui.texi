@@ -50,9 +50,17 @@ the swapfile. It never does so without asking you.
 Within the swapfile, individual audio tracks are combined to @dfn{projects}.
 You can create new projects using the entry @dfn{New Project} in the
 @dfn{Project} menu.  This will insert a new item into the tree view of the
-swapfile.  You can change the projects name by invoking the
-@dfn{Group Properties} entry from the context menu which you get access to
-by pressing the right mouse button over the project entry.
+swapfile.  To change the name of a project, group or track, select it and
+press @kbd{F2}, or use the entry @dfn{Rename} in the main menu. Then type the
+new name in its place and press @kbd{Enter}, or @kbd{Escape} to keep the old
+one. A name cannot be empty.
+
+For each project, group and track, the tree shows its size in samples, the
+number of tracks, the duration and the sample rate. There is no duration and no
+sample rate if the tracks of a group have different rates. The groups
+@code{[deleted]}, @code{[clipboard]} and @code{[unrecognized tracks]} have a
+special meaning. They are below the projects, and you cannot rename them or
+give their names to other items.
 
 Now you're all set to start importing @dfn{files} into your new project, or to
 subdivide it further into @dfn{groups}. A context sensitive menu offering

@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameTree" parent="AdwBin">
+    <property name="child">
+      <object class="GtkStack">
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">empty</property>
+            <property name="child">
+              <object class="AdwStatusPage">
+                <property name="icon-name">audio-x-generic-symbolic</property>
+                <property name="title" translatable="yes">No Projects</property>
+                <property name="description" translatable="yes">Projects contain the tracks that you import or record.</property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">tree</property>
+            <property name="child">
+              <object class="GtkScrolledWindow">
+                <property name="child">
+                  <object class="GtkColumnView" id="view">
+                    <accessibility>
+                      <property name="label" translatable="yes">Projects</property>
+                    </accessibility>
+                    <property name="model">
+                      <object class="GtkSingleSelection" id="selection">
+                        <property name="autoselect">False</property>
+                        <property name="model">
+                          <object class="GtkSortListModel" id="rows">
+                            <property name="section-sorter">
+                              <object class="GtkNumericSorter">
+                                <property name="expression">
+                                  <closure type="gboolean" function="in_special_group"/>
+                                </property>
+                              </object>
+                            </property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                    <property name="header-factory">
+                      <object class="GtkBuilderListItemFactory">
+                        <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkListHeader">
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">0</property>
+        <binding name="label">
+          <closure type="gchararray" function="section_title">
+            <lookup name="item">GtkListHeader</lookup>
+          </closure>
+        </binding>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                      </object>
+                    </property>
+                    <property name="row-factory">
+                      <object class="GtkBuilderListItemFactory">
+                        <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewRow">
+    <property name="focusable">False</property>
+  </template>
+</interface>
+]]></property>
+                      </object>
+                    </property>
+                    <child>
+                      <object class="GtkColumnViewColumn" id="name_column">
+                        <property name="title" translatable="yes">Name</property>
+                        <property name="expand">True</property>
+                        <property name="resizable">True</property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewCell">
+    <property name="focusable">False</property>
+    <property name="child">
+      <object class="GtkTreeExpander">
+        <binding name="list-row">
+          <lookup name="item">GtkColumnViewCell</lookup>
+        </binding>
+        <signal name="notify::list-row" handler="row_changed"/>
+        <property name="child">
+          <object class="GtkStack">
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">label</property>
+                <property name="child">
+                  <object class="GtkLabel">
+                    <property name="xalign">0</property>
+                    <property name="ellipsize">end</property>
+                    <property name="width-chars">12</property>
+                    <binding name="label">
+                      <lookup name="label" type="GlameItem">
+                  <lookup name="item" type="GtkTreeListRow">
+                    <lookup name="item">GtkColumnViewCell</lookup>
+                  </lookup>
+                </lookup>
+                    </binding>
+                    <binding name="tooltip-text">
+                      <lookup name="label" type="GlameItem">
+                  <lookup name="item" type="GtkTreeListRow">
+                    <lookup name="item">GtkColumnViewCell</lookup>
+                  </lookup>
+                </lookup>
+                    </binding>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">text</property>
+                <property name="child">
+                  <object class="GtkText">
+                    <signal name="activate" handler="accept_name"/>
+                    <child>
+                      <object class="GtkEventControllerFocus">
+                        <signal name="leave" handler="text_left"/>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEventControllerKey">
+                        <signal name="key-pressed" handler="text_key_pressed"/>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title" translatable="yes">Size</property>
+                        <property name="resizable">True</property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewCell">
+    <property name="focusable">False</property>
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">1</property>
+        <binding name="label">
+          <closure type="gchararray" function="count_text">
+            <lookup name="size" type="GlameItem">
+              <lookup name="item" type="GtkTreeListRow">
+                <lookup name="item">GtkColumnViewCell</lookup>
+              </lookup>
+            </lookup>
+          </closure>
+        </binding>
+        <style>
+          <class name="numeric"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title" translatable="yes">Tracks</property>
+                        <property name="resizable">True</property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewCell">
+    <property name="focusable">False</property>
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">1</property>
+        <binding name="label">
+          <closure type="gchararray" function="count_text">
+            <lookup name="tracks" type="GlameItem">
+              <lookup name="item" type="GtkTreeListRow">
+                <lookup name="item">GtkColumnViewCell</lookup>
+              </lookup>
+            </lookup>
+          </closure>
+        </binding>
+        <style>
+          <class name="numeric"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title" translatable="yes">Duration</property>
+                        <property name="resizable">True</property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewCell">
+    <property name="focusable">False</property>
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">1</property>
+        <binding name="label">
+          <closure type="gchararray" function="duration_text">
+            <lookup name="duration" type="GlameItem">
+              <lookup name="item" type="GtkTreeListRow">
+                <lookup name="item">GtkColumnViewCell</lookup>
+              </lookup>
+            </lookup>
+          </closure>
+        </binding>
+        <style>
+          <class name="numeric"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title" translatable="yes">Sample Rate</property>
+                        <property name="resizable">True</property>
+                        <property name="factory">
+                          <object class="GtkBuilderListItemFactory">
+                            <property name="bytes"><![CDATA[
+<interface>
+  <template class="GtkColumnViewCell">
+    <property name="focusable">False</property>
+    <property name="child">
+      <object class="GtkLabel">
+        <property name="xalign">1</property>
+        <binding name="label">
+          <closure type="gchararray" function="samplerate_text">
+            <lookup name="samplerate" type="GlameItem">
+              <lookup name="item" type="GtkTreeListRow">
+                <lookup name="item">GtkColumnViewCell</lookup>
+              </lookup>
+            </lookup>
+          </closure>
+        </binding>
+        <style>
+          <class name="numeric"/>
+        </style>
+      </object>
+    </property>
+  </template>
+</interface>
+]]></property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <binding name="visible-child-name">
+          <closure type="gchararray" function="page_name">
+            <lookup name="n-items">selection</lookup>
+          </closure>
+        </binding>
+      </object>
+    </property>
+  </template>
+</interface>
