@@ -15,6 +15,10 @@
 /* Keeps a position from a damaged file inside the range of an int. */
 #define MAX_POSITION 1e6
 
+/* Keeps the values away from the node. Without a compositor, even the shadow of
+ * the popover, about 25 pixels, hides the name and takes the pointer from it. */
+#define POPOVER_OFFSET 30
+
 struct _GlameNetworkNode {
 	GtkWidget parent_instance;
 
@@ -490,6 +494,7 @@ static void glame_network_node_class_init(GlameNetworkNodeClass *class)
 static void glame_network_node_init(GlameNetworkNode *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
+	gtk_popover_set_offset(self->popover, 0, POPOVER_OFFSET);
 }
 
 GtkWidget *glame_network_node_new(filter_t *filter)

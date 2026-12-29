@@ -534,6 +534,62 @@ static void test_values(GtkWindow *window)
 	finish(&fixture);
 }
 
+/* The surface is 1 pixel wide until the X server gives it its size. */
+static gboolean has_size(gpointer surface)
+{
+	return gdk_surface_get_width(surface) > 1;
+}
+
+/* GTK draws the values in a surface that is larger than what the user sees. It
+ * must not cover the node, where it can take the pointer. */
+static void expect_apart(fixture_t *fixture, GtkWidget *node,
+			 GdkGravity gravity)
+{
+	GtkNative *native = GTK_NATIVE(get_part(node, "popover"));
+	GtkEventController *motion = find_controller(
+		get_part(node, "icon"), GTK_TYPE_EVENT_CONTROLLER_MOTION);
+	graphene_rect_t area, values;
+	GdkSurface *surface;
+	double x, y;
+
+	g_signal_emit_by_name(motion, "enter", 1.0, 1.0);
+	ui_wait_until(has_values, node);
+	surface = gtk_native_get_surface(native);
+	ui_wait_until(has_size, surface);
+	g_assert_cmpint(gdk_popup_get_rect_anchor(GDK_POPUP(surface)), ==,
+			gravity);
+
+	g_assert_true(gtk_widget_compute_bounds(node, fixture->window, &area));
+	gtk_native_get_surface_transform(GTK_NATIVE(fixture->window), &x, &y);
+	graphene_rect_offset(&area, x, y);
+	values = GRAPHENE_RECT_INIT(
+		gdk_popup_get_position_x(GDK_POPUP(surface)),
+		gdk_popup_get_position_y(GDK_POPUP(surface)),
+		gdk_surface_get_width(surface),
+		gdk_surface_get_height(surface));
+	g_assert_false(graphene_rect_intersection(&area, &values, NULL));
+	g_signal_emit_by_name(motion, "leave");
+}
+
+static void test_values_apart(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *node;
+
+	show(&fixture, window, TWO_NODES);
+	node = find_node(&fixture, "left");
+	expect_apart(&fixture, node, GDK_GRAVITY_SOUTH);
+
+	/* Above the node, if the screen ends below it. */
+	gtk_window_set_default_size(GTK_WINDOW(fixture.window), WIDTH, 1000);
+	filter_set_property(filter_get_node(fixture.net, "right"), "canvas_y",
+			    "850");
+	redraw(&fixture);
+	expect_apart(&fixture, find_node(&fixture, "right"),
+		     GDK_GRAVITY_NORTH);
+	finish(&fixture);
+}
+
 static void test_immutable(GtkWindow *window)
 {
 	fixture_t fixture;
@@ -1229,6 +1285,7 @@ void add_tests(void)
 	ui_add_test("/network-view/no-move", test_no_move);
 	ui_add_test("/network-view/focus-scrolls", test_focus_scrolls);
 	ui_add_test("/network-view/values", test_values);
+	ui_add_test("/network-view/values-apart", test_values_apart);
 	ui_add_test("/network-view/immutable", test_immutable);
 	ui_add_test("/network-view/connect", test_connect);
 	ui_add_test("/network-view/refused", test_refused);
