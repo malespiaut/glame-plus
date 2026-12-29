@@ -15,12 +15,19 @@ ui_tests = {
   'export': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'peaks': 'C.UTF-8',
+  'wave-view': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
 ui_link_args = {
   'import': ['-Wl,--wrap=import_file'],
   'peaks': ['-Wl,--wrap=sw_read,--wrap=sw_open,--wrap=sw_close'],
+  'wave-view': [
+    '-Wl,--wrap=glame_peaks_get,--wrap=sw_open,--wrap=sw_close',
+    '-Wl,--wrap=gtk_event_controller_get_current_event_state',
+    '-Wl,--wrap=gtk_event_controller_scroll_get_unit',
+    '-Wl,--wrap=gtk_gesture_get_bounding_box_center',
+  ],
 }
 ui_test_sources = ['ui_test.c']
 ui_test_link_args = fast_math
@@ -40,6 +47,7 @@ foreach name, locale : ui_tests
   ui_env = uninstalled_env
   ui_env.set('LC_ALL', locale)
   ui_env.set('CGLAME', cglame.full_path())
+  ui_env.set('G_TEST_SRCDIR', meson.current_source_dir())
   test('ui ' + name, find_program('../run-ui.sh'),
     args: program,
     env: ui_env,
