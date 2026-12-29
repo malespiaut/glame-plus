@@ -138,7 +138,9 @@ typedef struct gpsm_swfile_s gpsm_swfile_t;
  * signal will be sent out _before_ item destruction.
  * Note that items attached to a group will generally recieve
  * a GPSM_SIG_GRP_REMOVEITEM signal before destruction, i.e.
- * gpsm_item_destroy() will remove them first, then destruct. */
+ * gpsm_item_destroy() will remove them first, then destruct.
+ * A group receives it after all of its children are destroyed,
+ * and nothing leads to the group any more. */
 #define GPSM_SIG_ITEM_DESTROY    (1<<1)
 
 /* GPSM_SIG_ITEM_REMOVE has one parameter, the gpsm-item. The
