@@ -22,16 +22,6 @@ G_DEFINE_FINAL_TYPE(GlameTree, glame_tree, ADW_TYPE_BIN)
 /* What the cells and headers show.
  */
 
-static gboolean is_special_label(const char *label)
-{
-	static const char *labels[] = {
-		GPSM_GRP_CLIPBOARD_LABEL, GPSM_GRP_DELETED_LABEL,
-		GPSM_GRP_UNRECOGNIZED_LABEL, NULL
-	};
-
-	return g_strv_contains(labels, label);
-}
-
 static gboolean is_special_group(GtkTreeListRow *row)
 {
 	GlameItem *item;
@@ -44,7 +34,7 @@ static gboolean is_special_group(GtkTreeListRow *row)
 	item = gtk_tree_list_row_get_item(row);
 	gpsm = glame_item_get_gpsm(item);
 	special = gpsm && GPSM_ITEM_IS_GRP(gpsm)
-		&& is_special_label(gpsm_item_label(gpsm));
+		&& gpsm_is_special_label(gpsm_item_label(gpsm));
 	g_object_unref(item);
 
 	return special;
@@ -108,7 +98,7 @@ static void set_name(GtkTreeExpander *expander, const char *text)
 	char *name = g_strstrip(g_strdup(text));
 
 	if (gpsm && strcmp(text, gpsm_item_label(gpsm)) != 0) {
-		if (*name && !is_special_label(name)) {
+		if (*name && !gpsm_is_special_label(name)) {
 			gpsm_item_set_label(gpsm, name);
 		} else {
 			gtk_widget_error_bell(GTK_WIDGET(expander));
