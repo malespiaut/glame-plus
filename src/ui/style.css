@@ -14,9 +14,18 @@ networkview, waveview {
   color: @view_fg_color;
 }
 
-waveview:focus-visible {
+/* Not while one of its toggles has the focus. */
+waveview:focus:focus-visible {
   outline: 2px solid alpha(@accent_color, 0.5);
   outline-offset: -2px;
+}
+
+/* Four of them fit beside the lowest track. */
+waveview .headers button {
+  min-width: 24px;
+  min-height: 24px;
+  margin: 2px 1px;
+  padding: 2px;
 }
 
 waveselection {

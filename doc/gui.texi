@@ -363,6 +363,11 @@ If you drag past the edge of the wave, it scrolls. With @kbd{Ctrl}, a click move
 the edge of the selection that is nearer. The time of the marker and of the
 selection is shown above the waves.
 
+Each track has four toggles on its left. Edits only change tracks that are
+@code{Active}, and only those show the selection. Recording goes to the tracks
+with @code{Record}. @code{Mute} silences a track, and @code{Solo} plays only the
+tracks that have it.
+
 With the keyboard, @kbd{Ctrl} and the left or right arrow key move the marker,
 @kbd{Ctrl-Home} and @kbd{Ctrl-End} move it to the start and the end. The same
 keys with @kbd{Shift} instead of @kbd{Ctrl} move one edge of the selection, which

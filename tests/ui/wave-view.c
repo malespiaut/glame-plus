@@ -6,6 +6,7 @@
 #include <math.h>
 #include <string.h>
 #include "clipboard.h"
+#include "edit_net.h"
 #include "glame_peaks.h"
 #include "glame_ruler.h"
 #include "glame_types.h"
@@ -27,7 +28,8 @@ typedef struct {
 	GtkAdjustment *scroll;
 } fixture_t;
 
-/* A picture without the ruler, whose height depends on the font. */
+/* A picture of the waves, without the ruler, whose height depends on the
+ * font. */
 typedef struct {
 	int width, height;
 	guint32 *pixels;
@@ -224,11 +226,31 @@ static void draw(fixture_t *fixture)
 	ui_save_png(GTK_WINDOW(fixture->window), "wave-view.png");
 }
 
-/* Shows the group, with this height for the tracks. */
+/* Returns a toggle of a track, from left to right. */
+static GtkWidget *get_toggle(fixture_t *fixture, int track, int i)
+{
+	GtkWidget *child = gtk_widget_get_first_child(fixture->view);
+
+	while (!gtk_widget_has_css_class(child, "headers")) {
+		child = gtk_widget_get_next_sibling(child);
+	}
+	child = gtk_widget_get_first_child(child);
+	while (track--) {
+		child = gtk_widget_get_next_sibling(child);
+	}
+	child = gtk_widget_get_first_child(child);
+	while (i--) {
+		child = gtk_widget_get_next_sibling(child);
+	}
+
+	return child;
+}
+
+/* Shows the group, with this size for the waves. */
 static void show(fixture_t *fixture, GtkWindow *parent, int width, int height)
 {
 	GtkWidget *scrolled = gtk_scrolled_window_new();
-	int ruler;
+	int ruler, headers;
 
 	fixture->view = glame_wave_view_new(fixture->group);
 	fixture->wave = gtk_widget_get_first_child(fixture->view);
@@ -247,7 +269,11 @@ static void show(fixture_t *fixture, GtkWindow *parent, int width, int height)
 	gtk_window_set_child(GTK_WINDOW(fixture->window), scrolled);
 	gtk_widget_measure(fixture->view, GTK_ORIENTATION_VERTICAL, -1, &ruler,
 			   NULL, NULL, NULL);
-	gtk_window_set_default_size(GTK_WINDOW(fixture->window), width,
+	gtk_widget_measure(gtk_widget_get_parent(get_toggle(fixture, 0, 0)),
+			   GTK_ORIENTATION_HORIZONTAL, -1, &headers, NULL,
+			   NULL, NULL);
+	gtk_window_set_default_size(GTK_WINDOW(fixture->window),
+				    headers + width,
 				    ruler - MIN_TRACK_HEIGHT + height);
 	gtk_window_present(GTK_WINDOW(fixture->window));
 	ui_wait_until(is_mapped, fixture->view);
@@ -314,19 +340,24 @@ static picture_t take_picture(fixture_t *fixture, int height)
 	GdkTexture *texture;
 	guint32 *pixels;
 	picture_t picture;
-	int all;
+	int width, all, y;
 
 	draw(fixture);
 	texture = gdk_texture_new_from_filename(path, NULL);
 	g_assert_nonnull(texture);
-	picture.width = gdk_texture_get_width(texture);
+	width = gdk_texture_get_width(texture);
+	picture.width = gtk_widget_get_width(fixture->wave);
 	picture.height = height;
 	all = gdk_texture_get_height(texture);
 	g_assert_cmpint(all, >, height);
-	pixels = g_new(guint32, picture.width * all);
-	gdk_texture_download(texture, (guchar *)pixels, picture.width * 4);
-	picture.pixels = g_memdup2(pixels + picture.width * (all - height),
-				   picture.width * height * 4);
+	pixels = g_new(guint32, width * all);
+	gdk_texture_download(texture, (guchar *)pixels, width * 4);
+	picture.pixels = g_new(guint32, picture.width * height);
+	for (y = 0; y < height; y++) {
+		memcpy(picture.pixels + y * picture.width,
+		       pixels + (all - height + y + 1) * width - picture.width,
+		       picture.width * 4);
+	}
 	g_free(pixels);
 	g_object_unref(texture);
 	g_free(path);
@@ -1494,6 +1525,128 @@ static void test_times(GtkWindow *window)
 
 
 /*
+ * The toggles
+ */
+
+static void toggle(fixture_t *fixture, int track, int i)
+{
+	g_signal_emit_by_name(get_toggle(fixture, track, i), "clicked");
+}
+
+/* The colour in a corner of the track, where the wave is not */
+static guint32 get_colour(const picture_t *picture, int track, int x)
+{
+	return picture->pixels[(track * TRACK_HEIGHT + 10) * picture->width
+		+ x];
+}
+
+static void test_toggles(GtkWindow *window)
+{
+	fixture_t fixture;
+	GlameWaveView *view;
+	gpsm_swfile_t *tracks[2];
+	picture_t picture;
+	int i;
+
+	init_fixture(&fixture);
+	for (i = 0; i < 2; i++) {
+		tracks[i] = add_track(&fixture, 0, NULL, 1000 * WIDTH);
+	}
+	show(&fixture, window, WIDTH, 2 * TRACK_HEIGHT);
+	view = get_view(&fixture);
+
+	for (i = 0; i < 2; i++) {
+		g_assert_true(glame_wave_view_is_active(view, i));
+		g_assert_cmpint(glame_wave_view_get_flags(view, i), ==, 0);
+		g_assert_cmpstr(gtk_widget_get_tooltip_text(
+					get_toggle(&fixture, i, 0)), ==,
+				"Active");
+	}
+	toggle(&fixture, 1, 1);
+	g_assert_cmpint(glame_wave_view_get_flags(view, 0), ==, 0);
+	g_assert_cmpint(glame_wave_view_get_flags(view, 1), ==, TRACK_RECORD);
+	toggle(&fixture, 1, 3);
+	g_assert_cmpint(glame_wave_view_get_flags(view, 1), ==,
+			TRACK_RECORD | TRACK_SOLO);
+	toggle(&fixture, 1, 1);
+	toggle(&fixture, 1, 3);
+	toggle(&fixture, 1, 2);
+	g_assert_cmpint(glame_wave_view_get_flags(view, 1), ==, TRACK_MUTE);
+	g_assert_true(glame_wave_view_is_active(view, 1));
+
+	/* Only active tracks show the selection. */
+	glame_wave_view_set_selection(view, 100000, 100000);
+	toggle(&fixture, 0, 0);
+	g_assert_false(glame_wave_view_is_active(view, 0));
+	picture = take_picture(&fixture, 2 * TRACK_HEIGHT);
+	g_assert_cmpint(get_colour(&picture, 0, 150), ==,
+			get_colour(&picture, 0, 50));
+	g_assert_cmpint(get_colour(&picture, 1, 150), !=,
+			get_colour(&picture, 1, 50));
+	g_free(picture.pixels);
+
+	/* And it stays with their audio. */
+	cut(tracks[0], 1000);
+	expect_selection(&fixture, 100000, 200000);
+	cut(tracks[1], 1000);
+	expect_selection(&fixture, 99000, 199000);
+	toggle(&fixture, 1, 0);
+	cut(tracks[1], 1000);
+	expect_selection(&fixture, 99000, 199000);
+	cut(tracks[0], 1000);
+	expect_selection(&fixture, 98000, 198000);
+
+	/* The other track keeps its state. */
+	gpsm_item_destroy((gpsm_item_t *)tracks[0]);
+	draw(&fixture);
+	g_assert_false(glame_wave_view_is_active(view, 0));
+	g_assert_cmpint(glame_wave_view_get_flags(view, 0), ==, TRACK_MUTE);
+
+	finish(&fixture);
+}
+
+static double get_top(fixture_t *fixture, int track)
+{
+	graphene_rect_t bounds;
+
+	draw(fixture);
+	g_assert_true(gtk_widget_compute_bounds(
+		gtk_widget_get_parent(get_toggle(fixture, track, 0)),
+		fixture->wave, &bounds));
+
+	return bounds.origin.y;
+}
+
+/* The toggles scroll with their tracks, and come into view with the focus. */
+static void test_toggle_focus(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkAdjustment *vertical;
+	double top;
+	int i;
+
+	init_fixture(&fixture);
+	for (i = 0; i < 6; i++) {
+		add_track(&fixture, 0, NULL, 1000);
+	}
+	show(&fixture, window, WIDTH, 2 * MIN_TRACK_HEIGHT);
+	vertical = gtk_scrollable_get_vadjustment(GTK_SCROLLABLE(fixture.view));
+
+	top = get_top(&fixture, 0);
+	expect_near(get_top(&fixture, 3), top + 3 * MIN_TRACK_HEIGHT, 0.01);
+	gtk_adjustment_set_value(vertical, 30);
+	expect_near(get_top(&fixture, 0), top - 30, 0.01);
+
+	gtk_widget_grab_focus(get_toggle(&fixture, 4, 2));
+	expect_near(get_top(&fixture, 4), top + MIN_TRACK_HEIGHT, 0.01);
+	gtk_widget_grab_focus(get_toggle(&fixture, 2, 0));
+	expect_near(get_top(&fixture, 2), top, 0.01);
+
+	finish(&fixture);
+}
+
+
+/*
  * The ruler
  */
 
@@ -1605,7 +1758,7 @@ static void test_hour(GtkWindow *window)
 		track = add_track(&fixture, 0, noise, n);
 		append(track, NULL, HOUR - n);
 	}
-	show(&fixture, window, 1200, 600);
+	show(&fixture, window, 1100, 600);
 	ui_wait_until(is_complete, &fixture);
 
 	clock = gtk_widget_get_frame_clock(fixture.window);
@@ -1651,6 +1804,8 @@ void add_tests(void)
 	ui_add_test("/wave-view/follow-marker", test_follow_marker);
 	ui_add_test("/wave-view/marker-redraw", test_marker_redraw);
 	ui_add_test("/wave-view/times", test_times);
+	ui_add_test("/wave-view/toggles", test_toggles);
+	ui_add_test("/wave-view/toggle-focus", test_toggle_focus);
 	ui_add_test("/wave-view/labels", test_labels);
 	ui_add_test("/wave-view/steps", test_steps);
 	ui_add_test("/wave-view/hour", test_hour);
