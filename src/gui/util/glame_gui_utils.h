@@ -100,41 +100,6 @@ GtkWidget *glame_gui_filter_properties(filter_paramdb_t *pdb,
 GtkWidget *glame_gui_from_paramdb(filter_paramdb_t *pdb);
 
 
-/* Creates a notificator for network finish. Add handlers _before_
- * launching the network! Returns a signal emitter on success, NULL
- * on error.
- * The returned emitter will emit GLSIG_NETWORK_DONE after network
- * finish. See below for a set of standard handlers you may want
- * to execute.
- * The returned emitter will emit GLSIG_NETWORK_TICK for each tick
- * (see timeout specification below) the network is running. */
-#define GLSIG_NETWORK_DONE 1
-#define GLSIG_NETWORK_TICK 2
-glsig_emitter_t *glame_network_notificator_creat(filter_t *net);
-
-/* Sets the wbufsize for running the network. Defaults to preference
- * configured bufsize. */
-void glame_network_notificator_set_wbufsize(glsig_emitter_t *emitter,
-                                            int wbufsize);
-
-/* Runs (launches the network and starts the polling timeout handler)
- * a previously created (glame_network_notificator_creat) notificator.
- * Specify the timeout value for the gtk_timeout_handler (10-100 is
- * a good range).
- * Returns 0 on success, -1 on network launch/start error. */
-int glame_network_notificator_run(glsig_emitter_t *emitter, int timeout);
-
-/* Standard handler which deletes the finished network. Provide NULL
- * as private handler data. */
-void glame_network_notificator_delete_network(glsig_handler_t *,
-					      long, va_list);
-
-/* Standard handler which destroys a gpsm item. Provide the gpsm item
- * as private handler data. */
-void glame_network_notificator_destroy_gpsm(glsig_handler_t *, long, va_list);
-
-
-
 /* Load a GdkPixbuf which is suitable for canvas operation/taskbars(?)
  * if nothing is found it will try to return the glame default icon. */
 GdkPixbuf* glame_load_icon(const char* filename, int x, int y);
