@@ -54,11 +54,19 @@ struct pair {
 	long file;
 	long saved;
 };
+/* The samplerate that a link had before the operation changed it. Links to one
+ * file can have different ones. */
+struct rate {
+	struct rate *next;
+	long link; /* id of the gpsm-swfile */
+	int samplerate;
+};
 struct op {
 	struct glame_list_head list;
 	struct timeval time;
 	int is_undo; /* 1 if from undo, 0 if from prepare */
 	int nrpairs;
+	struct rate *rates; /* also of links outside of the item */
 	struct pair pair[0];
 };
 
@@ -66,6 +74,9 @@ struct op {
 struct glame_list_head oplist;
 static long op_max_listsize = 5;
 static int op_listsize;
+
+/* The id of the newest link. */
+static long last_id = 0;
 
 /* Wether we do overlapping checks on placement.  */
 static int gpsm_placement_checks = 1;
@@ -81,6 +92,11 @@ static int _op_cow(struct op *op);
 static void _op_add(struct op *op);
 static void _op_fix_swfiles(struct op *op);
 static int _op_undo(struct op *op);
+static struct rate *find_rate(struct op *op, gpsm_swfile_t *link);
+static void add_rate(struct op *op, gpsm_swfile_t *link, int samplerate);
+static void change_rate(struct op *op, gpsm_swfile_t *link, int samplerate);
+static void inherit_rates(gpsm_swfile_t *link, gpsm_swfile_t *source);
+static void forget_rates(gpsm_swfile_t *link);
 static struct op *_op_find_filename(long filename);
 static struct op *_op_find_filename_before(long filename, struct op *op);
 static struct op *_op_find_saved(long filename);
@@ -128,6 +144,8 @@ static void dump_item(gpsm_item_t *item, xmlNodePtr node)
 		child = xmlNewChild(node, NULL, "file", NULL);
 		snprintf(s, 255, "%li", swfile->filename);
 		xmlSetProp(child, "fd", s);
+		snprintf(s, 255, "%li", swfile->id);
+		xmlSetProp(child, BAD_CAST "id", BAD_CAST s);
 		snprintf(s, 255, "%i", swfile->samplerate);
 		xmlSetProp(child, "rate", s);
 		snprintf(s, 255, "%.3f", swfile->position);
@@ -150,6 +168,25 @@ static void dump_tree(gpsm_grp_t *tree, xmlNodePtr node)
 	glame_list_foreach(&tree->items, gpsm_item_t, list, item)
 		dump_item(item, node);
 }
+/* Older versions ignore what is inside of a pair. */
+static void dump_rates(struct op *op, long filename, xmlNodePtr pairnode)
+{
+	gpsm_swfile_t *link = NULL;
+	struct rate *rate;
+	xmlNodePtr node;
+	char s[256];
+
+	while ((link = hash_find_next_swfile(filename, link))) {
+		if (!(rate = find_rate(op, link))) {
+			continue;
+		}
+		node = xmlNewChild(pairnode, NULL, BAD_CAST "link", NULL);
+		snprintf(s, 255, "%li", rate->link);
+		xmlSetProp(node, BAD_CAST "id", BAD_CAST s);
+		snprintf(s, 255, "%i", rate->samplerate);
+		xmlSetProp(node, BAD_CAST "rate", BAD_CAST s);
+	}
+}
 static void dump_ops(xmlNodePtr node)
 {
 	struct op *op;
@@ -171,9 +208,24 @@ static void dump_ops(xmlNodePtr node)
 			xmlSetProp(pairnode, "file", s);
 			snprintf(s, 255, "%li", op->pair[i].saved);
 			xmlSetProp(pairnode, "saved", s);
+			dump_rates(op, op->pair[i].file, pairnode);
 		}
 		op = glame_list_getprev(&oplist, op, struct op, list);
 	}
+}
+
+/* Returns the number in the attribute, or 0. */
+static long get_number(xmlNodePtr node, const char *name)
+{
+	xmlChar *c = xmlGetProp(node, BAD_CAST name);
+	long number = 0;
+
+	if (c && sscanf((char *)c, "%li", &number) != 1) {
+		number = 0;
+	}
+	xmlFree(c);
+
+	return number;
 }
 
 static void insert_node_op(xmlNodePtr node);
@@ -254,6 +306,11 @@ static void insert_node_file(gpsm_grp_t *tree, xmlNodePtr node,
 	swfile = (gpsm_swfile_t *)gpsm_newitem(GPSM_ITEM_TYPE_SWFILE);
 	swfile->item.label = ilabel;
 	swfile->filename = ifd;
+	/* Older projects do not have it, so keep the new one. */
+	if (get_number(node, "id") > 0) {
+		swfile->id = get_number(node, "id");
+		last_id = MAX(last_id, swfile->id);
+	}
 	swfile->samplerate = irate;
 	swfile->position = iposition;
 	swfile->item.hsize = st.size/SAMPLE_SIZE;
@@ -298,6 +355,23 @@ static void insert_node_grp(gpsm_grp_t *tree, xmlNodePtr node,
 
 	/* Recurse down the childrens. */
 	insert_childs((gpsm_grp_t *)item, node, lost);
+}
+/* The links are in the tree already. Older projects have no samplerates. */
+static void insert_rates(struct op *op, long filename, xmlNodePtr pairnode)
+{
+	xmlNodePtr node;
+	gpsm_swfile_t *link;
+	long rate;
+
+	for (node = pairnode->children; node; node = node->next) {
+		rate = get_number(node, "rate");
+		link = NULL;
+		while ((link = hash_find_next_swfile(filename, link))) {
+			if (rate > 0 && link->id == get_number(node, "id")) {
+				add_rate(op, link, rate);
+			}
+		}
+	}
 }
 static void insert_node_op(xmlNodePtr node)
 {
@@ -365,6 +439,7 @@ static void insert_node_op(xmlNodePtr node)
 		if ((fd = sw_open(op->pair[i].saved, O_RDONLY)) == -1)
 			goto next;
 		sw_close(fd);
+		insert_rates(op, op->pair[i].file, node);
 		i++;
 	next:
 		node = node->next;
@@ -671,6 +746,7 @@ static gpsm_item_t *gpsm_newitem(int type)
 		item->hsize = 0;
 		item->vsize = 1;
 		((gpsm_swfile_t *)item)->filename = -1;
+		((gpsm_swfile_t *)item)->id = ++last_id;
 		((gpsm_swfile_t *)item)->last_op_time.tv_sec = 0;
 		((gpsm_swfile_t *)item)->last_op_time.tv_usec = 0;
 	}
@@ -767,6 +843,7 @@ gpsm_swfile_t *gpsm_swfile_link(gpsm_swfile_t *source)
 	swfile->samplerate = source->samplerate;
 	swfile->position = source->position;
 	hash_add_swfile(swfile);
+	inherit_rates(swfile, source);
 
 	return swfile;
 }
@@ -842,8 +919,10 @@ void gpsm_item_destroy(gpsm_item_t *item)
 
 	/* First make item unreachable. */
 	gpsm_item_remove(item);
-	if (GPSM_ITEM_IS_SWFILE(item))
+	if (GPSM_ITEM_IS_SWFILE(item)) {
 		hash_remove_swfile((gpsm_swfile_t *)item);
+		forget_rates((gpsm_swfile_t *)item);
+	}
 
 	/* Recursively delete all childs. Do it before the signal, because
 	 * their signals still lead to this group. */
@@ -1509,11 +1588,17 @@ void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate)
 void gpsm_swapfile_set_samplerate(long filename, int samplerate)
 {
 	gpsm_swfile_t *swfile = NULL;
+	struct op *op;
 
+	if (!root) {
+		return;
+	}
+	op = _op_find_filename(filename);
+	if (op && op->is_undo) {
+		op = NULL;
+	}
 	while ((swfile = hash_find_next_swfile(filename, swfile))) {
-		if (gpsm_swfile_samplerate(swfile) != samplerate) {
-			gpsm_swfile_set_samplerate(swfile, samplerate);
-		}
+		change_rate(op, swfile, samplerate);
 	}
 }
 
@@ -2283,6 +2368,7 @@ static struct op *_op_new(int nrpairs)
 	gettimeofday(&op->time, NULL);
 	op->is_undo = 0;
 	op->nrpairs = nrpairs;
+	op->rates = NULL;
 
 	return op;
 }
@@ -2292,6 +2378,7 @@ static struct op *_op_new(int nrpairs)
  * point to their latest operation available. */
 static void _op_delete(struct op *op)
 {
+	struct rate *rate;
 	int i;
 
 	if (!glame_list_empty(&op->list)) {
@@ -2309,6 +2396,10 @@ static void _op_delete(struct op *op)
 		sw_unlink(op->pair[i].saved);
 	}
 
+	while ((rate = op->rates)) {
+		op->rates = rate->next;
+		free(rate);
+	}
 	free(op);
 }
 
@@ -2579,6 +2670,90 @@ static struct op *_op_prepare(gpsm_item_t *item)
 	return op;
 }
 
+/* Returns the saved samplerate of the link, or NULL. */
+static struct rate *find_rate(struct op *op, gpsm_swfile_t *link)
+{
+	struct rate *rate = op->rates;
+
+	while (rate && rate->link != link->id) {
+		rate = rate->next;
+	}
+
+	return rate;
+}
+
+/* Does nothing if the operation has one for the link already. */
+static void add_rate(struct op *op, gpsm_swfile_t *link, int samplerate)
+{
+	struct rate *rate;
+
+	if (find_rate(op, link) || !(rate = malloc(sizeof(struct rate)))) {
+		return;
+	}
+	rate->link = link->id;
+	rate->samplerate = samplerate;
+	rate->next = op->rates;
+	op->rates = rate;
+}
+
+/* A new link has the samplerate of its source, so undo must change both. The
+ * source may be deleted before that. */
+static void inherit_rates(gpsm_swfile_t *link, gpsm_swfile_t *source)
+{
+	struct rate *rate;
+	struct op *op;
+
+	glame_list_foreach(&oplist, struct op, list, op) {
+		if ((rate = find_rate(op, source))) {
+			add_rate(op, link, rate->samplerate);
+		}
+	}
+}
+
+/* Removes the samplerates of a deleted link from all operations. */
+static void forget_rates(gpsm_swfile_t *link)
+{
+	struct rate **pos, *rate;
+	struct op *op;
+
+	glame_list_foreach(&oplist, struct op, list, op) {
+		for (pos = &op->rates; (rate = *pos); pos = &rate->next) {
+			if (rate->link == link->id) {
+				*pos = rate->next;
+				free(rate);
+				break;
+			}
+		}
+	}
+}
+
+/* Sets the samplerate of a link. Undoing op, if not NULL, takes it back. */
+static void change_rate(struct op *op, gpsm_swfile_t *link, int samplerate)
+{
+	if (gpsm_swfile_samplerate(link) == samplerate) {
+		return;
+	}
+	if (op) {
+		add_rate(op, link, gpsm_swfile_samplerate(link));
+	}
+	gpsm_swfile_set_samplerate(link, samplerate);
+}
+
+/* Gives the links to the file the samplerates from before op. The step that
+ * reverses this one, if any, is the latest and saves the current ones. */
+static void restore_rates(struct op *op, long filename)
+{
+	struct op *reverse = _op_find_filename(filename);
+	gpsm_swfile_t *link = NULL;
+	struct rate *rate;
+
+	while ((link = hash_find_next_swfile(filename, link))) {
+		if ((rate = find_rate(op, link))) {
+			change_rate(reverse, link, rate->samplerate);
+		}
+	}
+}
+
 /* Do the state saving operation on the operation op. For each referenced
  * swapfile cow the file to a new (pairs saved) file. Returns 0 on success,
  * -1 on error (where everything is undone). */
@@ -2676,6 +2851,7 @@ static int _op_undo(struct op *op)
 		sw_close(saved);
 		sw_close(file);
 		gpsm_invalidate_swapfile(op->pair[i].file);
+		restore_rates(op, op->pair[i].file);
 	}
 
 	return 0;

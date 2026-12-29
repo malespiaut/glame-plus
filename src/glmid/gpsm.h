@@ -221,6 +221,7 @@ struct gpsm_swfile_s {
 	gpsm_swfile_t **pprev_swfile_hash;
 	struct timeval last_op_time;
 	long filename;
+	long id; /* different for each gpsm-swfile, also in a saved project */
 	int samplerate;
 	float position;
 };
@@ -445,7 +446,10 @@ void gpsm_swfile_set(gpsm_swfile_t *swfile, int samplerate,
  * this will cause a GPSM_SIG_ITEM_CHANGED signal to be send out. */
 void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate);
 
-/* Updates the samplerate of all gpsm-swfiles that use the swapfile. */
+/* Updates the samplerate of all gpsm-swfiles that use the swapfile, as part of
+ * the operation that gpsm_op_prepare() started: undo gives each its own one
+ * back. Changes by the functions above are not part of an operation: undo keeps
+ * them on links whose samplerate the operation did not change. */
 void gpsm_swapfile_set_samplerate(long filename, int samplerate);
 
 /* Updates the position of the specified gpsm-swfile. Note
