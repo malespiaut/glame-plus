@@ -20,3 +20,16 @@
 	(lambda () (accepts? gpsm-vbox-can-insert?)) '(#f #f #f))
 (swtest "Placing a group further up"
 	(lambda () (gpsm-item-can-place? outer inner 0 5)) #t)
+
+; Must be last: the items above belong to the closed project.
+(define (labels group)
+  (map gpsm-item-label (gpsm-grp-items group)))
+(define before (labels (gpsm-root)))
+(define swapfile (string-append (getenv "HOME") "/.glameswap"))
+(gpsm-close)
+(gpsm-init swapfile 3)
+(swtest "Project after gpsm-close and gpsm-init"
+	(lambda () (list (pair? (member "outer" before)) (labels (gpsm-root))))
+	(list #t before))
+(swtest "Undo steps set by gpsm-init"
+	(lambda () (gpsm-set-max-saved-ops! -1)) 3)
