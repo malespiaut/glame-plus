@@ -7,7 +7,9 @@
 #include <glib/gi18n.h>
 #include "edit_net.h"
 #include "glame_apply.h"
+#include "glame_help.h"
 #include "glame_param.h"
+#include "glame_plugin_list.h"
 #include "glame_wave_window.h"
 
 typedef enum {
@@ -57,88 +59,15 @@ static guint applied_signal;
 /* The list of filters.
  */
 
-static plugin_t *row_plugin(gpointer row)
-{
-	return g_object_get_data(row, "plugin");
-}
-
-static const char *plugin_title(plugin_t *plugin)
-{
-	const char *label = plugin_query(plugin, PLUGIN_LABEL);
-
-	return label ? label : plugin_name(plugin);
-}
-
-static const char *row_category(gpointer row)
-{
-	return plugin_query(row_plugin(row), PLUGIN_CATEGORY);
-}
-
-static int compare_rows(GtkListBoxRow *a, GtkListBoxRow *b, gpointer data)
-{
-	int order = g_ascii_strcasecmp(row_category(a), row_category(b));
-
-	return order ? order : g_ascii_strcasecmp(plugin_title(row_plugin(a)),
-						  plugin_title(row_plugin(b)));
-}
-
-static gboolean matches_search(GtkListBoxRow *row, gpointer data)
-{
-	const char *text = gtk_editable_get_text(GLAME_APPLY(data)->search);
-	plugin_t *plugin = row_plugin(row);
-	const char *help = plugin_query(plugin, PLUGIN_DESCRIPTION);
-	char *all = g_strjoin(" ", plugin_title(plugin), plugin_name(plugin),
-			      row_category(row), help ? help : "", NULL);
-	gboolean matches = !*text || g_str_match_string(text, all, TRUE);
-
-	g_free(all);
-
-	return matches;
-}
-
-/* Puts the category above its first filter. */
-static void update_header(GtkListBoxRow *row, GtkListBoxRow *before,
-			  gpointer data)
-{
-	const char *category = row_category(row);
-	GtkWidget *label;
-
-	if (before
-	    && g_ascii_strcasecmp(category, row_category(before)) == 0) {
-		gtk_list_box_row_set_header(row, NULL);
-		return;
-	}
-	label = gtk_label_new(category);
-	gtk_label_set_xalign(GTK_LABEL(label), 0.0);
-	gtk_widget_add_css_class(label, "heading");
-	gtk_widget_set_margin_top(label, 18);
-	gtk_widget_set_margin_bottom(label, 6);
-	gtk_widget_set_margin_start(label, 12);
-	gtk_list_box_row_set_header(row, label);
-}
-
 static void add_filters(GlameApply *self)
 {
 	const int nr_tracks = gpsm_grp_nritems(self->tracks);
 	plugin_t *plugin = NULL;
 
 	while ((plugin = plugin_next(plugin))) {
-		const char *help = plugin_query(plugin, PLUGIN_DESCRIPTION);
-		GtkWidget *row;
-
-		if (!edit_net_accepts(plugin, nr_tracks)) {
-			continue;
+		if (edit_net_accepts(plugin, nr_tracks)) {
+			glame_plugin_list_add(self->list, plugin);
 		}
-		row = adw_action_row_new();
-		g_object_set_data(G_OBJECT(row), "plugin", plugin);
-		adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row),
-						   FALSE);
-		adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row),
-					      plugin_title(plugin));
-		adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
-					    help ? help : "");
-		gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
-		gtk_list_box_append(self->list, row);
 	}
 }
 
@@ -213,7 +142,8 @@ static void show_filter(GlameApply *self, plugin_t *plugin)
 	adw_preferences_page_add(self->settings, self->options);
 	g_object_unref(self->options);
 
-	adw_navigation_page_set_title(self->filter_page, plugin_title(plugin));
+	adw_navigation_page_set_title(self->filter_page,
+				      glame_plugin_title(plugin));
 	gtk_widget_set_visible(self->help,
 			       plugin_query(plugin, PLUGIN_GUI_HELP_PATH)
 			       != NULL);
@@ -224,20 +154,16 @@ static void show_filter(GlameApply *self, plugin_t *plugin)
 
 static void row_activated(GlameApply *self, GtkListBoxRow *row)
 {
-	show_filter(self, row_plugin(row));
+	show_filter(self, glame_plugin_list_get(row));
 }
 
 /* Enter takes the first filter that was found. */
 static void search_activated(GlameApply *self)
 {
-	GtkListBoxRow *row;
-	int i;
+	plugin_t *plugin = glame_plugin_list_first(self->list);
 
-	for (i = 0; (row = gtk_list_box_get_row_at_index(self->list, i)); i++) {
-		if (gtk_widget_get_child_visible(GTK_WIDGET(row))) {
-			show_filter(self, row_plugin(row));
-			return;
-		}
+	if (plugin) {
+		show_filter(self, plugin);
 	}
 }
 
@@ -381,39 +307,17 @@ static void cancel_action(GtkWidget *widget, const char *name,
 /* Help.
  */
 
-static void help_opened(GObject *launcher, GAsyncResult *result, gpointer data)
+static void help_failed(GtkWidget *widget, const char *error)
 {
-	GlameApply *self = data;
-	GError *error = NULL;
-	char *text;
-
-	if (!gtk_uri_launcher_launch_finish(GTK_URI_LAUNCHER(launcher), result,
-					    &error)) {
-		/* For example "info:glame#Echo" */
-		text = g_strdup_printf(
-			_("Cannot open %s: %s"),
-			gtk_uri_launcher_get_uri(GTK_URI_LAUNCHER(launcher)),
-			error->message);
-		show_error(self, text);
-		g_free(text);
-		g_error_free(error);
-	}
-	g_object_unref(self);
+	show_error(GLAME_APPLY(widget), error);
 }
 
 static void help_action(GtkWidget *widget, const char *name,
 			GVariant *parameter)
 {
-	GlameApply *self = GLAME_APPLY(widget);
-	const char *node = plugin_query(self->plugin, PLUGIN_GUI_HELP_PATH);
-	char *uri = g_strconcat("info:glame#", node, NULL);
-	GtkUriLauncher *launcher = gtk_uri_launcher_new(uri);
-
-	gtk_uri_launcher_launch(launcher,
-				GTK_WINDOW(gtk_widget_get_root(widget)), NULL,
-				help_opened, g_object_ref(self));
-	g_object_unref(launcher);
-	g_free(uri);
+	glame_help_open(widget, plugin_query(GLAME_APPLY(widget)->plugin,
+					     PLUGIN_GUI_HELP_PATH),
+			help_failed);
 }
 
 
@@ -489,14 +393,7 @@ static void glame_apply_class_init(GlameApplyClass *class)
 static void glame_apply_init(GlameApply *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
-	gtk_list_box_set_sort_func(self->list, compare_rows, NULL, NULL);
-	gtk_list_box_set_filter_func(self->list, matches_search, self, NULL);
-	gtk_list_box_set_header_func(self->list, update_header, NULL, NULL);
-	/* "search-changed" comes later, but Enter must not take a filter that
-	 * does not match. */
-	g_signal_connect_swapped(self->search, "changed",
-				 G_CALLBACK(gtk_list_box_invalidate_filter),
-				 self->list);
+	glame_plugin_list_init(self->list, self->search);
 }
 
 GlameApply *glame_apply_new(gpsm_item_t *tracks, long start, long length)
