@@ -156,8 +156,7 @@ static int add_effects(edit_net_t *n, filter_t *effect, filter_t *render)
 	int i = 0;
 
 	/* Use copies of a copy. Linking adds signal handlers to effect, which
-	 * must not get into the next node. Also, each copy reverses the order
-	 * of the ports (#58), so this restores the order of effect. */
+	 * must not get into the next node. */
 	if (!(template = filter_creat(effect))) {
 		return -1;
 	}

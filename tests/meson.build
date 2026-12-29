@@ -75,6 +75,11 @@ test('string params', executable('string-params', 'string-params.c',
   dependencies: [guile, libxml],
   link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
 
+test('copy order', executable('copy-order', 'copy-order.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
+
 if oss_header != ''
   test('oss endian', executable('oss_endian', 'oss_endian.c',
     c_args: ['-DWORDS_BIGENDIAN=1', '-DOSS_HEADER="' + oss_header + '"'],

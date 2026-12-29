@@ -110,10 +110,10 @@ void gldb_delete(gldb_t *db);
 
 /* Copies all database entries from source to dest database,
  * entries with same name already existing in dest are deleted
- * first, then recreated. */
+ * first, then recreated. Keeps the order of source. */
 int gldb_copy(gldb_t *dest, gldb_t *source);
 
-/* Iterator over all database items. */
+/* Iterator over all database items, in the order they were added. */
 #define gldb_foreach_item(db, i) glame_list_foreach(&(db)->items, gldb_item_t, list, i)
 
 /* Get number of database items. */

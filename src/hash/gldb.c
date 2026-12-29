@@ -25,7 +25,7 @@
 
 
 /* Item list wrappers. */
-#define glame_list_add_item(i, db)   glame_list_add(&(i)->list, &(db)->items)
+#define glame_list_add_item(i, db)   glame_list_add_tail(&(i)->list, &(db)->items)
 #define glame_list_del_item(i)       glame_list_del(&(i)->list)
 #define item_in_db(i)          (!glame_list_empty(&(i)->list))
 
