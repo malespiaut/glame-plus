@@ -22,9 +22,13 @@
     (and (= 0 (proc (string->pointer key) (bytevector->pointer value)))
 	 value)))
 
+; Longer than the buffers for commands, with quotes and a backslash.
+(define test-path
+  (string-append "/some where/\"file\"\\" (make-string 300 #\x)))
+
 (define (test-config)
   (config-set-string (string->pointer "test/string")
-		     (string->pointer "/some where/file"))
+		     (string->pointer test-path))
   (config-set-long (string->pointer "test/long") -1234567)
   (config-set-double (string->pointer "test/double") 0.625)
   (config-sync)
@@ -41,4 +45,5 @@
 	 (config-get config-get-double (sizeof double) "test/double") 0)
 	(config-get config-get-long (sizeof long) "test/missing")))
 
-(swtest "Configuration" test-config '("/some where/file" -1234567 0.625 #f))
+(swtest "Configuration" test-config
+	(list test-path -1234567 0.625 #f))

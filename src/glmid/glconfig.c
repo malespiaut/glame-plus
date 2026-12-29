@@ -48,7 +48,7 @@ void glame_config_sync()
 	glame_gh_safe_eval_str(
 "(with-output-to-file (string-append (getenv \"HOME\") \"/.glamerc\")"
 "                     (lambda () (display \"(define glame-config\n'\")"
-"                                (display (map (lambda (p) (if (string? (cdr p)) (cons (car p) (string-append \"\\\"\" (cdr p) \"\\\"\")) p)) glame-config))"
+"                                (write glame-config)"
 "                                (display \")\n\")))");
 }
 
@@ -73,7 +73,7 @@ void glame_config_set(const char *key, SCM s_value)
 
 	/* FIXME: catch. */
 	s_gcs = gh_lookup("glame-config-set!");
-	s_key = scm_makfrom0str(key);
+	s_key = gh_symbol2scm(key);
 	gh_call2(s_gcs, s_key, s_value);
 }
 
@@ -105,9 +105,7 @@ int glame_config_get_string(const char *key, char **value)
 
 void glame_config_set_string(const char *key, const char *value)
 {
-	char cmd[256];
-	snprintf(cmd, 255, "(glame-config-set! '%s \"%s\")", key, value);
-	glame_gh_safe_eval_str(cmd);
+	glame_config_set(key, scm_makfrom0str(value));
 }
 
 long glame_config_get_long_with_default(const char *key, long def)
