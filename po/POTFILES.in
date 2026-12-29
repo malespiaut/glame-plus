@@ -8,6 +8,8 @@ src/gui/edit_filter/canvasport.c
 src/gui/edit_filter/filtereditgui.c
 src/gui/edit_filter/glamecanvas.c
 src/gui/tree/gltree.c
+src/ui/glame_apply.c
+src/ui/glame_apply.ui
 src/ui/glame_console.ui
 src/ui/glame_export.c
 src/ui/glame_export.ui

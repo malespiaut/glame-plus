@@ -410,13 +410,8 @@ The @code{Apply operation} submenu allows you to apply operations like
 normalize or fade to the current selection. Some operations pop up windows
 for additional arguments.
 
-The @code{Apply filter} submenu allows you to apply a pre-existing
-filter to the active selection. Inside the apply window the list of
-available parameters for the filter will appear which you may edit. With
-the preview button you can figure out what the result after applying the
-filter will sound like. You can abort the preview by pressing the
-preview button again. Press the apply button if you are satisfied with
-the setup. Press the cancel button if you don't want to modify the wave.
+@code{Apply Filter} applies a filter to the active tracks of the selection.
+You can listen to the result before (@pxref{The Apply Filter Dialog}).
 
 Alternatively, you can pop up the filternetwork editor
 @pxref{The Filternetwork Editor}, where you can construct a custom
@@ -789,10 +784,17 @@ the dialog. Closing the dialog in another way also stops the export.
 @node The Apply Filter Dialog, , The Export Dialog, Dialogs
 @subsection The Apply Filter Dialog
 
-The apply filter dialog is reached from the waveedit window through the right
-mouse button menu by choosing the @code{Apply filter...} entry and operates on
-the current selection. In the upper part of the dialog, the parameters of the
-selected filter are displayed and can be edited.
+The apply filter dialog is reached from the wave editor with the entry
+@code{Apply Filter} of the menu. It operates on the active tracks of the current
+selection.
+
+First choose a filter. Type to search for its name, its category or a word of its
+description, and press @key{Enter} to take the first one that was found. The list
+only has filters with audio input and output. If a filter has several inputs, it
+needs as many active tracks.
+
+Then change the parameters of the filter. The button on the left or @key{Escape}
+leads back to the list, and stops what runs.
 
 Drag a knob up or down, or use the arrow keys, @key{Page Up}, @key{Page Down},
 @key{Home} and @key{End}. In a curve, click to add a point, drag a point to
@@ -800,43 +802,37 @@ move it, and drag it out of the graph to remove it. With the keyboard, the
 arrow keys move the selected point, @key{Page Up} and @key{Page Down} select
 another one, @key{Insert} or @key{Enter} adds one, and @key{Delete} removes it.
 
-Two switches are available to control behavior of the @code{Apply} and
-the @code{Preview} operation:
+Two switches control what @code{Apply} and @code{Preview} do:
 
 @table @code
-@item Lock size
-This controls whether applying to the current selection may change
-its size. Default is on in which case the length of the track doesnt
-change. If off the operation is like cutting out the selection,
-applying the filter to create a new track and inserting the result
-back into the original track at the selections starting position.
+@item Keep Length
+If on, which is the default, what follows the selection does not move, even if
+the result of the filter is shorter or longer. If off, the result replaces the
+selection like a cut and a paste, so the length of the tracks may change.
 
-@item Loop previewing
-This controls whether the selection should be looped during preview
-of the apply filter operation. This is useful for tuning filter parameters
-for short selections. The default is off.
+@item Loop Preview
+Whether the preview repeats the selection until you stop it. This is useful to
+tune parameters with a short selection. The default is off.
 @end table
 
-The lower part of the dialog contains a progress bar for both
-preview and apply operation. The following functions are available:
+A progress bar shows how far the preview or the filter is. Meanwhile, nobody can
+edit these tracks in any wave editor. The dialog has these buttons:
 
 @table @code
 @item Preview
-This button starts previewing of the selected region with the filter
-with the specified parameters applied. To stop previewing press the
-preview button again. For most filters you can change parameters while
-the preview is active, so you can tune them with realtime feedback.
+Plays the selection through the filter. Press the button again to stop. For most
+filters you can change parameters meanwhile, and hear the result at once.
 
 @item Apply
-This button starts applying the filter to the selected region and
-closes the dialog after it is finished.
+Applies the filter to the selection, as one undo step, and closes the dialog. If
+the filter fails, the dialog shows why and stays open, and nothing changes.
 
 @item Cancel
-Cancels the apply filter operation. No changes are made to the
-current selection.
+Stops what runs and closes the dialog. Nothing changes.
 
 @item Help
-Pops up the gnome help browser with help on the selected filter.
+Opens the section of this manual about the filter, if there is one. This needs a
+help browser that can show Info manuals, such as Yelp.
 @end table
 
 
