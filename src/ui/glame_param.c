@@ -18,6 +18,10 @@
 #define CURVE_COUNT "curve-control-points"
 #define CURVE_POINTS "curve-control-points-data"
 
+/* Saved networks also have six decimals. A spin row has at most 20. */
+#define MIN_DECIMALS 6
+#define MAX_DECIMALS 20
+
 typedef enum {
 	KIND_NONE,
 	KIND_SLIDER,
@@ -45,6 +49,7 @@ typedef struct {
 
 	GtkAdjustment *adjustment;	/* of a slider, knob or number */
 	range_t range;
+	int decimals;			/* that the texts can have */
 	GtkWidget *value;		/* the text next to a slider */
 	guint n_choices;
 	GlameCurve *curve;
@@ -169,10 +174,20 @@ static char *param_title(filter_param_t *param)
 /* Texts for numbers.
  */
 
-/* Saved networks also have six decimals. */
-static char *number_text(double value)
+/* Returns one decimal more than the step has, so that each step changes the
+ * text of any value. */
+static int count_decimals(double step)
 {
-	char *text = g_strdup_printf("%.6f", value);
+	if (!(step > 0.0)) {
+		return MIN_DECIMALS;
+	}
+
+	return CLAMP(ceil(1.0 - log10(step)), MIN_DECIMALS, MAX_DECIMALS);
+}
+
+static char *number_text(param_row_t *self, double value)
+{
+	char *text = g_strdup_printf("%.*f", self->decimals, value);
 	char *end = text + strlen(text) - 1;
 
 	while (*end == '0') {
@@ -216,14 +231,14 @@ static char *format_value(double value, gpointer data)
 						     FILTERPARAM_FORMAT);
 	}
 	if (!call.code) {
-		return number_text(value);
+		return number_text(self, value);
 	}
 
 	/* An error must not unwind through GTK. */
 	string = scm_internal_catch(SCM_BOOL_T, call_format, &call,
 				    scm_handle_by_message_noexit, NULL);
 	if (!scm_is_string(string)) {
-		return number_text(value);
+		return number_text(self, value);
 	}
 	result = scm_to_utf8_stringn(string, &length);
 	text = g_strndup(result, length);
@@ -357,7 +372,7 @@ static void show_choice(param_row_t *self)
 		? (guint)value : self->n_choices;
 
 	if (selected == self->n_choices) {
-		gtk_string_list_take(list, number_text(value));
+		gtk_string_list_take(list, number_text(self, value));
 	}
 	adw_combo_row_set_selected(row, selected == self->n_choices
 				   ? n : selected);
@@ -490,8 +505,8 @@ static void adjustment_changed(param_row_t *self)
 	}
 	/* A number field that loses the focus rounds its value to what it
 	 * shows. That is no change by the user. */
-	old_text = number_text(get_number(self->param));
-	text = number_text(value);
+	old_text = number_text(self, get_number(self->param));
+	text = number_text(self, value);
 	if (g_str_equal(text, old_text)) {
 		show_value(self);
 	} else {
@@ -634,7 +649,7 @@ static GtkWidget *slider_row(param_row_t *self, const char *title)
 	gtk_widget_set_size_request(scale, 200, -1);
 	self->value = gtk_label_new(NULL);
 	/* The slider stays in place while the text changes. */
-	gtk_label_set_width_chars(GTK_LABEL(self->value), 9);
+	gtk_label_set_width_chars(GTK_LABEL(self->value), self->decimals + 3);
 	gtk_label_set_xalign(GTK_LABEL(self->value), 1.0);
 	gtk_widget_add_css_class(self->value, "numeric");
 	adw_action_row_add_suffix(ADW_ACTION_ROW(row), self->value);
@@ -642,9 +657,9 @@ static GtkWidget *slider_row(param_row_t *self, const char *title)
 	return row;
 }
 
-static gboolean number_output(AdwSpinRow *row)
+static gboolean number_output(AdwSpinRow *row, param_row_t *self)
 {
-	char *text = number_text(adw_spin_row_get_value(row));
+	char *text = number_text(self, adw_spin_row_get_value(row));
 
 	if (!g_str_equal(text, gtk_editable_get_text(GTK_EDITABLE(row)))) {
 		gtk_editable_set_text(GTK_EDITABLE(row), text);
@@ -658,9 +673,9 @@ static GtkWidget *number_row(param_row_t *self)
 {
 	/* The user can type as many decimals as number_text() shows. */
 	GtkWidget *row = adw_spin_row_new(self->adjustment, 1.0,
-		FILTER_PARAM_IS_LONG(self->param) ? 0 : 6);
+		FILTER_PARAM_IS_LONG(self->param) ? 0 : self->decimals);
 
-	g_signal_connect(row, "output", G_CALLBACK(number_output), NULL);
+	g_signal_connect(row, "output", G_CALLBACK(number_output), self);
 	adw_spin_row_set_numeric(ADW_SPIN_ROW(row), TRUE);
 	gtk_editable_set_width_chars(GTK_EDITABLE(row), 10);
 
@@ -792,6 +807,7 @@ GtkWidget *glame_param_new(filter_param_t *param)
 	self->param = param;
 	self->kind = kind;
 	self->range = param_range(param);
+	self->decimals = count_decimals(self->range.step);
 	self->adjustment = g_object_ref_sink(gtk_adjustment_new(0, 0, 0,
 								0, 0, 0));
 	title = param_title(param);
