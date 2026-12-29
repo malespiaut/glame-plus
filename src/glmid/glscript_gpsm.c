@@ -830,6 +830,20 @@ static SCM gls_gpsm_mix(SCM s_item, SCM s_start, SCM s_length, SCM s_mode,
 	return op_result(-1, &progress);
 }
 
+static SCM gls_gpsm_resample(SCM s_item, SCM s_rate, SCM s_proc)
+{
+	op_progress_t progress = { s_proc, 0.0, OP_RUNNING };
+	int res;
+
+	SCM_ASSERT(gpsmitem_p(s_item) && scm2gpsmitem(s_item), s_item,
+		   SCM_ARG1, "gpsm-resample");
+	SCM_ASSERT(SCM_UNBNDP(s_proc) || scm_is_true(scm_procedure_p(s_proc)),
+		   s_proc, SCM_ARG3, "gpsm-resample");
+	res = gpsmop_resample(scm2gpsmitem(s_item), scm_to_long(s_rate),
+			      report_to_scm, &progress);
+	return op_result(res, &progress);
+}
+
 
 
 
@@ -922,6 +936,7 @@ int glscript_init_gpsm()
 	/* gpsm operations. */
 	glame_reg_export ("gpsm-normalize", 4, 2, 0, gls_gpsm_normalize);
 	glame_reg_export ("gpsm-mix", 4, 2, 0, gls_gpsm_mix);
+	glame_reg_export ("gpsm-resample", 2, 1, 0, gls_gpsm_resample);
 
 	/* FIXME: search, collect, flatten and transform tobe done
 	 * in scheme.

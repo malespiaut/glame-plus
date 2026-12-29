@@ -86,6 +86,16 @@ gpsm_grp_t *gpsmop_mix(gpsm_item_t *item, long start, long length,
 		       const gpsmop_channel_t *channels, int nr_channels,
 		       gpsmop_progress_t progress, void *data);
 
+#define GPSMOP_MIN_RATE 2756
+#define GPSMOP_MAX_RATE 192000
+
+/* Converts all tracks to samplerate rate, from GPSMOP_MIN_RATE to
+ * GPSMOP_MAX_RATE. There is no range, because a track has one samplerate.
+ * Needs the plugin Resample, which needs FFTW 2. Returns 0 on success, -1
+ * on error or if cancelled. */
+int gpsmop_resample(gpsm_item_t *item, long rate,
+		    gpsmop_progress_t progress, void *data);
+
 
 /* For the implementation of operations. */
 

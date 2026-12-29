@@ -18,6 +18,7 @@ builtin_sources = files(
   'fader.c',
   'normalize.c',
   'mixer.c',
+  'resample.c',
   'stretch.c',
 )
 
