@@ -5,7 +5,6 @@
  */
 
 #include <glib/gi18n.h>
-#include "glame_item.h"
 #include "glame_tree.h"
 
 struct _GlameTree {
@@ -209,6 +208,14 @@ void glame_tree_rename(GlameTree *self)
 	gtk_widget_grab_focus(text);
 }
 
+
+GlameItem *glame_tree_get_selected(GlameTree *self)
+{
+	GtkTreeListRow *row = gtk_single_selection_get_selected_item(
+		self->selection);
+
+	return row ? gtk_tree_list_row_get_item(row) : NULL;
+}
 
 static GListModel *get_children(gpointer item, gpointer data)
 {

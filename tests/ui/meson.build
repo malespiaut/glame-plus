@@ -10,6 +10,7 @@ ui_tests = {
   'tree': 'C.UTF-8',
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
+  'export': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
