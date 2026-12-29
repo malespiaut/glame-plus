@@ -344,6 +344,24 @@
 				     quiet))
 		     '(0 -1000)))
 	      '(#t #t))
+      ; The network runs at 44100 Hz.
+      (swtest "Bandpass is silent outside its band"
+	      (lambda ()
+		(define (band-peak freq)
+		  (peak (list-head
+			 (list-tail
+			  (through-fft (sine 0.1 (/ (* freq rate) 44100) frames)
+				       2048 8
+				       '("fft_bandpass" ("band minimum" 1000)
+							("band maximum" 2000))
+				       '("ifft"))
+			  3000)
+			 10000)))
+		(list (map (lambda (freq) (< (band-peak freq) 0.0001))
+			   '(100 500 750 850 2150 4000 20000))
+		      (map (lambda (freq) (< 0.099 (band-peak freq) 0.101))
+			   '(1150 1500 1850))))
+	      '((#t #t #t #t #t #t #t) (#t #t #t)))
       ; Without a drift, the blocks stay a whole number of samples apart here.
       (swtest "Resample a sine in a network"
 	      (lambda ()

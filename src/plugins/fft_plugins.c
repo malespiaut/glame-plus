@@ -893,7 +893,8 @@ static int fft_bandpass_f(filter_t *n){
 	filter_buffer_t *inb;
 	filter_param_t *param;
 	int bsize, blocks;
-	int i, j, off, fmin = 0, fmax = 0, freq;
+	int i, j, first, last;
+	double fmin = 0.0, fmax = 0.0, step;
 	float gain = 1.0;
 	SAMPLE *s, *c;
 
@@ -905,14 +906,12 @@ static int fft_bandpass_f(filter_t *n){
 		FILTER_ERROR_RETURN("no output");
 
 	bsize = filterpipe_fft_bsize(in);
-	freq  = filterpipe_fft_rate(in);
-	DPRINTF("bsize = %d, frequency resolution = %d\n", bsize, freq/(bsize/2));
+	step = filterpipe_fft_exact_rate(in) / bsize;
+	DPRINTF("bsize = %d, frequency resolution = %f\n", bsize, step);
 	
 	if (!(c=ALLOCN(bsize, SAMPLE)))
 		FILTER_ERROR_RETURN("allocation error");
 	
-	off = bsize/2;
-
 	if ((param = filterparamdb_get_param(filter_paramdb(n), "band minimum")))
 		fmin = filterparam_val_long(param);
 
@@ -922,14 +921,15 @@ static int fft_bandpass_f(filter_t *n){
 	if ((param = filterparamdb_get_param(filter_paramdb(n), "gain")))
 		gain = pow(10.0,filterparam_val_double(param)/20.0);
 	
-	fmin = MAX(fmin/(freq/off), 0);
-	fmax = MIN(fmax/(freq/off), bsize/2);
-	
-	DPRINTF("fft bandfilter range: [%d-%d], gain = %f\n", fmin*(freq/off), fmax*(freq/off), gain);
-	if (fmin >= fmax) 
+	/* Frequency i of a block is i * step Hz, up to half the sample rate. */
+	first = ceil(MIN(MAX(fmin / step, 0.0), bsize / 2 + 1.0));
+	last = floor(MIN(MAX(fmax / step, -1.0), bsize / 2));
+
+	DPRINTF("fft bandfilter range: [%f-%f], gain = %f\n", first*step, last*step, gain);
+	if (first > last)
 		FILTER_ERROR_RETURN("FFT Band too narrow: Increase FFT blocksize or enlarge window!\n");
 	
-	for (i = fmin; i < fmax; i++) {
+	for (i = first; i <= last; i++) {
 		set_factor(c, bsize, i, gain);
 	}
 
