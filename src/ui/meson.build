@@ -5,14 +5,19 @@ ui_args = [
   '-DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_4_14',
   '-DADW_VERSION_MIN_REQUIRED=ADW_VERSION_1_5',
   '-DADW_VERSION_MAX_ALLOWED=ADW_VERSION_1_5',
+  # Keep the checks for NaN, which -ffast-math removes.
+  '-fno-finite-math-only',
 ]
 ui_deps = [gtk, adwaita, guile, dependency('bdw-gc'), libxml]
 
 libglameui = static_library('glameui',
   'glame_application.c',
+  'glame_curve.c',
   'glame_forward.c',
   'glame_item.c',
   'glame_job.c',
+  'glame_knob.c',
+  'glame_param.c',
   'glame_preferences.c',
   'glame_swapfile_page.c',
   'glame_window.c',

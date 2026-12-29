@@ -118,8 +118,8 @@ that needs a translation in @code{FILTERPARAM_CHOICE()}, and list the source
 file in @file{po/POTFILES.in}. The property keeps the original text. The GUI
 translates each line by itself.
 @item FILTERPARAM_FORMAT
-A Scheme procedure that takes the value of a number and returns the string to
-display. Without it, the GUI chooses the number of decimals.
+A Scheme procedure that takes the value of a slider or a knob and returns the
+string to display. Without it, the GUI chooses the number of decimals.
 @end table
 
 Numbers in hints are written with a decimal point in every language.

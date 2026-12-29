@@ -12,6 +12,7 @@ src/gui/edit_filter/glamecanvas.c
 src/gui/tree/gltree.c
 src/ui/glame_swapfile_page.c
 src/ui/glame_swapfile_page.ui
+src/ui/glame_param.c
 src/ui/glame_preferences.c
 src/ui/glame_preferences.ui
 src/ui/glame_window.ui

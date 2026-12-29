@@ -734,6 +734,12 @@ mouse button menu by choosing the @code{Apply filter...} entry and operates on
 the current selection. In the upper part of the dialog, the parameters of the
 selected filter are displayed and can be edited.
 
+Drag a knob up or down, or use the arrow keys, @key{Page Up}, @key{Page Down},
+@key{Home} and @key{End}. In a curve, click to add a point, drag a point to
+move it, and drag it out of the graph to remove it. With the keyboard, the
+arrow keys move the selected point, @key{Page Up} and @key{Page Down} select
+another one, @key{Insert} or @key{Enter} adds one, and @key{Delete} removes it.
+
 Two switches are available to control behavior of the @code{Apply} and
 the @code{Preview} operation:
 

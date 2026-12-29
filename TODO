@@ -11,9 +11,8 @@ Items pending:
 
 gtk/gnome-2.0 transition:
 -------------------------
-	- copy glame_ruler, glame_hruler and glame_curve from their
-	  gtk+-2.0 source and re-modify them
-	- make gtknob a subclass of GtkRange
+	- copy glame_ruler and glame_hruler from their gtk+-2.0 source and
+	  re-modify them
 
 other stuff:
 ------------
