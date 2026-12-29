@@ -670,6 +670,45 @@ static void test_reset(GtkWindow *new_window)
 	expect_tree("Song(band(a b)) Other(x)");
 }
 
+static gboolean is_low(gpointer widget)
+{
+	return gtk_widget_get_height(widget) < 400;
+}
+
+/* Does what Enter does in the dialog, and waits until that was handled. */
+static void press_enter(void)
+{
+	AdwDialog *dialog = get_dialog();
+
+	g_object_add_weak_pointer(G_OBJECT(dialog), (gpointer *)&dialog);
+	g_assert_true(gtk_widget_activate(gtk_window_get_focus(window)));
+	ui_wait_until(is_finalized, &dialog);
+}
+
+/* libadwaita picks another focus there, but Enter must still cancel. */
+static void test_low_window(GtkWindow *new_window)
+{
+	open_tree(new_window);
+	fill_tree();
+	gtk_window_set_default_size(window, 800, 340);
+	ui_wait_until(is_low, window);
+
+	g_assert_true(choose(open_menu(CONTEXT_MENU, TRACK_ROW, TRACK_ROW),
+			     "Track Reset…"));
+	ui_save_png(window, "tree-reset-low.png");
+	press_enter();
+	g_assert_cmpint(gpsm_item_hsize(gpsm_find_swfile_label(
+		gpsm_root(), NULL, "solo")), ==, 1000);
+
+	g_assert_true(choose(open_menu(CONTEXT_MENU, TRACK_ROW, TRACK_ROW),
+			     "Delete"));
+	g_assert_true(choose(open_menu(MAIN_MENU, X_ROW - 1, X_ROW - 1),
+			     "Empty [deleted]…"));
+	ui_save_png(window, "tree-empty-deleted-low.png");
+	press_enter();
+	expect_tree("Song(band(a b)) Other(x) [deleted](solo)");
+}
+
 static gpointer get_field(const char *name)
 {
 	return get_child(get_dialog(), G_OBJECT_TYPE(get_dialog()), name);
@@ -754,5 +793,6 @@ void add_tests(void)
 	ui_add_test("/tree-actions/cut", test_cut);
 	ui_add_test("/tree-actions/access-keys", test_access_keys);
 	ui_add_test("/tree-actions/reset", test_reset);
+	ui_add_test("/tree-actions/low-window", test_low_window);
 	ui_add_test("/tree-actions/properties", test_properties);
 }
