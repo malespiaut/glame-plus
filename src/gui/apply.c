@@ -25,13 +25,14 @@
 #include <config.h>
 #endif
 
+#include <string.h>
 #include <gnome.h>
 #include "swapfile.h"
 #include "gpsm.h"
 #include "filter.h"
 #include "glplugin.h"
 #include "util/glame_gui_utils.h"
-#include "network_utils.h"
+#include "edit_net.h"
 
 
 
@@ -43,15 +44,13 @@
  * by gtk callbacks. */
 struct apply_plugin_s {
 	gpsm_grp_t *item;
-	gpsm_grp_t *dest;
 	long start, length;
 	filter_t *effect;
 	GtkWidget *properties;
 	GtkWidget *progress;
 	GtkWidget *dialog;
 	GtkWidget *checkbox, *loop_checkbox;
-	filter_t *net;
-	filter_t *pos;
+	edit_net_t net;
 	int previewing;
 	int applying;
 	guint timeout_id;
@@ -71,10 +70,7 @@ static void cleanup(struct apply_plugin_s *a)
 		gtk_timeout_remove(a->timeout_id);
 	gtk_widget_hide(a->dialog);
 	gtk_widget_destroy(a->dialog);
-	if (a->net)
-		filter_delete(a->net);
-	if (a->dest)
-		gpsm_item_destroy((gpsm_item_t *)a->dest);
+	edit_net_cleanup(&a->net);
 	filter_delete(a->effect);
 	gpsm_item_destroy((gpsm_item_t *)a->item);
 	free(a);
@@ -88,46 +84,16 @@ static void preview_stop(struct apply_plugin_s *a);
 
 static gint poll_net_cb(struct apply_plugin_s *a)
 {
-	filter_param_t *posparam;
-
 	if (filter_is_ready(a->context)) {
 		gtk_timeout_remove(a->timeout_id);
 		a->timeout_id = -1;
 		if (a->previewing)
 			preview_stop(a);
 		else if (a->applying) {
-			gpsm_item_t *swfile, *dst;
 			gboolean lock_size;
-			filter_wait(a->context);
 			lock_size = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->checkbox));
-			gpsm_op_prepare((gpsm_item_t *)a->item);
-			dst = gpsm_grp_first(a->dest);
-			gpsm_grp_foreach_item(a->item, swfile) {
-				swfd_t sfd, dfd;
-				struct sw_stat st;
-				sfd = sw_open(gpsm_swfile_filename(dst), O_RDONLY);
-				sw_fstat(sfd, &st);
-				dfd = sw_open(gpsm_swfile_filename(swfile), O_RDWR);
-				sw_lseek(dfd, a->start*SAMPLE_SIZE, SEEK_SET);
-				if (lock_size) {
-					/* old behavior - keep size */
-					sw_sendfile(SW_NOFILE, dfd, MIN(st.size, a->length*SAMPLE_SIZE), SWSENDFILE_CUT);
-					sw_lseek(dfd, a->start*SAMPLE_SIZE, SEEK_SET);
-					sw_sendfile(dfd, sfd, MIN(st.size, a->length*SAMPLE_SIZE), SWSENDFILE_INSERT);
-					gpsm_notify_swapfile_change(gpsm_swfile_filename(swfile), a->start, MIN(a->length, st.size/SAMPLE_SIZE));
-				} else {
-					/* new behavior - allow extending/shrinking */
-					sw_sendfile(SW_NOFILE, dfd, a->length*SAMPLE_SIZE, SWSENDFILE_CUT);
-					sw_lseek(dfd, a->start*SAMPLE_SIZE, SEEK_SET);
-					sw_sendfile(dfd, sfd, st.size, SWSENDFILE_INSERT);
-					if (st.size/SAMPLE_SIZE > a->length)
-						gpsm_notify_swapfile_insert(gpsm_swfile_filename(swfile), a->start + a->length, st.size/SAMPLE_SIZE - a->length);
-					else if (st.size/SAMPLE_SIZE < a->length)
-						gpsm_notify_swapfile_cut(gpsm_swfile_filename(swfile), a->start, a->length - st.size/SAMPLE_SIZE);
-					gpsm_notify_swapfile_change(gpsm_swfile_filename(swfile), a->start, MIN(a->length, st.size/SAMPLE_SIZE));
-				}
-				dst = gpsm_grp_next(a->dest, dst);
-			}
+			if (edit_net_apply_finish(&a->net, lock_size ? APPLY_KEEP_LENGTH : APPLY_CHANGE_LENGTH) == -1)
+				glame_error_dialog(_("Error executing"), NULL);
 			cleanup(a);
 		}
 		filter_launchcontext_unref(&a->context);
@@ -135,67 +101,24 @@ static gint poll_net_cb(struct apply_plugin_s *a)
 	}
 
 	/* update progressbar */
-	posparam = filterparamdb_get_param(filter_paramdb(a->pos),
-					   FILTERPARAM_LABEL_POS);
 	gtk_progress_bar_update(GTK_PROGRESS_BAR(a->progress),
-				MIN(1.0, (float)(filterparam_val_long(posparam) % a->length)/(float)(a->length)));
+				MIN(1.0, (float)(edit_net_position(&a->net) - a->start)/(float)(a->length)));
 	return TRUE;
 }
 
 static void preview_start(struct apply_plugin_s *a)
 {
-	gpsm_item_t *swfile;
 	const char *errmsg;
-	filter_t *swin, *e, *ec = NULL;
-	filter_port_t *port;
-	int nrin, currin, i;
 	gboolean loop;
 
-	/* Find out plugin input count. */
-	nrin = 0;
-	filterportdb_foreach_port(filter_portdb(a->effect), port)
-		if (filterport_is_input(port)
-		    && !filterport_get_property(port, "!CONTROL"))
-			nrin++;
-
 	loop = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->loop_checkbox));
-
-	/* Create the preview network.
-	 * DONT clone from a->effect! This would copy update handlers
-	 * for > 2 nodes! Instead clone from dummy clone... */
-	a->net = filter_creat(NULL);
-	ec = filter_creat(a->effect);
-	currin = nrin;
-	gpsm_grp_foreach_item(a->item, swfile) {
-		swin = net_add_gpsm_input(a->net, (gpsm_swfile_t *)swfile, a->start, a->length, loop ? 1 : 0);
-		if (!swin) {
-			errmsg = _("Unable to create input node");
-			goto err;
-		}
-		if (currin >= nrin) {
-			e = filter_creat(ec);
-			filter_add_node(a->net, e, "effect");
-			net_link_params(e, a->effect);
-			currin = 0;
-		}
-		i = 0;
-		filterportdb_foreach_port(filter_portdb(e), port) {
-			if (!filterport_is_input(port))
-				continue;
-			if (filterport_get_property(port, "!CONTROL")) /* ignore LADSPA control ports */
-				continue;
-			if (i == currin)
-				break;
-			i++;
-		}
-		filterport_connect(filterportdb_get_port(filter_portdb(swin), PORTNAME_OUT), port);
-		currin++;
+	if (edit_net_preview(&a->net, (gpsm_item_t *)a->item, a->start, a->length,
+			     a->effect, loop ? EDIT_NET_LOOP : 0) != EDIT_NET_OK) {
+		errmsg = _("Cannot construct network");
+		goto err;
 	}
-	net_apply_audio_out(a->net);
-	a->pos = swin;
-	filter_delete(ec);
 
-	if (!(a->context = filter_launch(a->net, _GLAME_WBUFSIZE))) {
+	if (!(a->context = filter_launch(a->net.net, _GLAME_WBUFSIZE))) {
 		errmsg = _("Unable to launch network");
 		goto err;
 	}
@@ -214,20 +137,14 @@ static void preview_start(struct apply_plugin_s *a)
 	gtk_main_iteration_do(FALSE);
 	glame_error_dialog(errmsg, NULL);
 	gtk_window_set_modal(GTK_WINDOW(a->dialog), TRUE);
-	if (a->net) {
-		filter_delete(a->net);
-		a->net = NULL;
-	}
-	if (ec)
-		filter_delete(ec);
+	edit_net_cleanup(&a->net);
 }
 
 static void preview_stop(struct apply_plugin_s *a)
 {
 	/* Cleanup after the network. */
 	filter_terminate(a->context);
-	filter_delete(a->net);
-	a->net = NULL;
+	edit_net_cleanup(&a->net);
 
 	/* Enable buttons / change function. */
 	gnome_dialog_set_sensitive(GNOME_DIALOG(a->dialog), APPLY, TRUE);
@@ -249,66 +166,15 @@ static void preview_cb(GtkWidget *widget, struct apply_plugin_s *a)
 
 static void apply_cb(GtkWidget *widget, struct apply_plugin_s *a)
 {
-	gpsm_item_t *swfile;
-	filter_t *swin, *swout, *e;
-	filter_port_t *port;
 	const char *errmsg;
-	int i = 0, nrin, currin, j;
 
-	/* Find out plugin input count. */
-	nrin = 0;
-	filterportdb_foreach_port(filter_portdb(a->effect), port)
-		if (filterport_is_input(port)
-		    && !filterport_get_property(port, "!CONTROL"))
-			nrin++;
-
-	/* Create the apply network and the destination swfile. */
-	a->net = filter_creat(NULL);
-	a->dest = gpsm_newgrp("Apply");
-	currin = nrin;
-	gpsm_grp_foreach_item(a->item, swfile) {
-		filter_port_t *ein, *eout;
-		gpsm_swfile_t *dst;
-		swin = net_add_gpsm_input(a->net, (gpsm_swfile_t *)swfile, a->start, a->length, 0);
-		dst = gpsm_newswfile("Apply");
-		gpsm_vbox_insert(a->dest, (gpsm_item_t *)dst, 0, i++);
-		swout = net_add_gpsm_output(a->net, dst, 0, -1, 0);
-		if (currin >= nrin) {
-			e = filter_creat(a->effect);
-			filter_add_node(a->net, e, "effect");
-			currin = 0;
-		}
-		if (!swin || !swout || !e) {
-			errmsg = _("Cannot construct network");
-			goto err;
-		}
-		j = 0;
-		filterportdb_foreach_port(filter_portdb(e), ein) {
-			if (!filterport_is_input(ein))
-				continue;
-			if (filterport_get_property(ein, "!CONTROL")) /* ignore LADSPA control ports */
-				continue;
-			if (j++ == currin)
-				break;
-		}
-		j = 0;
-		filterportdb_foreach_port(filter_portdb(e), eout) {
-			if (!filterport_is_output(eout))
-				continue;
-			if (filterport_get_property(eout, "!CONTROL")) /* ignore LADSPA control ports */
-				continue;
-			if (j++ == currin)
-				break;
-		}
-		filterport_connect(filterportdb_get_port(filter_portdb(swin), PORTNAME_OUT),
-				   ein);
-		filterport_connect(eout,
-				   filterportdb_get_port(filter_portdb(swout), PORTNAME_IN));
-		currin++;
+	if (edit_net_apply(&a->net, (gpsm_item_t *)a->item, a->start, a->length,
+			   a->effect) != EDIT_NET_OK) {
+		errmsg = _("Cannot construct network");
+		goto err;
 	}
-	a->pos = swin;
 
-	if (!(a->context = filter_launch(a->net, _GLAME_WBUFSIZE))) {
+	if (!(a->context = filter_launch(a->net.net, _GLAME_WBUFSIZE))) {
 		errmsg = _("Unable to launch network");
 		goto err;
 	}
@@ -327,19 +193,12 @@ static void apply_cb(GtkWidget *widget, struct apply_plugin_s *a)
 	gtk_main_iteration_do(FALSE);
 	glame_error_dialog(errmsg, NULL);
 	gtk_window_set_modal(GTK_WINDOW(a->dialog), TRUE);
-	if (a->net) {
-		filter_delete(a->net);
-		a->net = NULL;
-	}
-	if (a->dest) {
-		gpsm_item_destroy((gpsm_item_t *)a->dest);
-		a->dest = NULL;
-	}
+	edit_net_cleanup(&a->net);
 }
 
 static void cancel_cb(GtkWidget *widget, struct apply_plugin_s *a)
 {
-	if (a->net)
+	if (a->net.net)
 		filter_terminate(a->context);
 	cleanup(a);
 }
@@ -376,13 +235,12 @@ int gpsmop_apply_plugin(gpsm_item_t *item, plugin_t *plugin,
 	/* Basic init. */
 	a = (struct apply_plugin_s *)malloc(sizeof(struct apply_plugin_s));
 	a->item = gpsm_collect_swfiles(item);
-	a->dest = NULL;
 	a->start = start;
 	a->length = length;
 	a->effect = filter_instantiate(plugin);
 	if (!a->effect)
 		goto err;
-	a->net = NULL;
+	memset(&a->net, 0, sizeof(a->net));
 	a->previewing = 0;
 	a->applying = 0;
 	a->timeout_id = -1;
