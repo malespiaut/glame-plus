@@ -211,11 +211,13 @@ void filterparam_set_range(filter_param_t *param, double min, double max,
 
 /* As filterparam_set() the following function tries to set the
  * parameters value, but this time using the value encoded in the
- * provided string. */
+ * provided string. A string parameter accepts the format of
+ * filterparam_to_string() and takes any other text as it is. */
 int filterparam_from_string(filter_param_t *param, const char *val);
 
 /* To generate a string representation of the parameters value
- * use the following function. The returned string has to be freed
+ * use the following function. Strings are written as Scheme literals:
+ * in quotes, with \ before " and \. The returned string has to be freed
  * by the caller. NULL is be returned on error. */
 char *filterparam_to_string(const filter_param_t *param);
 
