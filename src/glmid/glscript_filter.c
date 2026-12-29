@@ -566,12 +566,16 @@ static SCM gls_set_property(SCM s_obj, SCM s_label, SCM s_value)
 	if (filter_p(s_obj)) {
 		filter_t *filter = scm2filter(s_obj);
 		filter_set_property(filter, label, value);
+		glsig_emit(filter_emitter(filter), GLSIG_FILTER_CHANGED,
+			   filter);
 	} else if (param_p(s_obj)) {
 		filter_param_t *param = scm2param(s_obj);
 		filterparam_set_property(param, label, value);
 	} else if (port_p(s_obj)) {
 		filter_port_t *port = scm2port(s_obj);
 		filterport_set_property(port, label, value);
+		glsig_emit(filterport_emitter(port), GLSIG_FILTER_CHANGED,
+			   filterport_filter(port));
 	}
 	return SCM_BOOL_T;
 }

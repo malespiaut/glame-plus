@@ -143,6 +143,18 @@ test('gpsm signals', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Like edit-net.
+filter_changed = executable('filter-changed', 'filter-changed.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  export_dynamic: true)
+test('filter changed', find_program('run-test.sh'),
+  args: [filter_changed, '/dev/null', '8'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,

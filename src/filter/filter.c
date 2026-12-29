@@ -300,6 +300,8 @@ int filter_add_node(filter_t *net, filter_t *node, const char *name)
 	net->nr_nodes++;
 	_filter_fixup(net);
 
+	glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
+
 	return 0;
 }
 
@@ -322,6 +324,8 @@ int filter_remove(filter_t *node)
 	node->net->nr_nodes--;
 	glame_list_remove_node(node);
 	hash_remove_node(node);
+
+	glsig_emit(&node->net->emitter, GLSIG_FILTER_CHANGED, node->net);
 
 	return 0;
 }
@@ -376,6 +380,9 @@ int filter_expand(filter_t *net)
 		glame_list_add_node(node);
 		net->net->nr_nodes++;
 	}
+
+	glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
+	glsig_emit(&net->net->emitter, GLSIG_FILTER_CHANGED, net->net);
 
 	return 0;
 }
@@ -518,6 +525,9 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 	/* FIXME - we need to alter export information of the
 	 * parent network.
 	 */
+
+	glsig_emit(&net->emitter, GLSIG_FILTER_CHANGED, net);
+	glsig_emit(&parent->emitter, GLSIG_FILTER_CHANGED, parent);
 
 	return net;
 }
