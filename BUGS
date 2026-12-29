@@ -66,10 +66,6 @@ Summary of known bugs and misfeatures in GLAME
   - just restart glame in this case and it will try to recover (can you
   say fsck?).
  
-07-15-01 Modifications made in the swapfile GUI are
-  not reflected by existing waveedit views. To work around this re-open
-  affected waveedit views.
-
 07-15-01 Waveedit views dont support horizontally sequenced waves. The
   waveview will refuse to open. Copy the affected group (or do not) and
   use "flatten" from inside the swapfile GUI to merge those waves.
