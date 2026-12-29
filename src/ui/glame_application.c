@@ -8,6 +8,7 @@
 #include <gc/gc.h>
 #include <libguile.h>
 #include "glame_application.h"
+#include "glame_console.h"
 #include "glame_window.h"
 #include "glconfig.h"
 #include "glmid.h"
@@ -17,6 +18,7 @@ struct _GlameApplication {
 	AdwApplication parent_instance;
 
 	GSource *after_gc;
+	GlameConsole *console;
 };
 
 G_DEFINE_FINAL_TYPE(GlameApplication, glame_application, ADW_TYPE_APPLICATION)
@@ -33,20 +35,11 @@ static gboolean after_gc_prepare(GSource *source, int *timeout)
 	return GC_get_gc_no() != handled_gc_no;
 }
 
-static SCM run_asyncs(void *data)
-{
-	scm_async_tick();
-
-	return SCM_UNSPECIFIED;
-}
-
 static gboolean after_gc_dispatch(GSource *source, GSourceFunc callback,
 				  gpointer data)
 {
 	handled_gc_no = GC_get_gc_no();
-	/* An error in a hook must not unwind through GTK. */
-	scm_internal_catch(SCM_BOOL_T, run_asyncs, NULL,
-			   scm_handle_by_message_noexit, NULL);
+	glame_console_run_asyncs();
 
 	return G_SOURCE_CONTINUE;
 }
@@ -63,6 +56,10 @@ static void glame_application_startup(GApplication *app)
 
 	G_APPLICATION_CLASS(glame_application_parent_class)->startup(app);
 
+	/* First, to show the errors of what follows. It does not belong to the
+	 * application, which would keep running for a hidden window. */
+	self->console = glame_console_new();
+
 	/* Before the swapfile opens. */
 	glame_config_apply();
 	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
@@ -76,6 +73,9 @@ static void glame_application_startup(GApplication *app)
 static void glame_application_shutdown(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
+
+	/* Errors go to the terminal again. */
+	gtk_window_destroy(GTK_WINDOW(self->console));
 
 	/* Saves the project tree. */
 	gpsm_close();
@@ -111,10 +111,23 @@ static void glame_application_init(GlameApplication *self)
 {
 }
 
+void glame_app_show_console(GlameApplication *self)
+{
+	gtk_window_present(GTK_WINDOW(self->console));
+}
+
 GlameApplication *glame_application_new(void)
 {
 	return g_object_new(GLAME_TYPE_APPLICATION,
 			    "application-id", GLAME_APPLICATION_ID, NULL);
+}
+
+static void (*ui_main)(void);
+
+static void start_main(void)
+{
+	glame_console_block_asyncs();
+	ui_main();
 }
 
 int glame_ui_init(void (*main_func)(void), int argc, char **argv)
@@ -124,5 +137,7 @@ int glame_ui_init(void (*main_func)(void), int argc, char **argv)
 	gtk_disable_setlocale();
 	setlocale(LC_ALL, "");
 
-	return glame_init(main_func, argc, argv);
+	ui_main = main_func;
+
+	return glame_init(start_main, argc, argv);
 }

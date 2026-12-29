@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/io/github/malespiaut/Glame">
+    <file preprocess="xml-stripblanks">glame_console.ui</file>
     <file preprocess="xml-stripblanks">glame_network_node.ui</file>
     <file preprocess="xml-stripblanks">glame_preferences.ui</file>
     <file preprocess="xml-stripblanks">glame_swapfile_page.ui</file>

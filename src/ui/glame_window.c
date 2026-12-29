@@ -39,6 +39,8 @@ static void swapfile_state_changed(GlameWindow *self)
 		gtk_stack_set_visible_child(self->stack, self->project);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.preferences", TRUE);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.console", TRUE);
 	}
 }
 
@@ -68,6 +70,14 @@ static void preferences_action(GtkWidget *widget, const char *name,
 	adw_dialog_present(ADW_DIALOG(glame_preferences_new()), widget);
 }
 
+static void console_action(GtkWidget *widget, const char *name,
+			   GVariant *parameter)
+{
+	GtkApplication *app = gtk_window_get_application(GTK_WINDOW(widget));
+
+	glame_app_show_console(GLAME_APPLICATION(app));
+}
+
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
@@ -86,16 +96,19 @@ static void glame_window_class_init(GlameWindowClass *class)
 						swapfile_state_changed);
 	gtk_widget_class_install_action(widget_class, "win.preferences", NULL,
 					preferences_action);
+	gtk_widget_class_install_action(widget_class, "win.console", NULL,
+					console_action);
 }
 
 static void glame_window_init(GlameWindow *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
 
-	/* Applying preferences would disturb the thread that opens the
-	 * swapfile. */
+	/* Applying preferences and Scheme code would disturb the thread that
+	 * opens the swapfile. */
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.preferences",
 				      FALSE);
+	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.console", FALSE);
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)

@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include "glame_application.h"
 #include "ui_test.h"
 
@@ -120,10 +122,26 @@ void ui_save_png(GtkWindow *window, const char *name)
 	g_object_unref(paintable);
 }
 
+static gboolean finished;
+
+/* The program may call exit(), as Guile does for (quit). */
+static void check_finished(void)
+{
+	if (!finished) {
+		fputs("Bail out! The program ended during a test\n", stderr);
+		_exit(1);
+	}
+}
+
 static void run_tests(void)
 {
+	int status;
+
 	add_tests();
-	exit(g_test_run());
+	atexit(check_finished);
+	status = g_test_run();
+	finished = TRUE;
+	exit(status);
 }
 
 /* GTK 4.24.2 warns about this for every popover on X11, even in a program that

@@ -17,6 +17,8 @@ G_DECLARE_FINAL_TYPE(GlameApplication, glame_application,
 
 GlameApplication *glame_application_new(void);
 
+void glame_app_show_console(GlameApplication *self);
+
 /* Sets the locale, then calls glame_init(), which runs main_func once Guile
  * and the engine are ready. Like glame_init(), does not return. */
 int glame_ui_init(void (*main_func)(void), int argc, char **argv);
