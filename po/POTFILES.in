@@ -11,6 +11,7 @@ src/ui/glame_apply.ui
 src/ui/glame_console.ui
 src/ui/glame_export.c
 src/ui/glame_export.ui
+src/ui/glame_help.c
 src/ui/glame_import.c
 src/ui/glame_import.ui
 src/ui/glame_network_node.c
@@ -20,6 +21,7 @@ src/ui/glame_network_view.c
 src/ui/glame_swapfile_page.c
 src/ui/glame_swapfile_page.ui
 src/ui/glame_param.c
+src/ui/glame_plugin_list.c
 src/ui/glame_preferences.c
 src/ui/glame_preferences.ui
 src/ui/glame_properties.c
