@@ -95,11 +95,12 @@ void swapfile_register_panic_handler(void (*handler)(const char *));
 int swapfile_open(const char *name, int flags);
 
 /* Syncs the in memory caches and metadata to disk. Does not sync
- * exisiting memory mappings. */
+ * exisiting memory mappings. What cannot be written, for example because
+ * the disk is full, stays in memory. */
 void swapfile_sync();
 
 /* Closes and updates a previously opened swap file/partition
- * and marks it clean. */
+ * and marks it clean, unless something could not be written. */
 void swapfile_close();
 
 /* Tries to create an empty swapfile on name of size size. Returns -1 and
@@ -195,7 +196,9 @@ int sw_fstat(swfd_t fd, struct sw_stat *buf);
 
 /* Maps the actual (file pointer position, see sw_lseek and sw_fstat)
  * cluster into memory with parameters like mmap(2) - no size/offset
- * as they are determined by the actual cluster offset/size. */
+ * as they are determined by the actual cluster offset/size. Do not write to
+ * the mapping: if the disk is full, that ends the program with SIGBUS. Use
+ * sw_write(). */
 void *sw_mmap(void *start, int prot, int flags, swfd_t fd);
 
 /* Unmaps a previously mapped part of a file. Like munmap(2). */

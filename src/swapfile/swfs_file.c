@@ -89,12 +89,14 @@ static inline int __file_open(long name, int flags)
 static struct swfile *_file_creat(long name);
 static struct swfile *_file_stat(long name);
 static void _file_readclusters(struct swfile *f);
-static void _file_writeclusters(struct swfile *f);
+static int _file_writeclusters(struct swfile *f);
+static void _file_free(struct swfile *f);
+static void file_sync();
 #define _file_needclusters(f) do { if (f->flags & SWF_NOT_IN_CORE) _file_readclusters(f); } while (0)
-static void _file_cluster_truncatehead(struct swfile *f, long cpos, s32 size);
-static void _file_cluster_truncatetail(struct swfile *f, long cpos, s32 size);
-static void _file_cluster_split(struct swfile *f, long cpos,
-				s32 offset, s32 cutcnt);
+static int _file_cluster_truncatehead(struct swfile *f, long cpos, s32 size);
+static int _file_cluster_truncatetail(struct swfile *f, long cpos, s32 size);
+static int _file_cluster_split(struct swfile *f, long cpos,
+			       s32 offset, s32 cutcnt);
 static void _file_cluster_delete(struct swfile *f, long pos, long cnt);
 static void _file_cluster_insert(struct swfile *df, long dpos,
 				 struct swfile *sf, long spos, long cnt);
@@ -162,12 +164,23 @@ static void file_put(struct swfile *f, int flags)
 		/* Unlink the on disk representation. */
 		__file_name(s, 255, f->name);
 		unlink(s);
+
+		/* This may have made room for files that could not be written.
+		 * Do it now, their old version on disk may need the clusters
+		 * that are deleted below. */
+		file_sync();
 	}
 
 	/* Release the reference and do resource cleanup, if
 	 * this was the last one. */
 	LOCKFILES;
 	if (--(f->usage) == 0) {
+		/* If it cannot be written, for example on a full disk, keep
+		 * it in memory. file_sync() and file_cleanup() try again. */
+		if (_file_writeclusters(f) == -1) {
+			UNLOCKFILES;
+			return;
+		}
 		hash_remove_swfile(f);
 		UNLOCKFILES;
 
@@ -183,14 +196,8 @@ static void file_put(struct swfile *f, int flags)
 				} else
 					SWAPFILE_MARK_UNCLEAN("Cannot get cluster");
 			}
-		} else {
-			if (f->flags & SWF_DIRTY)
-				_file_writeclusters(f);
 		}
-		if (f->clusters)
-			free(f->clusters);
-		pthread_mutex_destroy(&f->mx);
-		free(f);
+		_file_free(f);
 		return;
 	}
 	UNLOCKFILES;
@@ -227,6 +234,22 @@ static void file_sync()
 		}
 	}
 	UNLOCKFILES;
+}
+
+/* Frees the files that file_put() could not write. */
+static void file_cleanup()
+{
+	struct swfile *f;
+	int i;
+
+	for (i=0; i<(1<<8); i++) {
+		while ((f = hash_getslot_swfile(i))) {
+			if (_file_writeclusters(f) == -1)
+				SWAPFILE_MARK_UNCLEAN("Cannot write file metadata");
+			hash_remove_swfile(f);
+			_file_free(f);
+		}
+	}
 }
 
 static struct swcluster *file_getcluster(struct swfile *f,
@@ -300,7 +323,12 @@ static struct swcluster *file_getcluster_private(struct swfile *f,
 #endif
 
 	/* Now, we have to check if we need to copy the cluster. */
-	if ((cc = cluster_unshare(c)) != c) {
+	if (!(cc = cluster_unshare(c))) {
+		cluster_put(c, 0);
+		UNLOCKFILE(f);
+		return NULL;
+	}
+	if (cc != c) {
 		cluster_addfileref(cc, f->name);
 		ctree_replace1(f->clusters, pos, cc->name, cc->size);
 		f->flags |= SWF_DIRTY;
@@ -324,7 +352,7 @@ static int file_truncate(struct swfile *f, s64 size)
 {
 	struct swcluster *c;
 	long cpos;
-	s32 csize;
+	s64 off;
 
 	file_check(f);
 	if (f->flags & SWF_NOT_IN_CORE)
@@ -353,6 +381,15 @@ static int file_truncate(struct swfile *f, s64 size)
 
 	/* File shrinks. Ugh - this is complicated. */
 	if (f->clusters->size > size) {
+		/* If necessary, split the cluster at the new end and remove
+		 * the second part. This can fail, so do it first. */
+		cpos = ctree_find(f->clusters, size, &off);
+		if (off != size
+		    && _file_cluster_truncatetail(f, cpos, size - off) == -1) {
+			UNLOCKFILE(f);
+			return -1;
+		}
+
 		/* Start from the last cluster, removing complete
 		 * truncated clusters. */
 		while (f->clusters->cnt > 0
@@ -373,15 +410,6 @@ static int file_truncate(struct swfile *f, s64 size)
 				cluster_put(c, 0);
 			}
 		}
-
-		/* If necessary, split the last cluster and remove
-		 * the second part. */
-		if (f->clusters->size != size) {
-			cpos = f->clusters->cnt-1;
-			csize = CSIZE(f->clusters, cpos)
-				- (f->clusters->size-size);
-			_file_cluster_truncatetail(f, cpos, csize);
-		}
 		_file_check(f);
 		UNLOCKFILE(f);
 		return 0;
@@ -395,6 +423,7 @@ static int file_insert(struct swfile *df, s64 dpos,
 {
 	long cpos_sfirst, cpos_slast, cpos_dest;
 	s64 off;
+	int res = -1;
 
 	file_check(df);
 	file_check(sf);
@@ -411,15 +440,19 @@ static int file_insert(struct swfile *df, s64 dpos,
 	 * affected clusters from the source file. Also remember
 	 * the first/last affected cluster for later copy. Like
 	 * file_cut try to keep the search results invariant 
-	 * after the splits. */
+	 * after the splits. Splitting changes no contents, so
+	 * nothing is lost if one of them fails. */
 	cpos_sfirst = ctree_find(sf->clusters, spos, &off);
 	if (off != spos) {
-		_file_cluster_split(sf, cpos_sfirst, spos - off, 0);
+		if (_file_cluster_split(sf, cpos_sfirst, spos - off, 0) == -1)
+			goto out;
 		cpos_sfirst++;
 	}
 	cpos_slast = ctree_find(sf->clusters, spos+count, &off);
 	if (cpos_slast != -1 && off != spos+count) {
-		_file_cluster_split(sf, cpos_slast, spos+count - off, 0);
+		if (_file_cluster_split(sf, cpos_slast,
+					spos+count - off, 0) == -1)
+			goto out;
 		cpos_slast++;
 	}
 
@@ -428,7 +461,8 @@ static int file_insert(struct swfile *df, s64 dpos,
 	 * the destination position. */
 	cpos_dest = ctree_find(df->clusters, dpos, &off);
 	if (cpos_dest != -1 && off != dpos) {
-		_file_cluster_split(df, cpos_dest, dpos - off, 0);
+		if (_file_cluster_split(df, cpos_dest, dpos - off, 0) == -1)
+			goto out;
 		cpos_dest++;
 	}
 
@@ -447,7 +481,9 @@ static int file_insert(struct swfile *df, s64 dpos,
 		cpos_dest = df->clusters->cnt;
 	_file_cluster_insert(df, cpos_dest,
 			     sf, cpos_sfirst, cpos_slast-cpos_sfirst);
+	res = 0;
 
+ out:
 	if (df != sf) {
 		_file_check(df);
 		_file_check(sf);
@@ -458,14 +494,14 @@ static int file_insert(struct swfile *df, s64 dpos,
 		UNLOCKFILE(df);
 	}
 
-	return 0;
+	return res;
 }
 
 static int file_cut(struct swfile *f, s64 pos, s64 count)
 {
 	long cpos_first, cpos_last;
 	s64 coff_first, coff_last;
-	s32 dcnt;
+	int res = 0;
 
 	file_check(f);
 	LOCKFILE(f);
@@ -473,9 +509,6 @@ static int file_cut(struct swfile *f, s64 pos, s64 count)
 	if (pos+count > f->clusters->size)
 		DERROR("Invalid arguments");
 
-	/* Note that the following is subtle - we do the thing
-	 * step by step, trying to keep the following search
-	 * results as invariants after each step. */
 	cpos_first = ctree_find(f->clusters, pos, &coff_first);
 	cpos_last = ctree_find(f->clusters, pos+count, &coff_last);
 	if (cpos_first == -1 || f->clusters->size < pos+count)
@@ -489,67 +522,44 @@ static int file_cut(struct swfile *f, s64 pos, s64 count)
 		coff_last = f->clusters->size;
 	}
 
-	/* First we cut off the tail of the first cluster if this is
-	 * possible/necessary so the cut-start after this operation is
-	 * on a cluster boundary.
-	 * The condition is "start not already on cluster boundary" and
-	 * "end not in the first cluster". */
-	if (coff_first != pos
-	    && coff_first+CSIZE(f->clusters, cpos_first) <= pos+count) {
-		dcnt = CSIZE(f->clusters, cpos_first) - (pos-coff_first);
-		_file_cluster_truncatetail(f, cpos_first, pos - coff_first);
-		count -= dcnt;
-		coff_last -= dcnt;
-		coff_first = pos;
+	/* A cut inside of one cluster is one step. */
+	if (cpos_first == cpos_last) {
+		if (coff_first == pos)
+			res = _file_cluster_truncatehead(f, cpos_first,
+				CSIZE(f->clusters, cpos_first) - count);
+		else
+			res = _file_cluster_split(f, cpos_first,
+						  pos - coff_first, count);
+		goto out;
+	}
+
+	/* Else first move the end and then the start of the cut to a cluster
+	 * boundary. Only the last step that can fail may change the
+	 * contents, so that an error leaves the file as it was. */
+	if (coff_last != pos+count) {
+		if (_file_cluster_split(f, cpos_last,
+					pos+count - coff_last, 0) == -1) {
+			res = -1;
+			goto out;
+		}
+		cpos_last++;
+	}
+	if (coff_first != pos) {
+		if (_file_cluster_truncatetail(f, cpos_first,
+					       pos - coff_first) == -1) {
+			res = -1;
+			goto out;
+		}
 		cpos_first++;
 	}
-
-	/* For the last cluster we can do the same (cutting off the head
-	 * if the start position is not inside (at exactly the first
-	 * byte is allowed) the last cluster. */
-	if (coff_last != pos+count
-	    && pos <= coff_last) {
-		dcnt = CSIZE(f->clusters, cpos_last)
-			- (coff_last+CSIZE(f->clusters, cpos_last)
-			   - (pos+count));
-		_file_cluster_truncatehead(f, cpos_last,
-					   CSIZE(f->clusters, cpos_last)-dcnt);
-		count -= dcnt;
-	}
-
-	/* There are now five cases left:
-	 * - nothing left to do, count is zero
-	 * - start position is on cluster boundary and end position is
-	 *   not, but is in the same cluster
-	 * - end position is on cluster boundary and start position is
-	 *   not, but is in the previous cluster
-	 * - start and end position are not on cluster boundary but
-	 *   in the same cluster
-	 * - start and end position are on cluster boundaries
-	 */
-	if (count == 0)
-		;
-	else if (coff_first == pos && coff_last != pos + count
-		 && cpos_first == cpos_last)
-		_file_cluster_truncatehead(f, cpos_first,
-					   CSIZE(f->clusters, cpos_first)-count);
-	else if (coff_first != pos && coff_last == pos + count
-		 && cpos_first + 1 == cpos_last)
-		_file_cluster_truncatetail(f, cpos_first,
-					   CSIZE(f->clusters, cpos_first)-count);
-	else if (coff_first != pos && coff_last != pos + count
-		 && cpos_first == cpos_last)
-		_file_cluster_split(f, cpos_first, pos - coff_first, count);
-	else if (coff_first == pos && coff_last == pos + count
-		 && cpos_first < cpos_last)
+	if (cpos_first < cpos_last)
 		_file_cluster_delete(f, cpos_first, cpos_last-cpos_first);
-	else
-		DERROR("Duh! Failed to handle case!?");
 
+ out:
 	_file_check(f);
 	UNLOCKFILE(f);
 
-	return 0;
+	return res;
 }
 
 static int file_replace(struct swfile *df, s64 dpos,
@@ -559,10 +569,15 @@ static int file_replace(struct swfile *df, s64 dpos,
 	    || spos+count > sf->clusters->size)
 		DERROR("Invalid arguments");
 
-	/* To be optimized? - This is not really atomic - FIXME? */
-	if (file_cut(df, dpos, count) == -1
-	    || file_insert(df, dpos, sf, spos, count) == -1)
+	/* To be optimized? - This is not really atomic - FIXME?
+	 * Insert first. If then the cut fails, the inserted part can be
+	 * removed again, because it consists of whole clusters. */
+	if (file_insert(df, dpos, sf, spos, count) == -1)
 		return -1;
+	if (file_cut(df, dpos+count, count) == -1) {
+		file_cut(df, dpos, count);
+		return -1;
+	}
 	return 0;
 }
 
@@ -683,47 +698,75 @@ static void _file_readclusters(struct swfile *f)
  * the file. Creates this file, if necessary. Calling with
  * SWF_DIRTY not set or SWF_NOT_IN_CORE or SWF_UNLINKED set
  * results in a nop.
- * On internal failures a PANIC is caused, but see SWFAIL().
+ * Returns -1 on error, then SWF_DIRTY stays set.
  * Needs the FILE lock. */
-static void _file_writeclusters(struct swfile *f)
+static int _file_writeclusters(struct swfile *f)
 {
-	int fd, size;
+	struct stat st;
+	int fd, size, old, res = 0;
 	char *m;
 
 	if (!(f->flags & SWF_DIRTY)
 	    || (f->flags & SWF_NOT_IN_CORE)
 	    || (f->flags & SWF_UNLINKED)
 	    || swap.error)
-		return;
+		return 0;
 
 	_file_check(f);
 	if ((fd = __file_open(f->name, O_RDWR|O_CREAT)) == -1) {
-		SWFAIL("Cannot open/creat file metadata");
-		return;
+		check_failed();
+		return -1;
 	}
 	size = CTREESIZE(f->clusters->height);
 	m = (char *)(f->clusters);
-	/* Truncate last, a full disk must not cost us the old contents. */
-	if (swwrite(fd, m, size) != size
-	    || ftruncate(fd, size) == -1)
-		SWFAIL("Cannot write file metadata");
-	else
+	/* A full disk must not cost us the old contents. So first write the
+	 * part that needs new space, and remove it again after an error. */
+	if (fstat(fd, &st) == -1) {
+		check_failed();
+		close(fd);
+		return -1;
+	}
+	old = MIN(st.st_size, size);
+	if (lseek(fd, old, SEEK_SET) == -1
+	    || swwrite(fd, m + old, size - old) != size - old
+	    || lseek(fd, 0, SEEK_SET) == -1
+	    || swwrite(fd, m, old) != old
+	    || ftruncate(fd, size) == -1) {
+		check_failed();
+		if (ftruncate(fd, st.st_size) == -1)
+			DPRINTF("Cannot restore the size of file %lX\n", f->name);
+		res = -1;
+	} else
 		f->flags &= ~SWF_DIRTY;
 	close(fd);
+
+	return res;
+}
+
+/* Free the file struct from memory. */
+static void _file_free(struct swfile *f)
+{
+	free(f->clusters);
+	pthread_mutex_destroy(&f->mx);
+	free(f);
 }
 
 
 /* Splits the cluster at CID/CSIZE position cpos at the specified offset
- * inside the cluster (offset belongs to the tail).
+ * inside the cluster (offset belongs to the tail). Returns -1 and changes
+ * nothing on error, like the next two functions.
  * Needs the FILE lock. */
-static void _file_cluster_split(struct swfile *f, long cpos,
-				s32 offset, s32 cutcnt)
+static int _file_cluster_split(struct swfile *f, long cpos,
+			       s32 offset, s32 cutcnt)
 {
 	struct swcluster *c, *ch, *ct;
 
 	if (!(c = cluster_get(CID(f->clusters, cpos), CLUSTERGET_READFILES, -1)))
 		SWPANIC("Cannot get cluster");
-	cluster_split(c, offset, cutcnt, &ch, &ct);
+	if (cluster_split(c, offset, cutcnt, &ch, &ct) == -1) {
+		cluster_put(c, 0);
+		return -1;
+	}
 	cluster_addfileref(ch, f->name);
 	cluster_addfileref(ct, f->name);
 	ctree_replace1(f->clusters, cpos, ch->name, ch->size);
@@ -735,19 +778,24 @@ static void _file_cluster_split(struct swfile *f, long cpos,
 	cluster_put(ct, 0);
 	cluster_put(c, 0);
 	_file_check(f);
+
+	return 0;
 }
 
 /* Truncates the cluster at CID/CSIZE position cpos to the specified size,
  * truncating from the tail of the cluster.
  * Needs the FILE lock. */
-static void _file_cluster_truncatetail(struct swfile *f, long cpos, s32 size)
+static int _file_cluster_truncatetail(struct swfile *f, long cpos, s32 size)
 {
 	struct swcluster *c, *ch;
 
 	if (!(c = cluster_get(CID(f->clusters, cpos), CLUSTERGET_READFILES,
 			      CSIZE(f->clusters, cpos))))
 		SWPANIC("Cannot get cluster");
-	cluster_split(c, size, 0, &ch, NULL);
+	if (cluster_split(c, size, 0, &ch, NULL) == -1) {
+		cluster_put(c, 0);
+		return -1;
+	}
 	cluster_addfileref(ch, f->name);
 	ctree_replace1(f->clusters, cpos, ch->name, ch->size);
 	f->flags |= SWF_DIRTY;
@@ -756,19 +804,24 @@ static void _file_cluster_truncatetail(struct swfile *f, long cpos, s32 size)
 	cluster_put(c, 0);
 	cluster_put(ch, 0);
 	_file_check(f);
+
+	return 0;
 }
 
 /* Truncates the cluster at CID/CSIZE position cpos to the specified size,
  * truncating from the head of the cluster.
  * Needs the FILE lock. */
-static void _file_cluster_truncatehead(struct swfile *f, long cpos, s32 size)
+static int _file_cluster_truncatehead(struct swfile *f, long cpos, s32 size)
 {
 	struct swcluster *c, *ct;
 
 	if (!(c = cluster_get(CID(f->clusters, cpos), CLUSTERGET_READFILES,
 			      CSIZE(f->clusters, cpos))))
 		SWPANIC("Cannot get cluster");
-	cluster_split(c, c->size - size, 0, NULL, &ct);
+	if (cluster_split(c, c->size - size, 0, NULL, &ct) == -1) {
+		cluster_put(c, 0);
+		return -1;
+	}
 	cluster_addfileref(ct, f->name);
 	ctree_replace1(f->clusters, cpos, ct->name, ct->size);
 	f->flags |= SWF_DIRTY;
@@ -777,6 +830,8 @@ static void _file_cluster_truncatehead(struct swfile *f, long cpos, s32 size)
 	cluster_put(c, 0);
 	cluster_put(ct, 0);
 	_file_check(f);
+
+	return 0;
 }
 
 /* Deletes cnt clusters from CID/CSIZE position pos.
@@ -797,7 +852,8 @@ static void _file_cluster_delete(struct swfile *f, long pos, long cnt)
 			SWPANIC("Cannot get cluster");
 		if (cluster_delfileref(c, f->name) == -1)
 			SWPANIC("Cannot delete fileref");
-		cluster_put(c, 0);
+		/* The user may be deleting samples to get space. */
+		cluster_put(c, CLUSTERPUT_FREE);
 	}
 	_file_check(f);
 }
