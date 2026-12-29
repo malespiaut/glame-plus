@@ -39,6 +39,9 @@ static const float input_value = 0.0625;
 /* If not 0, the input grows by this with each sample. */
 static float input_step;
 
+/* Sample rate of new tracks. */
+static int track_rate = GLAME_DEFAULT_SAMPLERATE;
+
 
 static void check(const char *name, int success)
 {
@@ -298,6 +301,7 @@ static gpsm_grp_t *new_tracks(void)
 		}
 		sw_write(fd, buf, sizeof(buf));
 		sw_close(fd);
+		gpsm_swfile_set_samplerate(track, track_rate);
 		gpsm_invalidate_swapfile(gpsm_swfile_filename(track));
 		gpsm_vbox_insert(grp, (gpsm_item_t *)track, 0, i);
 	}
@@ -983,6 +987,28 @@ static void test_record_late(void)
 	      records_late(mute, START + 600, START + 500, 0, TRACK_LENGTH));
 }
 
+/* The input must have the sample rate of the tracks. */
+static void test_record_rate(void)
+{
+	int muted = 1;
+	int played = 1;
+	size_t i;
+
+	track_rate = 48000;
+	for (i = 0; i < sizeof(rules) / sizeof(rules[0]); i++) {
+		if (rules[i].plays) {
+			played &= rule_holds(i);
+		} else {
+			muted &= rule_holds(i);
+		}
+	}
+	check("Record at 48000 Hz without playing", muted);
+	check("Play and record at 48000 Hz", played);
+	check("Record at 48000 Hz until the input stops",
+	      records_late(0, 0, START + 500, EDIT_NET_EXTEND, TRACK_LENGTH));
+	track_rate = GLAME_DEFAULT_SAMPLERATE;
+}
+
 /* Nothing to write, because the track starts after the range. */
 static void test_record_outside(void)
 {
@@ -1066,6 +1092,7 @@ static void run_tests(void)
 	}
 	test_record();
 	test_record_late();
+	test_record_rate();
 	test_record_outside();
 	test_no_plugins();
 

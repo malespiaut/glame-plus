@@ -304,16 +304,21 @@ static int track_plays(int flags, int solo_mode)
 	return !solo_mode || (flags & TRACK_RECORD);
 }
 
-/* Adds the audio input. It stops by itself, unless with EDIT_NET_EXTEND. */
+/* Adds the audio input, with the sample rate of the tracks. It stops by itself,
+ * unless with EDIT_NET_EXTEND. */
 static filter_t *add_audio_in(edit_net_t *n, int options)
 {
 	filter_t *ain = net_add_plugin_by_name(n->net, "audio_in");
+	int rate = gpsm_swfile_samplerate(gpsm_grp_first(n->tracks));
 	double duration;
 
-	if (ain && !(options & EDIT_NET_EXTEND)) {
+	if (!ain) {
+		return NULL;
+	}
+	filterparam_set_long(get_param(ain, "rate"), rate);
+	if (!(options & EDIT_NET_EXTEND)) {
 		/* One more sample, because the plugins round down. */
-		duration = (double)(n->length + 1)
-			/ gpsm_swfile_samplerate(gpsm_grp_first(n->tracks));
+		duration = (double)(n->length + 1) / rate;
 		filterparam_set(get_param(ain, "duration"), &duration);
 	}
 

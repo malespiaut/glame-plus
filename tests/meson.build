@@ -91,7 +91,7 @@ edit_net = executable('edit-net', 'edit-net.c',
   link_args: '-Wl,--wrap=sw_write',
   export_dynamic: true)
 test('edit networks', find_program('run-test.sh'),
-  args: [edit_net, '/dev/null', '67'],
+  args: [edit_net, '/dev/null', '70'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
