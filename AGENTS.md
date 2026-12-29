@@ -85,6 +85,21 @@ Build and test with Meson, normal and with AddressSanitizer:
 `tests/run-test.sh` gives each test its own HOME. Add a test as `tests/NAME.scm`
 and a line in `tests/meson.build`.
 
+Tests of the GTK interface are in `tests/ui/`. They run on a virtual display and
+need Xvfb. Add a test as `tests/ui/NAME.c` and a line in
+`tests/ui/meson.build`. `tests/ui/ui_test.h` has what they share:
+
+- `ui_add_test()` adds a function that gets the open window while the main loop
+  runs. Closing the window must then quit without an error.
+- `ui_wait_until()` runs the main loop until something has happened.
+- `ui_save_png()` saves the window in `build/tests/ui/`. Look at the picture
+  before you claim anything about it.
+
+A GTK warning fails the test. To run any program on a virtual display, with its
+own HOME:
+
+    meson devenv -C build ../tests/run-ui.sh src/ui/glame
+
 `tests/ci.sh` does all of this in a Fedora container, for every pull request.
 Add the packages that a change needs to its list. To run it here, without
 writing to the clone:
