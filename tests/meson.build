@@ -30,6 +30,7 @@ tests = {
   'stale-handle': ['13'],
   'remove-node': ['8'],
   'delete-port': ['7'],
+  'collapse': ['11'],
   'hints': ['10'],
   'save-network': ['3'],
   'list-filter': ['1'],
