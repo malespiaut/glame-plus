@@ -1029,6 +1029,15 @@ static void handle_itemchange(glsig_handler_t *handler, long sig, va_list va)
 	}
 }
 
+/* Sends out GPSM_SIG_ITEM_CHANGED for grp and all groups around it, because
+ * their common samplerate may have changed. */
+static void samplerate_changed(gpsm_grp_t *grp)
+{
+	for (; grp; grp = gpsm_item_parent(grp)) {
+		glsig_emit(&grp->item.emitter, GPSM_SIG_ITEM_CHANGED, grp);
+	}
+}
+
 static void _place_tail(gpsm_grp_t *grp,
 			gpsm_item_t *item, gpsm_item_t *succ,
 			long hpos, long vpos)
@@ -1045,6 +1054,7 @@ static void _place_tail(gpsm_grp_t *grp,
 
 	/* Send out GPSM_SIG_GRP_NEWITEM signal. */
 	glsig_emit(&grp->item.emitter, GPSM_SIG_GRP_NEWITEM, grp, item);
+	samplerate_changed(grp);
 }
 
 /* Is grp the item itself, or anywhere below it? */
@@ -1408,7 +1418,7 @@ void gpsm_item_remove(gpsm_item_t *item)
 
 	/* Send out the GPSM_SIG_ITEM_CHANGED signal for both group
 	 * and item. This will fix all other bounding boxes. */
-	glsig_emit(&grp->item.emitter, GPSM_SIG_ITEM_CHANGED, grp);
+	samplerate_changed(grp);
 	glsig_emit(&item->emitter, GPSM_SIG_ITEM_CHANGED, item);
 }
 
@@ -1482,6 +1492,7 @@ void gpsm_swfile_set(gpsm_swfile_t *swfile, int samplerate,
 	swfile->samplerate = samplerate;
 	swfile->position = position;
 	glsig_emit(gpsm_item_emitter(swfile), GPSM_SIG_ITEM_CHANGED, swfile);
+	samplerate_changed(gpsm_item_parent(swfile));
 }
 
 void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate)
@@ -1490,6 +1501,7 @@ void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate)
 		return;
 	swfile->samplerate = samplerate;
 	glsig_emit(gpsm_item_emitter(swfile), GPSM_SIG_ITEM_CHANGED, swfile);
+	samplerate_changed(gpsm_item_parent(swfile));
 }
 
 void gpsm_swapfile_set_samplerate(long filename, int samplerate)

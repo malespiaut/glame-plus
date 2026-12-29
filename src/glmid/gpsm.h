@@ -129,7 +129,9 @@ typedef struct gpsm_swfile_s gpsm_swfile_t;
  * Note that GPSM_SIG_ITEM_CHANGED delivery is not suppressed, if
  * the change has a semantically more specific signal like one of
  * the GPSM_SIG_GRP_* or GPSM_SIG_SWFILE_* signals. Also a
- * GPSM_SIG_ITEM_CHANGED signal is sent out on item re-position. */
+ * GPSM_SIG_ITEM_CHANGED signal is sent out on item re-position, and
+ * for all groups around an item that was added, removed or got another
+ * samplerate, as gpsm_group_common_samplerate() may have changed. */
 #define GPSM_SIG_ITEM_CHANGED    (1<<0)
 
 /* GPSM_SIG_ITEM_DESTROY has one parameter, the gpsm-item. The
