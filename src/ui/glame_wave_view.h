@@ -18,7 +18,11 @@
  * Shift+click extends the selection from the marker. With the arrow keys, Home
  * and End, Ctrl moves the marker, Shift one edge of the selection, and
  * Ctrl+Shift the other one. When samples are inserted or cut, marker and
- * selection stay with their audio, also if the tracks differ in length.
+ * selection stay with their audio, also if the tracks differ in length. If
+ * several tracks have it, an active one decides.
+ *
+ * Each track has toggles on the left: active, record, mute and solo. Edits are
+ * for the active tracks, and only they show the selection.
  *
  * Positions are samples from the start of the group. They are doubles, which
  * are exact up to 2^53 samples, and can lie between two samples. The horizontal
@@ -58,5 +62,11 @@ void glame_wave_view_follow_marker(GlameWaveView *self, gint64 marker);
 gint64 glame_wave_view_get_selection(GlameWaveView *self, gint64 *start);
 void glame_wave_view_set_selection(GlameWaveView *self, gint64 start,
 				   gint64 length);
+
+/* The tracks are numbered in the order of the group. */
+gboolean glame_wave_view_is_active(GlameWaveView *self, guint track);
+
+/* Returns the track_flags_t that edit_net_play() expects. */
+int glame_wave_view_get_flags(GlameWaveView *self, guint track);
 
 #endif

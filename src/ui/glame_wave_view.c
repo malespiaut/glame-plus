@@ -7,6 +7,7 @@
 #include <float.h>
 #include <math.h>
 #include <glib/gi18n.h>
+#include "edit_net.h"
 #include "glame_forward.h"
 #include "glame_item.h"
 #include "glame_peaks.h"
@@ -51,11 +52,25 @@ struct _GlameWaveLayer {
 	draw_layer_t *draw;
 };
 
+/* What the user can switch for each track. */
+static const struct {
+	const char *icon;
+	const char *name;
+	int flag;	/* a track_flags_t, or 0 for an active track */
+} toggles[] = {
+	{ "object-select-symbolic", N_("Active"), 0 },
+	{ "media-record-symbolic", N_("Record"), TRACK_RECORD },
+	{ "audio-volume-muted-symbolic", N_("Mute"), TRACK_MUTE },
+	{ "audio-headphones-symbolic", N_("Solo"), TRACK_SOLO },
+};
+
 typedef struct {
 	GlameWaveView *view;
 	GlameItem *item;
 	GlamePeaks *peaks;	/* NULL for a group */
 	glame_forward_t *sample_signals;	/* NULL for a group */
+	GtkWidget *header;
+	GtkWidget *toggles[G_N_ELEMENTS(toggles)];
 
 	/* The last picture: n buckets from number first on. */
 	glame_peak_t *shown;
@@ -94,6 +109,7 @@ struct _GlameWaveView {
 	GtkWidget *wave;	/* and the ruler. Gets the mouse. */
 	GtkWidget *selection_layer;
 	GtkWidget *marker_layer;
+	GtkWidget *headers;	/* of the tracks, left of the waves */
 	GtkWidget *times;
 	GtkWidget *marker_label;
 	GtkWidget *selection_label;
@@ -318,8 +334,14 @@ static gint64 limit(GlameWaveView *self, gint64 sample)
 	return CLAMP(sample, 0, get_length(self));
 }
 
+static gboolean is_active(track_t *track)
+{
+	return gtk_toggle_button_get_active(
+		GTK_TOGGLE_BUTTON(track->toggles[0]));
+}
+
 /* Returns the track that has most of the audio between two positions, or around
- * them if they are the same. */
+ * them if they are the same. Edits are for active tracks, so these come first. */
 static track_t *find_track(GlameWaveView *self, gint64 a, gint64 b)
 {
 	const gint64 start = MIN(a, b) - (a == b);
@@ -340,6 +362,9 @@ static track_t *find_track(GlameWaveView *self, gint64 a, gint64 b)
 		length = MIN(end, first + gpsm_item_hsize(gpsm))
 			- MAX(start, first);
 		length = MAX(length, 0);
+		if (length > 0 && is_active(track)) {
+			length += end - start;
+		}
 		if (length > most) {
 			most = length;
 			best = track;
@@ -479,6 +504,32 @@ static void cut_samples(GlameWaveView *self, track_t *track, gint64 pos,
 		self->anchor = after_cut(self->anchor, pos, n);
 		self->edge = after_cut(self->edge, pos, n);
 	}
+}
+
+gboolean glame_wave_view_is_active(GlameWaveView *self, guint i)
+{
+	g_return_val_if_fail(i < self->tracks->len, FALSE);
+
+	return is_active(g_ptr_array_index(self->tracks, i));
+}
+
+int glame_wave_view_get_flags(GlameWaveView *self, guint i)
+{
+	track_t *track;
+	guint j;
+	int flags = 0;
+
+	g_return_val_if_fail(i < self->tracks->len, 0);
+
+	track = g_ptr_array_index(self->tracks, i);
+	for (j = 0; j < G_N_ELEMENTS(toggles); j++) {
+		if (gtk_toggle_button_get_active(
+			    GTK_TOGGLE_BUTTON(track->toggles[j]))) {
+			flags |= toggles[j].flag;
+		}
+	}
+
+	return flags;
 }
 
 /* Comes before gpsm changes the size of the track. */
@@ -778,14 +829,62 @@ static int get_ruler_height(GlameWaveView *self)
 	return height + TICK_HEIGHT;
 }
 
+static double get_track_height(GlameWaveView *self)
+{
+	return MAX((gtk_widget_get_height(self->wave) - get_ruler_height(self))
+		   / MAX(self->tracks->len, 1), MIN_TRACK_HEIGHT);
+}
+
+/* From the top of the view. */
+static double get_track_top(GlameWaveView *self, guint i)
+{
+	return get_ruler_height(self) + i * get_track_height(self)
+		- gtk_adjustment_get_value(
+			self->adjustments[GTK_ORIENTATION_VERTICAL]);
+}
+
+static void measure_headers(GtkWidget *headers, GtkOrientation orientation,
+			    int for_size, int *minimum, int *natural,
+			    int *minimum_baseline, int *natural_baseline)
+{
+	GtkWidget *child = gtk_widget_get_first_child(headers);
+
+	/* They are all alike. The tracks decide about the height. */
+	*minimum = *natural = 0;
+	if (child && orientation == GTK_ORIENTATION_HORIZONTAL) {
+		gtk_widget_measure(child, orientation, -1, minimum, natural,
+				   NULL, NULL);
+	}
+}
+
+static void allocate_headers(GtkWidget *headers, int width, int height,
+			     int baseline)
+{
+	GlameWaveView *self = GLAME_WAVE_VIEW(gtk_widget_get_parent(headers));
+	guint i;
+
+	for (i = 0; i < self->tracks->len; i++) {
+		track_t *track = g_ptr_array_index(self->tracks, i);
+
+		gtk_widget_size_allocate(track->header, &(GtkAllocation) {
+			0, get_track_top(self, i) - get_ruler_height(self),
+			width, get_track_height(self) - TRACK_GAP }, -1);
+	}
+}
+
 static void measure(GtkWidget *widget, GtkOrientation orientation, int for_size,
 		    int *minimum, int *natural, int *minimum_baseline,
 		    int *natural_baseline)
 {
 	GlameWaveView *self = GLAME_WAVE_VIEW(widget);
+	int headers;
 
 	gtk_widget_measure(self->times, orientation, -1, minimum, natural, NULL,
 			   NULL);
+	gtk_widget_measure(self->headers, orientation, -1, &headers, NULL, NULL,
+			   NULL);
+	*minimum = MAX(*minimum, headers);
+	*natural = MAX(*natural, headers);
 	if (orientation == GTK_ORIENTATION_VERTICAL) {
 		*minimum += get_ruler_height(self) + MIN_TRACK_HEIGHT;
 		*natural += get_ruler_height(self)
@@ -801,24 +900,38 @@ static void size_allocate(GtkWidget *widget, int width, int height,
 	GtkAllocation allocation;
 	int needed = get_ruler_height(self)
 		+ self->tracks->len * MIN_TRACK_HEIGHT;
-	int top;
+	int top, left;
 
+	limit_positions(self);
 	gtk_widget_measure(self->times, GTK_ORIENTATION_VERTICAL, -1, &top,
 			   NULL, NULL, NULL);
 	gtk_widget_size_allocate(self->times, &(GtkAllocation) {
 		0, 0, width, top }, -1);
+	gtk_widget_measure(self->headers, GTK_ORIENTATION_HORIZONTAL, -1, &left,
+			   NULL, NULL, NULL);
 	height = MAX(height - top, 0);
-	allocation = (GtkAllocation) { 0, top, width, height };
+	width = MAX(width - left, 0);
+	allocation = (GtkAllocation) { left, top, width, height };
 	gtk_widget_size_allocate(self->wave, &allocation, -1);
 	gtk_widget_size_allocate(self->selection_layer, &allocation, -1);
 	gtk_widget_size_allocate(self->marker_layer, &allocation, -1);
-	limit_positions(self);
 
 	show_sample(self, width, self->fit ? G_MAXDOUBLE : self->zoom,
 		    glame_wave_view_to_sample(self, 0), 0);
 	gtk_adjustment_configure(vertical, gtk_adjustment_get_value(vertical),
 				 0, MAX(needed, height), height * 0.1,
 				 height * 0.9, height);
+	/* Last, because they scroll. */
+	top += get_ruler_height(self);
+	height = MAX(height - get_ruler_height(self), 0);
+	gtk_widget_size_allocate(self->headers, &(GtkAllocation) {
+		0, top, left, height }, -1);
+}
+
+static void scrolled(GlameWaveView *self)
+{
+	draw_all(self);
+	gtk_widget_queue_allocate(self->headers);
 }
 
 
@@ -1074,20 +1187,6 @@ static void draw_track(track_t *track, GtkSnapshot *snapshot, double top,
 	}
 }
 
-static double get_track_height(GlameWaveView *self)
-{
-	return MAX((gtk_widget_get_height(self->wave) - get_ruler_height(self))
-		   / MAX(self->tracks->len, 1), MIN_TRACK_HEIGHT);
-}
-
-/* From the top of the view. */
-static double get_track_top(GlameWaveView *self, guint i)
-{
-	return get_ruler_height(self) + i * get_track_height(self)
-		- gtk_adjustment_get_value(
-			self->adjustments[GTK_ORIENTATION_VERTICAL]);
-}
-
 /* Leaves out the ruler. */
 static void clip_tracks(GlameWaveView *self, GtkSnapshot *snapshot)
 {
@@ -1138,8 +1237,11 @@ static void draw_selection(GlameWaveView *self, GtkSnapshot *snapshot)
 	gtk_widget_get_color(self->selection_layer, &color);
 	clip_tracks(self, snapshot);
 	for (i = 0; i < self->tracks->len; i++) {
-		draw_rect(snapshot, &color, start, get_track_top(self, i),
-			  end - start, get_track_height(self) - TRACK_GAP + 1);
+		if (glame_wave_view_is_active(self, i)) {
+			draw_rect(snapshot, &color, start,
+				  get_track_top(self, i), end - start,
+				  get_track_height(self) - TRACK_GAP + 1);
+		}
 	}
 	gtk_snapshot_pop(snapshot);
 }
@@ -1163,6 +1265,51 @@ static void draw_marker(GlameWaveView *self, GtkSnapshot *snapshot)
 /* The tracks of the group.
  */
 
+/* The keyboard can reach a track that is scrolled out of the view. */
+static void header_focused(track_t *track)
+{
+	GlameWaveView *self = track->view;
+	const double height = get_track_height(self);
+	guint i;
+
+	g_ptr_array_find(self->tracks, track, &i);
+	gtk_adjustment_clamp_page(self->adjustments[GTK_ORIENTATION_VERTICAL],
+				  i * height,
+				  (i + 1) * height + get_ruler_height(self));
+}
+
+static void add_header(track_t *track)
+{
+	GtkEventController *focus = gtk_event_controller_focus_new();
+	GtkWidget *toggle;
+	guint i;
+
+	track->header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	for (i = 0; i < G_N_ELEMENTS(toggles); i++) {
+		toggle = gtk_toggle_button_new();
+		gtk_button_set_icon_name(GTK_BUTTON(toggle), toggles[i].icon);
+		gtk_widget_set_tooltip_text(toggle, _(toggles[i].name));
+		gtk_accessible_update_property(GTK_ACCESSIBLE(toggle),
+			GTK_ACCESSIBLE_PROPERTY_LABEL, _(toggles[i].name), -1);
+		gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
+		gtk_widget_set_focus_on_click(toggle, FALSE);
+		gtk_box_append(GTK_BOX(track->header), toggle);
+		track->toggles[i] = toggle;
+	}
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(track->toggles[0]),
+				     TRUE);
+	/* The selection is only in active tracks. */
+	g_signal_connect_swapped(track->toggles[0], "toggled",
+				 G_CALLBACK(gtk_widget_queue_draw),
+				 track->view->selection_layer);
+	g_signal_connect_swapped(track->toggles[0], "toggled",
+				 G_CALLBACK(choose_tracks), track->view);
+	g_signal_connect_swapped(focus, "enter", G_CALLBACK(header_focused),
+				 track);
+	gtk_widget_add_controller(track->header, focus);
+	gtk_box_append(GTK_BOX(track->view->headers), track->header);
+}
+
 /* Comes for every change of an item, also for a new place. */
 static void item_changed(GlameWaveView *self)
 {
@@ -1178,6 +1325,7 @@ static track_t *new_track(GlameWaveView *self, GlameItem *item)
 
 	track->view = self;
 	track->item = item;
+	add_header(track);
 	g_signal_connect_swapped(item, "notify::size",
 				 G_CALLBACK(item_changed), self);
 	if (gpsm && GPSM_ITEM_IS_SWFILE(gpsm)) {
@@ -1206,6 +1354,7 @@ static void free_track(gpointer data)
 		g_object_unref(track->peaks);
 		glame_forward_free(track->sample_signals);
 	}
+	gtk_box_remove(GTK_BOX(track->view->headers), track->header);
 	g_free(track->shown);
 	g_free(track);
 }
@@ -1249,7 +1398,7 @@ static void set_adjustment(GlameWaveView *self, GtkOrientation orientation,
 	}
 	*current = g_object_ref_sink(adjustment);
 	g_signal_connect_swapped(adjustment, "value-changed",
-				 G_CALLBACK(draw_all), self);
+				 G_CALLBACK(scrolled), self);
 	gtk_widget_queue_allocate(GTK_WIDGET(self));
 }
 
@@ -1307,6 +1456,7 @@ static void glame_wave_view_dispose(GObject *object)
 	g_clear_pointer(&self->wave, gtk_widget_unparent);
 	g_clear_pointer(&self->selection_layer, gtk_widget_unparent);
 	g_clear_pointer(&self->marker_layer, gtk_widget_unparent);
+	g_clear_pointer(&self->headers, gtk_widget_unparent);
 	g_clear_pointer(&self->times, gtk_widget_unparent);
 
 	G_OBJECT_CLASS(glame_wave_view_parent_class)->dispose(object);
@@ -1400,11 +1550,19 @@ static void glame_wave_view_init(GlameWaveView *self)
 	GtkGesture *drag = gtk_gesture_drag_new();
 
 	self->wave = add_layer(self, "wave", draw_wave);
+	/* A label of the ruler can begin left of it. */
+	gtk_widget_set_overflow(self->wave, GTK_OVERFLOW_HIDDEN);
 	self->selection_layer = add_layer(self, "waveselection",
 					  draw_selection);
 	self->marker_layer = add_layer(self, "wavemarker", draw_marker);
 	gtk_widget_set_can_target(self->selection_layer, FALSE);
 	gtk_widget_set_can_target(self->marker_layer, FALSE);
+	self->headers = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_set_layout_manager(self->headers, gtk_custom_layout_new(
+		NULL, measure_headers, allocate_headers));
+	gtk_widget_set_overflow(self->headers, GTK_OVERFLOW_HIDDEN);
+	gtk_widget_add_css_class(self->headers, "headers");
+	gtk_widget_set_parent(self->headers, widget);
 	self->times = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 24);
 	gtk_widget_set_parent(self->times, widget);
 	self->marker_label = add_time(self);
