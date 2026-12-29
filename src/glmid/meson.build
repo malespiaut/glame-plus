@@ -1,6 +1,7 @@
 libglmid = static_library('glmid',
   'clipboard.c',
   'edit_net.c',
+  'export.c',
   'glame_audiofile.c',
   'glconfig.c',
   'glmid.c',

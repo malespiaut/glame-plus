@@ -26,6 +26,7 @@
 #include <glame_guile_compat.h>
 #include "gpsm.h"
 #include "gpsmop.h"
+#include "export.h"
 #include "glscript.h"
 
 
@@ -847,6 +848,168 @@ static SCM gls_gpsm_resample(SCM s_item, SCM s_rate, SCM s_proc)
 
 
 
+/*
+ * Export.
+ */
+
+/* Evaluates to a list of (name extension (compression format ...) ...). */
+static SCM gls_export_types()
+{
+	const export_type_t *type;
+	const export_compression_t *compression;
+	SCM s_types = SCM_EOL, s_type, s_formats;
+	int i, j;
+
+	for (type = export_types(); type->name; type++) {
+		s_type = scm_list_2(scm_makfrom0str(type->extension),
+				    scm_makfrom0str(type->name));
+		for (i = 0; i < type->nr_compressions; i++) {
+			compression = &type->compressions[i];
+			s_formats = scm_list_1(
+				scm_makfrom0str(compression->name));
+			for (j = 0; export_formats[j].name; j++) {
+				if (compression->formats & (1 << j)) {
+					s_formats = scm_cons(scm_makfrom0str(
+						export_formats[j].name),
+						s_formats);
+				}
+			}
+			s_type = scm_cons(scm_reverse(s_formats), s_type);
+		}
+		s_types = scm_cons(scm_reverse(s_type), s_types);
+	}
+	return scm_reverse(s_types);
+}
+
+static export_render_t scm2render(SCM s_render)
+{
+	if (scm_is_eq(s_render, scm_from_utf8_symbol("original"))) {
+		return EXPORT_ORIGINAL;
+	}
+	if (scm_is_eq(s_render, scm_from_utf8_symbol("mono"))) {
+		return EXPORT_MONO;
+	}
+	SCM_ASSERT(scm_is_eq(s_render, scm_from_utf8_symbol("stereo")),
+		   s_render, SCM_ARG3, "gpsm-export");
+	return EXPORT_STEREO;
+}
+
+/* The current dynwind context frees the string. */
+static char *scm2tmpstr(SCM s_str)
+{
+	char *str = scm_to_locale_string(s_str);
+
+	scm_dynwind_free(str);
+	return str;
+}
+
+static void set_export_setting(export_settings_t *settings, SCM s_key,
+			       SCM s_val)
+{
+	struct {
+		const char *key;
+		int *val;
+	} ints[] = {
+		{ "mp3-quality", &settings->mp3_quality },
+		{ "mp3-mode", &settings->mp3_mode },
+		{ "mp3-bitrate", &settings->mp3_bitrate },
+		{ "ogg-quality", &settings->ogg_quality },
+	};
+	char *key = scm2tmpstr(scm_symbol_to_string(s_key));
+	int i;
+
+	if (!strcmp(key, "type")) {
+		settings->type = scm2tmpstr(s_val);
+		return;
+	}
+	if (!strcmp(key, "format")) {
+		settings->format = scm2tmpstr(s_val);
+		return;
+	}
+	if (!strcmp(key, "compression")) {
+		settings->compression = scm2tmpstr(s_val);
+		return;
+	}
+	if (!strcmp(key, "render")) {
+		settings->render = scm2render(s_val);
+		return;
+	}
+	for (i = 0; i < sizeof(ints)/sizeof(ints[0]); i++) {
+		if (!strcmp(key, ints[i].key)) {
+			*ints[i].val = scm_to_int(s_val);
+			return;
+		}
+	}
+	for (i = 0; i < EXPORT_NR_TAGS; i++) {
+		if (!strcasecmp(key, export_tags[i])) {
+			settings->tags[i] = scm2tmpstr(s_val);
+			return;
+		}
+	}
+	scm_wrong_type_arg("gpsm-export", SCM_ARG3, s_key);
+}
+
+static void cancel_export(void *exp)
+{
+	export_cancel((export_t *)exp);
+}
+
+static SCM gls_gpsm_export(SCM s_item, SCM s_filename, SCM s_settings,
+			   SCM s_progress)
+{
+	export_settings_t settings = EXPORT_SETTINGS_INIT;
+	const char *error = NULL;
+	int cancelled = 0;
+	export_t *exp;
+
+	SCM_ASSERT(gpsmitem_p(s_item) && scm2gpsmitem(s_item), s_item,
+		   SCM_ARG1, "gpsm-export");
+	SCM_ASSERT(gh_string_p(s_filename), s_filename,
+		   SCM_ARG2, "gpsm-export");
+	if (SCM_UNBNDP(s_settings)) {
+		s_settings = SCM_EOL;
+	}
+	SCM_ASSERT(gh_list_p(s_settings), s_settings,
+		   SCM_ARG3, "gpsm-export");
+	SCM_ASSERT(SCM_UNBNDP(s_progress) || gh_procedure_p(s_progress),
+		   s_progress, SCM_ARG4, "gpsm-export");
+
+	scm_dynwind_begin(0);
+	for (; !gh_null_p(s_settings); s_settings = scm_cdr(s_settings)) {
+		set_export_setting(&settings, scm_caar(s_settings),
+				   scm_cdar(s_settings));
+	}
+	exp = export_start(scm2gpsmitem(s_item), scm2tmpstr(s_filename),
+			   &settings, &error);
+	if (exp) {
+		/* In case the progress procedure throws. */
+		scm_dynwind_unwind_handler(cancel_export, exp, 0);
+		do {
+			if (!SCM_UNBNDP(s_progress)
+			    && scm_is_false(scm_call_1(s_progress,
+				    scm_from_double(export_progress(exp))))) {
+				cancelled = 1;
+				break;
+			}
+			usleep(10000);
+		} while (!export_is_ready(exp));
+
+		if (cancelled) {
+			export_cancel(exp);
+		} else {
+			error = export_finish(exp);
+		}
+	}
+	scm_dynwind_end();
+
+	if (error) {
+		GLAME_THROW_OBJ(scm_makfrom0str(error));
+	}
+	return cancelled ? SCM_BOOL_F : SCM_BOOL_T;
+}
+
+
+
 int glscript_init_gpsm()
 {
 	/* Register gpsmitem, gpsmgrp and gpsmswfile SMOBs to guile. */
@@ -937,6 +1100,10 @@ int glscript_init_gpsm()
 	glame_reg_export ("gpsm-normalize", 4, 2, 0, gls_gpsm_normalize);
 	glame_reg_export ("gpsm-mix", 4, 2, 0, gls_gpsm_mix);
 	glame_reg_export ("gpsm-resample", 2, 1, 0, gls_gpsm_resample);
+
+	/* export. */
+	glame_reg_export ("export-types", 0, 0, 0, gls_export_types);
+	glame_reg_export ("gpsm-export", 2, 2, 0, gls_gpsm_export);
 
 	/* FIXME: search, collect, flatten and transform tobe done
 	 * in scheme.
