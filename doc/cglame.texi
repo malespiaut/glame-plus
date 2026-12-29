@@ -694,7 +694,7 @@ samplerate. The equalizer is the LADSPA plugin @code{triplePara}.
 @defun gpsm-resample item rate [progress]
 Converts all tracks of the item to the samplerate @var{rate}, from 2756 to
 192000. There is no range, because a track has one samplerate. Evaluates
-to @code{#t}. @code{gpsm-op-undo} restores the samples, but not the
+to @code{#t}. @code{gpsm-op-undo} restores the samples and the
 samplerate. If all tracks have the samplerate already, there is nothing to
 undo. This procedure needs FFTW 2.
 @end defun

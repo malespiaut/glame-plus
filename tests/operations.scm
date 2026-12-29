@@ -328,10 +328,22 @@
 		(gpsm-op-undo grp)
 		(list (same? (read-samples track) quiet)
 		      (same? (read-samples second) quieter)
+		      (rates)
 		      (gpsm-op-can-undo? grp)))
-	      '(#t #t #f))
-      (gpsm-swfile-set-samplerate! track rate)
-      (gpsm-swfile-set-samplerate! second rate)
+	      (list #t #t (list rate rate) #f))
+      (swtest "Redo of resample, and undo again"
+	      (lambda ()
+		(gpsm-op-redo grp)
+		(let ((redone (list (map gpsm-item-hsize (list track second))
+				    (rates)
+				    (same-middle? (read-samples track)
+						  (every-second quiet)))))
+		  (gpsm-op-undo grp)
+		  (append redone
+			  (list (same? (read-samples track) quiet)
+				(rates)))))
+	      (list (list (/ frames 2) (/ frames 2)) (list half half) #t
+		    #t (list rate rate)))
       ; Links to the same file with different samplerates. One of them may have
       ; the new one already.
       (swtest "Resample a track that is linked at two places"
@@ -351,6 +363,37 @@
 		      (resample-links rate half)
 		      (resample-links half rate)))
 	      (make-list 3 (list #t (/ frames 2) (/ frames 2) half half)))
+      ; Undo gives each link its own samplerate again, in any order, also one
+      ; outside the resampled item.
+      (swtest "Undo of resample with different samplerates of links"
+	      (lambda ()
+		(define (undo-links rate1 rate2 new-rate get-item)
+		  (let* ((linked (new-track quiet))
+			 (link (gpsm-swfile-link linked))
+			 (grp (new-group (list 0 frames) linked link))
+			 (item (get-item grp link))
+			 (get-rates (lambda ()
+				      (map gpsm-swfile-samplerate
+					   (list linked link)))))
+		    (gpsm-swfile-set-samplerate! linked rate1)
+		    (gpsm-swfile-set-samplerate! link rate2)
+		    (gpsm-resample item new-rate)
+		    (gpsm-op-undo item)
+		    (let ((undone (get-rates)))
+		      (gpsm-op-redo item)
+		      (let ((redone (get-rates)))
+			(gpsm-op-undo item)
+			(list undone redone (get-rates)
+			      (same? (read-samples linked) quiet))))))
+		(define (group grp link) grp)
+		(define (only-link grp link) link)
+		(list (undo-links rate half rate only-link)
+		      (undo-links rate half half group)
+		      (undo-links half rate half group)))
+	      (list (list (list rate half) (list rate rate) (list rate half) #t)
+		    (list (list rate half) (list half half) (list rate half) #t)
+		    (list (list half rate) (list half half) (list half rate)
+			  #t)))
       (swtest "Resample an empty track"
 	      (lambda ()
 		(let ((empty (gpsm-newswfile "empty")))

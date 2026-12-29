@@ -18,7 +18,7 @@ tests = {
   'swapfile': ['18'],
   'filter': ['22'],
   'gpsm': ['7'],
-  'operations': [srfftw.found() and sfftw.found() ? '26' : '20'],
+  'operations': [srfftw.found() and sfftw.found() ? '28' : '20'],
   'undo': ['6'],
   'config': ['2'],
   'networks': ['1'],
@@ -165,6 +165,19 @@ filter_changed = executable('filter-changed', 'filter-changed.c',
   export_dynamic: true)
 test('filter changed', find_program('run-test.sh'),
   args: [filter_changed, '/dev/null', '8'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
+# Exports its symbols for the plugins, like cglame.
+undo_rate = executable('undo-rate', 'undo-rate.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('undo rate', find_program('run-test.sh'),
+  args: [undo_rate, '/dev/null', '18'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
