@@ -90,8 +90,8 @@ your options:
 @item Edit 
 pops up a new window of the wave editor @pxref{The Wave Editor} containing 
 all items of the group, where you can easily modify them. This operation is
-not allowed for groups that in turn contain further sub-groups. Opening
-a wave editor can be done by using the @code{w} key, too.
+not allowed for groups that in turn contain further sub-groups. The
+@code{w} key, @kbd{Enter} and a double click open the wave editor, too.
 
 @item Group properties...
 pops up a window where you can change the properties of the group such
@@ -156,8 +156,8 @@ dialogs section.
 @table @code
 @item Edit
 pops up a new window of the wave editor @pxref{The Wave Editor},
-where you can modify the selected item. Opening
-a wave editor can be done by using the @code{w} key, too.
+where you can modify the selected item. The @code{w} key, @kbd{Enter} and
+a double click open the wave editor, too.
 
 @item Track properties...
 pops up a window where you can change the properties of the track such
@@ -247,17 +247,16 @@ The following items are present in the main menu:
 Creates a new project (a toplevel group).
 
 @item Edit File...
-Very quick shortcut to edit one file. File selection is done through the import
-dialog. A waveedit window is popped up with the selected file. Note that
-the file is not permanently stored in GLAME's swapfile, but instead
-is removed from it once you close the waveedit window. So you really want
-to re-export the file once you are finished editing.
+Very quick shortcut to edit one file. After you have chosen the file, the import
+dialog shows it. Then a wave editor opens. Note that the file is not stored in
+the project tree, but is removed from GLAME's swapfile once you close the wave
+editor. So you really want to export the file once you are finished editing. If
+you did not, GLAME asks before it closes the window.
 
-@item Record Wave...
-Quick shortcut to record to an empty stereo track.  A waveedit window is
-popped up with an empty stereo track where you can start recording into.
-Note that you need to export the results to a file before closing the window,
-as this mini-project is not included in the project list of the main window.
+@item Record Wave
+Quick shortcut to record to an empty stereo track. A wave editor opens with an
+empty stereo track where you can start recording into. Export the results to a
+file before closing the window, as this wave is not in the project tree either.
 
 @item Import...
 Imports files into the GLAME swapfile without creating a project first: each
@@ -324,36 +323,41 @@ The wave editor pops up when the @code{Edit} function is applied to either a
 group or a single item of the swapfile tree.
 Editing is done on all items of a particular group
 at once. Functions to edit and explore the current items can be reached via
-the right mouse button or the toolbar. The wave editor is also reached
-through the @code{Edit File} menu entry or the @code{w} accelerator.
+the right mouse button, the menu in the title bar and its buttons. The wave
+editor is also reached through the @code{Edit File} menu entry or the @code{w}
+accelerator.
 
-You can find keybindings listed by pressing the @code{F1} key in any
-wave edit window.
+The tracks of a group must have the same sample rate and start at the same
+time. Otherwise GLAME says why it cannot edit the group. Often @code{Flatten}
+helps.
 
 Simple editing can be done using the ordinary @code{Cut}, @code{Copy},
-@code{Paste}, @code{Delete}, @code{Undo} and @code{Redo} operations
-inside the @code{Edit} submenu, that work on the current selection in
-the active wave widget. You can cut and paste between different wave
-widgets, if the numbers of channels match. When you operate on multiple
-views of the same wave item at once, they will be kept in sync
+@code{Paste}, @code{Delete}, @code{Undo} and @code{Redo} operations, that work
+on the current selection. @code{Paste} inserts the clipboard at the marker,
+@code{Replace} puts it over what is there, and @code{Mix} adds it to that.
+@code{Crop to Selection} deletes everything else. You can cut and paste between
+different windows, if the numbers of active tracks match. When you open
+multiple windows for the same wave, they will be kept in sync
 automatically. Keybindings for @code{Cut}, @code{Copy}, @code{Paste},
 @code{Delete}, @code{Undo} and @code{Redo} are @code{Ctrl-x}, @code{Ctrl-c},
 @code{Ctrl-v}, @code{Ctrl-k}, @code{Ctrl-z} and @code{Ctrl-r}.
 
-You can export the current selection by choosing the @code{Export selection}
-menu entry from the @code{Edit} submenu or by pressing the @code{Ctrl-s}
-keyboard shortcut.
+Mixing a long clipboard takes some time. The window shows the progress, and you
+can cancel it. Until it is finished, no window can edit the same wave.
 
-To control the view use the @code{View} submenu which contains the
-items @code{Zoom to selection}, @code{Zoom in}, @code{Zoom out},
-@code{View all} and @code{Goto marker}. The zoom in, zoom out and
-view all functionalities can also be reached from the appropriate
-toolbar entries.
+You can export the current selection by choosing the @code{Export Selection}
+menu entry or by pressing the @code{Ctrl-s} keyboard shortcut. @code{Export}
+(@code{Ctrl-e}) saves the whole wave. This is especially useful for a wave
+opened through the @code{Edit File} menu entry, as this one is not in the
+swapfile tree.
+
+To control the view use @code{Zoom to Selection}, @code{Zoom In},
+@code{Zoom Out}, @code{View All} and @code{Go to Marker}. @kbd{Page Down} zooms
+in and @kbd{Page Up} zooms out.
 
 To specify the current selection simply use the mouse and drag it with
-the left mouse-button pressed. Alternatively you can use the @code{Select none} 
-or @code{Select all} menu items from the @code{Select} submenu or the
-corresponding buttons in the toolbar to remove
+the left mouse-button pressed. Alternatively you can use the @code{Select None}
+(@code{Ctrl-Shift-a}) or @code{Select All} (@code{Ctrl-a}) menu items to remove
 the actual selection or select the whole wave. Pressing shift and the
 left mouse-button selects everything starting from the marker position (which
 you can set using the left mouse-button) to the current position. The selection
@@ -374,13 +378,6 @@ keys with @kbd{Shift} instead of @kbd{Ctrl} move one edge of the selection, whic
 begins at the marker if nothing is selected. With @kbd{Ctrl} and @kbd{Shift} they
 move the other edge. The steps are smaller the further you zoom in, down to a
 single sample.
-
-As usual, the @code{Close} and @code{Help} menu entries close the window, or
-bring up the gnome help browser with this documentation, respectively.  Those
-items can also be reached from the toolbar.
-
-More commands can be reached from the context menu which can be
-activated by pressing the right mousebutton.
 
 Using the @code{Play all}, @code{Play selection} and @code{Play from marker} commands the whole wave,
 the selected part or the part from the current marker position will be sent to the default audio output device. Using the
@@ -426,11 +423,6 @@ Alternatively, you can pop up the filternetwork editor
 filter or use @code{Apply custom...} which creates a filternetwork
 framework containing necessary inputs and outputs specified by the
 current selection.
-
-A shortcut to the export functionality is embedded in the toolbar
-as a @code{Save} item. This is especially useful for waveedits
-opened through the @code{Edit File} menu entry as this one does not
-show the wave in the swapfile tree.
 
 @node The Filternetwork Editor, Dialogs, The Wave Editor, Graphical Frontend
 @section The Filternetwork Editor

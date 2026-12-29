@@ -27,7 +27,6 @@
 
 #include <string.h>
 #include "gltree.h"
-#include "waveeditgui.h"
 #include "util/glame_gui_utils.h"
 #include "glscript.h"
 
@@ -35,7 +34,6 @@
 /* Forwards.  */
 static gboolean click_cb(GtkWidget * treeview, GdkEventButton * event,
 			 gpointer userdata);
-static void edit_wave_cb(GtkWidget *, gpointer);
 static void export_cb(GtkWidget *bla, gpointer treeview); 
 
 
@@ -157,14 +155,6 @@ view_swfile_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 	menuitem = gtk_separator_menu_item_new();
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
 
-	menuitem = gtk_menu_item_new_with_label(_("Edit"));
-	g_signal_connect(menuitem, "activate",
-			 (GCallback) edit_wave_cb, which);
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
-	menuitem = gtk_separator_menu_item_new();
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
-
 	menuitem = gtk_menu_item_new_with_label(_("Apply Operation"));
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
 
@@ -202,14 +192,6 @@ view_grp_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 	menuitem = gtk_menu_item_new_with_label(heading);
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
 	
-	menuitem = gtk_separator_menu_item_new();
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
-
-	menuitem = gtk_menu_item_new_with_label(_("Edit"));
-	g_signal_connect(menuitem, "activate",
-			 (GCallback) edit_wave_cb, which);
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
 	menuitem = gtk_separator_menu_item_new();
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
 
@@ -261,13 +243,8 @@ click_cb(GtkWidget * treeview, GdkEventButton * event, gpointer userdata)
 	if (!item)
 		return FALSE;
 
-	// double click
-	if (event->type == GDK_2BUTTON_PRESS && event->button == 1) {
-		edit_wave_cb(NULL, &gltree_iter);
-		return TRUE;
-	}
 	// single click with the right mouse button 
-	else if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
+	if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
 		if (GPSM_ITEM_IS_SWFILE(item))
 			view_swfile_popup_menu(treeview, event, &gltree_iter);
 		else if (GPSM_ITEM_IS_GRP(item))
@@ -276,33 +253,6 @@ click_cb(GtkWidget * treeview, GdkEventButton * event, gpointer userdata)
 	}
 
 	return FALSE;
-}
-
-
-static void
-edit_wave_cb(GtkWidget *widget, gpointer which)
-{
-	GtkTreeIter *iter = (GtkTreeIter *)which;
-	GtkTreeModel *model = GTK_TREE_MODEL(gltree_store);
-	gchar *label;
-	gpsm_item_t *item;
-	WaveeditGui *we;
-
-	item = glame_gpsm_store_get_item(iter);
-	gtk_tree_model_get(model, iter, GPSM_STORE_LABEL, &label, -1);
-
-	if (GPSM_ITEM_IS_GRP (item) && gpsm_grp_nritems (item) == 0){
-		glame_error_dialog (_("You need to add some tracks to the project."), NULL);
-		return;
-	}
-
-	we = glame_waveedit_gui_new(label, item);
-	if (!we) {
-		glame_error_dialog(_("Cannot open wave editor."), NULL);
-		return;
-	}
-	gtk_quit_add_destroy(1, GTK_OBJECT(we));
-	gtk_widget_show_all(GTK_WIDGET(we));
 }
 
 

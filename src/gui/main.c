@@ -51,15 +51,10 @@ static GtkWidget *swapfile;
 static GtkWidget *app;
 
 /* Forward declarations. */ 
- static void edit_file_cb(GtkWidget *menu, void *data); 
- static void record_wave_cb(GtkWidget *menu, void *data);
  static void gui_quit(GtkWidget *widget, gpointer data); 
  static GtkWidget* glame_about(void); 
 /* Menus. */
  static GnomeUIInfo swapfile_menu_uiinfo[] = { 
- 	GNOMEUIINFO_ITEM (N_("Edit File..."), N_("Imports a file and opens the waveedit window"), edit_file_cb, NULL), 
-	GNOMEUIINFO_ITEM (N_("Record Wave..."), N_("Opens a new waveedit window for recording"), record_wave_cb, NULL),
- 	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_MENU_EXIT_ITEM (gui_quit, NULL), 
  	GNOMEUIINFO_END 
  }; 
@@ -113,77 +108,6 @@ static void new_network_cb(GtkWidget *menu, void * blah)
  	feg = glame_filtereditgui_new(NULL, FALSE); 
  	gtk_quit_add_destroy(1, GTK_OBJECT(feg)); 
  	gtk_widget_show(feg); 
-} 
-
-static void edit_file_cleanup_cb(GtkObject *widget, gpsm_item_t *file) 
-{ 
- 	gpsm_item_destroy(file); 
-} 
-static void edit_file_mark_modified_cb(glsig_handler_t *h, long sig, va_list va) 
-{ 
- 	WaveeditGui *we = WAVEEDIT_GUI(glsig_handler_private(h)); 
- 	we->modified = 1; 
-} 
-static void edit_file_cb(GtkWidget *menu, void *data) 
-{ 
- 	gpsm_item_t *file, *item; 
- 	WaveeditGui *we; 
-
-/* Run the import dialog. */
- 	file = glame_import_dialog(GTK_WINDOW(app)); 
-	if (!file) 
- 		return; 
-
- 	/* Open the waveedit window and register a handler for gpsm 
- 	 * deletion after widget destroy. Also register handlers for 
- 	 * track modification to update bool. */
- 	we = glame_waveedit_gui_new(gpsm_item_label(file), file); 
- 	if (!we) { 
-		glame_error_dialog(_("Cannot open wave editor"), NULL);
- 		gpsm_item_destroy(file); 
- 		return; 
- 	} 
- 	gtk_signal_connect(GTK_OBJECT(we), "destroy", 
- 			   (GtkSignalFunc)edit_file_cleanup_cb, file); 
- 	gpsm_grp_foreach_item(file, item) 
- 		glsig_add_handler(gpsm_item_emitter(item), GPSM_SIG_SWFILE_CHANGED|GPSM_SIG_SWFILE_CUT|GPSM_SIG_SWFILE_INSERT, 
- 				  edit_file_mark_modified_cb, we); 
- 	gtk_quit_add_destroy(1, GTK_OBJECT(we)); 
- 	gtk_widget_show_all(GTK_WIDGET(we)); 
-} 
-
-static void record_wave_cb(GtkWidget *menu, void *data) 
-{ 
-	gpsm_grp_t *grp;
-	gpsm_swfile_t *left, *right;
- 	gpsm_item_t *item; 
- 	WaveeditGui *we; 
-
-	/* Create a new stereo track.  */
-	grp = gpsm_newgrp(_("New wave"));
-	left = gpsm_newswfile(_("left"));
-	gpsm_swfile_set_position(left, FILTER_PIPEPOS_LEFT);
-	right = gpsm_newswfile(_("right"));
-	gpsm_swfile_set_position(right, FILTER_PIPEPOS_RIGHT);
-	gpsm_vbox_insert(grp, (gpsm_item_t *)left, 0, 0);
-	gpsm_vbox_insert(grp, (gpsm_item_t *)right, 0, 1);
-
- 	/* Open the waveedit window and register a handler for gpsm 
- 	 * deletion after widget destroy. Also register handlers for 
- 	 * track modification to update bool. */
- 	we = glame_waveedit_gui_new("New wave", grp); 
- 	if (!we) { 
-		glame_error_dialog(_("Cannot open wave editor"), NULL);
- 		gpsm_item_destroy(grp); 
- 		return; 
- 	} 
- 	gtk_signal_connect(GTK_OBJECT(we), "destroy", 
- 			   (GtkSignalFunc)edit_file_cleanup_cb, grp); 
- 	gpsm_grp_foreach_item(grp, item) 
- 		glsig_add_handler(gpsm_item_emitter(item), GPSM_SIG_SWFILE_CHANGED|GPSM_SIG_SWFILE_CUT|GPSM_SIG_SWFILE_INSERT, 
- 				  edit_file_mark_modified_cb, we); 
- 	gtk_quit_add_destroy(1, GTK_OBJECT(we)); 
- 	gtk_widget_show_all(GTK_WIDGET(we)); 
 } 
 
 static void load_plugin_cb(GtkWidget*bla,void*blu) 
