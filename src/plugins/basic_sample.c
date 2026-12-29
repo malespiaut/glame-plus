@@ -761,8 +761,10 @@ static int render_connect_in(filter_port_t *port, filter_pipe_t *p)
 	/* We accept any number of inputs. Fixup is done through
 	 * raised GLSIG_PIPE_CHANGED. But we need matching samplerates! */
 	if ((in = filterport_get_pipe(port))) {
-		if (filterpipe_sample_rate(in) != filterpipe_sample_rate(p))
+		if (filterpipe_sample_rate(in) != filterpipe_sample_rate(p)) {
+			p->refusal = FILTER_REFUSAL_RATE;
 			return -1;
+		}
 	}
 	glsig_add_handler(filterpipe_emitter(p), GLSIG_PIPE_CHANGED,
 			  render_fixup_pipe, NULL);

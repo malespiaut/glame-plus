@@ -218,6 +218,9 @@ static int pipe_in_connect_out(filter_port_t *port, filter_pipe_t *p)
 		filterpipe_settype_sample(p, rate, FILTER_PIPEPOS_DEFAULT);
 	} else {
 		filterpipe_settype_sample(p, rate, FILTER_PIPEPOS_RIGHT);
+		if (p->is_trial) {
+			return 0;
+		}
 		p = filterport_get_pipe(port);
 		filterpipe_settype_sample(p, rate, FILTER_PIPEPOS_LEFT);
 	}
@@ -386,8 +389,10 @@ static int pipe_out_connect_in(filter_port_t *port, filter_pipe_t *p)
 
 	if (!(pipe = filterport_get_pipe(port)))
 	        return 0;
-	if (filterpipe_sample_rate(pipe) != filterpipe_sample_rate(p))
+	if (filterpipe_sample_rate(pipe) != filterpipe_sample_rate(p)) {
+		p->refusal = FILTER_REFUSAL_RATE;
 	        return -1;
+	}
 
 	return 0;
 }

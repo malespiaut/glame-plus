@@ -63,8 +63,10 @@ static int aio_generic_connect_in(filter_port_t *inp, filter_pipe_t *pipe)
 	/* Assert a common sample rate between all input pipes */
 	if ((portishead = filterport_get_pipe(inp)))
 		if (filterpipe_sample_rate(portishead) !=
-		    filterpipe_sample_rate(pipe))
+		    filterpipe_sample_rate(pipe)) {
+			pipe->refusal = FILTER_REFUSAL_RATE;
 			return -1;
+		}
 	return 0;
 }
 
@@ -92,7 +94,7 @@ static int aio_generic_connect_out(filter_port_t *outp, filter_pipe_t *pipe)
 	 * this port to stereo right and the other port to left. We
 	 * default to centre, if we are the only port.
 	 */
-	if ((prev = filterport_get_pipe(outp))) {
+	if (!pipe->is_trial && (prev = filterport_get_pipe(outp))) {
 		filterpipe_sample_hangle(prev) = FILTER_PIPEPOS_LEFT;
 		glsig_emit(filterpipe_emitter(prev), GLSIG_PIPE_CHANGED, prev);
 		phi = FILTER_PIPEPOS_RIGHT;

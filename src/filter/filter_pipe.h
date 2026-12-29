@@ -52,6 +52,21 @@
 #define FILTER_SAMPLEPIPE_MORE_LEFT(fp1,fp2) ((fp1)->u.sample.phi<(fp2)->u.sample.phi)
 #define FILTER_SAMPLEPIPE_MORE_RIGHT(fp1,fp2) ((fp1)->u.sample.phi>(fp2)->u.sample.phi)
 
+/* Why two ports cannot be connected.
+ */
+typedef enum {
+	FILTER_REFUSAL_NONE,		/* they can */
+	FILTER_REFUSAL_DIRECTION,	/* not from an output to an input */
+	FILTER_REFUSAL_SAME_NODE,
+	FILTER_REFUSAL_NETWORK,		/* not both in the same network */
+	FILTER_REFUSAL_RUNNING,
+	FILTER_REFUSAL_TYPE,
+	FILTER_REFUSAL_OUTPUT_IN_USE,	/* and takes no other pipe */
+	FILTER_REFUSAL_INPUT_IN_USE,
+	FILTER_REFUSAL_RATE,		/* other pipes have another rate */
+	FILTER_REFUSAL_FILTER		/* any other reason of the filter */
+} filter_refusal_t;
+
 struct filter_pipe {
 	/* lists - source_list is the list of the source port,
 	 * dest_list is the list of the destination port.
@@ -67,6 +82,12 @@ struct filter_pipe {
 	struct glame_list_head list;
 	filter_port_t *real_source;
 	filter_port_t *real_dest;
+
+	/* Set while filterport_refusal() asks the connect methods. They must
+	 * not change other pipes then. */
+	int is_trial;
+	/* A connect method that returns -1 can set the reason here. */
+	filter_refusal_t refusal;
 
 	/* pipe specific parameters on the source/destination side */
 	filter_paramdb_t source_params;
@@ -180,6 +201,10 @@ extern "C" {
 /* Connect the two ports source and dest with a pipe, returns the created
  * pipe on success, or NULL on error. */
 filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest);
+
+/* Returns why filterport_connect() would refuse to connect source and dest, or
+ * FILTER_REFUSAL_NONE. Changes nothing. */
+filter_refusal_t filterport_refusal(filter_port_t *source, filter_port_t *dest);
 
 /* Returns 0 if a plugin needs the pipe or it is in use, 1 otherwise. */
 int filterpipe_can_delete(filter_pipe_t *pipe);

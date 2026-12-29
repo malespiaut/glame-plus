@@ -183,6 +183,19 @@ test('filter changed', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Like edit-net.
+refusal = executable('refusal', 'refusal.c',
+  include_directories: [inc, include_directories('../src/plugins')],
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('refusal', find_program('run-test.sh'),
+  args: [refusal, '/dev/null', '14'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 # Exports its symbols for the plugins, like cglame.
 undo_rate = executable('undo-rate', 'undo-rate.c',
   include_directories: inc,
