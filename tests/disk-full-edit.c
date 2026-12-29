@@ -225,6 +225,11 @@ static int op_delete(gpsm_item_t *item)
 	return clipboard_delete(item, START, LENGTH);
 }
 
+static int op_crop(gpsm_item_t *item)
+{
+	return clipboard_crop(item, START, LENGTH);
+}
+
 static int op_cut(gpsm_item_t *item)
 {
 	return clipboard_cut(item, START, LENGTH);
@@ -248,7 +253,19 @@ static int op_replace(gpsm_item_t *item)
 
 static int op_clipboard_mix(gpsm_item_t *item)
 {
-	return clipboard_mix(item, START);
+	clipboard_mix_t *mix = clipboard_mix_new(item, START);
+	int res;
+
+	if (!mix) {
+		return -1;
+	}
+	res = clipboard_mix_run(mix, NULL, NULL);
+	if (res == 0) {
+		res = clipboard_mix_commit(mix);
+	}
+	clipboard_mix_free(mix);
+
+	return res;
 }
 
 /* Runs the operation with room for more and more writes until it works. */
@@ -305,6 +322,7 @@ static void check_operations(void)
 		{ "Mix to new tracks", op_mix },
 		{ "Fade", op_fade },
 		{ "Delete", op_delete },
+		{ "Crop", op_crop },
 		{ "Cut", op_cut },
 		{ "Paste", op_paste },
 		{ "Paste before the start", op_paste_before },
