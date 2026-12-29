@@ -21,6 +21,45 @@
 (swtest "Placing a group further up"
 	(lambda () (gpsm-item-can-place? outer inner 0 5)) #t)
 
+; The items behind a group make room when it grows, and close the gap when it
+; shrinks, also if the change is deeper in the tree.
+(define (nth-item grp n)
+  (list-ref (reverse (gpsm-grp-items grp)) n))
+(define (new-file size)
+  (car (gpsm-grp-items (test-gpsm-spec-to-tree (list (list 0 0 size))))))
+(define (insert-deep insert)
+  (lambda (grp hpos vpos size)
+    (insert (nth-item (nth-item grp 0) 0) (new-file size) hpos vpos)
+    grp))
+(define (cut-deep cut)
+  (lambda (grp n)
+    (cut (nth-item (nth-item (nth-item grp 0) 0) n))
+    grp))
+(test-gpsm "Insert at the end of a group"
+	   '((0 0 ((0 0 ((0 0 10))))) (0 1 ((0 0 10))))
+	   '((0 0 ((0 0 ((0 0 10) (0 1 5))))) (0 2 ((0 0 10))))
+	   (insert-deep gpsm-vbox-insert) 0 1 5)
+(test-gpsm "Insert into an empty group"
+	   '((0 0 ((0 0 ()))) (0 1 10))
+	   '((0 0 ((0 0 ((0 0 10))))) (0 2 10))
+	   (insert-deep gpsm-vbox-insert) 0 0 10)
+(test-gpsm "Insert a longer track in a sequence"
+	   '((0 0 ((0 0 ((0 0 10))))) (10 0 10))
+	   '((0 0 ((0 0 ((0 0 10) (0 1 15))))) (15 0 10))
+	   (insert-deep gpsm-vbox-insert) 0 1 15)
+(test-gpsm "Cut at the end of a group"
+	   '((0 0 ((0 0 ((0 0 10) (0 1 10))))) (0 2 10))
+	   '((0 0 ((0 0 ((0 0 10))))) (0 1 10))
+	   (cut-deep gpsm-vbox-cut) 1)
+(test-gpsm "Cut the only track of a group"
+	   '((0 0 ((0 0 ((0 0 10))))) (0 1 10))
+	   '((0 0 ((0 0 ()))) (0 0 10))
+	   (cut-deep gpsm-hbox-cut) 0)
+(test-gpsm "Insert a track where it is"
+	   '((0 0 10) (0 1 5))
+	   '((0 0 10) (0 1 5))
+	   (lambda (grp) (gpsm-vbox-insert grp (nth-item grp 0) 0 0) grp))
+
 ; An empty group has no height, so the next item starts at the same position.
 (define ordered (test-gpsm-spec-to-tree '((0 0 10) (0 1 10))))
 (gpsm-vbox-insert ordered (gpsm-newgrp "empty") 0 1)
