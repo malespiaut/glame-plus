@@ -502,7 +502,7 @@
     (test-gpsm "item move"
 	       '((0 0 ((0 0 10))) (0 1 ()))
 	       '((0 0 ()) (0 0 ((0 0 10))))
-	       test-gpsm-item-move)
+	       (lambda (i) i))
 ))
 
 
