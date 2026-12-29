@@ -1123,8 +1123,20 @@ int glscript_init_filter()
 
 	glame_def_export("FILTERPARAM_DESCRIPTION",
 		  scm_makfrom0str(FILTERPARAM_DESCRIPTION));
-	glame_def_export("FILTERPARAM_GLADEXML",
-			 scm_makfrom0str(FILTERPARAM_GLADEXML));
+	glame_def_export("FILTERPARAM_WIDGET",
+			 scm_makfrom0str(FILTERPARAM_WIDGET));
+	glame_def_export("FILTERPARAM_MIN",
+			 scm_makfrom0str(FILTERPARAM_MIN));
+	glame_def_export("FILTERPARAM_MAX",
+			 scm_makfrom0str(FILTERPARAM_MAX));
+	glame_def_export("FILTERPARAM_STEP",
+			 scm_makfrom0str(FILTERPARAM_STEP));
+	glame_def_export("FILTERPARAM_PAGE",
+			 scm_makfrom0str(FILTERPARAM_PAGE));
+	glame_def_export("FILTERPARAM_CHOICES",
+			 scm_makfrom0str(FILTERPARAM_CHOICES));
+	glame_def_export("FILTERPARAM_FORMAT",
+			 scm_makfrom0str(FILTERPARAM_FORMAT));
 	glame_def_export("FILTERPARAM_SET_SCM", 
 			 scm_makfrom0str(FILTERPARAM_SET_SCM));
 	glame_def_export("FILTERPORT_DESCRIPTION",

@@ -443,6 +443,27 @@ int filterparam_set(filter_param_t *param, const void *val)
 	return 0;
 }
 
+void filterparam_set_range(filter_param_t *param, double min, double max,
+			   double step, double page)
+{
+	const struct {
+		const char *key;
+		double val;
+	} hints[] = {
+		{ FILTERPARAM_MIN, min },
+		{ FILTERPARAM_MAX, max },
+		{ FILTERPARAM_STEP, step },
+		{ FILTERPARAM_PAGE, page },
+	};
+	char buf[64];
+	int i;
+
+	for (i = 0; i < 4; i++) {
+		snprintf(buf, sizeof(buf), "%.3f", hints[i].val);
+		filterparam_set_property(param, hints[i].key, buf);
+	}
+}
+
 int filterparam_from_string(filter_param_t *param, const char *val)
 {
 	filter_param_t p;

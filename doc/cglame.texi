@@ -198,7 +198,10 @@ containing the value associated with the specified key or @code{#f} if
 this key has no associated value. Note that for both @code{key} and
 @code{value} only string objects are allowed.
 Predefined key values are @code{FILTERPARAM_DESCRIPTION},
-@code{FILTERPARAM_GLADEXML} and @code{FILTERPORT_DESCRIPTION}.
+@code{FILTERPARAM_SET_SCM}, @code{FILTERPORT_DESCRIPTION} and the hints
+for editing a parameter: @code{FILTERPARAM_WIDGET}, @code{FILTERPARAM_MIN},
+@code{FILTERPARAM_MAX}, @code{FILTERPARAM_STEP}, @code{FILTERPARAM_PAGE},
+@code{FILTERPARAM_CHOICES} and @code{FILTERPARAM_FORMAT}.
 @end defun
 
 

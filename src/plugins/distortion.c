@@ -285,19 +285,12 @@ int distortion_register(plugin_t *p)
 				    "(0) halfwave/asymmetrical" 
 				    "(1) fullwave rectifier"
 				    "(2) sinusoider",
-				    FILTERPARAM_GLADEXML,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"    <widget class=\"GtkComboBox\" id=\"widget\">"
-"      <property name=\"visible\">True</property>"
-"      <property name=\"can_focus\">True</property>"
-"      <property name=\"items\" translatable=\"yes\">Half Wave rectifier\n"
-"Full Wave rectifier\n"
-"Sinusoider</property>"
-"    </widget>"
-"</glade-interface>",
-	FILTERPARAM_END);
+				    FILTERPARAM_WIDGET, "choice",
+				    FILTERPARAM_CHOICES,
+				    FILTERPARAM_CHOICE("Half Wave rectifier") "\n"
+				    FILTERPARAM_CHOICE("Full Wave rectifier") "\n"
+				    FILTERPARAM_CHOICE("Sinusoider"),
+				    FILTERPARAM_END);
 
 
 	plugin_set(p, PLUGIN_DESCRIPTION, "distortion effect");

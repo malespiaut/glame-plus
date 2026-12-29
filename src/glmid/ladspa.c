@@ -633,8 +633,6 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 			}
 
 			if (bound_below && bound_above && !isint) {
-				/* Use GtkHScale */
-				char xml[1024];
 				float step, page;
 				int lrange, lstep, lpage;
 				/* optimize step/page dependend on min-max range */
@@ -645,94 +643,20 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 					lpage++;
 				step = pow(10.0, lstep);
 				page = pow(10.0, lpage);
-				snprintf(xml, 1023,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"  <widget class=\"GtkHScale\" id=\"widget\">"
-"    <property name=\"visible\">True</property>"
-"    <property name=\"can_focus\">True</property>"
-"    <property name=\"draw_value\">True</property>"
-"    <property name=\"value_pos\">GTK_POS_LEFT</property>"
-"    <property name=\"digits\">2</property>"
-"    <property name=\"update_policy\">GTK_UPDATE_CONTINUOUS</property>"
-"    <property name=\"inverted\">False</property>"
-"    <property name=\"adjustment\">%.3f %.3f %.3f %.3f %.3f 0.0</property>"
-"  </widget>"
-"</glade-interface>",
-					 fRecommendation, fBound1, fBound2, step, page);
-				filterparam_set_property(param, FILTERPARAM_GLADEXML, strdup(xml));
+				filterparam_set_property(param, FILTERPARAM_WIDGET, "slider");
+				filterparam_set_range(param, fBound1, fBound2, step, page);
 			} else if ((bound_below || bound_above) && !isint) {
-				/* Use GtkSpinButton */
-				char xml[1024];
-				snprintf(xml, 1023,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"  <widget class=\"GtkSpinButton\" id=\"widget\">"
-"    <property name=\"visible\">True</property>"
-"    <property name=\"can_focus\">True</property>"
-"    <property name=\"climb_rate\">1</property>"
-"    <property name=\"digits\">2</property>"
-"    <property name=\"numeric\">True</property>"
-"    <property name=\"update_policy\">GTK_UPDATE_ALWAYS</property>"
-"    <property name=\"snap_to_ticks\">False</property>"
-"    <property name=\"wrap\">False</property>"
-"    <property name=\"adjustment\">%.3f %.3f %.3f %.3f %.3f 0.0</property>"
-"  </widget>"
-"</glade-interface>",
-					 fRecommendation,
-					 bound_below ? fBound1 : -1e19,
-					 bound_above ? fBound2 : 1e19, 0.01, 0.1);
-				filterparam_set_property(param, FILTERPARAM_GLADEXML, strdup(xml));
+				filterparam_set_range(param,
+						      bound_below ? fBound1 : -1e19,
+						      bound_above ? fBound2 : 1e19,
+						      0.01, 0.1);
 			} else if ((bound_above || bound_below) && isint) {
-				/* Use GtkSpinButton */
-				char xml[1024];
-				snprintf(xml, 1023,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"  <widget class=\"GtkSpinButton\" id=\"widget\">"
-"    <property name=\"visible\">True</property>"
-"    <property name=\"can_focus\">True</property>"
-"    <property name=\"climb_rate\">1</property>"
-"    <property name=\"digits\">0</property>"
-"    <property name=\"numeric\">True</property>"
-"    <property name=\"update_policy\">GTK_UPDATE_ALWAYS</property>"
-"    <property name=\"snap_to_ticks\">False</property>"
-"    <property name=\"wrap\">False</property>"
-"    <property name=\"adjustment\">%.3f %.3f %.3f %.3f %.3f 0.0</property>"
-"  </widget>"
-"</glade-interface>",
-					 fRecommendation,
-					 bound_below ? fBound1 : -1000,
-					 bound_above ? fBound2 : 1000,
-					 1.0, 1.0);
-				filterparam_set_property(param, FILTERPARAM_GLADEXML, strdup(xml));
+				filterparam_set_range(param,
+						      bound_below ? fBound1 : -1000,
+						      bound_above ? fBound2 : 1000,
+						      1.0, 1.0);
 			} else if (toggled) {
-				/* Use GtkSpinButton */
-				char xml[1024];
-				snprintf(xml, 1023,
-"<?xml version=\"1.0\" standalone=\"no\"?>"
-"<!DOCTYPE glade-interface SYSTEM \"http://glade.gnome.org/glade-2.0.dtd\">"
-"<glade-interface>"
-"  <widget class=\"GtkSpinButton\" id=\"widget\">"
-"    <property name=\"visible\">True</property>"
-"    <property name=\"can_focus\">True</property>"
-"    <property name=\"climb_rate\">1</property>"
-"    <property name=\"digits\">0</property>"
-"    <property name=\"numeric\">True</property>"
-"    <property name=\"update_policy\">GTK_UPDATE_ALWAYS</property>"
-"    <property name=\"snap_to_ticks\">False</property>"
-"    <property name=\"wrap\">False</property>"
-"    <property name=\"adjustment\">%.3f %.3f %.3f %.3f %.3f 0.0</property>"
-"  </widget>"
-"</glade-interface>",
-					 fRecommendation,
-					 0.0,
-					 1.0,
-					 1.0, 1.0);
-				filterparam_set_property(param, FILTERPARAM_GLADEXML, strdup(xml));
+				filterparam_set_range(param, 0.0, 1.0, 1.0, 1.0);
 			}
 		}
 	}

@@ -89,3 +89,53 @@ should be an identifier matching the file name without filename extension,
 the second one should be the space seperated plugin list string.
 @end table
 
+
+@section Parameter Hints
+
+A plugin can tell the GUI how to edit each of its parameters. The hints are
+string properties of the parameter, so they do not depend on a toolkit. Pass
+them to the @code{filterparamdb_add_param()} functions or set them with
+@code{filterparam_set_property()}. All of them are optional: without hints,
+the type of the parameter selects the widget. The engine does not enforce
+them. To refuse a value, use the @code{set} method of the parameter.
+
+@table @code
+@item FILTERPARAM_WIDGET
+The kind of widget: @code{"slider"} or @code{"knob"} for a number,
+@code{"choice"} for a list of texts, @code{"file"} for the name of a file.
+@item FILTERPARAM_MIN
+@itemx FILTERPARAM_MAX
+The smallest and the largest value of a number.
+@item FILTERPARAM_STEP
+@itemx FILTERPARAM_PAGE
+The small and the large change of a number, for example for the arrow keys and
+for the page keys. The step does not limit the precision: values between two
+steps are valid.
+@item FILTERPARAM_CHOICES
+The texts of a @code{"choice"}, separated by newlines. The value of the
+parameter is the position of the selected text, starting at 0. Put each text
+that needs a translation in @code{FILTERPARAM_CHOICE()}, and list the source
+file in @file{po/POTFILES.in}. The property keeps the original text. The GUI
+translates each line by itself.
+@item FILTERPARAM_FORMAT
+A Scheme procedure that takes the value of a number and returns the string to
+display. Without it, the GUI chooses the number of decimals.
+@end table
+
+Numbers in hints are written with a decimal point in every language.
+
+@deftypefun void filterparam_set_range (filter_param_t *@var{param}, double @var{min}, double @var{max}, double @var{step}, double @var{page})
+Sets the four hints for the range of a number.
+@end deftypefun
+
+@example
+filterparamdb_add_param_long(db, "shape", FILTER_PARAMTYPE_LONG, 0,
+                             FILTERPARAM_WIDGET, "choice",
+                             FILTERPARAM_CHOICES,
+                             FILTERPARAM_CHOICE("Sine") "\n"
+                             FILTERPARAM_CHOICE("Fractal"),
+                             FILTERPARAM_END);
+@end example
+
+Networks saved by older versions can contain an @code{_xml} property, which
+described the widget for GTK 2. They still load, and nothing reads it.

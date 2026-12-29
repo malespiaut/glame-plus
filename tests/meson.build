@@ -8,6 +8,7 @@ tests = {
   'samples': ['3'],
   'files': [vorbis[0].found() ? '3' : '2'],
   'stale-handle': ['4'],
+  'hints': ['5'],
   'error': ['1'],
   'exit': ['1', '3'],
 }
@@ -18,6 +19,18 @@ foreach name, results : tests
     depends: uninstalled_files,
     protocol: 'tap')
 endforeach
+
+if have_ladspa
+  ladspa_hints = shared_module('ladspa_hints', 'ladspa_hints.c',
+    name_prefix: '')
+  ladspa_env = uninstalled_env
+  ladspa_env.set('LADSPA_PATH', meson.current_build_dir())
+  test('ladspa', find_program('run-test.sh'),
+    args: [cglame, files('ladspa.scm'), '5'],
+    env: ladspa_env,
+    depends: [uninstalled_files, ladspa_hints],
+    protocol: 'tap')
+endif
 
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),

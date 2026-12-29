@@ -148,12 +148,25 @@ struct filter_param {
  * filterparamdb_add_param*() calls. */
 #define FILTERPARAM_DESCRIPTION "_desc"
 #define FILTERPARAM_LABEL "_showlabel"
-#define FILTERPARAM_GLADEXML "_xml"
 #define FILTERPARAM_HIDDEN "_hidden"
 #define FILTERPARAM_MAP_NODE "_node"
 #define FILTERPARAM_MAP_LABEL "_label"
 #define FILTERPARAM_SET_SCM "_scm"
 #define FILTERPARAM_END NULL
+
+/* Hints for the GUI: how to edit the parameter. All are optional, and
+ * the engine does not enforce them. See doc/plugin.texi. */
+#define FILTERPARAM_WIDGET "_widget"	/* slider, knob, choice or file */
+#define FILTERPARAM_MIN "_min"
+#define FILTERPARAM_MAX "_max"
+#define FILTERPARAM_STEP "_step"
+#define FILTERPARAM_PAGE "_page"
+#define FILTERPARAM_CHOICES "_choices"	/* one per line, for 0, 1, ... */
+#define FILTERPARAM_FORMAT "_format"	/* Scheme, from number to string */
+
+/* Marks the text of one choice for translation. The property keeps the
+ * original text, the GUI translates each line. */
+#define FILTERPARAM_CHOICE(text) text
 
 
 
@@ -190,6 +203,11 @@ static inline int filterparam_set_string(filter_param_t *param, const char *val)
 		return -1;
 	return filterparam_set(param, &val);
 }
+
+/* Sets the hints for the range of a number: FILTERPARAM_MIN, _MAX, _STEP
+ * and _PAGE. */
+void filterparam_set_range(filter_param_t *param, double min, double max,
+			   double step, double page);
 
 /* As filterparam_set() the following function tries to set the
  * parameters value, but this time using the value encoded in the
