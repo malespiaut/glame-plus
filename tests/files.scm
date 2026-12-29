@@ -101,4 +101,13 @@
       (set! write-file "write_oggvorbis_file")
       (save-eff "in.wav" "out.ogg" '("null"))
       (swtest "Export to Ogg Vorbis"
-	      (lambda () (last-ogg-page "out.ogg")) (list #t 4 frames))))
+	      (lambda () (last-ogg-page "out.ogg")) (list #t 4 frames))
+      (set! write-file "write-file")
+      (save-eff "in.wav" "auto.OGG" '("null"))
+      (swtest "Ogg Vorbis chosen by write-file"
+	      (lambda () (last-ogg-page "auto.OGG")) (list #t 4 frames))))
+(if (false-if-exception (plugin-get "write_mp3_file"))
+    (begin
+      (save-eff "in.wav" "auto.mp3" '("null"))
+      (swtest "MP3 chosen by write-file"
+	      (lambda () (bytevector-u8-ref (read-bytes "auto.mp3") 0)) 255)))
