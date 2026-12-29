@@ -86,40 +86,109 @@ static void _pipe_free(filter_pipe_t *p)
 }
 
 
-/* Connection management API.
- */
-
-filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest)
+/* Checks what does not depend on the connect methods. */
+static filter_refusal_t _ports_refusal(filter_port_t *source,
+				       filter_port_t *dest)
 {
-	filter_pipe_t *p = NULL;
-
 	if (!source || !dest
-	    || !filterport_filter(source) || !filterport_filter(dest)
-	    || filterport_filter(source) == filterport_filter(dest)
-	    || !filterport_is_output(source)
-	    || !filterport_is_input(dest)
-	    || !filterport_filter(source)->net
-	    || filterport_filter(source)->net != filterport_filter(dest)->net)
-		return NULL;
+	    || !filterport_filter(source) || !filterport_filter(dest)) {
+		return FILTER_REFUSAL_FILTER;
+	}
+	if (filterport_filter(source) == filterport_filter(dest)) {
+		return FILTER_REFUSAL_SAME_NODE;
+	}
+	if (!filterport_is_output(source) || !filterport_is_input(dest)) {
+		return FILTER_REFUSAL_DIRECTION;
+	}
+	if (!filterport_filter(source)->net
+	    || filterport_filter(source)->net != filterport_filter(dest)->net) {
+		return FILTER_REFUSAL_NETWORK;
+	}
 	if (FILTER_IS_LAUNCHED(filterport_filter(source))
-	    || FILTER_IS_LAUNCHED(filterport_filter(dest)))
-		return NULL;
+	    || FILTER_IS_LAUNCHED(filterport_filter(dest))) {
+		return FILTER_REFUSAL_RUNNING;
+	}
 
 	/* do we support the out/in port type combination? */
-	if (!FILTER_PORTS_ARE_COMPATIBLE(dest->type, source->type))
-		goto _err;
+	if (!FILTER_PORTS_ARE_COMPATIBLE(dest->type, source->type)) {
+		return FILTER_REFUSAL_TYPE;
+	}
 
-	/* Alloc the pipe. */
-	if (!(p = _pipe_alloc(source, dest)))
-		return NULL;
+	return FILTER_REFUSAL_NONE;
+}
+
+/* Completes the reason of a connect method. port is where the pipe ends, which
+ * is another one than asked for if the filter is a network. */
+static filter_refusal_t _connect_refusal(filter_pipe_t *p, filter_port_t *port)
+{
+	if (p->refusal != FILTER_REFUSAL_NONE) {
+		return p->refusal;
+	}
+	if (filterport_nrpipes(port) == 0) {
+		return FILTER_REFUSAL_FILTER;
+	}
+	return filterport_is_output(port) ? FILTER_REFUSAL_OUTPUT_IN_USE
+		: FILTER_REFUSAL_INPUT_IN_USE;
+}
+
+/* Lets the connect methods of both ports accept and set up the pipe. */
+static filter_refusal_t _pipe_setup(filter_pipe_t *p)
+{
+	filter_port_t *source = p->source, *dest = p->dest;
+
         /* Yes, this does work. */
 	p->type = filterport_type(dest)|filterport_type(source);
 
+	if (source->connect(source, p) == -1) {
+		return _connect_refusal(p, p->source);
+	}
+	if (dest->connect(dest, p) == -1) {
+		return _connect_refusal(p, p->dest);
+	}
+
+	return FILTER_REFUSAL_NONE;
+}
+
+
+/* Connection management API.
+ */
+
+filter_refusal_t filterport_refusal(filter_port_t *source, filter_port_t *dest)
+{
+	filter_refusal_t refusal = _ports_refusal(source, dest);
+	filter_pipe_t *p;
+
+	if (refusal != FILTER_REFUSAL_NONE) {
+		return refusal;
+	}
+	if (!(p = _pipe_alloc(source, dest))) {
+		return FILTER_REFUSAL_FILTER;
+	}
+	p->is_trial = 1;
+	refusal = _pipe_setup(p);
+	_pipe_free(p);
+
+	return refusal;
+}
+
+filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest)
+{
+	filter_pipe_t *p;
+
+	if (_ports_refusal(source, dest) != FILTER_REFUSAL_NONE) {
+		return NULL;
+	}
+
+	/* Alloc the pipe. */
+	if (!(p = _pipe_alloc(source, dest))) {
+		return NULL;
+	}
+
 	/* Try to establish the connections. */
-	if (source->connect(source, p) == -1)
-		goto _err;
-	if (dest->connect(dest, p) == -1)
-		goto _err;
+	if (_pipe_setup(p) != FILTER_REFUSAL_NONE) {
+		_pipe_free(p);
+		return NULL;
+	}
 
 	/* Now we have source & dest fixed - so we can finally
 	 * init the parameter dbs and copy the parameters from
@@ -156,10 +225,6 @@ filter_pipe_t *filterport_connect(filter_port_t *source, filter_port_t *dest)
 	glsig_emit(filterpipe_emitter(p), GLSIG_PIPE_CHANGED, p);
 
 	return p;
-
- _err:
-	_pipe_free(p);
-	return NULL;
 }
 
 int filterpipe_can_delete(filter_pipe_t *p)
