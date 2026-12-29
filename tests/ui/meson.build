@@ -8,11 +8,16 @@ ui_tests = {
   'finalizers': 'C.UTF-8',
   'forward': 'C.UTF-8',
   'tree': 'C.UTF-8',
+  'import': 'C.UTF-8',
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
   'export': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
+}
+# To replace functions of the engine.
+ui_link_args = {
+  'import': ['-Wl,--wrap=import_file'],
 }
 foreach name, locale : ui_tests
   program = executable('test-' + name, name + '.c', 'ui_test.c',
@@ -21,7 +26,7 @@ foreach name, locale : ui_tests
     dependencies: ui_deps,
     link_whole: libglameui,
     link_with: engine,
-    link_args: fast_math,
+    link_args: [fast_math, ui_link_args.get(name, [])],
     export_dynamic: true)
   ui_env = uninstalled_env
   ui_env.set('LC_ALL', locale)

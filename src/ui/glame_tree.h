@@ -23,4 +23,8 @@ GlameItem *glame_tree_get_selected(GlameTree *self);
  * is none, or if it is a special group: the engine finds those by name. */
 void glame_tree_rename(GlameTree *self);
 
+/* Returns a new reference to the selected group. Returns NULL if none is
+ * selected, or a special one, which only the engine fills. */
+GlameItem *glame_tree_get_group(GlameTree *self);
+
 #endif

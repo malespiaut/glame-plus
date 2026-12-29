@@ -42,7 +42,6 @@
 #include "clipboard.h"
 #include "glame_accelerator.h"
 #include "network_utils.h"
-#include "importexport.h"
 
 
 GtkWidget *glame_appbar;
@@ -55,7 +54,6 @@ static GtkWidget *app;
  static void create_new_project_cb(GtkWidget *menu, void * blah); 
  static void edit_file_cb(GtkWidget *menu, void *data); 
  static void record_wave_cb(GtkWidget *menu, void *data);
- static void import_cb(GtkWidget *menu, void *data); 
  static void emptytrash_cb(GtkWidget *menu, void *blah); 
  static void sync_cb(GtkWidget *menu, void *blah); 
  static void gui_quit(GtkWidget *widget, gpointer data); 
@@ -65,7 +63,6 @@ static GtkWidget *app;
  	GNOMEUIINFO_MENU_NEW_ITEM (N_("_New Project"), N_("Creates a new Project group"), create_new_project_cb, NULL), 
  	GNOMEUIINFO_ITEM (N_("Edit File..."), N_("Imports a file and opens the waveedit window"), edit_file_cb, NULL), 
 	GNOMEUIINFO_ITEM (N_("Record Wave..."), N_("Opens a new waveedit window for recording"), record_wave_cb, NULL),
- 	GNOMEUIINFO_ITEM (N_("Import..."), N_("Imports a file"), import_cb, NULL), 
  	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_ITEM (N_("Empty [deleted]"), N_("Kills [deleted] folder"), emptytrash_cb, NULL), 
  	GNOMEUIINFO_SEPARATOR, 
@@ -224,30 +221,6 @@ static void record_wave_cb(GtkWidget *menu, void *data)
  	gtk_quit_add_destroy(1, GTK_OBJECT(we)); 
  	gtk_widget_show_all(GTK_WIDGET(we)); 
 } 
-
-static void import_cb(GtkWidget *menu, void *data) 
-{ 
- 	gpsm_item_t *file; 
- 	gpsm_grp_t *deleted; 
- 	int res; 
-
- 	/* Run the import dialog. */ 
- 	file = glame_import_dialog(GTK_WINDOW(app)); 
- 	if (!file) 
- 		return; 
-
- 	if ((deleted = gpsm_find_grp_label(gpsm_root(), NULL, GPSM_GRP_DELETED_LABEL))) 
- 		gpsm_item_remove((gpsm_item_t *)deleted); 
- 	res = gpsm_vbox_insert(gpsm_root(), file, 
- 			       0, gpsm_item_vsize(gpsm_root())); 
- 	if (deleted) 
- 		gpsm_item_place(gpsm_root(), (gpsm_item_t *)deleted, 
- 				0, GPSM_GRP_DELETED_VPOS); 
- 	if (res == -1) { 
- 		glame_error_dialog(_("Cannot place imported wave"), NULL); 
- 		gpsm_item_destroy(file); 
- 	} 
- } 
 
 static void load_plugin_cb(GtkWidget*bla,void*blu) 
 { 

@@ -30,7 +30,6 @@
 #include "waveeditgui.h"
 #include "util/glame_gui_utils.h"
 #include "glscript.h"
-#include "importexport.h"
 #include "clipboard.h"
 
 
@@ -51,7 +50,6 @@ static void linkselected_cb(GtkWidget * menu, gpointer treeview);
 static void mergeparent_cb(GtkWidget *menu, gpointer which);
 static void flatten_cb(GtkWidget *menu, gpointer which);
 static void copyselected_cb(GtkWidget *menu, gpointer which);
-static void import_cb(GtkWidget *menu, gpointer treeview);
 static void export_cb(GtkWidget *bla, gpointer treeview); 
 
 
@@ -323,11 +321,6 @@ view_grp_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 	menuitem = gtk_separator_menu_item_new();
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
 	
-	menuitem = gtk_menu_item_new_with_label(_("Import..."));
-	g_signal_connect(menuitem, "activate",
-			 (GCallback) import_cb, which);
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
 	menuitem = gtk_menu_item_new_with_label(_("Export..."));
 	g_signal_connect(menuitem, "activate",
 			 (GCallback) export_cb, which);
@@ -887,41 +880,6 @@ static void copyselected_cb(GtkWidget *menu, gpointer which)
 	  gpsm_item_destroy(copy);
 	}
 }
-
-
-static void import_cb(GtkWidget *menu, gpointer which)
-{
-	gpsm_item_t *imported;
-	gpsm_item_t *item;
-	GtkTreeIter *iter = (GtkTreeIter *)which;
-	const gchar *label;
-
-	imported = glame_import_dialog(NULL);
-	if (!imported)
-		return;
-	
-	item = glame_gpsm_store_get_item(iter);
-	if (!GPSM_ITEM_IS_GRP(item)
-	    || !gpsm_grp_is_vbox((gpsm_grp_t *)item))
-	    return;
-	label = gpsm_item_label (imported); //item label to update treestore
-	if (gpsm_grp_is_vbox((gpsm_grp_t *)item)
-	    && gpsm_vbox_insert((gpsm_grp_t *)item, imported,
-				0, gpsm_item_vsize(item)) == 0){
-	  return;
-	}
-	else if (gpsm_grp_is_hbox((gpsm_grp_t *)item)
-		 && gpsm_hbox_insert((gpsm_grp_t *)item, imported,
-				     gpsm_item_hsize(item), 0) == 0){
-	  return;
-	}
-
-
-	glame_error_dialog(_("Cannot place imported wave"), NULL);
-		
-	gpsm_item_destroy(imported);
-}
-
 
 
 static void export_cb(GtkWidget *menu, gpointer which)

@@ -207,6 +207,23 @@ GlameItem *glame_tree_get_selected(GlameTree *self)
 	return row ? gtk_tree_list_row_get_item(row) : NULL;
 }
 
+GlameItem *glame_tree_get_group(GlameTree *self)
+{
+	GtkTreeListRow *row = gtk_single_selection_get_selected_item(
+		self->selection);
+	GlameItem *item;
+
+	if (!row || is_special_group(row)) {
+		return NULL;
+	}
+	item = gtk_tree_list_row_get_item(row);
+	if (!GPSM_ITEM_IS_GRP(glame_item_get_gpsm(item))) {
+		g_clear_object(&item);
+	}
+
+	return item;
+}
+
 static GListModel *get_children(gpointer item, gpointer data)
 {
 	return glame_item_get_children(item);
