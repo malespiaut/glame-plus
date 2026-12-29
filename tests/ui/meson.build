@@ -17,10 +17,15 @@ ui_tests = {
   'peaks': 'C.UTF-8',
   'wave-view': 'C.UTF-8',
   'wave-window': 'C.UTF-8',
+  'apply': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
 ui_link_args = {
+  'apply': [
+    '-Wl,--wrap=gtk_uri_launcher_launch',
+    '-Wl,--wrap=gtk_uri_launcher_launch_finish',
+  ],
   'import': ['-Wl,--wrap=import_file'],
   'peaks': ['-Wl,--wrap=sw_read,--wrap=sw_open,--wrap=sw_close'],
   'wave-view': [

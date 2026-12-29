@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameApply" parent="AdwDialog">
+    <property name="title" translatable="yes">Apply Filter</property>
+    <property name="content-width">520</property>
+    <!-- The filters have different parameters, but the dialog would keep its
+         size. -->
+    <property name="content-height">560</property>
+    <property name="focus-widget">search</property>
+    <property name="default-widget">apply</property>
+    <property name="child">
+      <object class="AdwNavigationView" id="view">
+        <signal name="popped" handler="drop_job" swapped="yes"/>
+        <child>
+          <object class="AdwNavigationPage" id="list_page">
+            <property name="title" translatable="yes">Apply Filter</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar"/>
+                </child>
+                <child type="top">
+                  <object class="GtkSearchEntry" id="search">
+                    <property name="placeholder-text" translatable="yes">Search filters</property>
+                    <property name="key-capture-widget">list_page</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-bottom">6</property>
+                    <signal name="activate" handler="search_activated" swapped="yes"/>
+                    <signal name="stop-search" handler="adw_dialog_close" swapped="yes"/>
+                  </object>
+                </child>
+                <property name="content">
+                  <object class="GtkScrolledWindow">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="child">
+                      <object class="GtkListBox" id="list">
+                        <property name="selection-mode">none</property>
+                        <signal name="row-activated" handler="row_activated" swapped="yes"/>
+                        <style>
+                          <class name="background"/>
+                        </style>
+                        <child type="placeholder">
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">No filters found</property>
+                            <property name="margin-top">24</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwNavigationPage" id="filter_page">
+            <property name="tag">filter</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar">
+                    <property name="show-start-title-buttons">False</property>
+                    <property name="show-end-title-buttons">False</property>
+                    <child type="start">
+                      <object class="GtkButton" id="cancel">
+                        <property name="label" translatable="yes">_Cancel</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">apply.cancel</property>
+                      </object>
+                    </child>
+                    <child type="end">
+                      <object class="GtkButton" id="apply">
+                        <property name="label" translatable="yes">_Apply</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">apply.apply</property>
+                        <style>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="top">
+                  <object class="AdwBanner" id="banner">
+                    <property name="use-markup">False</property>
+                  </object>
+                </child>
+                <property name="content">
+                  <object class="AdwPreferencesPage" id="settings">
+                    <child>
+                      <object class="AdwPreferencesGroup" id="options">
+                        <child>
+                          <object class="AdwSwitchRow" id="keep_length">
+                            <property name="title" translatable="yes">Keep Length</property>
+                            <property name="subtitle" translatable="yes">What follows the selection does not move</property>
+                            <property name="active">True</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwSwitchRow" id="loop">
+                            <property name="title" translatable="yes">Loop Preview</property>
+                            <property name="subtitle" translatable="yes">Repeat the selection until you stop it</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+                <child type="bottom">
+                  <object class="GtkBox">
+                    <style>
+                      <class name="toolbar"/>
+                    </style>
+                    <child>
+                      <object class="GtkButton" id="preview">
+                        <property name="label" translatable="yes">_Preview</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">apply.preview</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="progress">
+                        <property name="hexpand">True</property>
+                        <property name="valign">center</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Progress</property>
+                        </accessibility>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="help">
+                        <property name="label" translatable="yes">_Help</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">apply.help</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

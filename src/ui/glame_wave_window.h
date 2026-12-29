@@ -25,10 +25,19 @@ G_DECLARE_FINAL_TYPE(GlameWaveWindow, glame_wave_window, GLAME, WAVE_WINDOW,
  * a window of the application, says why. */
 void glame_wave_window_open(GtkWidget *parent, gpsm_item_t *item);
 
+typedef enum {
+	GLAME_RUN_READ,		/* nothing is lost if it is cancelled */
+	GLAME_RUN_EDIT		/* closing the window may ask first */
+} glame_run_kind_t;
+
+/* Returns FALSE while a job uses one of the tracks of the window. */
+gboolean glame_wave_window_can_run(GlameWaveWindow *self);
+
 /* Shows the progress of a job that uses the tracks of the window, and takes the
  * reference to it. Until the job has finished, nobody can edit these tracks in
  * any wave editor. Closing the window cancels the job. */
-void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job);
+void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
+			   glame_run_kind_t kind);
 
 /* Closes all wave editors. If one of them would lose changes, it asks the user
  * instead, or shows the dialog that it already has. Then all stay open, and

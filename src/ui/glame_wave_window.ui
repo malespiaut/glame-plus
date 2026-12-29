@@ -156,6 +156,12 @@
     </section>
     <section>
       <item>
+        <attribute name="label" translatable="yes">Apply _Filter…</attribute>
+        <attribute name="action">wave.apply-filter</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
         <attribute name="label" translatable="yes">Select _All</attribute>
         <attribute name="action">wave.select-all</attribute>
       </item>

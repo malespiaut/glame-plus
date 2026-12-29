@@ -820,7 +820,8 @@ static void run_job(gpointer window, slow_t *slow)
 {
 	*slow = (slow_t){ 0 };
 	glame_wave_window_run(window, glame_job_new(run_slow, slow,
-						    free_slow));
+						    free_slow),
+			      GLAME_RUN_EDIT);
 }
 
 static void expect_edits(GtkWindow *window, gboolean enabled)

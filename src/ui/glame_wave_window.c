@@ -6,6 +6,7 @@
 
 #include <glib/gi18n.h>
 #include "clipboard.h"
+#include "glame_apply.h"
 #include "glame_export.h"
 #include "glame_item.h"
 #include "glame_wave_view.h"
@@ -46,6 +47,7 @@ typedef struct {
 	GlameJob *job;
 	gpsm_grp_t *tracks;		/* links */
 	GlameWaveWindow *owner;		/* NULL once closed */
+	glame_run_kind_t kind;
 } run_t;
 
 struct _GlameWaveWindow {
@@ -121,11 +123,16 @@ static run_t *find_run(GlameWaveWindow *self)
 	return NULL;
 }
 
-static gboolean owns_run(GlameWaveWindow *self)
+gboolean glame_wave_window_can_run(GlameWaveWindow *self)
+{
+	return !find_run(self);
+}
+
+static gboolean owns_edit(GlameWaveWindow *self)
 {
 	run_t *run = find_run(self);
 
-	return run && run->owner == self;
+	return run && run->owner == self && run->kind == GLAME_RUN_EDIT;
 }
 
 /* Puts links to the active tracks into a new group. Destroy it after use. */
@@ -163,7 +170,7 @@ static gboolean is_in_project(GlameWaveWindow *self)
 static gboolean would_lose_changes(GlameWaveWindow *self)
 {
 	return !self->discard
-		&& (self->changes != self->exported || owns_run(self))
+		&& (self->changes != self->exported || owns_edit(self))
 		&& !is_in_project(self);
 }
 
@@ -477,7 +484,7 @@ static void mix(GlameWaveWindow *self)
 	job = glame_job_new(run_mix, data, free_mix);
 	g_signal_connect_object(job, "finished", G_CALLBACK(mix_finished), self,
 				G_CONNECT_SWAPPED);
-	glame_wave_window_run(self, job);
+	glame_wave_window_run(self, job, GLAME_RUN_EDIT);
 }
 
 static void step_history(GlameWaveWindow *self, int (*func)(gpsm_item_t *))
@@ -501,6 +508,18 @@ static void undo(GlameWaveWindow *self)
 static void redo(GlameWaveWindow *self)
 {
 	step_history(self, gpsm_op_redo);
+}
+
+static void apply_filter(GlameWaveWindow *self)
+{
+	GlameApply *dialog;
+	gint64 start, length;
+
+	length = glame_wave_view_get_selection(self->view, &start);
+	dialog = glame_apply_new(get_active(self), start, length);
+	g_signal_connect_object(dialog, "applied", G_CALLBACK(count_change),
+				self, G_CONNECT_SWAPPED);
+	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
 }
 
 static void cancel(GlameWaveWindow *self)
@@ -614,6 +633,8 @@ static const operation_t operations[] = {
 	{ "wave.crop", HAS_SELECTION | HAS_ACTIVE | CAN_EDIT, crop },
 	{ "wave.undo", CAN_UNDO | CAN_EDIT, undo },
 	{ "wave.redo", CAN_REDO | CAN_EDIT, redo },
+	{ "wave.apply-filter", HAS_SELECTION | HAS_ACTIVE | CAN_EDIT,
+	  apply_filter },
 	{ "wave.export", 0, export },
 	{ "wave.export-selection", HAS_SELECTION, export_selection },
 	{ "wave.select-all", 0, select_all },
@@ -740,13 +761,15 @@ static void run_finished(GlameJob *job, run_t *run)
 	update_all_windows();
 }
 
-void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job)
+void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
+			   glame_run_kind_t kind)
 {
 	run_t *run = g_new0(run_t, 1);
 
 	run->job = job;
 	run->tracks = gpsm_grp_link(self->tracks);
 	run->owner = self;
+	run->kind = kind;
 	if (!runs) {
 		runs = g_ptr_array_new_with_free_func(free_run);
 	}
