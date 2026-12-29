@@ -579,10 +579,9 @@ for later undo.
 @end defun
 
 
-The following operations change or combine whole tracks. They take a range
-in samples, relative to the item, and an optional procedure
-@var{progress}. They call it with the finished part, from 0.0 to 1.0, and
-stop if it evaluates to @code{#f}. They evaluate to @code{#f} if they were
+The following operations change or combine tracks. A range is in samples,
+relative to the item. All take an optional procedure @var{progress}. They
+call it with the finished part, from 0.0 to 1.0, and stop if it evaluates to @code{#f}. They evaluate to @code{#f} if they were
 stopped, and throw @code{glame-error} if they fail. In both cases nothing
 has changed.
 
@@ -609,6 +608,14 @@ as for @code{gpsm-swfile-position}. The last three elements are optional
 bands of an equalizer, each @code{(frequency gain)}, in Hz and dB. A band
 with a gain other than 0 needs a frequency of at most 0.49 times the
 samplerate. The equalizer is the LADSPA plugin @code{triplePara}.
+@end defun
+
+@defun gpsm-resample item rate [progress]
+Converts all tracks of the item to the samplerate @var{rate}, from 2756 to
+192000. There is no range, because a track has one samplerate. Evaluates
+to @code{#t}. @code{gpsm-op-undo} restores the samples, but not the
+samplerate. If all tracks have the samplerate already, there is nothing to
+undo. This procedure needs FFTW 2.
 @end defun
 
 

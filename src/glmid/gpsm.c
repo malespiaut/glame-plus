@@ -1431,6 +1431,17 @@ void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate)
 	glsig_emit(gpsm_item_emitter(swfile), GPSM_SIG_ITEM_CHANGED, swfile);
 }
 
+void gpsm_swapfile_set_samplerate(long filename, int samplerate)
+{
+	gpsm_swfile_t *swfile = NULL;
+
+	while ((swfile = hash_find_next_swfile(filename, swfile))) {
+		if (gpsm_swfile_samplerate(swfile) != samplerate) {
+			gpsm_swfile_set_samplerate(swfile, samplerate);
+		}
+	}
+}
+
 void gpsm_swfile_set_position(gpsm_swfile_t *swfile, float position)
 {
 	if (!root || !swfile || !GPSM_ITEM_IS_SWFILE(swfile))

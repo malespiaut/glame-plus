@@ -1,4 +1,4 @@
-; Operations on tracks: normalize and mix.
+; Operations on tracks: normalize, mix and resample.
 
 (define rate 8000)
 
@@ -42,8 +42,20 @@
   (and (= (length a) (length b))
        (not (memq #f (map near? a b)))))
 
+(define (every-second samples)
+  (if (null? samples)
+      '()
+      (cons (car samples) (every-second (cddr samples)))))
+
 (define (scaled factor samples)
   (map (lambda (sample) (* factor sample)) samples))
+
+; Compares the middle of both waves, scaled to the same peak.
+(define (same-shape? a b)
+  (let ((middle (lambda (samples)
+		  (scaled (/ 1 (peak samples))
+			  (list-head (list-tail samples 1000) 8000)))))
+    (< (peak (map - (middle a) (middle b))) 0.01)))
 
 ; Whether the operation threw an error.
 (define (error? op)
@@ -264,3 +276,82 @@
 			(gpsm-mix pair 0 frames 'mono
 				  '((0 0 (100 6)) (0 0))))))
 	    #t))
+
+
+; Resample
+
+(define (rates)
+  (map gpsm-swfile-samplerate (list track second)))
+(define half (/ rate 2))
+
+(if (plugin? "Resample")
+    (begin
+      ; Away from the ends, the wave keeps its shape. Its gain changes, which is
+      ; a fault of the FFT plugins (#61).
+      (swtest "Resample to half the rate"
+	      (lambda ()
+		(let* ((result (gpsm-resample grp half))
+		       (samples (read-samples track)))
+		  (list result
+			(map gpsm-item-hsize (list track second))
+			(rates)
+			(same-shape? samples (every-second quiet)))))
+	      (list #t (list (/ frames 2) (/ frames 2)) (list half half) #t))
+      (swtest "Undo of resample"
+	      (lambda ()
+		(gpsm-op-undo grp)
+		(list (same? (read-samples track) quiet)
+		      (same? (read-samples second) quieter)
+		      (gpsm-op-can-undo? grp)))
+	      '(#t #t #f))
+      (gpsm-swfile-set-samplerate! track rate)
+      (gpsm-swfile-set-samplerate! second rate)
+      ; Links to the same file with different samplerates. One of them may have
+      ; the new one already.
+      (swtest "Resample a track that is linked at two places"
+	      (lambda ()
+		(define (resample-links rate1 rate2)
+		  (let* ((linked (new-track quiet))
+			 (link (gpsm-swfile-link linked))
+			 (grp (new-group (list 0 frames) linked link)))
+		    (gpsm-swfile-set-samplerate! linked rate1)
+		    (gpsm-swfile-set-samplerate! link rate2)
+		    (list (gpsm-resample grp half)
+			  (gpsm-item-hsize linked)
+			  (gpsm-item-hsize link)
+			  (gpsm-swfile-samplerate linked)
+			  (gpsm-swfile-samplerate link))))
+		(list (resample-links rate rate)
+		      (resample-links rate half)
+		      (resample-links half rate)))
+	      (make-list 3 (list #t (/ frames 2) (/ frames 2) half half)))
+      (swtest "Resample an empty track"
+	      (lambda ()
+		(let ((empty (gpsm-newswfile "empty")))
+		  (gpsm-swfile-set-samplerate! empty rate)
+		  (list (gpsm-resample empty half)
+			(gpsm-item-hsize empty)
+			(gpsm-swfile-samplerate empty))))
+	      (list #t 0 half))
+      (swtest "Resample an empty track next to a full one"
+	      (lambda ()
+		(let ((empty (gpsm-newswfile "empty"))
+		      (full (new-track quiet)))
+		  (gpsm-swfile-set-samplerate! empty rate)
+		  (list (gpsm-resample (new-group '(0 0) empty full) half)
+			(map gpsm-item-hsize (list empty full))
+			(map gpsm-swfile-samplerate (list empty full)))))
+	      (list #t (list 0 (/ frames 2)) (list half half)))
+      (swtest "Cancel resample"
+	      (lambda ()
+		(append (untouched?
+			 (lambda ()
+			   (gpsm-resample grp half (lambda (part) (< part 0.5)))))
+			(rates)))
+	      (list #f #t #f rate rate)))
+    (swtest "Resample without FFTW"
+	    (lambda ()
+	      (append (untouched?
+		       (lambda () (error? (lambda () (gpsm-resample grp half)))))
+		      (rates)))
+	    (list #t #t #f rate rate)))

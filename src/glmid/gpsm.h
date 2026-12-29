@@ -430,6 +430,9 @@ void gpsm_swfile_set(gpsm_swfile_t *swfile, int samplerate,
  * this will cause a GPSM_SIG_ITEM_CHANGED signal to be send out. */
 void gpsm_swfile_set_samplerate(gpsm_swfile_t *swfile, int samplerate);
 
+/* Updates the samplerate of all gpsm-swfiles that use the swapfile. */
+void gpsm_swapfile_set_samplerate(long filename, int samplerate);
+
 /* Updates the position of the specified gpsm-swfile. Note
  * that this information is per gpsm-swfile, not per swapfile! Note that
  * this will cause a GPSM_SIG_ITEM_CHANGED signal to be send out. */

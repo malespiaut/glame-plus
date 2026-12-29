@@ -31,6 +31,9 @@
   (gpsm-normalize track 0 frames 1.0))
 (define (mix)
   (gpsm-mix track 0 frames 'stereo))
+; Without FFTW, this always fails.
+(define (resample)
+  (gpsm-resample track 22050))
 
 (swtest "Normalize with a full disk"
 	(lambda ()
@@ -51,6 +54,11 @@
 	(lambda ()
 	  (map (lambda (size) (fails? mix "READ_LIMIT" size))
 	       (list start middle)))
+	'(#t #t))
+(swtest "Resample with a full disk and a read error"
+	(lambda ()
+	  (list (fails? resample "WRITE_LIMIT" middle)
+		(fails? resample "READ_LIMIT" middle)))
 	'(#t #t))
 (swtest "Normalize after the errors"
 	(lambda ()
