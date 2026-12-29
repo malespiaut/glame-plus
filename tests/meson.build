@@ -103,6 +103,18 @@ test('disk full', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame.
+open_swapfile = executable('open_swapfile', 'open_swapfile.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile],
+  export_dynamic: true)
+test('open swapfile', find_program('run-test.sh'),
+  args: [open_swapfile, '/dev/null', '1'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,

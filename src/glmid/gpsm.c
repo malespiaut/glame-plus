@@ -212,7 +212,8 @@ static void insert_node_file(gpsm_grp_t *tree, xmlNodePtr node,
 	long ifd;
 	float iposition;
 	struct sw_stat st;
-	int irate, fd;
+	int irate;
+	swfd_t fd;
 
 	/* Extract file information out of the node. */
 	if (!(c = xmlGetProp(node, "label")))
@@ -388,7 +389,7 @@ static void scan_swap(void)
 	SWDIR *dir;
 	struct sw_stat st;
 	long name;
-	int fd;
+	swfd_t fd;
 
 	/* Add unknown group and iterate through all swapfiles adding those
 	 * not already contained in the tree. */
@@ -437,7 +438,7 @@ int gpsm_init(const char *swapfile, int maxundo)
 {
 	xmlDocPtr doc;
 	char *xml;
-	int fd;
+	swfd_t fd;
 	gpsm_grp_t *lost;
 
 	if (root)
@@ -545,7 +546,8 @@ void gpsm_sync(void)
 	xmlDocPtr doc;
 	xmlNodePtr docroot;
 	xmlChar *xml;
-	int size, fd;
+	int size;
+	swfd_t fd;
 
 	/* Sync the swapfile. */
 	swapfile_sync();
