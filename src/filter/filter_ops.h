@@ -45,7 +45,9 @@ struct filter_launchcontext {
 	int state;
 	int bufsize;
 
-	glame_atomic_t val;
+	/* cond_mx protects nr_ready and the start of the network. cond
+	 * tells about both. */
+	int nr_ready;		/* nodes that have finished their init */
 	pthread_mutex_t cond_mx;
 	pthread_cond_t cond;
 
