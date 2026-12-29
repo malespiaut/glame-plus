@@ -62,6 +62,18 @@ sample rate if the tracks of a group have different rates. The groups
 special meaning. They are below the projects, and you cannot rename them or
 give their names to other items.
 
+To move an item, drag it to another place in the tree. A frame around a group
+means that the item goes to the end of that group, a line between two rows that
+it goes there. Below the last row it goes to the end of the projects. If there
+is neither a frame nor a line, the item cannot go there. A group, for example,
+cannot go into itself.
+
+With the keyboard, select the item and press @key{Ctrl-X}. Then select another
+one and press @key{Ctrl-V} to move the item into that group, or behind that
+track. @key{Ctrl-Shift-V} moves it in front of the selected item, and
+@key{Ctrl-Alt-V} behind it, also if that is a group. The main menu has the same
+commands.
+
 Now you're all set to start importing @dfn{files} into your new project, or to
 subdivide it further into @dfn{groups}. A context sensitive menu offering
 operations on groups or items respectively pops up when you press the

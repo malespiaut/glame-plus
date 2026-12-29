@@ -23,6 +23,10 @@ struct _GlameWindow {
 
 G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
 
+static const char *move_actions[] = {
+	"win.cut", "win.paste-before", "win.paste-into", "win.paste-after"
+};
+
 static gboolean is_opening(GlameWindow *self)
 {
 	return glame_swapfile_page_state(self->swapfile_page)
@@ -31,6 +35,8 @@ static gboolean is_opening(GlameWindow *self)
 
 static void swapfile_state_changed(GlameWindow *self)
 {
+	guint i;
+
 	if (is_opening(self)) {
 		return;
 	}
@@ -56,6 +62,10 @@ static void swapfile_state_changed(GlameWindow *self)
 					      "win.import", TRUE);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.import-into-group", TRUE);
+		for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
+			gtk_widget_action_set_enabled(GTK_WIDGET(self),
+						      move_actions[i], TRUE);
+		}
 	}
 }
 
@@ -121,6 +131,29 @@ static void export_action(GtkWidget *widget, const char *name,
 	}
 	adw_dialog_present(ADW_DIALOG(glame_export_new(item, 0, 0)), widget);
 	g_object_unref(item);
+}
+
+static void move_action(GtkWidget *widget, const char *name,
+			GVariant *parameter)
+{
+	GlameTree *tree = GLAME_WINDOW(widget)->tree;
+
+	/* The keyboard shortcuts also work while a dialog is open, and
+	 * a text field does not use all of them while renaming. */
+	if (GTK_IS_TEXT(gtk_window_get_focus(GTK_WINDOW(widget)))
+	    || adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(widget))) {
+		return;
+	}
+	if (g_str_equal(name, "win.cut")) {
+		glame_tree_cut(tree);
+	} else if (g_str_equal(name, "win.paste-before")) {
+		glame_tree_paste(tree, GLAME_PLACE_BEFORE);
+	} else if (g_str_equal(name, "win.paste-into")) {
+		glame_tree_paste(tree, GLAME_PLACE_INTO);
+	} else {
+		glame_tree_paste(tree, GLAME_PLACE_AFTER);
+	}
 }
 
 
@@ -220,6 +253,7 @@ static void glame_window_finalize(GObject *object)
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
+	guint i;
 
 	G_OBJECT_CLASS(class)->finalize = glame_window_finalize;
 	GTK_WINDOW_CLASS(class)->close_request = glame_window_close_request;
@@ -246,11 +280,30 @@ static void glame_window_class_init(GlameWindowClass *class)
 					import_action);
 	gtk_widget_class_install_action(widget_class, "win.import-into-group",
 					NULL, import_into_action);
+	for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
+		gtk_widget_class_install_action(widget_class, move_actions[i],
+						NULL, move_action);
+	}
+
+	/* Not as accelerators of the application: those come before the text
+	 * fields, which use the same keys. */
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_x,
+					    GDK_CONTROL_MASK, "win.cut", NULL);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
+					    GDK_CONTROL_MASK,
+					    "win.paste-into", NULL);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
+					    GDK_CONTROL_MASK | GDK_SHIFT_MASK,
+					    "win.paste-before", NULL);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
+					    GDK_CONTROL_MASK | GDK_ALT_MASK,
+					    "win.paste-after", NULL);
 }
 
 static void glame_window_init(GlameWindow *self)
 {
 	GtkDropTarget *drop_target;
+	guint i;
 
 	gtk_widget_init_template(GTK_WIDGET(self));
 
@@ -270,6 +323,10 @@ static void glame_window_init(GlameWindow *self)
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.import", FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self),
 				      "win.import-into-group", FALSE);
+	for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      move_actions[i], FALSE);
+	}
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)
