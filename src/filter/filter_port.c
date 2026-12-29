@@ -423,29 +423,38 @@ int filterport_redirect(filter_port_t *source, filter_port_t *dest)
 }
 
 /* Returns a pipe that was connected to port of a network and ends at a
- * node somewhere inside of net, or NULL. Looks at all nodes, because the
- * ports that lead there can be gone. */
+ * node somewhere inside of net, or NULL. If one of them cannot be deleted,
+ * returns that one. Looks at all nodes, because the ports that lead there
+ * can be gone. */
 static filter_pipe_t *find_inner_pipe(filter_port_t *port, filter_t *net)
 {
-	filter_pipe_t *pipe;
+	filter_pipe_t *pipe, *found = NULL;
 	filter_port_t *inner;
 	filter_t *node;
 
 	filter_foreach_node(net, node) {
 		filterportdb_foreach_port(filter_portdb(node), inner) {
 			filterport_foreach_pipe(inner, pipe) {
-				if (pipe->real_source == port
-				    || pipe->real_dest == port) {
+				if (pipe->real_source != port
+				    && pipe->real_dest != port) {
+					continue;
+				}
+				if (!filterpipe_can_delete(pipe)) {
 					return pipe;
 				}
+				found = pipe;
 			}
 		}
-		if ((pipe = find_inner_pipe(port, node))) {
+		if (!(pipe = find_inner_pipe(port, node))) {
+			continue;
+		}
+		if (!filterpipe_can_delete(pipe)) {
 			return pipe;
 		}
+		found = pipe;
 	}
 
-	return NULL;
+	return found;
 }
 
 void filterport_delete(filter_port_t *port)
@@ -455,6 +464,11 @@ void filterport_delete(filter_port_t *port)
 
 	if (!port || FILTER_IS_PLUGIN(net))
 		return;
+	filterport_foreach_pipe(port, pipe) {
+		if (!filterpipe_can_delete(pipe)) {
+			return;
+		}
+	}
 
 	/* The pipes of a network are at the ports inside of it. */
 	while ((pipe = find_inner_pipe(port, net))) {

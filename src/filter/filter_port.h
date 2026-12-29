@@ -155,7 +155,8 @@ extern "C" {
  * of the other port. Returns -1 on error, 0 on success. */
 int filterport_redirect(filter_port_t *source, filter_port_t *dest);
 
-/* Delete a port out of its database. */
+/* Delete a port out of its database. Does nothing if its filter is part of a
+ * plugin or a pipe of it cannot be deleted. */
 void filterport_delete(filter_port_t *port);
 
 

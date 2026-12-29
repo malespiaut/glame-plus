@@ -213,7 +213,8 @@ filter_t *filter_copy_nodes(filter_t **nodes);
  * specified by a plugin. */
 filter_t *filter_instantiate(plugin_t *p);
 
-/* Deletes the specified filter. */
+/* Deletes the specified filter. Does nothing if it is running or has a pipe
+ * that cannot be deleted, or if a part of it belongs to a plugin. */
 void filter_delete(filter_t *f);
 
 
