@@ -14,6 +14,11 @@ struct _GlameTree {
 	GtkColumnViewColumn *name_column;
 	GtkSingleSelection *selection;
 	GtkSortListModel *rows;
+
+	gpsm_grp_t *root;
+	GlameItem *cut;		/* or NULL */
+	GlameItem *dragged;	/* or NULL */
+	GtkWidget *drop_row;	/* weak, shows where a drop would go */
 };
 
 G_DEFINE_FINAL_TYPE(GlameTree, glame_tree, ADW_TYPE_BIN)
@@ -21,6 +26,13 @@ G_DEFINE_FINAL_TYPE(GlameTree, glame_tree, ADW_TYPE_BIN)
 
 /* What the cells and headers show.
  */
+
+/* The engine finds these by name, also in a project. */
+static gboolean is_special(gpsm_item_t *gpsm)
+{
+	return GPSM_ITEM_IS_GRP(gpsm)
+		&& gpsm_is_special_label(gpsm_item_label(gpsm));
+}
 
 static gboolean is_special_group(GtkTreeListRow *row)
 {
@@ -33,8 +45,7 @@ static gboolean is_special_group(GtkTreeListRow *row)
 	}
 	item = gtk_tree_list_row_get_item(row);
 	gpsm = glame_item_get_gpsm(item);
-	special = gpsm && GPSM_ITEM_IS_GRP(gpsm)
-		&& gpsm_is_special_label(gpsm_item_label(gpsm));
+	special = gpsm && is_special(gpsm);
 	g_object_unref(item);
 
 	return special;
@@ -224,6 +235,345 @@ GlameItem *glame_tree_get_group(GlameTree *self)
 	return item;
 }
 
+
+/* Moving items, by drag and drop or by cut and paste.
+ */
+
+typedef struct {
+	gpsm_grp_t *group;
+	gpsm_item_t *before;	/* NULL for the end of the group */
+} target_t;
+
+static gpsm_item_t *get_gpsm(GtkTreeListRow *row)
+{
+	GlameItem *item = gtk_tree_list_row_get_item(row);
+	gpsm_item_t *gpsm = glame_item_get_gpsm(item);
+
+	g_object_unref(item);
+
+	return gpsm;
+}
+
+/* Returns FALSE if there is no such place. */
+static gboolean get_target(GtkTreeListRow *row, glame_place_t place,
+			   target_t *target)
+{
+	gpsm_item_t *gpsm = get_gpsm(row);
+
+	if (!gpsm) {
+		return FALSE;
+	}
+	if (place == GLAME_PLACE_INTO) {
+		target->group = (gpsm_grp_t *)gpsm;
+		target->before = NULL;
+		return GPSM_ITEM_IS_GRP(gpsm);
+	}
+
+	target->group = gpsm_item_parent(gpsm);
+	target->before = place == GLAME_PLACE_BEFORE ? gpsm
+		: gpsm_grp_next(target->group, gpsm);
+
+	/* The special groups are always last, whatever their real place is. */
+	return !is_special_group(row);
+}
+
+/* The special groups stay behind the projects. */
+static void get_end_of_projects(GlameTree *self, target_t *target)
+{
+	gpsm_item_t *item;
+
+	target->group = self->root;
+	target->before = gpsm_grp_first(self->root);
+	gpsm_grp_foreach_item(self->root, item) {
+		if (!is_special(item)) {
+			target->before = gpsm_grp_next(self->root, item);
+		}
+	}
+}
+
+static gboolean can_move(GlameItem *item, const target_t *target)
+{
+	gpsm_item_t *gpsm = glame_item_get_gpsm(item);
+
+	if (!gpsm || is_special(gpsm)) {
+		return FALSE;
+	}
+	/* It is already there. */
+	if (gpsm == target->before
+	    || (gpsm_item_parent(gpsm) == target->group
+		&& gpsm_grp_next(target->group, gpsm) == target->before)) {
+		return FALSE;
+	}
+
+	return gpsm_can_insert_before(target->group, gpsm, target->before);
+}
+
+/* Selects the item, unless it is in a collapsed group. */
+static void select_item(GlameTree *self, GlameItem *item)
+{
+	GListModel *rows = G_LIST_MODEL(self->selection);
+	guint i, n_rows = g_list_model_get_n_items(rows);
+
+	for (i = 0; i < n_rows; i++) {
+		GtkTreeListRow *row = g_list_model_get_item(rows, i);
+		gboolean found = get_gpsm(row) == glame_item_get_gpsm(item);
+
+		g_object_unref(row);
+		if (found) {
+			gtk_column_view_scroll_to(self->view, i,
+				self->name_column,
+				GTK_LIST_SCROLL_FOCUS | GTK_LIST_SCROLL_SELECT,
+				NULL);
+			break;
+		}
+	}
+	gtk_widget_grab_focus(GTK_WIDGET(self->view));
+}
+
+static gboolean move_item(GlameTree *self, GlameItem *item,
+			  const target_t *target)
+{
+	if (!can_move(item, target)
+	    || gpsm_insert_before(target->group, glame_item_get_gpsm(item),
+				  target->before) == -1) {
+		return FALSE;
+	}
+	select_item(self, item);
+
+	return TRUE;
+}
+
+void glame_tree_cut(GlameTree *self)
+{
+	GtkTreeListRow *row = gtk_single_selection_get_selected_item(
+		self->selection);
+
+	if (!row || is_special_group(row)) {
+		gtk_widget_error_bell(GTK_WIDGET(self));
+		return;
+	}
+	g_clear_object(&self->cut);
+	self->cut = gtk_tree_list_row_get_item(row);
+}
+
+void glame_tree_paste(GlameTree *self, glame_place_t place)
+{
+	GtkTreeListRow *row = gtk_single_selection_get_selected_item(
+		self->selection);
+	target_t target;
+
+	if (row && place == GLAME_PLACE_INTO
+	    && !gtk_tree_list_row_is_expandable(row)) {
+		place = GLAME_PLACE_AFTER;
+	}
+	if (!row || !self->cut || !get_target(row, place, &target)
+	    || !move_item(self, self->cut, &target)) {
+		gtk_widget_error_bell(GTK_WIDGET(self));
+		return;
+	}
+	g_clear_object(&self->cut);
+}
+
+/* Returns the widget of a row or header, the list if there is none, or NULL
+ * outside of the list. */
+static GtkWidget *pick_row(GlameTree *self, double x, double y)
+{
+	GtkWidget *widget = gtk_widget_pick(GTK_WIDGET(self->view), x, y,
+					    GTK_PICK_DEFAULT);
+	GtkWidget *row = widget;
+
+	while (widget && !GTK_IS_LIST_BASE(widget)) {
+		row = widget;
+		widget = gtk_widget_get_parent(widget);
+	}
+
+	return widget ? row : NULL;
+}
+
+/* The user can move the name column, so look in all cells. Returns NULL for a
+ * header. */
+static GtkTreeListRow *find_list_row(GtkWidget *widget)
+{
+	GtkTreeListRow *row = NULL;
+	GtkWidget *child;
+
+	if (GTK_IS_TREE_EXPANDER(widget)) {
+		return gtk_tree_expander_get_list_row(
+			GTK_TREE_EXPANDER(widget));
+	}
+	for (child = gtk_widget_get_first_child(widget); child && !row;
+	     child = gtk_widget_get_next_sibling(child)) {
+		row = find_list_row(child);
+	}
+
+	return row;
+}
+
+static glame_place_t place_in_row(GlameTree *self, GtkWidget *widget,
+				  GtkTreeListRow *row, double x, double y)
+{
+	double height = gtk_widget_get_height(widget);
+	/* A group takes items in its middle. */
+	double border = gtk_tree_list_row_is_expandable(row) ? height / 4.0
+		: height / 2.0;
+	graphene_point_t point;
+
+	if (is_special_group(row)
+	    || !gtk_widget_compute_point(GTK_WIDGET(self->view), widget,
+					 &GRAPHENE_POINT_INIT(x, y), &point)) {
+		return GLAME_PLACE_INTO;
+	}
+	if (point.y < border) {
+		return GLAME_PLACE_BEFORE;
+	}
+
+	return point.y < height - border ? GLAME_PLACE_INTO
+		: GLAME_PLACE_AFTER;
+}
+
+/* Finds the place at a point of the view. Returns the widget that shows it, or
+ * NULL if there is none. */
+static GtkWidget *find_target(GlameTree *self, double x, double y,
+			      target_t *target, glame_place_t *place)
+{
+	GtkWidget *widget = pick_row(self, x, y);
+	GtkTreeListRow *row, *child;
+	gboolean found;
+
+	if (!widget) {
+		return NULL;
+	}
+	/* Below the last row. */
+	if (GTK_IS_LIST_BASE(widget)) {
+		get_end_of_projects(self, target);
+		*place = GLAME_PLACE_INTO;
+		return widget;
+	}
+	if (!(row = find_list_row(widget))) {
+		return NULL;
+	}
+
+	*place = place_in_row(self, widget, row, x, y);
+	/* What follows an expanded group is its first child. */
+	if (*place == GLAME_PLACE_AFTER
+	    && (child = gtk_tree_list_row_get_child_row(row, 0))) {
+		found = get_target(child, GLAME_PLACE_BEFORE, target);
+		g_object_unref(child);
+	} else {
+		found = get_target(row, *place, target);
+	}
+
+	return found ? widget : NULL;
+}
+
+static void show_drop(GlameTree *self, GtkWidget *widget, glame_place_t place)
+{
+	static const char *classes[] = {
+		[GLAME_PLACE_BEFORE] = "drop-before",
+		[GLAME_PLACE_INTO] = "drop-into",
+		[GLAME_PLACE_AFTER] = "drop-after"
+	};
+	guint i;
+
+	for (i = 0; self->drop_row && i < G_N_ELEMENTS(classes); i++) {
+		gtk_widget_remove_css_class(self->drop_row, classes[i]);
+	}
+	g_set_weak_pointer(&self->drop_row, widget);
+	if (widget) {
+		gtk_widget_add_css_class(widget, classes[place]);
+	}
+}
+
+static GdkContentProvider *drag_prepare(GtkDragSource *source,
+					double x, double y, GlameTree *self)
+{
+	GtkWidget *widget = pick_row(self, x, y);
+	GtkTreeListRow *row = widget ? find_list_row(widget) : NULL;
+
+	if (!row || is_special_group(row)) {
+		return NULL;
+	}
+
+	/* The drop target gets the item only at the end. */
+	g_clear_object(&self->dragged);
+	self->dragged = gtk_tree_list_row_get_item(row);
+
+	return gdk_content_provider_new_typed(GLAME_TYPE_ITEM, self->dragged);
+}
+
+static void drag_begin(GtkDragSource *source, GdkDrag *drag, GlameTree *self)
+{
+	gpsm_item_t *gpsm = glame_item_get_gpsm(self->dragged);
+	GtkWidget *label = gtk_label_new(gpsm ? gpsm_item_label(gpsm) : "");
+
+	gtk_widget_add_css_class(label, "background");
+	gtk_drag_icon_set_child(
+		GTK_DRAG_ICON(gtk_drag_icon_get_for_drag(drag)), label);
+	/* Beside the pointer, to keep the place for the item visible. */
+	gdk_drag_set_hotspot(drag, -16, -16);
+}
+
+static void drag_end(GtkDragSource *source, GdkDrag *drag,
+		     gboolean delete_data, GlameTree *self)
+{
+	g_clear_object(&self->dragged);
+}
+
+static GdkDragAction drop_motion(GtkDropTarget *drop, double x, double y,
+				 GlameTree *self)
+{
+	glame_place_t place;
+	target_t target;
+	GtkWidget *widget = find_target(self, x, y, &target, &place);
+
+	if (!self->dragged || !widget || !can_move(self->dragged, &target)) {
+		show_drop(self, NULL, GLAME_PLACE_INTO);
+		return 0;
+	}
+	show_drop(self, widget, place);
+
+	return GDK_ACTION_MOVE;
+}
+
+static void drop_leave(GtkDropTarget *drop, GlameTree *self)
+{
+	show_drop(self, NULL, GLAME_PLACE_INTO);
+}
+
+static gboolean drop_item(GtkDropTarget *drop, const GValue *value,
+			  double x, double y, GlameTree *self)
+{
+	glame_place_t place;
+	target_t target;
+
+	show_drop(self, NULL, GLAME_PLACE_INTO);
+
+	return find_target(self, x, y, &target, &place)
+		&& move_item(self, g_value_get_object(value), &target);
+}
+
+static void add_drag_and_drop(GlameTree *self)
+{
+	GtkDragSource *source = gtk_drag_source_new();
+	GtkDropTarget *drop = gtk_drop_target_new(GLAME_TYPE_ITEM,
+						  GDK_ACTION_MOVE);
+
+	gtk_drag_source_set_actions(source, GDK_ACTION_MOVE);
+	g_signal_connect(source, "prepare", G_CALLBACK(drag_prepare), self);
+	g_signal_connect(source, "drag-begin", G_CALLBACK(drag_begin), self);
+	g_signal_connect(source, "drag-end", G_CALLBACK(drag_end), self);
+	gtk_widget_add_controller(GTK_WIDGET(self->view),
+				  GTK_EVENT_CONTROLLER(source));
+
+	g_signal_connect(drop, "enter", G_CALLBACK(drop_motion), self);
+	g_signal_connect(drop, "motion", G_CALLBACK(drop_motion), self);
+	g_signal_connect(drop, "leave", G_CALLBACK(drop_leave), self);
+	g_signal_connect(drop, "drop", G_CALLBACK(drop_item), self);
+	gtk_widget_add_controller(GTK_WIDGET(self->view),
+				  GTK_EVENT_CONTROLLER(drop));
+}
+
+
 static GListModel *get_children(gpointer item, gpointer data)
 {
 	return glame_item_get_children(item);
@@ -234,6 +584,7 @@ void glame_tree_set_root(GlameTree *self, gpsm_grp_t *root)
 	GlameItem *item = glame_item_get((gpsm_item_t *)root);
 	GtkTreeListModel *tree;
 
+	self->root = root;
 	tree = gtk_tree_list_model_new(glame_item_get_children(item),
 				       FALSE, FALSE, get_children, NULL, NULL);
 	gtk_sort_list_model_set_model(self->rows, G_LIST_MODEL(tree));
@@ -241,9 +592,21 @@ void glame_tree_set_root(GlameTree *self, gpsm_grp_t *root)
 	g_object_unref(item);
 }
 
+static void glame_tree_dispose(GObject *object)
+{
+	GlameTree *self = GLAME_TREE(object);
+
+	g_clear_object(&self->cut);
+	g_clear_object(&self->dragged);
+	g_clear_weak_pointer(&self->drop_row);
+	G_OBJECT_CLASS(glame_tree_parent_class)->dispose(object);
+}
+
 static void glame_tree_class_init(GlameTreeClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
+
+	G_OBJECT_CLASS(class)->dispose = glame_tree_dispose;
 
 	gtk_widget_class_set_template_from_resource(widget_class,
 		"/io/github/malespiaut/Glame/glame_tree.ui");
@@ -270,4 +633,5 @@ static void glame_tree_class_init(GlameTreeClass *class)
 static void glame_tree_init(GlameTree *self)
 {
 	gtk_widget_init_template(GTK_WIDGET(self));
+	add_drag_and_drop(self);
 }

@@ -27,4 +27,20 @@ void glame_tree_rename(GlameTree *self);
  * selected, or a special one, which only the engine fills. */
 GlameItem *glame_tree_get_group(GlameTree *self);
 
+/* Where an item goes, relative to another one. */
+typedef enum {
+	GLAME_PLACE_BEFORE,
+	GLAME_PLACE_INTO,	/* at the end of a group */
+	GLAME_PLACE_AFTER
+} glame_place_t;
+
+/* Remembers the selected item for glame_tree_paste(). It stays where it is
+ * until then. Beeps if there is none, or if it is a special group. */
+void glame_tree_cut(GlameTree *self);
+
+/* Moves the item from glame_tree_cut() to a place relative to the selected
+ * one, for a track after it instead of into it. Beeps if gpsm does not allow
+ * that, or if it would change nothing. */
+void glame_tree_paste(GlameTree *self, glame_place_t place);
+
 #endif

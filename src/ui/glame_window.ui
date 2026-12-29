@@ -55,6 +55,22 @@
         <attribute name="label" translatable="yes">_Export…</attribute>
         <attribute name="action">win.export</attribute>
       </item>
+      <item>
+        <attribute name="label" translatable="yes">Cu_t</attribute>
+        <attribute name="action">win.cut</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Paste _Before</attribute>
+        <attribute name="action">win.paste-before</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Paste _Into</attribute>
+        <attribute name="action">win.paste-into</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Paste _After</attribute>
+        <attribute name="action">win.paste-after</attribute>
+      </item>
     </section>
     <section>
       <item>
