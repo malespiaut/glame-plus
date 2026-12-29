@@ -565,13 +565,38 @@ int gpsm_set_max_saved_ops(int max)
 	return op_max_listsize;
 }
 
+/* Replaces the tree in swapfile 0. The old one goes only after the new one
+ * is written, so not on a full disk. */
+static void write_tree(const xmlChar *xml, int size)
+{
+	swfd_t tmp, fd = -1;
+	long name;
+
+	do {
+		tmp = sw_open(name = rand(), O_RDWR|O_CREAT|O_EXCL);
+	} while (tmp == -1 && errno == EEXIST);
+
+	/* Unlink it at once, so that a crash does not leave it as a track.
+	 * Then put the new tree before the old one, and cut off the old one. */
+	if (tmp == -1
+	    || sw_unlink(name) == -1
+	    || sw_write(tmp, xml, size) != size
+	    || sw_lseek(tmp, 0, SEEK_SET) == -1
+	    || (fd = sw_open(0, O_RDWR|O_CREAT)) == -1
+	    || sw_sendfile(fd, tmp, size, SWSENDFILE_INSERT) == -1
+	    || sw_ftruncate(fd, size) == -1) {
+		perror("ERROR: Unable to save the project tree");
+	}
+	sw_close(fd);
+	sw_close(tmp);
+}
+
 void gpsm_sync(void)
 {
 	xmlDocPtr doc;
 	xmlNodePtr docroot;
 	xmlChar *xml;
 	int size;
-	swfd_t fd;
 
 	/* Sync the swapfile. */
 	swapfile_sync();
@@ -584,9 +609,7 @@ void gpsm_sync(void)
 	xmlDocSetRootElement(doc, docroot);
 	xmlDocDumpMemory(doc, &xml, &size);
 	DPRINTF("%i bytes xml\n %s\n", size, xml);
-	fd = sw_open(0, O_RDWR|O_CREAT|O_TRUNC);
-	sw_write(fd, xml, size);
-	sw_close(fd);
+	write_tree(xml, size);
 	free(xml);
 	xmlFreeDoc(doc);
 }

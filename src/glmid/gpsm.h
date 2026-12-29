@@ -271,7 +271,8 @@ int gpsm_init(const char *swapfile, int maxundo);
 int gpsm_set_max_saved_ops(int max);
 
 /* Syncs the gpsm metadata on disk (swapfile) with the gpsm
- * metadata in memory. Also syncs all swapfile data cached. */
+ * metadata in memory. Also syncs all swapfile data cached.
+ * If the disk is full, the old metadata stays on disk. */
 void gpsm_sync(void);
 
 /* Syncs the gpsm metadata and the swapfile and closes the
