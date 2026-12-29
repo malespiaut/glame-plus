@@ -9,6 +9,7 @@ ui_tests = {
   'forward': 'C.UTF-8',
   'tree': 'C.UTF-8',
   'import': 'C.UTF-8',
+  'tree-actions': 'C.UTF-8',
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
   'export': 'C.UTF-8',

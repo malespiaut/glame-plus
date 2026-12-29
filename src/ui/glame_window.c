@@ -11,6 +11,7 @@
 #include "glame_preferences.h"
 #include "glame_swapfile_page.h"
 #include "glame_tree.h"
+#include "glame_tree_actions.h"
 
 struct _GlameWindow {
 	AdwApplicationWindow parent_instance;
@@ -19,6 +20,10 @@ struct _GlameWindow {
 	GlameSwapfilePage *swapfile_page;
 	GlameTree *tree;
 	GFile *import_folder;	/* of the last import, or NULL */
+	GtkMenuButton *menu_button;
+	GMenu *project_section;
+
+	GActionGroup *tree_actions;
 };
 
 G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -66,7 +71,27 @@ static void swapfile_state_changed(GlameWindow *self)
 			gtk_widget_action_set_enabled(GTK_WIDGET(self),
 						      move_actions[i], TRUE);
 		}
+		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
+					       self->tree_actions);
 	}
+}
+
+/* The menu is about to open: enable what the user can do now. */
+static void menu_toggled(GlameWindow *self)
+{
+	GlameItem *selected, *focused;
+
+	if (!gtk_menu_button_get_active(self->menu_button)
+	    || glame_swapfile_page_state(self->swapfile_page)
+	    != GLAME_SWAPFILE_OPEN) {
+		return;
+	}
+	selected = glame_tree_get_selected(self->tree);
+	focused = glame_tree_get_focused(self->tree);
+	glame_tree_actions_update(self->tree_actions, selected, focused,
+				  selected);
+	g_clear_object(&selected);
+	g_clear_object(&focused);
 }
 
 /* The job that opens the swapfile keeps the application running. So only hide
@@ -250,12 +275,20 @@ static void glame_window_finalize(GObject *object)
 	G_OBJECT_CLASS(glame_window_parent_class)->finalize(object);
 }
 
+static void glame_window_dispose(GObject *object)
+{
+	g_clear_object(&GLAME_WINDOW(object)->tree_actions);
+
+	G_OBJECT_CLASS(glame_window_parent_class)->dispose(object);
+}
+
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
 	guint i;
 
 	G_OBJECT_CLASS(class)->finalize = glame_window_finalize;
+	G_OBJECT_CLASS(class)->dispose = glame_window_dispose;
 	GTK_WINDOW_CLASS(class)->close_request = glame_window_close_request;
 
 	g_type_ensure(GLAME_TYPE_SWAPFILE_PAGE);
@@ -266,6 +299,11 @@ static void glame_window_class_init(GlameWindowClass *class)
 	gtk_widget_class_bind_template_child(widget_class, GlameWindow,
 					     swapfile_page);
 	gtk_widget_class_bind_template_child(widget_class, GlameWindow, tree);
+	gtk_widget_class_bind_template_child(widget_class, GlameWindow,
+					     menu_button);
+	gtk_widget_class_bind_template_child(widget_class, GlameWindow,
+					     project_section);
+	gtk_widget_class_bind_template_callback(widget_class, menu_toggled);
 	gtk_widget_class_bind_template_callback(widget_class,
 						swapfile_state_changed);
 	gtk_widget_class_install_action(widget_class, "win.preferences", NULL,
@@ -306,6 +344,9 @@ static void glame_window_init(GlameWindow *self)
 	guint i;
 
 	gtk_widget_init_template(GTK_WIDGET(self));
+	self->tree_actions = glame_tree_actions_new(GTK_WIDGET(self));
+	g_menu_append_submenu(self->project_section, _("Gro_up or Track"),
+			      glame_tree_get_item_menu(self->tree));
 
 	drop_target = gtk_drop_target_new(GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
 	g_signal_connect_object(drop_target, "drop", G_CALLBACK(files_dropped),

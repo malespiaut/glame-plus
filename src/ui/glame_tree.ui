@@ -27,6 +27,12 @@
                     <accessibility>
                       <property name="label" translatable="yes">Projects</property>
                     </accessibility>
+                    <child>
+                      <object class="GtkGestureClick">
+                        <property name="button">3</property>
+                        <signal name="pressed" handler="right_pressed"/>
+                      </object>
+                    </child>
                     <property name="model">
                       <object class="GtkSingleSelection" id="selection">
                         <property name="autoselect">False</property>
@@ -91,6 +97,11 @@
           <lookup name="item">GtkColumnViewCell</lookup>
         </binding>
         <signal name="notify::list-row" handler="row_changed"/>
+        <child>
+          <object class="GtkEventControllerFocus">
+            <signal name="enter" handler="row_focused"/>
+          </object>
+        </child>
         <property name="child">
           <object class="GtkStack">
             <child>
@@ -300,4 +311,62 @@
       </object>
     </property>
   </template>
+  <menu id="item_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Properties…</attribute>
+        <attribute name="action">tree.properties</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Delete</attribute>
+        <attribute name="action">tree.delete</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Add _Group</attribute>
+        <attribute name="action">tree.add-group</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Add _Clipboard</attribute>
+        <attribute name="action">tree.add-clipboard</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Add _Mono Track</attribute>
+        <attribute name="action">tree.add-mono</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Add _Stereo Track</attribute>
+        <attribute name="action">tree.add-stereo</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Link Selected Here</attribute>
+        <attribute name="action">tree.link-selected</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">C_opy Selected Here</attribute>
+        <attribute name="action">tree.copy-selected</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">G_roup</attribute>
+        <attribute name="action">tree.group</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Merge _with Parent</attribute>
+        <attribute name="action">tree.merge</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Flatten</attribute>
+        <attribute name="action">tree.flatten</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Track Reset…</attribute>
+        <attribute name="action">tree.reset</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>
