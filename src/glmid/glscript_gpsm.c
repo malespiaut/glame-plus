@@ -1133,7 +1133,7 @@ int glscript_init_gpsm()
 			    2, 0, 0, gls_gpsm_swfile_set_position);
 
 	/* gpsm global control. */
-	glame_reg_export ("gpsm-init", 1, 0, 0, gls_gpsm_init);
+	glame_reg_export ("gpsm-init", 2, 0, 0, gls_gpsm_init);
 	glame_reg_export ("gpsm-set-max-saved-ops!",
 			    1, 0, 0, gls_gpsm_set_max_saved_ops);
 	glame_reg_export ("gpsm-sync", 0, 0, 0, gls_gpsm_sync);
