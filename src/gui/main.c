@@ -336,27 +336,6 @@ static GtkWidget* glame_about(void)
  * Real main and cleanup stuff.
  */
 
-static void on_swapfile_panic(const char *msg)
-{
-	char message[1024];
-
-	/* Tell the user what happened. */
-	snprintf(message, 1023,
-		 _("The GLAME swapfile subsystem is about to commit suicide.\n"
-		 "The reason for this is:\n"
-		 "    %s\n"
-		 "The current pending libc error is:\n"
-		 "    %s\n"
-		 "Just restart GLAME after fixing the above (which may be\n"
-		 "an internal GLAME error, too).\n\n"
-		 "-- BYE BYE.\n"),
-		 msg, strerror(errno));
-	glame_error_dialog(message, NULL);
-
-	/* Try to save the current gpsm tree. May even lock up. Ugh. */
-	gpsm_sync();
-}
-
 static void resize_horiz_cb(GtkWidget *widget, GtkRequisition *req,
 			    GtkWidget *window)
 {
@@ -385,9 +364,6 @@ static void gui_main()
 	glame_accel_init();
 	glame_waveeditgui_init();
 	glame_filtereditgui_init();
-
-	/* Register a swapfile panic handler. */
-	swapfile_register_panic_handler(on_swapfile_panic);
 
 	/* create swapfile gui - in a scrolled window */
 	swapfile = glame_gltree_init(gpsm_root());

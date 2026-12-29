@@ -234,6 +234,30 @@ static gboolean job_func(glame_task_t *task, gpointer data, GError **error)
 	return FALSE;
 }
 
+/* If a fatal error ended the last GLAME, says so below the description. */
+static void add_panic_reason(GlameSwapfilePage *self)
+{
+	int error;
+	char *reason = swapfile_panic_reason(self->path, &error);
+	char *valid, *text, *description;
+
+	if (!reason) {
+		return;
+	}
+	valid = g_utf8_make_valid(reason, -1);
+	/* Not every fatal error comes from the system. */
+	text = error ? g_strdup_printf("%s (%s)", valid, g_strerror(error))
+		: g_strdup(valid);
+	description = g_markup_printf_escaped("%s\n\n%s\n%s",
+		adw_status_page_get_description(self->status_page),
+		_("The last GLAME ended because of this error:"), text);
+	adw_status_page_set_description(self->status_page, description);
+	g_free(description);
+	g_free(text);
+	g_free(valid);
+	free(reason);
+}
+
 static void job_finished(GlameSwapfilePage *self, GlameJob *job)
 {
 	const GError *error = glame_job_get_error(job);
@@ -251,6 +275,9 @@ static void job_finished(GlameSwapfilePage *self, GlameJob *job)
 	if (self->state == GLAME_SWAPFILE_FAILED) {
 		adw_status_page_set_description(self->status_page,
 						error->message);
+	}
+	if (error) {
+		add_panic_reason(self);
 	}
 	g_object_unref(self);
 }
