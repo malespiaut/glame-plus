@@ -280,11 +280,38 @@ filter_t *filter_instantiate(plugin_t *p)
 }
 
 
+/* If f is, contains or is connected to a part of a plugin, or has a pipe that
+ * cannot be deleted for another reason. */
+static int _must_stay(filter_t *f)
+{
+	filter_port_t *port;
+	filter_pipe_t *pipe;
+	filter_t *n;
+
+	if (FILTER_IS_PLUGIN(f)) {
+		return 1;
+	}
+	filterportdb_foreach_port(filter_portdb(f), port) {
+		filterport_foreach_pipe(port, pipe) {
+			if (!filterpipe_can_delete(pipe)) {
+				return 1;
+			}
+		}
+	}
+	filter_foreach_node(f, n) {
+		if (_must_stay(n)) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 void filter_delete(filter_t *f)
 {
 	filter_t *net;
 
-	if (!f || FILTER_IS_PLUGIN(f) || FILTER_IS_LAUNCHED(f))
+	if (!f || FILTER_IS_LAUNCHED(f) || _must_stay(f))
 		return;
 
 	net = f->net;
@@ -301,6 +328,17 @@ void filter_delete(filter_t *f)
 }
 
 
+/* Marks f and all nodes inside of it as part of a plugin. */
+static void _mark_plugin(filter_t *f)
+{
+	filter_t *n;
+
+	f->type |= FILTERTYPE_PLUGIN;
+	filter_foreach_node(f, n) {
+		_mark_plugin(n);
+	}
+}
+
 int filter_register(filter_t *f, plugin_t *p)
 {
 	if (FILTER_IS_PLUGIN(f) || FILTER_IS_PART_OF_NETWORK(f))
@@ -312,13 +350,7 @@ int filter_register(filter_t *f, plugin_t *p)
 		return -1;
 
 	f->plugin = p;
-	f->type |= FILTERTYPE_PLUGIN;
-	if (FILTER_IS_NETWORK(f)) {
-		/* FIXME: recurse even more... */
-		filter_t *n;
-		filter_foreach_node(f, n)
-			n->type |= FILTERTYPE_PLUGIN;
-	}
+	_mark_plugin(f);
 	plugin_set(p, PLUGIN_FILTER, f);
 
 	return 0;

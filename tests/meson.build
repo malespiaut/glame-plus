@@ -29,6 +29,7 @@ tests = {
   'files': [files_count.to_string()],
   'stale-handle': ['13'],
   'remove-node': ['8'],
+  'plugin-nodes': ['10'],
   'delete-port': ['7'],
   'collapse': ['11'],
   'hints': ['10'],

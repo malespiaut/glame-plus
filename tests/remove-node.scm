@@ -66,15 +66,15 @@
 (swtest "Remove a node two networks deep with its outer pipes"
 	(lambda () (pipes-after-remove 2)) '(0 1 1 0))
 
-; Only the direct nodes of a plugin are marked, so x is not.
+; Nodes added to a plugin later are not marked as parts of it, so x is not.
 (define net (filter-new))
 (define dest (add net "volume-adjust" "dest"))
+(glame_create_plugin net "remove-node")
 (define free (add net "volume-adjust" "free"))
 (define x (add net "mix" "x"))
 (filter-connect x "out" dest "in")
 (define sub (filter-collapse "sub" (list x free)))
 (filter-connect free "out" x "in")
-(glame_create_plugin net "remove-node")
 (filter-remove x)
 (swtest "Keep a node with a pipe that a plugin needs"
 	(lambda ()
