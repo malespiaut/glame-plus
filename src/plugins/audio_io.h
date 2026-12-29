@@ -31,6 +31,10 @@
 #include "filter.h"
 
 
+/* Register f as an audio plugin, with the ports and parameters that every audio
+ * plugin has. If pl is NULL, add a plugin called name. With pl set to
+ * plugin_get("audio_in") or plugin_get("audio_out"), f replaces the plugin that
+ * plays and records, which lets tests run without a sound card. */
 filter_t *aio_generic_register_input(plugin_t *pl, char *name,
 				     int (*f)(filter_t *),
 				     const char *defaultdevice);

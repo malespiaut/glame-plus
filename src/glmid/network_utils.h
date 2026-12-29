@@ -58,6 +58,11 @@ int net_apply_effect(filter_t *net, filter_t *effect);
  * of the node is used. Returns 0 on success, -1 on error. */
 int net_apply_node(filter_t *net, filter_t *node);
 
+/* Adds a render node, connected in stereo to an audio_out node. Stores
+ * the render node, whose input takes any number of streams, in render.
+ * Returns the audio out filter on success, NULL on error. */
+filter_t *net_add_audio_out(filter_t *net, filter_t **render);
+
 /* Feeds all unconnected output ports into an audio_out filter doing
  * correct positioning/mixing, if necessary. Returns the audio out
  * filter on success, NULL on error. */
