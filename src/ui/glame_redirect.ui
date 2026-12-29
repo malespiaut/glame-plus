@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameRedirect" parent="AdwDialog">
+    <property name="content-width">480</property>
+    <property name="default-widget">apply</property>
+    <property name="focus-widget">name</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">False</property>
+            <property name="show-end-title-buttons">False</property>
+            <child type="start">
+              <object class="GtkButton">
+                <property name="label" translatable="yes">_Cancel</property>
+                <property name="use-underline">True</property>
+                <signal name="clicked" handler="adw_dialog_close" swapped="yes"/>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="apply">
+                <property name="label" translatable="yes">_Redirect</property>
+                <property name="use-underline">True</property>
+                <signal name="clicked" handler="apply_clicked" swapped="yes"/>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwComboRow" id="params">
+                    <property name="title" translatable="yes">Parameter</property>
+                    <signal name="notify::selected" handler="param_selected" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="name">
+                    <property name="title" translatable="yes">External Name</property>
+                    <property name="activates-default">True</property>
+                    <signal name="changed" handler="name_changed" swapped="yes"/>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="GtkLabel" id="error">
+                    <property name="visible">False</property>
+                    <property name="wrap">True</property>
+                    <property name="xalign">0</property>
+                    <property name="accessible-role">alert</property>
+                    <style>
+                      <class name="error"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="all">
+                    <property name="label" translatable="yes">Redirect _All Parameters</property>
+                    <property name="use-underline">True</property>
+                    <property name="halign">center</property>
+                    <signal name="clicked" handler="all_clicked" swapped="yes"/>
+                    <style>
+                      <class name="pill"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

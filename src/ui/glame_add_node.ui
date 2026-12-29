@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameAddNode" parent="AdwDialog">
+    <property name="title" translatable="yes">Add Node</property>
+    <property name="content-width">520</property>
+    <property name="content-height">560</property>
+    <property name="focus-widget">search</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <child type="top">
+          <object class="GtkSearchEntry" id="search">
+            <property name="placeholder-text" translatable="yes">Search filters</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">6</property>
+            <signal name="activate" handler="search_activated" swapped="yes"/>
+            <signal name="stop-search" handler="adw_dialog_close" swapped="yes"/>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="GtkListBox" id="list">
+                <property name="selection-mode">none</property>
+                <signal name="row-activated" handler="row_activated" swapped="yes"/>
+                <style>
+                  <class name="background"/>
+                </style>
+                <child type="placeholder">
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">No filters found</property>
+                    <property name="margin-top">24</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>
