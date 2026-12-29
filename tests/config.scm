@@ -10,6 +10,10 @@
 (define config-sync (config-proc "glame_config_sync" void))
 (define config-set-string
   (config-proc "glame_config_set_string" void '* '*))
+(define config-apply (config-proc "glame_config_apply" void))
+(define config-default-device
+  (config-proc "glame_config_default_device" '* '*))
+(define config-set-cache (config-proc "glame_config_set_cache" void long))
 (define config-set-long (config-proc "glame_config_set_long" void '* long))
 (define config-set-double
   (config-proc "glame_config_set_double" void '* double))
@@ -47,3 +51,30 @@
 
 (swtest "Configuration" test-config
 	(list test-path -1234567 0.625 #f))
+
+; The engine uses what is configured, but not a plugin without a device.
+; Needs any audio output plugin.
+(define (device-of plugin)
+  (let loop ((params (filter-params (filter-new (plugin-get plugin)))))
+    (if (string=? (param-label (car params)) "device")
+	(param-value (car params))
+	(loop (cdr params)))))
+(define (default-device plugin)
+  (pointer->string (config-default-device (string->pointer plugin))))
+
+(define (test-apply)
+  (let ((before (default-device "audio_out")))
+    (glame-config-set! 'swapfile/maxundo 3)
+    (glame-config-set! 'audio_io/output_plugin "null")
+    (glame-config-set! 'audio_io/output_dev "some device")
+    (config-set-cache 64)
+    (config-apply)
+    (list (gpsm-set-max-saved-ops! -1)
+	  (device-of "audio_out")
+	  (string=? before (default-device "audio_out"))
+	  (default-device "null")
+	  (map glame-config-get '(swapfile/maxlru swapfile/maxfds
+				  swapfile/maxmaps swapfile/maxvm)))))
+
+(swtest "Applying the configuration" test-apply
+	(list 3 "some device" #t "" (list 512 32 64 (* 64 1024 1024))))
