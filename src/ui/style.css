@@ -9,7 +9,7 @@ knob:focus-visible, curve:focus-visible {
   outline-offset: 1px;
 }
 
-networkview {
+networkview, waveview {
   background-color: @view_bg_color;
   color: @view_fg_color;
 }
