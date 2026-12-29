@@ -91,6 +91,7 @@ static struct op *_op_new(int nrpairs);
 static void _op_delete(struct op *op);
 static struct op *_op_prepare(gpsm_item_t *item);
 static int _op_cow(struct op *op);
+static void _op_insert(struct op *op);
 static void _op_add(struct op *op);
 static void _op_fix_swfiles(struct op *op);
 static int _op_undo(struct op *op);
@@ -2299,7 +2300,8 @@ int gpsm_op_undo(gpsm_item_t *item)
 		free(redo);
 		return -1;
 	}
-	_op_add(redo);
+	/* Not _op_add, which can delete op. */
+	_op_insert(redo);
 
 	/* Undo. */
 	if (_op_undo(op) == -1) {
@@ -2346,7 +2348,8 @@ int gpsm_op_redo(gpsm_item_t *item)
 		free(undo);
 		return -1;
 	}
-	_op_add(undo);
+	/* Not _op_add, which can delete op. */
+	_op_insert(undo);
 
 	/* Redo. */
 	if (_op_undo(op) == -1) {
@@ -2828,14 +2831,19 @@ static int _op_cow(struct op *op)
 	return -1;
 }
 
-/* Adds the op to the oplist, adjusts the lists size and possibly
- * kills off ops from the tail. Fixes all swfiles referencing one
- * of the ops files. */
-static void _op_add(struct op *op)
+/* Adds the op to the oplist and fixes all swfiles referencing one of
+ * the ops files. The list can get too big, so delete another op after. */
+static void _op_insert(struct op *op)
 {
 	glame_list_add(&op->list, &oplist);
 	_op_fix_swfiles(op);
 	op_listsize++;
+}
+
+/* Like _op_insert, but possibly kills off ops from the tail. */
+static void _op_add(struct op *op)
+{
+	_op_insert(op);
 	while (op_listsize > op_max_listsize) {
 		DPRINTF("deleting too big list\n");
 		op = glame_list_gettail(&oplist, struct op, list);
