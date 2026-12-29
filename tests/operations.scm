@@ -50,12 +50,11 @@
 (define (scaled factor samples)
   (map (lambda (sample) (* factor sample)) samples))
 
-; Compares the middle of both waves, scaled to the same peak.
-(define (same-shape? a b)
+; Compares the waves away from the ends, where the FFT plugins fade.
+(define (same-middle? a b)
   (let ((middle (lambda (samples)
-		  (scaled (/ 1 (peak samples))
-			  (list-head (list-tail samples 1000) 8000)))))
-    (< (peak (map - (middle a) (middle b))) 0.01)))
+		  (list-head (list-tail samples 2000) 7000))))
+    (same? (middle a) (middle b))))
 
 ; Whether the operation threw an error.
 (define (error? op)
@@ -278,6 +277,35 @@
 	    #t))
 
 
+; FFT
+
+(define (through-fft samples blocksize oversamp)
+  (let ((net (net-new))
+	(in (new-track samples))
+	(out (new-track '())))
+    (nodes-connect
+     (list (net-add-node net "swapfile-in"
+			 (list "filename" (gpsm-swfile-filename in)))
+	   (net-add-node net "fft"
+			 (list "blocksize" blocksize)
+			 (list "oversamp" oversamp))
+	   (net-add-node net "ifft")
+	   (net-add-node net "swapfile-out"
+			 (list "filename" (gpsm-swfile-filename out)))))
+    (net-run net)
+    (gpsm-invalidate-swapfile (gpsm-swfile-filename out))
+    (read-samples out)))
+
+(if (plugin? "fft")
+    (swtest "Transform a sine and back"
+	    (lambda ()
+	      (map (lambda (blocksize oversamp)
+		     (same-middle? (through-fft quiet blocksize oversamp) quiet))
+		   '(512 512 500 512 2048)
+		   '(1 2 3 4 8)))
+	    (make-list 5 #t)))
+
+
 ; Resample
 
 (define (rates)
@@ -286,8 +314,6 @@
 
 (if (plugin? "Resample")
     (begin
-      ; Away from the ends, the wave keeps its shape. Its gain changes, which is
-      ; a fault of the FFT plugins (#61).
       (swtest "Resample to half the rate"
 	      (lambda ()
 		(let* ((result (gpsm-resample grp half))
@@ -295,7 +321,7 @@
 		  (list result
 			(map gpsm-item-hsize (list track second))
 			(rates)
-			(same-shape? samples (every-second quiet)))))
+			(same-middle? samples (every-second quiet)))))
 	      (list #t (list (/ frames 2) (/ frames 2)) (list half half) #t))
       (swtest "Undo of resample"
 	      (lambda ()
