@@ -72,6 +72,21 @@ void glame_config_set_double(const char *key, double value);
 int glame_config_get_double(const char *key, double *value);
 double glame_config_get_double_with_default(const char *key, double def);
 
+
+/* Makes the engine use the configuration: undo depth, cache, buffer size
+ * and the plugins behind audio_in and audio_out. Adds defaults for what is
+ * missing, but does not sync. Call it at the start and after changes, but
+ * not while a thread uses gpsm. */
+void glame_config_apply(void);
+
+/* Sets the memory for caching audio data, and the limits that depend on
+ * it. */
+void glame_config_set_cache(long megabytes);
+
+/* Returns the device that an audio plugin uses if none is configured, or ""
+ * if there is no such plugin or it needs no device. */
+const char *glame_config_default_device(const char *plugin);
+
 #ifdef __cplusplus
 }
 #endif

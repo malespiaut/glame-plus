@@ -26,7 +26,15 @@
 #endif
 
 #include "glconfig.h"
+#include "filter.h"
+#include "glplugin.h"
+#include "gpsm.h"
 
+/* HACK */
+extern void swcluster_set_cache(int, int, int, size_t);
+
+/* The filter that audio_in or audio_out had before it was configured. */
+#define PLUGIN_AUTOMATIC "!automatic"
 
 
 void glame_config_load()
@@ -165,3 +173,112 @@ void glame_config_set_double(const char *key, double value)
 	glame_gh_safe_eval_str(cmd);
 }
 
+
+/* Returns the filter of an audio plugin as the plugin registered it. */
+static filter_t *audio_filter(const char *name)
+{
+	plugin_t *plugin = plugin_get(name);
+	filter_t *filter;
+
+	if (!plugin) {
+		return NULL;
+	}
+	if (!(filter = plugin_query(plugin, PLUGIN_AUTOMATIC))) {
+		filter = plugin_query(plugin, PLUGIN_FILTER);
+	}
+	if (!filter
+	    || !filterparamdb_get_param(filter_paramdb(filter), "device")) {
+		return NULL;
+	}
+
+	return filter;
+}
+
+const char *glame_config_default_device(const char *plugin)
+{
+	filter_t *filter = audio_filter(plugin);
+	const char *device = NULL;
+
+	if (filter) {
+		device = filterparam_val_string(filterparamdb_get_param(
+			filter_paramdb(filter), "device"));
+	}
+
+	return device ? device : "";
+}
+
+/* Registers the configured plugin and device as generic, which is audio_in
+ * or audio_out. */
+static void apply_audio(const char *generic, const char *plugin_key,
+			const char *device_key, long rate)
+{
+	plugin_t *plugin = plugin_get(generic);
+	char *name, *device;
+	filter_t *filter;
+
+	/* Without any audio plugin. */
+	if (!plugin || !audio_filter(generic)) {
+		return;
+	}
+
+	name = glame_config_get_string_with_default(plugin_key, generic);
+	if (!audio_filter(name)) {
+		DPRINTF("No plugin %s - using %s\n", name, generic);
+		free(name);
+		name = strdup(generic);
+	}
+	if (!(filter = filter_creat(audio_filter(name)))) {
+		free(name);
+		return;
+	}
+
+	device = glame_config_get_string_with_default(device_key,
+		glame_config_default_device(name));
+	filterparam_set_string(filterparamdb_get_param(filter_paramdb(filter),
+						       "device"), device);
+	/* Only inputs have it. This ignores a missing parameter. */
+	filterparam_set(filterparamdb_get_param(filter_paramdb(filter),
+						"rate"), &rate);
+
+	if (!plugin_query(plugin, PLUGIN_AUTOMATIC)) {
+		plugin_set(plugin, PLUGIN_AUTOMATIC,
+			   plugin_query(plugin, PLUGIN_FILTER));
+	}
+	filter_register(filter, plugin);
+
+	free(device);
+	free(name);
+}
+
+void glame_config_apply(void)
+{
+	long maxlru, maxfds, maxmaps, maxvm, rate;
+
+	gpsm_set_max_saved_ops(
+		glame_config_get_long_with_default("swapfile/maxundo", 5));
+
+	maxlru = glame_config_get_long_with_default("swapfile/maxlru", 2048);
+	maxfds = glame_config_get_long_with_default("swapfile/maxfds", 128);
+	maxmaps = glame_config_get_long_with_default("swapfile/maxmaps", 256);
+	maxvm = glame_config_get_long_with_default("swapfile/maxvm",
+						   256*1024*1024);
+	swcluster_set_cache(maxlru, maxfds, maxmaps, maxvm);
+
+	_GLAME_WBUFSIZE = glame_config_get_long_with_default(
+		"filter/wbufsize", 1024);
+
+	rate = glame_config_get_long_with_default(
+		"audio_io/input_rate", GLAME_DEFAULT_SAMPLERATE);
+	apply_audio("audio_out", "audio_io/output_plugin",
+		    "audio_io/output_dev", rate);
+	apply_audio("audio_in", "audio_io/input_plugin",
+		    "audio_io/input_dev", rate);
+}
+
+void glame_config_set_cache(long megabytes)
+{
+	glame_config_set_long("swapfile/maxlru", 2048 * megabytes / 256);
+	glame_config_set_long("swapfile/maxfds", 128 * megabytes / 256);
+	glame_config_set_long("swapfile/maxmaps", megabytes);
+	glame_config_set_long("swapfile/maxvm", megabytes * 1024*1024);
+}
