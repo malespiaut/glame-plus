@@ -326,6 +326,24 @@
 		     '(512 512 500 512 2048)
 		     '(1 2 3 4 8)))
 	      (make-list 5 #t))
+      ; With this block size, a write past the end also breaks the heap without
+      ; AddressSanitizer.
+      (swtest "Equalize without a change"
+	      (lambda ()
+		(same-middle? (through-fft quiet 510 2
+					   '("fft_equalizer") '("ifft"))
+			      quiet))
+	      #t)
+      (swtest "Bandpass from 0 Hz and below"
+	      (lambda ()
+		(map (lambda (minimum)
+		       (same-middle? (through-fft quiet 510 2
+						  `("fft_bandpass"
+						    ("band minimum" ,minimum))
+						  '("ifft"))
+				     quiet))
+		     '(0 -1000)))
+	      '(#t #t))
       ; Without a drift, the blocks stay a whole number of samples apart here.
       (swtest "Resample a sine in a network"
 	      (lambda ()
