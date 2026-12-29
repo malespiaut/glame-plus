@@ -678,13 +678,16 @@ static SCM gls_filter_start(SCM s_context)
 }
 
 static filter_launchcontext_t *waitingcontext = NULL;
+static volatile sig_atomic_t nr_interrupts;
 void killnet(int sig)
 {
 	DPRINTF("got SIGINT - trying to terminate network\n");
 	/* FIXME?: filter_terminate is not a good idea in a signal handler,
 	 *         so we trigger an "error" in the network. */
-	if (waitingcontext)
+	if (waitingcontext) {
 		atomic_inc(&waitingcontext->result);
+		nr_interrupts++;
+	}
 }
 static SCM gls_filter_wait(SCM s_context)
 {
@@ -699,15 +702,20 @@ static SCM gls_filter_wait(SCM s_context)
 	/* We need to do some tricks to allow for SIGINT to
 	 * interrupt the network and return to the guile console. */
 	waitingcontext = context;
+	nr_interrupts = 0;
 	sa.sa_handler = killnet;
 	sa.sa_flags = 0;
 	sigaction(SIGINT, &sa, &oldsa);
 
 	/* Do the actual wait. */
-	res = filter_wait(context);
+	filter_wait(context);
 
 	/* Cleanup. */
 	sigaction(SIGINT, &oldsa, NULL);
+
+	/* Stopping the network is not an error, so do not count SIGINT. */
+	atomic_sub(nr_interrupts, &context->result);
+	res = filter_wait(context);
 
 	print_context_errors(s_context);
 	if (res == -1)

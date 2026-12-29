@@ -60,6 +60,18 @@
 	  (list (fails? resample "WRITE_LIMIT" middle)
 		(fails? resample "READ_LIMIT" middle)))
 	'(#t #t))
+; The filter fails while the network runs.
+(define (copy-track)
+  (let ((net (net-new)))
+    (nodes-connect
+     (list (net-add-node net "swapfile-in"
+			 (list "filename" (gpsm-swfile-filename track)))
+	   (net-add-node net "swapfile-out"
+			 '("filename" 999) '("flags" 3))))
+    (net-run net)))
+(swtest "Run a network with a full disk"
+	(lambda () (fails? copy-track "WRITE_LIMIT" middle))
+	#t)
 (swtest "Normalize after the errors"
 	(lambda ()
 	  (list (normalize) (f32vector-ref (read-samples) (- frames 1))))

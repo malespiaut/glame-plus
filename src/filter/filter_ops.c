@@ -436,7 +436,7 @@ int filter_wait(filter_launchcontext_t *context)
 		context->has_waiter = 0;
 	}
 
-	return ATOMIC_VAL(context->result);
+	return ATOMIC_VAL(context->result) != 0 ? -1 : 0;
 }
 
 int filter_is_ready(filter_launchcontext_t *context)

@@ -46,3 +46,29 @@
 	    (->bool (string-contains (get-output-string out)
 				     "swapfile-in: no input filename"))))
 	#t)
+
+; Runs until it is stopped.
+(define (endless-net)
+  (let ((net (net-new)))
+    (nodes-connect
+     (list (net-add-node net "swapfile-in"
+			 (list "filename" (gpsm-swfile-filename track))
+			 '("size" 1000) '("flags" 1))
+	   (net-add-node net "drop")))
+    net))
+; Stopping a network, also with Ctrl-C, is not an error.
+(define (stop-net stop)
+  (let ((context (filter-launch (endless-net))))
+    (filter-start context)
+    (stop context)
+    (catch 'glame-error
+	   (lambda () (filter-wait context) (filter-wait context) 'stopped)
+	   (lambda args 'error))))
+; Ignored outside of filter-wait. The shell stops when cglame has ended. Started
+; before the network, because it would inherit the pipes and keep them open.
+(sigaction SIGINT SIG_IGN)
+(swtest "Stopping a running network"
+	(lambda ()
+	  (system "while kill -INT $PPID; do sleep 0.1; done 2>/dev/null &")
+	  (list (stop-net filter-terminate) (stop-net identity)))
+	'(stopped stopped))
