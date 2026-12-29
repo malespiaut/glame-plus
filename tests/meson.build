@@ -32,6 +32,14 @@ if have_ladspa
     protocol: 'tap')
 endif
 
+if oss_header != ''
+  test('oss endian', executable('oss_endian', 'oss_endian.c',
+    c_args: ['-DWORDS_BIGENDIAN=1', '-DOSS_HEADER="' + oss_header + '"'],
+    include_directories: inc,
+    dependencies: [guile, libxml],
+    link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
+endif
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,
