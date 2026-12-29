@@ -271,6 +271,26 @@ static s64 file_size(struct swfile *f)
 	return size;
 }
 
+/* Returns the size of the file, and at the same moment gets the place of the
+ * cluster that contains offset. At the end of the file csize is 0. */
+static s64 file_stat_at(struct swfile *f, s64 offset, s64 *cstart, s32 *csize)
+{
+	long pos;
+	s64 size;
+
+	*cstart = offset;
+	*csize = 0;
+	LOCKFILE(f);
+	size = f->clusters->size;
+	pos = ctree_find(f->clusters, offset, cstart);
+	if (pos != -1) {
+		*csize = CSIZE(f->clusters, pos);
+	}
+	UNLOCKFILE(f);
+
+	return size;
+}
+
 static struct swcluster *file_getcluster(struct swfile *f,
 					 s64 offset, s64 *cstart,
 					 int flags)

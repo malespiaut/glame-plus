@@ -1539,8 +1539,8 @@ ssize_t sw_write(swfd_t fd, const void *buf, size_t count)
 int sw_fstat(swfd_t fd, struct sw_stat *buf)
 {
 	struct swfd *_fd;
-	struct swcluster *c;
 	s64 coff;
+	s32 csize;
 
 	if (!SWAPFILE_OK() || !buf) {
 		errno = EINVAL;
@@ -1556,22 +1556,14 @@ int sw_fstat(swfd_t fd, struct sw_stat *buf)
 	UNLOCK;
 
 	buf->name = _fd->file->name;
-	buf->size = _fd->file->clusters->size;
+	buf->size = file_stat_at(_fd->file, _fd->offset, &coff, &csize);
 	buf->mode = _fd->mode;
 	buf->offset = _fd->offset;
-	if (_fd->offset < _fd->file->clusters->size) {
-	        c = file_getcluster(_fd->file, _fd->offset, &coff, 0);
-		buf->cluster_start = coff;
-		buf->cluster_end = coff + c->size - 1;
-		buf->cluster_size = c->size;
-		cluster_put(c, 0);
-	} else {
-		/* FIXME!? Memory mapping of this cluster is not allowed,
-		 * but writing via sw_write is ok. */
-		buf->cluster_start = _fd->offset;
-		buf->cluster_end = _fd->offset - 1;
-		buf->cluster_size = 0;
-	}
+	/* FIXME!? Memory mapping of an empty cluster, at the end of the file,
+	 * is not allowed, but writing via sw_write is ok. */
+	buf->cluster_start = coff;
+	buf->cluster_end = coff + csize - 1;
+	buf->cluster_size = csize;
 
 	return 0;
 }

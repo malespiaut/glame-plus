@@ -75,7 +75,7 @@ test('swapfile threads', find_program('run-test.sh'),
       include_directories: inc,
       link_with: libswapfile,
       dependencies: threads),
-    '/dev/null', '8'],
+    '/dev/null', '9'],
   protocol: 'tap',
   # It writes a lot, which slows the other tests down.
   is_parallel: false,
