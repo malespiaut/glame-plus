@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameOperation" parent="AdwDialog">
+    <property name="content-width">560</property>
+    <property name="default-widget">apply</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">False</property>
+            <property name="show-end-title-buttons">False</property>
+            <child type="start">
+              <object class="GtkButton" id="cancel">
+                <property name="label" translatable="yes">_Cancel</property>
+                <property name="use-underline">True</property>
+                <property name="action-name">operation.cancel</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="apply">
+                <property name="label" translatable="yes">_Apply</property>
+                <property name="use-underline">True</property>
+                <property name="action-name">operation.apply</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child type="top">
+          <object class="AdwBanner" id="banner">
+            <property name="use-markup">False</property>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage" id="page">
+            <child>
+              <object class="AdwPreferencesGroup" id="normalize_group">
+                <property name="description" translatable="yes">All tracks change by the same factor, so that the loudest one reaches the volume.</property>
+                <child>
+                  <object class="AdwComboRow" id="mode">
+                    <property name="title" translatable="yes">Normalize To</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item translatable="yes">Peak at Full Scale</item>
+                          <item translatable="yes">Peak at the Volume</item>
+                          <item translatable="yes">RMS at the Volume</item>
+                        </items>
+                      </object>
+                    </property>
+                    <signal name="notify::selected" handler="mode_changed" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSpinRow" id="factor">
+                    <property name="title" translatable="yes">Volume</property>
+                    <property name="subtitle" translatable="yes">As a factor of full scale</property>
+                    <property name="numeric">True</property>
+                    <property name="digits">5</property>
+                    <property name="adjustment">
+                      <object class="GtkAdjustment">
+                        <!-- -100 dB -->
+                        <property name="lower">0.00001</property>
+                        <property name="upper">1</property>
+                        <property name="value">1</property>
+                        <property name="step-increment">0.01</property>
+                        <property name="page-increment">0.1</property>
+                      </object>
+                    </property>
+                    <signal name="notify::value" handler="factor_changed" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSpinRow" id="decibels">
+                    <property name="title" translatable="yes">Volume in Decibels</property>
+                    <property name="subtitle" translatable="yes">The same value</property>
+                    <property name="numeric">True</property>
+                    <property name="digits">2</property>
+                    <property name="adjustment">
+                      <object class="GtkAdjustment">
+                        <property name="lower">-100</property>
+                        <property name="upper">0</property>
+                        <property name="value">0</property>
+                        <property name="step-increment">0.1</property>
+                        <property name="page-increment">1</property>
+                      </object>
+                    </property>
+                    <signal name="notify::value" handler="decibels_changed" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSpinRow" id="frequency">
+                    <property name="title" translatable="yes">Frequency</property>
+                    <property name="subtitle" translatable="yes">In hertz. The RMS value is that of one period.</property>
+                    <property name="numeric">True</property>
+                    <property name="adjustment">
+                      <object class="GtkAdjustment">
+                        <property name="lower">1</property>
+                        <property name="upper">96000</property>
+                        <property name="value">1000</property>
+                        <property name="step-increment">1</property>
+                        <property name="page-increment">100</property>
+                      </object>
+                    </property>
+                    <signal name="notify::value" handler="clear_loudness" swapped="yes"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="loudness">
+                    <property name="title" translatable="yes">Loudness Now</property>
+                    <property name="use-markup">False</property>
+                    <child type="suffix">
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">A_nalyze</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">operation.analyze</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="mixer_group">
+                <property name="description" translatable="yes">The mix becomes a new group at the end of the projects. The tracks stay as they are.</property>
+                <child>
+                  <object class="AdwComboRow" id="output">
+                    <property name="title" translatable="yes">New Tracks</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item translatable="yes">Stereo</item>
+                          <item translatable="yes">Mono</item>
+                        </items>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="resample_group">
+                <property name="description" translatable="yes">Converts all tracks from start to end, because a track has only one sample rate.</property>
+                <child>
+                  <object class="AdwSpinRow" id="rate">
+                    <property name="title" translatable="yes">Sample Rate</property>
+                    <property name="subtitle" translatable="yes">In hertz</property>
+                    <property name="numeric">True</property>
+                    <property name="adjustment">
+                      <object class="GtkAdjustment">
+                        <property name="step-increment">100</property>
+                        <property name="page-increment">1000</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+        <child type="bottom">
+          <object class="GtkBox">
+            <style>
+              <class name="toolbar"/>
+            </style>
+            <child>
+              <object class="GtkButton" id="preview_button">
+                <property name="label" translatable="yes">_Preview</property>
+                <property name="use-underline">True</property>
+                <property name="action-name">operation.preview</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkProgressBar" id="progress">
+                <property name="hexpand">True</property>
+                <property name="valign">center</property>
+                <signal name="notify::fraction" handler="fraction_changed" swapped="yes"/>
+                <accessibility>
+                  <property name="label" translatable="yes">Progress</property>
+                </accessibility>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton">
+                <property name="label" translatable="yes">_Help</property>
+                <property name="use-underline">True</property>
+                <property name="action-name">operation.help</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

@@ -222,6 +222,9 @@
         <attribute name="label" translatable="yes">Apply _Filter…</attribute>
         <attribute name="action">wave.apply-filter</attribute>
       </item>
+      <submenu id="operation_menu">
+        <attribute name="label" translatable="yes">Apply Operation</attribute>
+      </submenu>
     </section>
     <section>
       <item>

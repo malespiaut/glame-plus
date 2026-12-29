@@ -8,6 +8,7 @@
 #include <glib/gi18n.h>
 #include "clipboard.h"
 #include "filter.h"
+#include "glame_operation.h"
 #include "glame_properties.h"
 #include "glame_tree_actions.h"
 #include "glame_wave_window.h"
@@ -17,12 +18,14 @@ typedef struct {
 	GlameItem *item;
 	GlameItem *target;
 	GlameItem *source;
+	const char *plugin;		/* the chosen operation */
 } context_t;
 
 typedef struct {
 	const char *name;
 	gboolean (*applies)(context_t *context);
 	void (*run)(context_t *context);
+	const char *type;		/* of the parameter, or NULL */
 } operation_t;
 
 #define CONTEXT_KEY "glame-context"
@@ -54,6 +57,12 @@ static gboolean is_normal(context_t *context)
 static gboolean is_in_tree(context_t *context)
 {
 	return get_gpsm(context->item) != NULL;
+}
+
+static gboolean has_audio(context_t *context)
+{
+	return is_in_tree(context)
+		&& gpsm_item_hsize(get_gpsm(context->item)) > 0;
 }
 
 static gboolean is_track(context_t *context)
@@ -243,6 +252,12 @@ static void edit(context_t *context)
 	glame_wave_window_open(context->widget, get_gpsm(context->item));
 }
 
+static void apply_operation(context_t *context)
+{
+	glame_operation_start(context->widget, context->plugin,
+			      get_gpsm(context->item), 0, GLAME_WHOLE_ITEM);
+}
+
 static void group(context_t *context)
 {
 	gpsm_item_group(get_gpsm(context->item));
@@ -332,6 +347,7 @@ static void sync_all(context_t *context)
 static const operation_t operations[] = {
 	{ "new-project", is_open, new_project },
 	{ "edit", is_in_tree, edit },
+	{ "apply-operation", has_audio, apply_operation, "s" },
 	{ "add-group", is_vbox, add_group },
 	{ "add-mono", is_vbox, add_mono },
 	{ "add-stereo", is_vbox, add_stereo },
@@ -364,12 +380,15 @@ static const operation_t *find_operation(const char *name)
 }
 
 static void activated(GSimpleAction *action, GVariant *parameter,
-		      gpointer context)
+		      gpointer data)
 {
+	context_t *context = data;
 	const operation_t *operation = find_operation(
 		g_action_get_name(G_ACTION(action)));
 
 	if (operation->applies(context)) {
+		context->plugin = parameter
+			? g_variant_get_string(parameter, NULL) : NULL;
 		operation->run(context);
 	}
 }
@@ -395,7 +414,7 @@ GActionGroup *glame_tree_actions_new(GtkWidget *widget)
 			       free_context);
 	for (i = 0; i < G_N_ELEMENTS(operations); i++) {
 		GSimpleAction *action = g_simple_action_new(operations[i].name,
-							    NULL);
+			(const GVariantType *)operations[i].type);
 
 		g_signal_connect(action, "activate", G_CALLBACK(activated),
 				 context);

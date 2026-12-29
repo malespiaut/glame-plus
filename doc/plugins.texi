@@ -1095,33 +1095,75 @@ Gain of high range band (not in dB)
 
 @menu
 * Normalize::
+* Mixer::
+* Resample::
 * Fade in/out::
 @end menu
 
-@node Normalize, Fade in/out, , Operations
+Operations are in the menu @code{Apply Operation} of the wave editor, for the
+active tracks of the selection, and of the project tree, for a whole track or
+group. Normalize, Mixer and Resample show a dialog first. While an operation
+runs, nobody can edit these tracks in any wave editor. @code{Cancel} stops it at
+any time, and then nothing changes.
+
+@node Normalize, Mixer, , Operations
 @subsection Normalize
 
-The normalize function can be invoked from the main menu or from the waveeditor widget.
-Normalize scans all given tracks for the highest peak in amplitude or the highest RMS
-peak for a given frequency window. You can normalize the signal in three different modes:
+Normalize searches all given tracks for the highest peak or the highest RMS value,
+and then changes all of them by the same factor, so that the loudest one reaches
+the volume that you want. There are three modes:
 @table @code
-@item Peak
-The maximum peak is adjusted to 1.0 with a factor given by the 1.0 divided by the max. peak.
-@item Volume
-The maximum peak is adjusted to the given amplitude(either absolute or dB).
-@item Volume/Frequency
-The signal is scanned for the highest RMS energy in the given frequency and then adjusted
-to the given amplitude (either absolute or dB).
+@item Peak at Full Scale
+The highest peak becomes 1.0.
+@item Peak at the Volume
+The highest peak becomes the given volume.
+@item RMS at the Volume
+The highest RMS value over one period of the given frequency becomes the given
+volume.
 @end table
-By pressing the analyze button in the normalize GUI, the file is just scanned and the
-found results are presented in the text box. If you don't press analyze, this step is done
-automatically after pressing the ok button.
+Enter the volume as a factor of full scale or in dB. Each of these values follows
+the other.
 
-@node Fade in/out, , Normalize, Operations
+@code{Analyze} only searches, and shows the value of each track and which one is
+the loudest. You need not do this before @code{Apply}.
+
+@node Mixer, Resample, Normalize, Operations
+@subsection Mixer
+
+The mixer mixes all given tracks to a new group with one or two tracks, which
+appears at the end of the projects. The given tracks stay as they are, and must
+have the same sample rate. Each of them has these controls:
+@table @code
+@item Level
+from -80 dB to 20 dB.
+@item Stereo Position
+starts with the position of the track.
+@item Equalizer
+changes the gain around three frequencies. It is only there if the LADSPA
+plugin @code{triplePara} is installed.
+@item Solo
+silences all other tracks that are not solo.
+@item Mute
+silences the track, unless it is solo.
+@item Reset
+returns to the values of the start.
+@end table
+@code{Preview} plays the mix in stereo, and follows when you change these controls.
+Press the button again to stop.
+
+@node Resample, Fade in/out, Mixer, Operations
+@subsection Resample
+
+Resample converts tracks to another sample rate, from 2756 Hz to 192000 Hz.
+Because a track has only one sample rate, it always converts all tracks from start
+to end, also if you choose it in the wave editor with a selection. It needs the
+plugin Resample (@pxref{FFT Resample}), which GLAME only has if it was built with
+FFTW 2.
+
+@node Fade in/out, , Resample, Operations
 @subsection Fade in/out
 
-The fade in (and out) operations fade in (or out) the current selection
-linearly. These operations are only useful if invoked through the context
-menu of the waveedit window.
+The fade in (and out) operations fade in (or out) the current selection, or the
+whole track or group, linearly.
 
 

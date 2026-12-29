@@ -253,6 +253,8 @@ int normalize_register(plugin_t *p)
 {
 	plugin_set(p, PLUGIN_DESCRIPTION, "normalizes a gpsm subtree");
 	plugin_set(p, PLUGIN_CATEGORY, "Volume");
+	plugin_set(p, PLUGIN_LABEL, "Normalize");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Normalize");
 	
 	return 0;
 }

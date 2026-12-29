@@ -444,6 +444,7 @@ int mixer_register(plugin_t * p)
 	plugin_set(p, PLUGIN_DESCRIPTION,
 		   "mix selected items with volume adjusts");
 	plugin_set(p, PLUGIN_CATEGORY, "Volume");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mixer");
 	plugin_set(p, PLUGIN_LABEL, "Mixer");
 	return 0;
 }

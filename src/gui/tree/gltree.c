@@ -94,41 +94,6 @@ GtkWidget *glame_gltree_init(gpsm_grp_t *newroot)
 	return GTK_WIDGET(gltree_tree);
 }
 
-/* Menu event - Apply operation. */
-static void applyop_cb(GtkWidget *bla, plugin_t *plugin)
-{
-	gpsmop_func_t operation;
-	GtkTreeIter *iter = &gltree_iter;
-	gpsm_item_t *item;
-
-	item = glame_gpsm_store_get_item(iter);
-
-	if (!(operation = (gpsmop_func_t)plugin_query(plugin, PLUGIN_GPSMOP))) {
-		DPRINTF("No such operation %s\n", plugin_name(plugin));
-		return;
-	}
-	DPRINTF("Executing operation %s on %s [%li, %li[\n",
-		plugin_name(plugin), gpsm_item_label(item),
-		(long)0, (long)gpsm_item_hsize(item));
-
-	if (operation(item, 0, gpsm_item_hsize(item)) == -1)
-		glame_error_dialog(_("Error executing"), NULL);
-
-	DPRINTF("%s finished.\n", plugin_name(plugin));
-	// deselect_all(active_);
-}
-
-
-static int choose_ops(plugin_t *plugin)
-{
-	/* Only use filters, hide Import */
-	if (!plugin_query(plugin, PLUGIN_GPSMOP)
-	    || strcmp(plugin_name(plugin), "import") == 0)
-		return 0;
-
-	return 1;
-}
-
 static void heading_from_label(gchar *heading, const char *label, int size)
 {
 	if (strlen(label) >= size) {
@@ -143,7 +108,7 @@ void
 view_swfile_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 		       gpointer which)
 {
-        GtkWidget *menu, *menuitem, *op_menu;
+        GtkWidget *menu, *menuitem;
 	gchar heading[24];
 
 	menu = gtk_menu_new();
@@ -154,15 +119,6 @@ view_swfile_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 
 	menuitem = gtk_separator_menu_item_new();
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
-	menuitem = gtk_menu_item_new_with_label(_("Apply Operation"));
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
-	op_menu = GTK_WIDGET(glame_gui_build_plugin_menu(choose_ops, applyop_cb));
-	gtk_menu_item_set_submenu (GTK_MENU_ITEM(menuitem) , op_menu);
-
-	menuitem = gtk_separator_menu_item_new();
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
 
 	menuitem = gtk_menu_item_new_with_label(_("Export..."));
 	g_signal_connect(menuitem, "activate",
@@ -183,7 +139,7 @@ void
 view_grp_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 		    gpointer which)
 {
-	GtkWidget *menu, *menuitem, *op_menu;
+	GtkWidget *menu, *menuitem;
 	gchar heading[24];
 
 	menu = gtk_menu_new();
@@ -192,15 +148,6 @@ view_grp_popup_menu(GtkWidget * treeview, GdkEventButton * event,
 	menuitem = gtk_menu_item_new_with_label(heading);
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
 	
-	menuitem = gtk_separator_menu_item_new();
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
-
-	menuitem = gtk_menu_item_new_with_label(_("Apply Operation"));
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-
-	op_menu = GTK_WIDGET(glame_gui_build_plugin_menu(choose_ops, applyop_cb));
-	gtk_menu_item_set_submenu (GTK_MENU_ITEM(menuitem) , op_menu);
-
 	menuitem = gtk_separator_menu_item_new();
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu),menuitem );
 	

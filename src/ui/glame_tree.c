@@ -5,6 +5,7 @@
  */
 
 #include <glib/gi18n.h>
+#include "glame_operation.h"
 #include "glame_tree.h"
 #include "glame_tree_actions.h"
 #include "glame_wave_window.h"
@@ -23,6 +24,7 @@ struct _GlameTree {
 	GtkWidget *drop_row;	/* weak, shows where a drop would go */
 
 	GMenu *item_menu;
+	GMenu *operation_menu;
 	GlameItem *focused;		/* also while the focus is elsewhere */
 	GtkWidget *popup;		/* the last context menu, or NULL */
 	GActionGroup *popup_actions;
@@ -754,6 +756,8 @@ void glame_tree_set_root(GlameTree *self, gpsm_grp_t *root)
 	GtkTreeListModel *tree;
 
 	self->root = root;
+	glame_operation_fill_menu(self->operation_menu,
+				  "tree.apply-operation");
 	tree = gtk_tree_list_model_new(glame_item_get_children(item),
 				       FALSE, FALSE, get_children, NULL, NULL);
 	gtk_sort_list_model_set_model(self->rows, G_LIST_MODEL(tree));
@@ -803,6 +807,8 @@ static void glame_tree_class_init(GlameTreeClass *class)
 	gtk_widget_class_bind_template_callback(widget_class, row_changed);
 	gtk_widget_class_bind_template_child(widget_class, GlameTree,
 					     item_menu);
+	gtk_widget_class_bind_template_child(widget_class, GlameTree,
+					     operation_menu);
 	gtk_widget_class_bind_template_callback(widget_class, row_focused);
 	gtk_widget_class_bind_template_callback(widget_class, right_pressed);
 	gtk_widget_class_bind_template_callback(widget_class, row_activated);
