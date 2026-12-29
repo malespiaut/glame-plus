@@ -22,7 +22,7 @@ tests = {
   'undo': ['6'],
   'config': ['2'],
   'networks': ['1'],
-  'start-wait': ['3'],
+  'start-wait': ['4'],
   'samples': ['3'],
   'export': [(18 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
@@ -50,7 +50,7 @@ cglame_io_errors = executable('cglame-io-errors', 'io_errors.c',
   link_args: fast_math + ['-Wl,--wrap=read', '-Wl,--wrap=write'],
   export_dynamic: true)
 test('io-errors', find_program('run-test.sh'),
-  args: [cglame_io_errors, files('io-errors.scm'), '6'],
+  args: [cglame_io_errors, files('io-errors.scm'), '7'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

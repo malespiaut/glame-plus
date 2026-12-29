@@ -362,10 +362,13 @@ static void test_filter_errors(GtkWindow *window)
 	expect_error("(net-run no-end)", "\nbad: no space\n");
 
 	/* The network may be gone before its context. */
+	enter("(define (wait context) (catch 'glame-error"
+	      " (lambda () (filter-wait context))"
+	      " (lambda args (display \"failed\\n\"))))");
 	expect("(let ((context (filter-launch no-end)))"
-	       " (filter-start context) (filter-wait context)"
-	       " (filter-delete no-end) (filter-wait context))",
-	       "bad: no space\n");
+	       " (filter-start context) (wait context)"
+	       " (filter-delete no-end) (wait context))",
+	       "bad: no space\nfailed\nfailed\n");
 }
 
 /* A command cannot return into an earlier one. */

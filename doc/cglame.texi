@@ -754,6 +754,7 @@ specified @var{filter}.
 @defun net-run filter
 @defunx net-run-bg filter
 @code{net-run} starts processing of the network and waits until completion.
+It throws @code{glame-error} if a filter fails.
 @code{net-run-bg} starts processing of the network and returns immediately.
 @end defun
 
