@@ -19,7 +19,7 @@ tests = {
   'filter': ['22'],
   'gpsm': ['18'],
   'operations': [srfftw.found() and sfftw.found() ? '32' : '20'],
-  'undo': ['6'],
+  'undo': ['9'],
   'config': ['2'],
   'networks': ['1'],
   'start-wait': ['4'],

@@ -92,3 +92,39 @@
 		       (lambda args #t))
 		(steps first)))
 	'(#t (#f #t)))
+
+; The oldest step of a full list, which has room for 5.
+(define (change-often track)
+  (for-each (lambda (new) (change track new track)) '(0.25 0.5 0.75 1.0)))
+; Undoes all steps of the track and returns the values between them.
+(define (undo-all track)
+  (let loop ((values '()))
+    (if (gpsm-op-can-undo? track)
+	(begin
+	  (gpsm-op-undo track)
+	  (loop (cons (value track) values)))
+	(reverse values))))
+(define a (new-track))
+(define b (new-track))
+(swtest "Undo of the oldest step in a full list"
+	(lambda ()
+	  (change a 0.5 a)
+	  (change-often b)
+	  (gpsm-op-undo a)
+	  (append (steps a) (list (value a))))
+	'(#f #t 0.0))
+(swtest "Redo of the oldest step in a full list"
+	(lambda ()
+	  (change-often b)
+	  (gpsm-op-redo a)
+	  (append (steps a) (list (value a))))
+	'(#t #f 0.5))
+; Each undo replaces a step, so it needs no room.
+(swtest "Undo in a full list keeps the oldest step"
+	(lambda ()
+	  (change a 0.75 a)
+	  (change-often b)
+	  (let ((values (undo-all b)))
+	    (gpsm-op-undo a)
+	    (list values (value a))))
+	'((0.75 0.5 0.25 1.0) 0.5))
