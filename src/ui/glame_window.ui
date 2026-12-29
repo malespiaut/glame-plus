@@ -5,12 +5,24 @@
   <template class="GlameWindow" parent="AdwApplicationWindow">
     <property name="title">GLAME</property>
     <property name="default-width">600</property>
-    <property name="default-height">400</property>
+    <property name="default-height">600</property>
     <property name="content">
       <object class="AdwToolbarView">
         <child type="top">
           <object class="AdwHeaderBar"/>
         </child>
+        <property name="content">
+          <object class="GtkStack" id="stack">
+            <child>
+              <object class="GlameSwapfilePage" id="swapfile_page">
+                <signal name="state-changed" handler="swapfile_state_changed" swapped="yes"/>
+              </object>
+            </child>
+            <child>
+              <object class="AdwBin" id="project"/>
+            </child>
+          </object>
+        </property>
       </object>
     </property>
   </template>

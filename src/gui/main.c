@@ -746,40 +746,6 @@ static GtkWidget* glame_about(void)
 	return about;
 }
 
-static GtkWidget *glame_splash(void)
-{
-	GtkWidget *a;
-
-	/* We may "specialize" the splash somewhat in the future.
-	 * For now just use the about dialog with disabled close. */
-	a = glame_about();
-	gtk_dialog_set_default_response(GTK_DIALOG(a), GTK_RESPONSE_NONE);
-	gtk_dialog_set_response_sensitive(GTK_DIALOG(a), GTK_RESPONSE_CLOSE, FALSE);
-
-	return a;
-}
-
-
-static long maxundo;
-static pthread_mutex_t giw_mx = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t giw_condmx = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t giw_cond = PTHREAD_COND_INITIALIZER;
-static void *gpsm_init_wrapper(void *path_)
-{
-	int res;
-	pthread_mutex_lock(&giw_mx);
-	pthread_mutex_lock(&giw_condmx);
-	pthread_cond_broadcast(&giw_cond);
-	pthread_mutex_unlock(&giw_condmx);
-	res = gpsm_init(path_, maxundo);
-	pthread_mutex_unlock(&giw_mx);
-	if (res == -1)
-		return NULL;
-	else
-		return (void *)-1;
-}
-
-
 /*
  * Real main and cleanup stuff.
  */
@@ -825,69 +791,14 @@ static void gui_quit(GtkWidget *widget, gpointer data)
 	gtk_main_quit();
 }
 
-static GtkWidget *splash;
 static void gui_main()
 {
 	GtkWidget *dock, *scrollview;
-	char *path;
-	void *gpsm_init_result;
-	pthread_t gpsm_init_thread;
 
 	/* Init GUI dependend subsystems. */
 	glame_accel_init();
 	glame_waveeditgui_init();
 	glame_filtereditgui_init();
-
-	/* Update preferences. */
-	if (update_preferences() == -1) {
-		gtk_object_destroy(GTK_OBJECT(splash));
-		splash = NULL ;		
-		glame_info_dialog(
-_("Welcome first-time user of GLAME.\n"
-"We need to do some basic setup stuff. Please run through\n"
-"the preferences dialog and check the \"Swapfile Path\" and\n"
-"\"Audio IO\" settings.\n"), NULL);
-	run_prefs:
-		if (!preferences_cb(NULL, NULL)) {
-			glame_error_dialog(_("You didnt change/check the configuration.\nGLAME is exiting now.\n"), NULL);
-			exit(1);
-		}
-	}
-
-	glame_config_get_string("swapfile/defaultpath", &path);
-	DPRINTF("path: %s\n",path);
-	if (!g_file_test(path,G_FILE_TEST_IS_DIR)) {
-		if (swapfile_creat(path, 0)) {
-			char msg[256];
-			char *errmsg = strerror(errno);
-			snprintf(msg, 255, _("GLAME was unable to create its swapfile\nbecause of \"%s\".\nPlease check the configuration.\n"), errmsg);
-			glame_error_dialog(msg, NULL);
-			goto run_prefs;
-		}
-	}
-
-	/* Asynchronly try to initialize the gpsm. */
-	glame_config_get_long("swapfile/maxundo", &maxundo);
-	pthread_mutex_lock(&giw_condmx);
-	pthread_create(&gpsm_init_thread, NULL, gpsm_init_wrapper, path);
-	pthread_cond_wait(&giw_cond, &giw_condmx);
-
-	/* Poll for thread completion. */
-	while (pthread_mutex_trylock(&giw_mx)) {
-		gtk_main_iteration_do(FALSE);
-		sched_yield();
-	}
-	pthread_join(gpsm_init_thread, &gpsm_init_result);
-	pthread_mutex_unlock(&giw_mx);
-
-	if (gpsm_init_result == NULL) {
-		char msg[256];
-		char *errmsg = strerror(errno);
-		snprintf(msg, 255, "GLAME was unable to open/init its swapfile\nbecause of \"%s\".\nPlease check the configuration and/or check for\nGLAME messages on the console.\n", errmsg);
-		glame_error_dialog(msg, NULL);
-		goto run_prefs;
-	}
-	g_free(path);
 
 	/* Register a swapfile panic handler. */
 	swapfile_register_panic_handler(on_swapfile_panic);
@@ -947,9 +858,6 @@ _("    GLAME version "), VERSION, _(", Copyright (C) 1999-2004 by\n"
 	glame_console_printf("WARNING! This copy of GLAME was compiled without libglade support\n");
 #endif
 
-	/* Finally, destroy splash. */
-	if (splash) gtk_object_destroy(GTK_OBJECT(splash));
-
 	/* Main event loop */
        	gtk_main();
 
@@ -959,32 +867,4 @@ _("    GLAME version "), VERSION, _(", Copyright (C) 1999-2004 by\n"
 	/* glame_accel_sync(); -- disabled, until we get GUI support */
 
 	/* Exit to guile here - no way back. */
-}
-
-
-int main(int argc, char **argv)
-{
-        bind_textdomain_codeset("glame", "UTF-8");
-	textdomain("glame");
-
-	/* setup gnome/gtk  */
-	gnome_program_init("glame2", VERSION, LIBGNOMEUI_MODULE,
-			   argc, argv, GNOME_PARAM_NONE);
-
-	/* Pop up splash screen. */
-	splash = glame_splash();
-	while (gtk_events_pending())
-		gtk_main_iteration_do(FALSE) ;
-
-#ifdef HAVE_LIBGLADE
-	glade_init();
-	gtk_knob_glade_register();
-#endif
-
-	/* init glame */
-	glame_init(gui_main, argc, argv);
-
-	DPRINTF("Returned to main\n");
-
-	return 1;
 }

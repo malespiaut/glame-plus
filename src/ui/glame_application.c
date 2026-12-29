@@ -10,6 +10,7 @@
 #include "glame_application.h"
 #include "glame_window.h"
 #include "glmid.h"
+#include "gpsm.h"
 
 struct _GlameApplication {
 	AdwApplication parent_instance;
@@ -67,6 +68,9 @@ static void glame_application_startup(GApplication *app)
 static void glame_application_shutdown(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
+
+	/* Saves the project tree. */
+	gpsm_close();
 
 	g_source_destroy(self->after_gc);
 	g_source_unref(self->after_gc);
