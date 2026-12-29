@@ -409,6 +409,9 @@ int filterport_redirect(filter_port_t *source, filter_port_t *dest)
 	else if (filterport_is_output(source))
 		source->connect = redirect_connect_output;
 
+	glsig_emit(&source->emitter, GLSIG_FILTER_CHANGED,
+		   filterport_filter(source));
+
 	return 0;
 }
 
