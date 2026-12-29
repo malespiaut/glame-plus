@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <string.h>
+#include "clipboard.h"
 #include "glame_peaks.h"
 #include "glame_ruler.h"
 #include "glame_types.h"
@@ -21,6 +22,7 @@
 typedef struct {
 	gpsm_grp_t *group;
 	GtkWidget *view;
+	GtkWidget *wave;	/* the part of the view with the waves */
 	GtkWidget *window;
 	GtkAdjustment *scroll;
 } fixture_t;
@@ -69,6 +71,9 @@ static gboolean hide_peaks;
 /* Since the last frame began, all peaks were known. */
 static gboolean complete;
 
+/* Tracks that were drawn */
+static int drawn_tracks;
+
 gboolean __real_glame_peaks_get(GlamePeaks *peaks, gint64 first, int n,
 				int zoom, glame_peak_t *answer);
 
@@ -84,6 +89,7 @@ gboolean __wrap_glame_peaks_get(GlamePeaks *peaks, gint64 first, int n,
 	}
 	known = known && !hide_peaks;
 	complete = complete && known;
+	drawn_tracks++;
 
 	return known;
 }
@@ -150,14 +156,20 @@ static void append(gpsm_swfile_t *track, const SAMPLE *samples, long n)
 	gpsm_notify_swapfile_insert(gpsm_swfile_filename(track), length, n);
 }
 
-static void cut(gpsm_swfile_t *track, long n)
+static void cut_at(gpsm_swfile_t *track, long pos, long n)
 {
 	swfd_t fd = sw_open(gpsm_swfile_filename(track), O_RDWR);
 
+	sw_lseek(fd, pos * SAMPLE_SIZE, SEEK_SET);
 	g_assert_cmpint(sw_sendfile(SW_NOFILE, fd, n * SAMPLE_SIZE,
 				    SWSENDFILE_CUT), ==, 0);
 	sw_close(fd);
-	gpsm_notify_swapfile_cut(gpsm_swfile_filename(track), 0, n);
+	gpsm_notify_swapfile_cut(gpsm_swfile_filename(track), pos, n);
+}
+
+static void cut(gpsm_swfile_t *track, long n)
+{
+	cut_at(track, 0, n);
 }
 
 static gpsm_swfile_t *add_track(fixture_t *fixture, long position,
@@ -219,6 +231,7 @@ static void show(fixture_t *fixture, GtkWindow *parent, int width, int height)
 	int ruler;
 
 	fixture->view = glame_wave_view_new(fixture->group);
+	fixture->wave = gtk_widget_get_first_child(fixture->view);
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled),
 				      fixture->view);
 	/* No scrollbars above the wave */
@@ -241,7 +254,7 @@ static void show(fixture_t *fixture, GtkWindow *parent, int width, int height)
 	g_signal_connect(gtk_widget_get_frame_clock(fixture->window),
 			 "before-paint", G_CALLBACK(frame_begins), NULL);
 	draw(fixture);
-	g_assert_cmpint(gtk_widget_get_width(fixture->view), ==, width);
+	g_assert_cmpint(gtk_widget_get_width(fixture->wave), ==, width);
 }
 
 static void finish(fixture_t *fixture)
@@ -389,7 +402,8 @@ static GtkCssProvider *use_plain_style(void)
 
 	gtk_css_provider_load_from_string(provider,
 		"waveview { background: white; color: black;"
-		" font: 10px monospace; }");
+		" font: 10px monospace; }"
+		"wavemarker { color: transparent; }");
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),
 		GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
@@ -430,7 +444,7 @@ static void test_pictures(GtkWindow *window)
 }
 
 /* Whether the wave crosses the middle of the last track. The colours come from
- * the theme, so compare with the pixel next to the line. */
+ * the theme, so compare with a pixel next to the line. The marker is at 0. */
 static gboolean has_wave(fixture_t *fixture)
 {
 	picture_t picture = take_picture(fixture, TRACK_HEIGHT);
@@ -438,8 +452,8 @@ static gboolean has_wave(fixture_t *fixture)
 		+ picture.width * (TRACK_HEIGHT / 2 - 5);
 	int x, different = 0;
 
-	for (x = 1; x < picture.width; x++) {
-		different += abs(brightness(row[x]) - brightness(row[0])) > 64;
+	for (x = 2; x < picture.width; x++) {
+		different += abs(brightness(row[x]) - brightness(row[1])) > 64;
 	}
 	g_free(picture.pixels);
 
@@ -596,7 +610,7 @@ static gboolean scroll(fixture_t *fixture, GdkModifierType state, double dy)
 	gboolean handled;
 
 	modifiers = state;
-	g_signal_emit_by_name(find_controller(fixture->view,
+	g_signal_emit_by_name(find_controller(fixture->wave,
 					      GTK_TYPE_EVENT_CONTROLLER_SCROLL),
 			      "scroll", 0.0, dy, &handled);
 	modifiers = 0;
@@ -614,7 +628,7 @@ static void test_zooming(GtkWindow *window)
 	init_fixture(&fixture);
 	add_track(&fixture, 0, NULL, WIDTH * 1000);
 	show(&fixture, window, WIDTH, TRACK_HEIGHT);
-	g_signal_emit_by_name(find_controller(fixture.view,
+	g_signal_emit_by_name(find_controller(fixture.wave,
 					      GTK_TYPE_EVENT_CONTROLLER_MOTION),
 			      "motion", x, 50.0);
 
@@ -640,7 +654,7 @@ static void test_zooming(GtkWindow *window)
 	g_assert_cmpfloat(to_sample(&fixture, 0), ==, 0);
 
 	/* The sample stays between the fingers, also when both move. */
-	pinch = find_controller(fixture.view, GTK_TYPE_GESTURE_ZOOM);
+	pinch = find_controller(fixture.wave, GTK_TYPE_GESTURE_ZOOM);
 	finger_x = 300;
 	sample = to_sample(&fixture, finger_x);
 	g_signal_emit_by_name(pinch, "begin", NULL);
@@ -716,6 +730,764 @@ static void test_changes(GtkWindow *window)
 	gpsm_item_destroy((gpsm_item_t *)fixture.group);
 	fixture.group = NULL;
 	draw(&fixture);
+
+	finish(&fixture);
+}
+
+
+/*
+ * The selection and the marker
+ */
+
+static void emit(fixture_t *fixture, GType type, const char *signal, double x)
+{
+	g_signal_emit_by_name(find_controller(fixture->wave, type), signal, x,
+			      0.0);
+}
+
+static void press(fixture_t *fixture, double x, GdkModifierType state)
+{
+	modifiers = state;
+	emit(fixture, GTK_TYPE_GESTURE_DRAG, "drag-begin", x);
+	modifiers = 0;
+}
+
+/* The offset is from where the drag began. */
+static void move(fixture_t *fixture, double offset)
+{
+	emit(fixture, GTK_TYPE_GESTURE_DRAG, "drag-update", offset);
+}
+
+static void release(fixture_t *fixture, double offset)
+{
+	emit(fixture, GTK_TYPE_GESTURE_DRAG, "drag-end", offset);
+}
+
+static void drag(fixture_t *fixture, double from, double to)
+{
+	press(fixture, from, 0);
+	move(fixture, (to - from) / 2);
+	move(fixture, to - from);
+	release(fixture, to - from);
+}
+
+static void click(fixture_t *fixture, double x, GdkModifierType state)
+{
+	press(fixture, x, state);
+	release(fixture, 0);
+}
+
+static void expect_selection(fixture_t *fixture, gint64 start, gint64 end)
+{
+	gint64 real_start;
+	gint64 length = glame_wave_view_get_selection(get_view(fixture),
+						      &real_start);
+
+	g_assert_cmpint(real_start, ==, start);
+	g_assert_cmpint(real_start + length, ==, end);
+}
+
+static void expect_marker(fixture_t *fixture, gint64 marker)
+{
+	g_assert_cmpint(glame_wave_view_get_marker(get_view(fixture)), ==,
+			marker);
+}
+
+/* 1000 samples per pixel, all visible */
+static void show_silence(fixture_t *fixture, GtkWindow *window)
+{
+	init_fixture(fixture);
+	add_track(fixture, 0, NULL, WIDTH * 1000);
+	show(fixture, window, WIDTH, TRACK_HEIGHT);
+}
+
+static void test_click(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show_silence(&fixture, window);
+	expect_marker(&fixture, 0);
+	expect_selection(&fixture, 0, 0);
+	click(&fixture, 100, 0);
+	expect_marker(&fixture, 100000);
+	expect_selection(&fixture, 0, 0);
+
+	/* The hand is not steady, and the marker is where it was pressed. */
+	press(&fixture, 200, 0);
+	move(&fixture, 2);
+	release(&fixture, 2);
+	expect_marker(&fixture, 200000);
+	expect_selection(&fixture, 0, 0);
+
+	/* A click keeps the selection. */
+	drag(&fixture, 50, 80);
+	click(&fixture, 300, 0);
+	expect_marker(&fixture, 300000);
+	expect_selection(&fixture, 50000, 80000);
+
+	/* Something else takes the pointer, such as scrolling on a touch
+	 * screen, or a second finger. */
+	press(&fixture, 10, 0);
+	g_signal_emit_by_name(find_controller(fixture.wave,
+					      GTK_TYPE_GESTURE_DRAG),
+			      "cancel", NULL);
+	release(&fixture, 0);
+	press(&fixture, 10, 0);
+	g_signal_emit_by_name(find_controller(fixture.wave,
+					      GTK_TYPE_GESTURE_ZOOM),
+			      "begin", NULL);
+	move(&fixture, 50);
+	release(&fixture, 50);
+	expect_marker(&fixture, 300000);
+	expect_selection(&fixture, 50000, 80000);
+
+	finish(&fixture);
+}
+
+static void test_select(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkCssProvider *provider = use_plain_style();
+	picture_t picture;
+	const guint32 *row;
+
+	show_silence(&fixture, window);
+	drag(&fixture, 100, 200);
+	expect_selection(&fixture, 100000, 200000);
+	expect_marker(&fixture, 0);
+
+	/* It is visible. */
+	picture = take_picture(&fixture, TRACK_HEIGHT);
+	row = picture.pixels + picture.width * 10;
+	g_assert_cmpint(row[99], ==, row[10]);
+	g_assert_cmpint(row[100], !=, row[10]);
+	g_assert_cmpint(row[199], ==, row[100]);
+	g_assert_cmpint(row[200], ==, row[10]);
+	g_free(picture.pixels);
+
+	/* From right to left */
+	drag(&fixture, 300, 50);
+	expect_selection(&fixture, 50000, 300000);
+
+	/* Past both ends, in one drag */
+	press(&fixture, 150, 0);
+	move(&fixture, -1000);
+	expect_selection(&fixture, 0, 150000);
+	move(&fixture, 1000);
+	expect_selection(&fixture, 150000, WIDTH * 1000);
+	release(&fixture, 1000);
+	drag(&fixture, 390, -20);
+	expect_selection(&fixture, 0, 390000);
+
+	/* Back to where it began: nothing is selected. */
+	press(&fixture, 150, 0);
+	move(&fixture, 50);
+	move(&fixture, 0);
+	release(&fixture, 0);
+	expect_selection(&fixture, 150000, 150000);
+
+	/* Shift extends from the marker, on both sides, also by dragging. */
+	click(&fixture, 200, 0);
+	click(&fixture, 250, GDK_SHIFT_MASK);
+	expect_selection(&fixture, 200000, 250000);
+	click(&fixture, 20, GDK_SHIFT_MASK);
+	expect_selection(&fixture, 20000, 200000);
+	press(&fixture, 201, GDK_SHIFT_MASK);
+	move(&fixture, 1);
+	release(&fixture, 1);
+	expect_selection(&fixture, 200000, 202000);
+	expect_marker(&fixture, 200000);
+
+	gtk_style_context_remove_provider_for_display(
+		gdk_display_get_default(), GTK_STYLE_PROVIDER(provider));
+	g_object_unref(provider);
+	finish(&fixture);
+}
+
+static gboolean has_grab_cursor(fixture_t *fixture, double x)
+{
+	GdkCursor *cursor;
+
+	emit(fixture, GTK_TYPE_EVENT_CONTROLLER_MOTION, "motion", x);
+	cursor = gtk_widget_get_cursor(fixture->wave);
+
+	return cursor && g_strcmp0(gdk_cursor_get_name(cursor), "ew-resize")
+		== 0;
+}
+
+static void test_edges(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show_silence(&fixture, window);
+	click(&fixture, 50, 0);
+	drag(&fixture, 100, 200);
+	g_assert_true(has_grab_cursor(&fixture, 50));
+	g_assert_true(has_grab_cursor(&fixture, 97));
+	g_assert_true(has_grab_cursor(&fixture, 203));
+	g_assert_false(has_grab_cursor(&fixture, 96));
+	g_assert_false(has_grab_cursor(&fixture, 150));
+	g_assert_false(has_grab_cursor(&fixture, 204));
+
+	/* Either edge, also across the other one */
+	drag(&fixture, 201, 300);
+	expect_selection(&fixture, 100000, 300000);
+	drag(&fixture, 99, 120);
+	expect_selection(&fixture, 120000, 300000);
+	drag(&fixture, 120, 350);
+	expect_selection(&fixture, 300000, 350000);
+
+	/* Ctrl moves the edge that is nearer. */
+	click(&fixture, 340, GDK_CONTROL_MASK);
+	expect_selection(&fixture, 300000, 340000);
+	click(&fixture, 200, GDK_CONTROL_MASK);
+	expect_selection(&fixture, 200000, 340000);
+
+	/* The pointer keeps its shape far from the edge. */
+	press(&fixture, 340, 0);
+	move(&fixture, 100);
+	g_assert_true(has_grab_cursor(&fixture, 440));
+	move(&fixture, 0);
+	release(&fixture, 0);
+	g_assert_false(has_grab_cursor(&fixture, 440));
+	expect_selection(&fixture, 200000, 340000);
+
+	/* The marker, which is first if both are there, but not with Ctrl */
+	drag(&fixture, 52, 200);
+	expect_marker(&fixture, 200000);
+	press(&fixture, 200, 0);
+	move(&fixture, 1000);
+	expect_marker(&fixture, WIDTH * 1000);
+	move(&fixture, 10);
+	release(&fixture, 10);
+	expect_marker(&fixture, 210000);
+	expect_selection(&fixture, 200000, 340000);
+	click(&fixture, 200, 0);
+	press(&fixture, 200, GDK_CONTROL_MASK);
+	move(&fixture, -20);
+	release(&fixture, -20);
+	expect_marker(&fixture, 200000);
+	expect_selection(&fixture, 180000, 340000);
+
+	finish(&fixture);
+}
+
+typedef struct {
+	GtkAdjustment *scroll;
+	double from;
+} scrolling_t;
+
+static gboolean is_right_of(gpointer data)
+{
+	scrolling_t *scrolling = data;
+
+	return gtk_adjustment_get_value(scrolling->scroll) > scrolling->from;
+}
+
+static gboolean is_at_start(gpointer data)
+{
+	return gtk_adjustment_get_value(data) == 0;
+}
+
+/* The pointer stays where it is outside, and the view moves on. */
+static void test_drag_scroll(GtkWindow *window)
+{
+	fixture_t fixture;
+	scrolling_t scrolling;
+	double end;
+
+	show_silence(&fixture, window);
+	set_zoom(&fixture, 100);
+	gtk_adjustment_set_value(fixture.scroll, 1000);
+	scrolling = (scrolling_t) { fixture.scroll, 1050 };
+
+	press(&fixture, 200, 0);
+	move(&fixture, 400);
+	ui_wait_until(is_right_of, &scrolling);
+	end = round(to_sample(&fixture, WIDTH));
+	expect_selection(&fixture, 120000, end);
+	/* Inside, it stops. */
+	move(&fixture, 100);
+	scrolling.from = gtk_adjustment_get_value(fixture.scroll);
+	draw(&fixture);
+	g_assert_cmpfloat(gtk_adjustment_get_value(fixture.scroll), ==,
+			  scrolling.from);
+	move(&fixture, -400);
+	ui_wait_until(is_at_start, fixture.scroll);
+	expect_selection(&fixture, 0, 120000);
+	release(&fixture, -400);
+
+	/* The outermost pixel is enough. */
+	gtk_adjustment_set_value(fixture.scroll, 100);
+	press(&fixture, 200, 0);
+	move(&fixture, -200);
+	ui_wait_until(is_at_start, fixture.scroll);
+	release(&fixture, -200);
+
+	/* The marker, up to the end */
+	click(&fixture, 10, 0);
+	press(&fixture, 10, 0);
+	move(&fixture, 5000);
+	scrolling.from = WIDTH * 9 - 1;
+	ui_wait_until(is_right_of, &scrolling);
+	release(&fixture, 5000);
+	expect_marker(&fixture, WIDTH * 1000);
+
+	/* Not after the end of the drag */
+	gtk_adjustment_set_value(fixture.scroll, 500);
+	draw(&fixture);
+	g_assert_cmpfloat(gtk_adjustment_get_value(fixture.scroll), ==, 500);
+
+	/* The view may go away during a drag. */
+	press(&fixture, 200, 0);
+	move(&fixture, 400);
+	finish(&fixture);
+}
+
+static void test_keys(GtkWindow *window)
+{
+	const GdkModifierType both = GDK_CONTROL_MASK | GDK_SHIFT_MASK;
+	fixture_t fixture;
+
+	show_silence(&fixture, window);
+	ui_press_key(fixture.view, GDK_KEY_Right, GDK_CONTROL_MASK);
+	ui_press_key(fixture.view, GDK_KEY_Right, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 20000);
+	ui_press_key(fixture.view, GDK_KEY_KP_Left, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 10000);
+	ui_press_key(fixture.view, GDK_KEY_Left, GDK_CONTROL_MASK);
+	ui_press_key(fixture.view, GDK_KEY_Left, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 0);
+	ui_press_key(fixture.view, GDK_KEY_End, GDK_CONTROL_MASK);
+	expect_marker(&fixture, WIDTH * 1000);
+	ui_press_key(fixture.view, GDK_KEY_Home, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 0);
+	expect_selection(&fixture, 0, 0);
+
+	/* From the marker to both sides, then the other edge */
+	click(&fixture, 100, 0);
+	ui_press_key(fixture.view, GDK_KEY_Right, GDK_SHIFT_MASK);
+	expect_selection(&fixture, 100000, 110000);
+	ui_press_key(fixture.view, GDK_KEY_Left, GDK_SHIFT_MASK);
+	ui_press_key(fixture.view, GDK_KEY_Left, GDK_SHIFT_MASK);
+	expect_selection(&fixture, 90000, 100000);
+	ui_press_key(fixture.view, GDK_KEY_Right, both);
+	expect_selection(&fixture, 90000, 110000);
+	ui_press_key(fixture.view, GDK_KEY_End, both);
+	ui_press_key(fixture.view, GDK_KEY_Home, GDK_SHIFT_MASK);
+	expect_selection(&fixture, 0, WIDTH * 1000);
+	expect_marker(&fixture, 100000);
+
+	/* Single samples, and the view follows. */
+	set_zoom(&fixture, 0);
+	ui_press_key(fixture.view, GDK_KEY_Home, GDK_CONTROL_MASK);
+	expect_near(to_sample(&fixture, 0), 0, 0);
+	ui_press_key(fixture.view, GDK_KEY_Right, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 1);
+	glame_wave_view_set_marker(get_view(&fixture), 5000);
+	ui_press_key(fixture.view, GDK_KEY_Right, GDK_CONTROL_MASK);
+	expect_marker(&fixture, 5001);
+	expect_near(to_x(&fixture, 5001), WIDTH / 2, 1e-6);
+
+	finish(&fixture);
+}
+
+static void insert(gpsm_swfile_t *track, long pos, long n)
+{
+	SAMPLE *silence = g_new0(SAMPLE, n);
+	swfd_t from, to = sw_open(gpsm_swfile_filename(track), O_RDWR);
+	gpsm_swfile_t *source = gpsm_newswfile_with("source", RATE, 0.0);
+
+	append(source, silence, n);
+	from = sw_open(gpsm_swfile_filename(source), O_RDONLY);
+	sw_lseek(to, pos * SAMPLE_SIZE, SEEK_SET);
+	g_assert_cmpint(sw_sendfile(to, from, n * SAMPLE_SIZE,
+				    SWSENDFILE_INSERT), ==, 0);
+	sw_close(from);
+	sw_close(to);
+	gpsm_item_destroy((gpsm_item_t *)source);
+	gpsm_notify_swapfile_insert(gpsm_swfile_filename(track), pos, n);
+	g_free(silence);
+}
+
+/* The sample at this place in the group */
+static SAMPLE read_sample(gpsm_swfile_t *track, gint64 pos)
+{
+	swfd_t fd = sw_open(gpsm_swfile_filename(track), O_RDONLY);
+	SAMPLE sample;
+
+	sw_lseek(fd, (pos - gpsm_item_hposition(track)) * SAMPLE_SIZE,
+		 SEEK_SET);
+	g_assert_cmpint(sw_read(fd, &sample, SAMPLE_SIZE), ==, SAMPLE_SIZE);
+	sw_close(fd);
+
+	return sample;
+}
+
+/* The selection has the samples from 2000 up to 3000, and the marker is at
+ * 2500. */
+static void expect_audio(fixture_t *fixture, gpsm_swfile_t *track)
+{
+	GlameWaveView *view = get_view(fixture);
+	gint64 start;
+	gint64 length = glame_wave_view_get_selection(view, &start);
+
+	g_assert_cmpint(length, ==, 1000);
+	g_assert_cmpfloat(read_sample(track, start), ==, 2000);
+	g_assert_cmpfloat(read_sample(track, start + length - 1), ==, 2999);
+	g_assert_cmpfloat(read_sample(track, glame_wave_view_get_marker(view)),
+			  ==, 2500);
+}
+
+static void test_follow_audio(GtkWindow *window)
+{
+	const long n = 10000, start = 500;
+	SAMPLE *samples = g_new(SAMPLE, n);
+	fixture_t fixture;
+	gpsm_swfile_t *tracks[2];
+	long i;
+
+	/* Each sample is different. */
+	for (i = 0; i < n; i++) {
+		samples[i] = i;
+	}
+	init_fixture(&fixture);
+	for (i = 0; i < 2; i++) {
+		tracks[i] = add_track(&fixture, start, samples, n);
+	}
+	show(&fixture, window, WIDTH, 2 * TRACK_HEIGHT);
+	glame_wave_view_set_selection(get_view(&fixture), start + 2000, 1000);
+	glame_wave_view_set_marker(get_view(&fixture), start + 2500);
+	expect_audio(&fixture, tracks[0]);
+
+	/* An edit changes both tracks, but moves the selection once. */
+	for (i = 0; i < 2; i++) {
+		insert(tracks[i], 0, 300);
+	}
+	expect_selection(&fixture, start + 2300, start + 3300);
+	expect_audio(&fixture, tracks[0]);
+	expect_audio(&fixture, tracks[1]);
+	for (i = 0; i < 2; i++) {
+		cut_at(tracks[i], 100, 500);
+	}
+	expect_audio(&fixture, tracks[0]);
+	expect_audio(&fixture, tracks[1]);
+	draw(&fixture);
+	expect_audio(&fixture, tracks[0]);
+
+	/* Right at the edges of the selection, and behind it */
+	insert(tracks[0], 1800, 10);
+	expect_audio(&fixture, tracks[0]);
+	insert(tracks[0], 2810, 10);
+	expect_audio(&fixture, tracks[0]);
+	cut_at(tracks[0], 2810, 10);
+	expect_audio(&fixture, tracks[0]);
+	cut_at(tracks[0], 1800, 10);
+	expect_audio(&fixture, tracks[0]);
+	append(tracks[0], samples, 10);
+	expect_audio(&fixture, tracks[0]);
+
+	/* Inside, the selection grows and shrinks. */
+	insert(tracks[0], 2000, 10);
+	expect_selection(&fixture, start + 1800, start + 2810);
+	cut_at(tracks[0], 1700, 200);
+	expect_selection(&fixture, start + 1700, start + 2610);
+	expect_marker(&fixture, start + 2110);
+	cut_at(tracks[0], 1000, 2000);
+	expect_selection(&fixture, start + 1000, start + 1000);
+	expect_marker(&fixture, start + 1000);
+
+	/* An empty selection stays empty. */
+	insert(tracks[0], 1000, 10);
+	expect_selection(&fixture, start + 1010, start + 1010);
+
+	/* Edits during a drag. */
+	set_zoom(&fixture, 10);
+	gtk_adjustment_set_value(fixture.scroll, 0);
+	press(&fixture, 200, 0);
+	move(&fixture, 50);
+	expect_selection(&fixture, 2000, 2500);
+	insert(tracks[0], 0, 100);
+	expect_selection(&fixture, 2100, 2600);
+	move(&fixture, 70);
+	expect_selection(&fixture, 2100, 2700);
+	release(&fixture, 70);
+
+	finish(&fixture);
+	g_free(samples);
+}
+
+typedef enum {
+	EDIT_PASTE,
+	EDIT_DELETE
+} edit_t;
+
+/* The first track or the second one is short. The other one has the audio that
+ * is selected. */
+static void edit_unequal(GtkWindow *window, int short_track, long length,
+			 edit_t edit, long pos)
+{
+	const long n = 5000;
+	SAMPLE *samples = g_new(SAMPLE, n);
+	fixture_t fixture;
+	gpsm_swfile_t *tracks[2];
+	gpsm_item_t *group;
+	long i;
+
+	for (i = 0; i < n; i++) {
+		samples[i] = i;
+	}
+	init_fixture(&fixture);
+	for (i = 0; i < 2; i++) {
+		tracks[i] = add_track(&fixture, 0, samples,
+				      i == short_track ? length : n);
+	}
+	show(&fixture, window, WIDTH, 2 * TRACK_HEIGHT);
+	glame_wave_view_set_marker(get_view(&fixture), 2500);
+	glame_wave_view_set_selection(get_view(&fixture), 2000, 1000);
+
+	group = (gpsm_item_t *)fixture.group;
+	if (edit == EDIT_PASTE) {
+		g_assert_cmpint(clipboard_copy(group, 0, 200), ==, 0);
+		g_assert_cmpint(clipboard_paste(group, pos), ==, 0);
+		expect_selection(&fixture, 2200, 3200);
+	} else {
+		g_assert_cmpint(clipboard_delete(group, pos, 200), ==, 0);
+		expect_selection(&fixture, 1800, 2800);
+	}
+	expect_audio(&fixture, tracks[!short_track]);
+
+	clipboard_empty();
+	finish(&fixture);
+	g_free(samples);
+}
+
+static void test_unequal_tracks(GtkWindow *window)
+{
+	int i;
+
+	for (i = 0; i < 2; i++) {
+		/* Behind the end of the short track, and across it */
+		edit_unequal(window, i, 1000, EDIT_PASTE, 1500);
+		edit_unequal(window, i, 1000, EDIT_DELETE, 900);
+		/* During the paste, the short track grows over the
+		 * selection. */
+		edit_unequal(window, i, 2950, EDIT_PASTE, 500);
+		edit_unequal(window, i, 2950, EDIT_DELETE, 500);
+	}
+}
+
+/* The marker and the start of a drag can be in another track than the
+ * selection. */
+static void test_separate_tracks(GtkWindow *window)
+{
+	fixture_t fixture;
+	gpsm_swfile_t *tracks[2];
+
+	init_fixture(&fixture);
+	tracks[0] = add_track(&fixture, 0, NULL, 1000);
+	tracks[1] = add_track(&fixture, 0, NULL, 4000);
+	show(&fixture, window, WIDTH, 2 * TRACK_HEIGHT);
+	glame_wave_view_set_selection(get_view(&fixture), 100, 200);
+	ui_press_key(fixture.view, GDK_KEY_End, GDK_CONTROL_MASK);
+
+	insert(tracks[1], 2000, 1000);
+	expect_marker(&fixture, 5000);
+	cut_at(tracks[1], 2000, 1000);
+	expect_marker(&fixture, 4000);
+	expect_selection(&fixture, 100, 300);
+	cut_at(tracks[0], 0, 50);
+	expect_marker(&fixture, 4000);
+	expect_selection(&fixture, 50, 250);
+	glame_wave_view_set_marker(get_view(&fixture), 100);
+	cut_at(tracks[0], 0, 50);
+	expect_marker(&fixture, 50);
+	expect_selection(&fixture, 0, 200);
+
+	/* An edit between the press and the drag, and one during it */
+	draw(&fixture);
+	press(&fixture, 300, 0);
+	cut_at(tracks[1], 2000, 100);
+	move(&fixture, 50);
+	expect_selection(&fixture, 2900,
+			 llround(to_sample(&fixture, 350)));
+	cut_at(tracks[1], 2000, 100);
+	move(&fixture, 60);
+	expect_selection(&fixture, 2800,
+			 llround(to_sample(&fixture, 360)));
+	release(&fixture, 60);
+
+	/* Another track takes over. */
+	glame_wave_view_set_selection(get_view(&fixture), 100, 200);
+	gpsm_item_destroy((gpsm_item_t *)tracks[0]);
+	insert(tracks[1], 0, 100);
+	expect_selection(&fixture, 200, 400);
+
+	finish(&fixture);
+}
+
+static void test_shorter(GtkWindow *window)
+{
+	fixture_t fixture;
+	gpsm_swfile_t *track;
+
+	init_fixture(&fixture);
+	add_track(&fixture, 0, NULL, 1000);
+	track = add_track(&fixture, 0, NULL, 5000);
+	show(&fixture, window, WIDTH, 2 * TRACK_HEIGHT);
+
+	/* Limited to the length */
+	glame_wave_view_set_marker(get_view(&fixture), 6000);
+	expect_marker(&fixture, 5000);
+	glame_wave_view_set_marker(get_view(&fixture), -1);
+	expect_marker(&fixture, 0);
+	glame_wave_view_set_selection(get_view(&fixture), 500, 6000);
+	expect_selection(&fixture, 500, 5000);
+
+	glame_wave_view_set_marker(get_view(&fixture), 4000);
+	gpsm_item_destroy((gpsm_item_t *)track);
+	expect_marker(&fixture, 1000);
+	expect_selection(&fixture, 500, 1000);
+	draw(&fixture);
+
+	/* A new recording does not take the marker along. */
+	glame_wave_view_set_selection(get_view(&fixture), 0, 0);
+	track = (gpsm_swfile_t *)gpsm_grp_first(fixture.group);
+	append(track, NULL, 1000);
+	expect_marker(&fixture, 1000);
+	expect_selection(&fixture, 0, 0);
+
+	/* Nothing left */
+	gpsm_item_destroy((gpsm_item_t *)fixture.group);
+	fixture.group = NULL;
+	draw(&fixture);
+	expect_marker(&fixture, 0);
+	drag(&fixture, 10, 50);
+	expect_selection(&fixture, 0, 0);
+
+	finish(&fixture);
+}
+
+/* As during playback */
+static void test_follow_marker(GtkWindow *window)
+{
+	GlameWaveView *view;
+	fixture_t fixture;
+
+	show_silence(&fixture, window);
+	view = get_view(&fixture);
+	set_zoom(&fixture, 100);
+	gtk_adjustment_set_value(fixture.scroll, 0);
+
+	/* It moves up to the middle, then the wave does, up to the end. */
+	glame_wave_view_follow_marker(view, 10000);
+	g_assert_cmpfloat(gtk_adjustment_get_value(fixture.scroll), ==, 0);
+	glame_wave_view_follow_marker(view, 30000);
+	g_assert_cmpfloat(to_x(&fixture, 30000), ==, WIDTH / 2);
+	glame_wave_view_follow_marker(view, 31000);
+	g_assert_cmpfloat(to_x(&fixture, 31000), ==, WIDTH / 2);
+	glame_wave_view_follow_marker(view, WIDTH * 1000);
+	g_assert_cmpfloat(to_x(&fixture, WIDTH * 1000), ==, WIDTH);
+
+	/* A loop begins again. */
+	glame_wave_view_follow_marker(view, 50000);
+	g_assert_cmpfloat(to_x(&fixture, 50000), ==, WIDTH / 2);
+	glame_wave_view_follow_marker(view, 49000);
+	g_assert_cmpfloat(to_x(&fixture, 50000), ==, WIDTH / 2);
+
+	/* This does not scroll. */
+	glame_wave_view_set_marker(view, 0);
+	g_assert_cmpfloat(to_x(&fixture, 50000), ==, WIDTH / 2);
+
+	finish(&fixture);
+}
+
+/* The columns that differ between two pictures */
+static int count_changes(const picture_t *old, const picture_t *new)
+{
+	int x, y, columns = 0;
+
+	for (x = 0; x < old->width; x++) {
+		for (y = 0; y < old->height; y++) {
+			if (old->pixels[y * old->width + x]
+			    != new->pixels[y * old->width + x]) {
+				columns++;
+				break;
+			}
+		}
+	}
+
+	return columns;
+}
+
+static void test_marker_redraw(GtkWindow *window)
+{
+	const long n = WIDTH * 1000;
+	SAMPLE *sine = new_sine(n, 5000, 0.9);
+	fixture_t fixture;
+	picture_t pictures[2];
+	int i;
+
+	init_fixture(&fixture);
+	add_track(&fixture, 0, sine, n);
+	show(&fixture, window, WIDTH, TRACK_HEIGHT);
+	set_zoom(&fixture, 7.3);
+	gtk_adjustment_set_value(fixture.scroll, 1000.1);
+	ui_wait_until(is_complete, &fixture);
+	glame_wave_view_set_marker(get_view(&fixture),
+				   to_sample(&fixture, 100));
+	pictures[0] = take_picture(&fixture, TRACK_HEIGHT);
+
+	/* The waves keep their picture, though the window draws a frame. */
+	drawn_tracks = 0;
+	for (i = 101; i <= 150; i++) {
+		glame_wave_view_follow_marker(get_view(&fixture),
+					      to_sample(&fixture, i));
+		draw(&fixture);
+	}
+	g_assert_cmpint(drawn_tracks, ==, 0);
+	pictures[1] = take_picture(&fixture, TRACK_HEIGHT);
+	g_assert_cmpint(count_changes(&pictures[0], &pictures[1]), ==, 2);
+
+	/* So the count means something. */
+	gtk_adjustment_set_value(fixture.scroll, 1500);
+	draw(&fixture);
+	g_assert_cmpint(drawn_tracks, >, 0);
+
+	for (i = 0; i < 2; i++) {
+		g_free(pictures[i].pixels);
+	}
+	finish(&fixture);
+	g_free(sine);
+}
+
+static void test_times(GtkWindow *window)
+{
+	fixture_t fixture;
+	GlameWaveView *view;
+	gpsm_swfile_t *track;
+
+	init_fixture(&fixture);
+	track = add_track(&fixture, 0, NULL, 100 * RATE);
+	show(&fixture, window, WIDTH, TRACK_HEIGHT);
+	view = get_view(&fixture);
+	g_assert_true(ui_has_label(fixture.view, "Marker: 0:00.000"));
+	g_assert_true(ui_has_label(fixture.view, "Selection: none"));
+
+	glame_wave_view_set_marker(view, 65.25 * RATE);
+	glame_wave_view_set_selection(view, 1.5 * RATE, 60 * RATE);
+	g_assert_true(ui_has_label(fixture.view, "Marker: 1:05.250"));
+	g_assert_true(ui_has_label(fixture.view,
+				"Selection: 0:01.500 \u2013 1:01.500"));
+	cut(track, RATE);
+	g_assert_true(ui_has_label(fixture.view, "Marker: 1:04.250"));
+	g_assert_true(ui_has_label(fixture.view,
+				"Selection: 0:00.500 \u2013 1:00.500"));
+	gpsm_swfile_set_samplerate(track, 2 * RATE);
+	g_assert_true(ui_has_label(fixture.view, "Marker: 0:32.125"));
+
+	gpsm_item_destroy((gpsm_item_t *)track);
+	g_assert_true(ui_has_label(fixture.view, "Marker: \u2013"));
 
 	finish(&fixture);
 }
@@ -867,6 +1639,18 @@ void add_tests(void)
 	ui_add_test("/wave-view/positions", test_positions);
 	ui_add_test("/wave-view/zooming", test_zooming);
 	ui_add_test("/wave-view/changes", test_changes);
+	ui_add_test("/wave-view/click", test_click);
+	ui_add_test("/wave-view/select", test_select);
+	ui_add_test("/wave-view/edges", test_edges);
+	ui_add_test("/wave-view/drag-scroll", test_drag_scroll);
+	ui_add_test("/wave-view/keys", test_keys);
+	ui_add_test("/wave-view/follow-audio", test_follow_audio);
+	ui_add_test("/wave-view/unequal-tracks", test_unequal_tracks);
+	ui_add_test("/wave-view/separate-tracks", test_separate_tracks);
+	ui_add_test("/wave-view/shorter", test_shorter);
+	ui_add_test("/wave-view/follow-marker", test_follow_marker);
+	ui_add_test("/wave-view/marker-redraw", test_marker_redraw);
+	ui_add_test("/wave-view/times", test_times);
 	ui_add_test("/wave-view/labels", test_labels);
 	ui_add_test("/wave-view/steps", test_steps);
 	ui_add_test("/wave-view/hour", test_hour);

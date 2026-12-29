@@ -14,6 +14,19 @@ networkview, waveview {
   color: @view_fg_color;
 }
 
+waveview:focus-visible {
+  outline: 2px solid alpha(@accent_color, 0.5);
+  outline-offset: -2px;
+}
+
+waveselection {
+  color: alpha(@accent_bg_color, 0.3);
+}
+
+wavemarker {
+  color: @red_3;
+}
+
 networknode {
   border: 1px solid @borders;
   border-radius: 6px;
