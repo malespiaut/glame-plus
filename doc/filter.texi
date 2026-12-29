@@ -186,6 +186,13 @@ on error.
 @end deftypefun
 
 @tindex filter_t
+@deftypefun {filter_t *} filter_copy_nodes (filter_t **@var{nodes})
+Clones all nodes in the @code{NULL} terminated array of filters, which have
+to be members of one network, and the pipes between them into a new network.
+Returns the new network on success, @code{NULL} on error.
+@end deftypefun
+
+@tindex filter_t
 @tindex plugin_t
 @deftypefun {filter_t *} filter_instantiate (plugin_t *@var{p})
 The other way to create a new filter instance is to instantiate a

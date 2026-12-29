@@ -10,6 +10,26 @@
 #define WIDTH 500
 #define HEIGHT 400
 
+/* Replaced functions
+ */
+
+static GdkModifierType modifiers;
+
+GdkModifierType __wrap_gtk_event_controller_get_current_event_state(
+	GtkEventController *controller)
+{
+	return modifiers;
+}
+
+static GdkScrollUnit unit = GDK_SCROLL_UNIT_WHEEL;
+
+GdkScrollUnit __wrap_gtk_event_controller_scroll_get_unit(
+	GtkEventControllerScroll *controller)
+{
+	return unit;
+}
+
+
 typedef struct {
 	filter_t *net;
 	SCM handle;		/* Scheme deletes the network without it. */
@@ -1274,8 +1294,870 @@ static void test_delete_view(GtkWindow *window)
 	delete_network(&fixture);
 }
 
+/* The selection.
+ */
+
+/* Drags from a point in the view. */
+static void drag(fixture_t *fixture, double x, double y, double dx, double dy)
+{
+	GtkEventController *gesture = find_controller(fixture->view,
+						      GTK_TYPE_GESTURE_DRAG);
+
+	g_signal_emit_by_name(gesture, "drag-begin", x, y);
+	if (dx != 0 || dy != 0) {
+		drag_to(fixture, dx, dy);
+	}
+	g_signal_emit_by_name(gesture, "drag-end", dx, dy);
+}
+
+static void click(fixture_t *fixture, const char *name)
+{
+	graphene_point_t center = get_center(
+		fixture, get_part(find_node(fixture, name), "icon"));
+
+	drag(fixture, center.x, center.y, 0, 0);
+}
+
+static void click_with(fixture_t *fixture, const char *name,
+		       GdkModifierType state)
+{
+	modifiers = state;
+	click(fixture, name);
+	modifiers = 0;
+}
+
+static void act(fixture_t *fixture, const char *action)
+{
+	g_assert_true(gtk_widget_activate_action(fixture->view, action, NULL));
+}
+
+static int compare_names(gconstpointer a, gconstpointer b)
+{
+	return g_strcmp0(*(char *const *)a, *(char *const *)b);
+}
+
+/* Frees the names, and returns them sorted, each behind a space. */
+static char *join(GPtrArray *names)
+{
+	GString *text = g_string_new(NULL);
+	guint i;
+
+	g_ptr_array_sort(names, compare_names);
+	for (i = 0; i < names->len; i++) {
+		g_string_append_printf(text, " %s",
+				       (char *)g_ptr_array_index(names, i));
+	}
+	g_ptr_array_unref(names);
+
+	return g_string_free(text, FALSE);
+}
+
+static void expect_selected(fixture_t *fixture, const char *expected)
+{
+	GPtrArray *names = g_ptr_array_new_with_free_func(g_free);
+	GtkWidget *child = gtk_widget_get_first_child(fixture->view);
+	char *text;
+
+	for (; child; child = gtk_widget_get_next_sibling(child)) {
+		if (GLAME_IS_NETWORK_NODE(child)
+		    && (gtk_widget_get_state_flags(child)
+			& GTK_STATE_FLAG_SELECTED)) {
+			g_ptr_array_add(names, g_strdup(filter_name(
+				glame_network_node_get_filter(
+					GLAME_NETWORK_NODE(child)))));
+		}
+	}
+	text = join(names);
+	g_assert_cmpstr(text, ==, expected);
+	g_free(text);
+}
+
+/* Returns " source:port>dest:port" for each pipe between nodes of the network.
+ */
+static char *get_connections(filter_t *net)
+{
+	GPtrArray *names = g_ptr_array_new_with_free_func(g_free);
+	filter_t *node;
+	filter_pipe_t *pipe;
+
+	filter_foreach_node(net, node) {
+		glame_list_foreach(&node->connections, filter_pipe_t, list,
+				   pipe) {
+			filter_port_t *source
+				= filterpipe_connection_source(pipe);
+			filter_port_t *dest = filterpipe_connection_dest(pipe);
+
+			g_ptr_array_add(names, g_strdup_printf(
+				"%s:%s>%s:%s",
+				filter_name(filterport_filter(source)),
+				filterport_label(source),
+				filter_name(filterport_filter(dest)),
+				filterport_label(dest)));
+		}
+	}
+
+	return join(names);
+}
+
+static void expect_connections(filter_t *net, const char *expected)
+{
+	char *text = get_connections(net);
+
+	g_assert_cmpstr(text, ==, expected);
+	g_free(text);
+}
+
+static void test_select(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *pipe;
+	graphene_point_t center;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT("(connect \"top\" \"mix\")"));
+	redraw(&fixture);
+
+	click(&fixture, "top");
+	expect_selected(&fixture, " top");
+	click(&fixture, "mix");
+	expect_selected(&fixture, " mix");
+	click_with(&fixture, "top", GDK_SHIFT_MASK);
+	click_with(&fixture, "extend", GDK_CONTROL_MASK);
+	expect_selected(&fixture, " extend mix top");
+	ui_save_png(GTK_WINDOW(fixture.window), "network-selection.png");
+	click_with(&fixture, "extend", GDK_CONTROL_MASK);
+	click_with(&fixture, "mix", GDK_SHIFT_MASK);
+	expect_selected(&fixture, " top");
+
+	/* A click on one of several selected nodes selects only that one. */
+	click_with(&fixture, "mix", GDK_SHIFT_MASK);
+	click(&fixture, "mix");
+	expect_selected(&fixture, " mix");
+
+	/* A click on free space, with a modifier key and without. */
+	center = get_center(&fixture, fixture.view);
+	modifiers = GDK_CONTROL_MASK;
+	drag(&fixture, center.x, 390, 0, 0);
+	modifiers = 0;
+	expect_selected(&fixture, " mix");
+	drag(&fixture, center.x, 390, 0, 0);
+	expect_selected(&fixture, "");
+	g_assert_true(get_focus(&fixture) == fixture.view);
+
+	/* Delete then means the pipe. */
+	click(&fixture, "top");
+	pipe = gtk_widget_get_first_child(fixture.view);
+	center = get_center(&fixture, pipe);
+	drag(&fixture, center.x, center.y, 0, 0);
+	g_assert_true(get_focus(&fixture) == pipe);
+	expect_selected(&fixture, "");
+
+	/* By keyboard. */
+	gtk_widget_grab_focus(find_node(&fixture, "top"));
+	ui_press_key(fixture.view, GDK_KEY_space, 0);
+	expect_selected(&fixture, " top");
+	gtk_widget_grab_focus(find_node(&fixture, "mix"));
+	ui_press_key(fixture.view, GDK_KEY_space, GDK_CONTROL_MASK);
+	expect_selected(&fixture, " mix top");
+	ui_press_key(fixture.view, GDK_KEY_space, GDK_CONTROL_MASK);
+	expect_selected(&fixture, " top");
+	finish(&fixture);
+}
+
+static void test_select_box(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkEventController *gesture;
+	graphene_rect_t top, extend;
+
+	show(&fixture, window, FOUR_NODES);
+	gesture = find_controller(fixture.view, GTK_TYPE_GESTURE_DRAG);
+	top = get_area(&fixture, find_node(&fixture, "top"));
+	extend = get_area(&fixture, find_node(&fixture, "extend"));
+
+	/* From below the left nodes up, without all of the upper one. */
+	g_signal_emit_by_name(gesture, "drag-begin", 5.0, 395.0);
+	drag_to(&fixture, top.origin.x + 10, top.origin.y + 20 - 395);
+	ui_save_png(GTK_WINDOW(fixture.window), "network-box.png");
+	expect_selected(&fixture, "");
+	g_signal_emit_by_name(gesture, "drag-end", top.origin.x + 10.0,
+			      top.origin.y + 20 - 395.0);
+	expect_selected(&fixture, " bottom top");
+
+	drag(&fixture, extend.origin.x - 20, extend.origin.y - 20, 40, 40);
+	expect_selected(&fixture, " extend");
+	modifiers = GDK_SHIFT_MASK;
+	drag(&fixture, 5, 5, top.origin.x, top.origin.y);
+	modifiers = 0;
+	expect_selected(&fixture, " extend top");
+	drag(&fixture, 5, 395, 10, -1);
+	expect_selected(&fixture, "");
+
+	/* Something else takes the pointer. */
+	g_signal_emit_by_name(gesture, "drag-begin", 5.0, 5.0);
+	drag_to(&fixture, 300, 300);
+	g_signal_emit_by_name(gesture, "cancel", NULL);
+	g_signal_emit_by_name(gesture, "drag-end", 300.0, 300.0);
+	expect_selected(&fixture, "");
+	finish(&fixture);
+}
+
+static void test_move_selection(GtkWindow *window)
+{
+	fixture_t fixture;
+	int i;
+
+	show(&fixture, window, FOUR_NODES);
+	click(&fixture, "top");
+	click_with(&fixture, "mix", GDK_SHIFT_MASK);
+	begin_drag(&fixture, get_part(find_node(&fixture, "top"), "icon"));
+	/* Steps that do not fit the stored positions. */
+	for (i = 1; i <= 100; i++) {
+		drag_to(&fixture, 10 + i * 0.33, i * 0.17);
+	}
+	expect_position(&fixture, "top", "43.0", "17.0");
+	expect_position(&fixture, "mix", "343.0", "17.0");
+	expect_position(&fixture, "extend", "300", "200");
+	g_signal_emit_by_name(find_controller(fixture.view,
+					      GTK_TYPE_GESTURE_DRAG),
+			      "drag-end", 43.0, 17.0);
+	expect_selected(&fixture, " mix top");
+	finish(&fixture);
+}
+
+static void test_group(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, FOUR_NODES);
+	click(&fixture, "top");
+	act(&fixture, "network.group");
+	click_with(&fixture, "mix", GDK_SHIFT_MASK);
+	act(&fixture, "network.group");
+	/* This is one already. */
+	act(&fixture, "network.group");
+	click(&fixture, "bottom");
+	expect_selected(&fixture, " bottom");
+	click(&fixture, "mix");
+	expect_selected(&fixture, " mix top");
+
+	begin_drag(&fixture, get_part(find_node(&fixture, "top"), "icon"));
+	drag_to(&fixture, 20, 10);
+	expect_position(&fixture, "top", "20.0", "10.0");
+	expect_position(&fixture, "mix", "320.0", "10.0");
+	redraw(&fixture);
+
+	/* A group in a group. */
+	click_with(&fixture, "extend", GDK_CONTROL_MASK);
+	act(&fixture, "network.group");
+	click_with(&fixture, "mix", GDK_CONTROL_MASK);
+	expect_selected(&fixture, "");
+	click(&fixture, "extend");
+	expect_selected(&fixture, " extend mix top");
+	act(&fixture, "network.ungroup");
+	expect_selected(&fixture, " extend mix top");
+	click(&fixture, "extend");
+	expect_selected(&fixture, " extend");
+	click(&fixture, "top");
+	expect_selected(&fixture, " mix top");
+	act(&fixture, "network.ungroup");
+	click(&fixture, "top");
+	expect_selected(&fixture, " top");
+	finish(&fixture);
+}
+
+/* From left to right, with two nodes in the middle. */
+#define CHAIN \
+	"(let ((after (filter-add-node net" \
+	"               (filter-new (plugin-get \"volume-adjust\")) \"after\")))" \
+	"  (set-property! after \"canvas_x\" \"150\")" \
+	"  (set-property! after \"canvas_y\" \"100\")" \
+	"  (connect \"top\" \"mix\")" \
+	"  (connect \"bottom\" \"mix\")" \
+	"  (connect \"mix\" \"extend\")" \
+	"  (connect \"extend\" \"after\"))"
+#define CHAIN_PIPES \
+	" bottom:out>mix:in extend:out>after:in mix:out>extend:in" \
+	" top:out>mix:in"
+
+static void test_collapse(GtkWindow *window)
+{
+	fixture_t fixture;
+	filter_t *net;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	redraw(&fixture);
+	expect_connections(fixture.net, CHAIN_PIPES);
+
+	/* Not a single one, as in the old editor. */
+	click(&fixture, "mix");
+	act(&fixture, "network.collapse");
+	expect_connections(fixture.net, CHAIN_PIPES);
+
+	click_with(&fixture, "extend", GDK_SHIFT_MASK);
+	act(&fixture, "network.collapse");
+	ui_save_png(GTK_WINDOW(fixture.window), "network-collapsed.png");
+	expect_connections(fixture.net,
+			   " Collapsed:extend::out>after:in"
+			   " bottom:out>Collapsed:mix::in"
+			   " top:out>Collapsed:mix::in");
+	expect_selected(&fixture, " Collapsed");
+	g_assert_cmpint(count_nodes(&fixture), ==, 4);
+	g_assert_cmpint(count_pipes(&fixture), ==, 3);
+	g_assert_true(get_focus(&fixture)
+		      == find_node(&fixture, "Collapsed"));
+	net = filter_get_node(fixture.net, "Collapsed");
+	expect_connections(net, " mix:out>extend:in");
+	g_assert_cmpint(filterportdb_nrports(filter_portdb(net)), ==, 2);
+	/* In the middle of both. */
+	expect_position(&fixture, "Collapsed", "300.0", "100.0");
+
+	/* Its nodes come back around the place where it is now. */
+	begin_drag(&fixture, get_part(find_node(&fixture, "Collapsed"),
+				      "icon"));
+	drag_to(&fixture, -20, 0);
+	act(&fixture, "network.expand");
+	redraw(&fixture);
+	expect_connections(fixture.net, CHAIN_PIPES);
+	expect_selected(&fixture, " extend mix");
+	expect_position(&fixture, "mix", "280.0", "0.0");
+	expect_position(&fixture, "extend", "280.0", "200.0");
+	g_assert_cmpint(count_nodes(&fixture), ==, 5);
+	g_assert_cmpint(count_pipes(&fixture), ==, 4);
+
+	/* A node that is no network. */
+	click(&fixture, "mix");
+	act(&fixture, "network.expand");
+	g_assert_cmpstr(get_shown_text(find_node(&fixture, "mix")), ==,
+			"Only a network can be expanded");
+	expect_connections(fixture.net, CHAIN_PIPES);
+	finish(&fixture);
+}
+
+/* In networks in networks, and with a plugin that is a network. */
+static void test_collapse_twice(GtkWindow *window)
+{
+	fixture_t fixture;
+	int i;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	click(&fixture, "mix");
+	click_with(&fixture, "extend", GDK_SHIFT_MASK);
+	act(&fixture, "network.collapse");
+	click_with(&fixture, "top", GDK_SHIFT_MASK);
+	act(&fixture, "network.collapse");
+	click_with(&fixture, "bottom", GDK_SHIFT_MASK);
+	act(&fixture, "network.collapse");
+	redraw(&fixture);
+	g_assert_cmpint(filter_nrnodes(fixture.net), ==, 2);
+	g_assert_cmpint(count_pipes(&fixture), ==, 1);
+
+	for (i = 0; i < 3; i++) {
+		filter_t *node;
+
+		filter_foreach_node(fixture.net, node) {
+			if (FILTER_IS_NETWORK(node)) {
+				click(&fixture, filter_name(node));
+				break;
+			}
+		}
+		act(&fixture, "network.expand");
+		redraw(&fixture);
+	}
+	expect_connections(fixture.net, CHAIN_PIPES);
+
+	eval(&fixture, "(lambda (net) (filter-add-node net"
+	     "  (filter-new (plugin-get \"echo2\")) \"echo\"))");
+	redraw(&fixture);
+	click(&fixture, "echo");
+	act(&fixture, "network.expand");
+	/* The network has a "mix" and an "extend" already. */
+	expect_selected(&fixture, " delay extend-1 mix-1 one2n volume-adjust");
+
+	/* A script has emptied it. */
+	act(&fixture, "network.collapse");
+	eval(&fixture, "(lambda (net)" FIND_NODE
+	     "  (for-each filter-delete"
+	     "            (filter-nodes (find-node net \"Collapsed\"))))");
+	act(&fixture, "network.expand");
+	g_assert_cmpint(filter_nrnodes(fixture.net), ==, 5);
+	expect_selected(&fixture, "");
+	finish(&fixture);
+}
+
+static double get_frequency(filter_t *net, const char *name)
+{
+	return filterparam_val_double(filterparamdb_get_param(
+		filter_paramdb(filter_get_node(net, name)), "frequency"));
+}
+
+/* The gain of the only pipe out of a node. */
+static filter_param_t *get_gain(filter_t *net, const char *source)
+{
+	filter_pipe_t *pipe = filterport_get_pipe(filterportdb_get_port(
+		filter_portdb(filter_get_node(net, source)), "out"));
+
+	return filterparamdb_get_param(filterpipe_destparamdb(pipe), "gain");
+}
+
+static void test_clipboard(GtkWindow *window)
+{
+	fixture_t from, to;
+	double frequency = 123.5, gain = 0.25;
+	graphene_rect_t top, mix, extent;
+	char *before, *after;
+
+	show(&from, window, FOUR_NODES);
+	eval(&from, CONNECT(CHAIN));
+	redraw(&from);
+	filterparam_set(filterparamdb_get_param(
+				filter_paramdb(filter_get_node(from.net,
+							       "top")),
+				"frequency"), &frequency);
+	filterparam_set(get_gain(from.net, "top"), &gain);
+	click(&from, "top");
+	click_with(&from, "mix", GDK_CONTROL_MASK);
+	before = filter_to_string(from.net);
+	act(&from, "network.copy");
+	after = filter_to_string(from.net);
+	g_assert_cmpstr(before, ==, after);
+	free(before);
+	free(after);
+	/* The copy is what was there then. */
+	finish(&from);
+
+	show(&to, window, "(lambda (net) #t)");
+	g_signal_emit_by_name(find_controller(
+				      to.view,
+				      GTK_TYPE_EVENT_CONTROLLER_MOTION),
+			      "motion", 260.0, 90.0);
+	act(&to, "network.paste");
+	ui_save_png(GTK_WINDOW(to.window), "network-pasted.png");
+	g_assert_cmpint(filter_nrnodes(to.net), ==, 2);
+	expect_connections(to.net, " top:out>mix:in");
+	expect_selected(&to, " mix top");
+	g_assert_cmpfloat(get_frequency(to.net, "top"), ==, frequency);
+	g_assert_cmpfloat(filterparam_val_double(get_gain(to.net, "top")), ==,
+			  gain);
+	g_assert_cmpint(count_pipes(&to), ==, 1);
+
+	finish(&to);
+
+	/* Around the pointer, and once more into the same network. */
+	show(&to, window, FOUR_NODES);
+	g_signal_emit_by_name(find_controller(
+				      to.view,
+				      GTK_TYPE_EVENT_CONTROLLER_MOTION),
+			      "motion", 260.0, 90.0);
+	act(&to, "network.paste");
+	redraw(&to);
+	top = get_area(&to, find_node(&to, "top-1"));
+	mix = get_area(&to, find_node(&to, "mix-1"));
+	graphene_rect_union(&top, &mix, &extent);
+	g_assert_cmpfloat_with_epsilon(
+		extent.origin.x + extent.size.width / 2, 260, 2);
+	g_assert_cmpfloat_with_epsilon(
+		extent.origin.y + extent.size.height / 2, 90, 2);
+	act(&to, "network.paste");
+	expect_connections(to.net, " top-1:out>mix-1:in top-2:out>mix-2:in");
+	finish(&to);
+}
+
+/* A pipe into a collapsed node keeps its gain. */
+static void test_copy_collapsed(GtkWindow *window)
+{
+	fixture_t from, to;
+	double gain = 0.25;
+
+	show(&from, window, FOUR_NODES);
+	eval(&from, CONNECT(CHAIN));
+	redraw(&from);
+	filterparam_set(get_gain(from.net, "top"), &gain);
+	click(&from, "mix");
+	click_with(&from, "extend", GDK_SHIFT_MASK);
+	act(&from, "network.collapse");
+	click_with(&from, "top", GDK_SHIFT_MASK);
+	act(&from, "network.copy");
+	finish(&from);
+
+	show(&to, window, "(lambda (net) #t)");
+	act(&to, "network.paste");
+	expect_connections(to.net, " top:out>Collapsed:mix::in");
+	g_assert_cmpfloat(filterparam_val_double(get_gain(to.net, "top")), ==,
+			  gain);
+	finish(&to);
+}
+
+static int refuse_pipe(filter_port_t *port, filter_pipe_t *pipe)
+{
+	return -1;
+}
+
+/* A node next to the selection whose pipe cannot be made again, like the
+ * second one of a mono file. */
+static void test_copy_next_to(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	redraw(&fixture);
+	filterportdb_get_port(filter_portdb(filter_get_node(fixture.net,
+							    "top")),
+			      "out")->connect = refuse_pipe;
+	g_assert_null(filter_creat(fixture.net));
+
+	click(&fixture, "mix");
+	click_with(&fixture, "extend", GDK_SHIFT_MASK);
+	act(&fixture, "network.copy");
+	g_assert_null(get_shown_text(find_node(&fixture, "extend")));
+	g_assert_null(get_shown_text(find_node(&fixture, "mix")));
+
+	/* With that pipe it is refused, and the clipboard stays. */
+	click(&fixture, "top");
+	click_with(&fixture, "mix", GDK_SHIFT_MASK);
+	act(&fixture, "network.copy");
+	g_assert_true(g_strcmp0(get_shown_text(find_node(&fixture, "top")),
+				"The nodes cannot be copied") == 0
+		      || g_strcmp0(get_shown_text(find_node(&fixture, "mix")),
+				   "The nodes cannot be copied") == 0);
+	act(&fixture, "network.paste");
+	expect_selected(&fixture, " extend-1 mix-1");
+	g_assert_cmpint(count_connections(&fixture, "mix-1", "extend-1"), ==,
+			1);
+	g_assert_cmpint(count_pipes(&fixture), ==, 5);
+	finish(&fixture);
+}
+
+static void test_delete_selection(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	redraw(&fixture);
+	click(&fixture, "mix");
+	click_with(&fixture, "top", GDK_SHIFT_MASK);
+	ui_press_key(fixture.view, GDK_KEY_Delete, 0);
+	expect_connections(fixture.net, " extend:out>after:in");
+	g_assert_cmpint(count_nodes(&fixture), ==, 3);
+	expect_selected(&fixture, "");
+	/* The keys go on to work. */
+	g_assert_true(get_focus(&fixture) == fixture.view);
+	finish(&fixture);
+}
+
+static const char *const editing[] = {
+	"network.copy", "network.delete", "network.group", "network.ungroup",
+	"network.collapse", "network.expand", "network.toggle",
+	"network.connect"
+};
+static const char *const others[] = {
+	"network.zoom-in", "network.zoom-out", "network.view-all"
+};
+
+static void expect_no_change(fixture_t *fixture)
+{
+	char *before = filter_to_string(fixture->net);
+	char *after;
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(editing); i++) {
+		act(fixture, editing[i]);
+	}
+	for (i = 0; i < G_N_ELEMENTS(others); i++) {
+		act(fixture, others[i]);
+		redraw(fixture);
+	}
+	after = filter_to_string(fixture->net);
+	g_assert_cmpstr(before, ==, after);
+	free(before);
+	free(after);
+	expect_selected(fixture, "");
+}
+
+static void test_no_selection(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	/* Nothing was ever copied. */
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	gtk_widget_grab_focus(fixture.view);
+	expect_no_change(&fixture);
+	act(&fixture, "network.paste");
+	g_assert_cmpint(filter_nrnodes(fixture.net), ==, 5);
+
+	/* Copying nothing keeps what was copied. */
+	click(&fixture, "after");
+	act(&fixture, "network.copy");
+	drag(&fixture, 5, 5, 0, 0);
+	expect_no_change(&fixture);
+	act(&fixture, "network.paste");
+	expect_selected(&fixture, " after-1");
+	finish(&fixture);
+
+	/* Without nodes, and without a network. */
+	show(&fixture, window, "(lambda (net) #t)");
+	expect_no_change(&fixture);
+	delete_network(&fixture);
+	act(&fixture, "network.paste");
+	g_assert_null(gtk_widget_get_first_child(fixture.view));
+	gtk_window_destroy(GTK_WINDOW(fixture.window));
+}
+
+/* As if the network was running. */
+static void test_in_use(GtkWindow *window)
+{
+	static const char *const actions[] = {
+		"network.delete", "network.collapse", "network.paste"
+	};
+	fixture_t fixture;
+	filter_t *node;
+	guint i;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	redraw(&fixture);
+	click(&fixture, "mix");
+	click_with(&fixture, "extend", GDK_SHIFT_MASK);
+	act(&fixture, "network.copy");
+	fixture.net->state = STATE_LAUNCHED;
+	filter_foreach_node(fixture.net, node) {
+		node->state = STATE_LAUNCHED;
+	}
+	for (i = 0; i < G_N_ELEMENTS(actions); i++) {
+		act(&fixture, actions[i]);
+		expect_connections(fixture.net, CHAIN_PIPES);
+		expect_selected(&fixture, " extend mix");
+	}
+	fixture.net->state = STATE_UNDEFINED;
+	filter_foreach_node(fixture.net, node) {
+		node->state = STATE_UNDEFINED;
+	}
+
+	act(&fixture, "network.collapse");
+	node = filter_get_node(fixture.net, "Collapsed");
+	node->state = STATE_LAUNCHED;
+	act(&fixture, "network.expand");
+	g_assert_cmpstr(get_shown_text(find_node(&fixture, "Collapsed")), ==,
+			"The network is in use and cannot be changed");
+	node->state = STATE_UNDEFINED;
+	finish(&fixture);
+}
+
+
+/* Zoom.
+ */
+
+static void point_to(fixture_t *fixture, double x, double y)
+{
+	g_signal_emit_by_name(find_controller(
+				      fixture->view,
+				      GTK_TYPE_EVENT_CONTROLLER_MOTION),
+			      "motion", x, y);
+}
+
+static gboolean turn_wheel(fixture_t *fixture, double dy)
+{
+	gboolean handled;
+
+	g_signal_emit_by_name(find_controller(
+				      fixture->view,
+				      GTK_TYPE_EVENT_CONTROLLER_SCROLL),
+			      "scroll", 0.0, dy, &handled);
+
+	return handled;
+}
+
+static void expect_center(fixture_t *fixture, GtkWidget *widget,
+			  graphene_point_t expected)
+{
+	graphene_point_t center;
+
+	redraw(fixture);
+	center = get_center(fixture, widget);
+	g_assert_cmpfloat_with_epsilon(center.x, expected.x, 1);
+	g_assert_cmpfloat_with_epsilon(center.y, expected.y, 1);
+}
+
+static void check_zoom(GtkWindow *window, const char *y)
+{
+	fixture_t fixture;
+	GtkWidget *extend, *top;
+	graphene_point_t center, before;
+	float width;
+	int i;
+
+	show(&fixture, window, FOUR_NODES);
+	eval(&fixture, CONNECT(CHAIN));
+	redraw(&fixture);
+	extend = find_node(&fixture, "extend");
+	filter_set_property(filter_get_node(fixture.net, "extend"),
+			    "canvas_y", y);
+	act(&fixture, "network.view-all");
+	redraw(&fixture);
+	top = find_node(&fixture, "top");
+	width = get_area(&fixture, extend).size.width;
+
+	/* Both the wheel and the actions, into ranges that were empty. */
+	center = get_center(&fixture, extend);
+	point_to(&fixture, center.x, center.y);
+	act(&fixture, "network.zoom-in");
+	expect_center(&fixture, extend, center);
+	g_assert_cmpfloat_with_epsilon(get_area(&fixture, extend).size.width,
+				       width * 1.5, 1);
+	ui_save_png(GTK_WINDOW(fixture.window), "network-zoom-in.png");
+	g_assert_false(turn_wheel(&fixture, -1));
+	modifiers = GDK_CONTROL_MASK;
+	g_assert_true(turn_wheel(&fixture, -1));
+	modifiers = 0;
+	expect_center(&fixture, extend, center);
+	g_assert_cmpfloat_with_epsilon(get_area(&fixture, extend).size.width,
+				       width * 2.25, 1);
+	for (i = 0; i < 8; i++) {
+		act(&fixture, "network.zoom-out");
+		expect_center(&fixture, extend, center);
+	}
+	g_assert_cmpfloat_with_epsilon(get_area(&fixture, extend).size.width,
+				       width * 0.1, 1);
+	for (i = 0; i < 12; i++) {
+		act(&fixture, "network.zoom-in");
+		expect_center(&fixture, extend, center);
+	}
+	g_assert_cmpfloat_with_epsilon(get_area(&fixture, extend).size.width,
+				       width * 5, 1);
+	modifiers = GDK_CONTROL_MASK;
+	unit = GDK_SCROLL_UNIT_SURFACE;
+	turn_wheel(&fixture, 50);
+	unit = GDK_SCROLL_UNIT_WHEEL;
+	modifiers = 0;
+	expect_center(&fixture, extend, center);
+	g_assert_cmpfloat_with_epsilon(get_area(&fixture, extend).size.width,
+				       width * 5 / 1.5, 1);
+
+	/* Without the pointer, the middle stays. */
+	act(&fixture, "network.view-all");
+	redraw(&fixture);
+	g_signal_emit_by_name(find_controller(
+				      fixture.view,
+				      GTK_TYPE_EVENT_CONTROLLER_MOTION),
+			      "leave");
+	before = get_center(&fixture, top);
+	center = get_center(&fixture, fixture.view);
+	act(&fixture, "network.zoom-in");
+	expect_center(&fixture, top, GRAPHENE_POINT_INIT(
+			      center.x + (before.x - center.x) * 1.5,
+			      center.y + (before.y - center.y) * 1.5));
+	finish(&fixture);
+}
+
+/* The view then begins at a whole pixel, or in the middle of one. */
+static void test_zoom(GtkWindow *window)
+{
+	check_zoom(window, "200");
+	check_zoom(window, "201");
+}
+
+/* What the pointer does fits the zoom. */
+static void test_drag_zoomed(GtkWindow *window)
+{
+	fixture_t fixture;
+	graphene_rect_t area;
+	graphene_point_t center, moved;
+
+	show(&fixture, window, FOUR_NODES);
+	center = get_center(&fixture, find_node(&fixture, "top"));
+	point_to(&fixture, center.x, center.y);
+	act(&fixture, "network.zoom-out");
+	act(&fixture, "network.zoom-out");
+	redraw(&fixture);
+
+	begin_drag(&fixture, get_part(find_node(&fixture, "top"), "icon"));
+	drag_to(&fixture, 40, 20);
+	expect_position(&fixture, "top", "90.0", "45.0");
+	moved = GRAPHENE_POINT_INIT(center.x + 40, center.y + 20);
+	expect_center(&fixture, find_node(&fixture, "top"), moved);
+
+	area = get_area(&fixture, find_node(&fixture, "mix"));
+	drag(&fixture, area.origin.x - 10, area.origin.y - 10, 15, 15);
+	expect_selected(&fixture, " mix");
+	drag_pipe(&fixture, get_port(&fixture, "top", "outputs"),
+		  get_port(&fixture, "mix", "inputs"));
+	expect_connections(fixture.net, " top:out>mix:in");
+	ui_save_png(GTK_WINDOW(fixture.window), "network-zoom-out.png");
+	finish(&fixture);
+}
+
+static void test_view_all(GtkWindow *window)
+{
+	static const char *const names[] = { "top", "far", "right" };
+	fixture_t fixture;
+	guint i;
+
+	show(&fixture, window, TWO_NODES);
+	eval(&fixture,
+	     "(lambda (net)"
+	     "  (define (add name x y)"
+	     "    (let ((node (filter-add-node net"
+	     "                  (filter-new (plugin-get \"null\")) name)))"
+	     "      (set-property! node \"canvas_x\" x)"
+	     "      (set-property! node \"canvas_y\" y)))"
+	     "  (add \"top\" \"-900\" \"-700\")"
+	     "  (add \"far\" \"1200\" \"600\"))");
+	act(&fixture, "network.view-all");
+	ui_save_png(GTK_WINDOW(fixture.window), "network-view-all.png");
+	for (i = 0; i < G_N_ELEMENTS(names); i++) {
+		graphene_rect_t area = get_area(
+			&fixture, find_node(&fixture, names[i]));
+
+		g_assert_cmpfloat(area.origin.x, >=, 0);
+		g_assert_cmpfloat(area.origin.y, >=, 0);
+		g_assert_cmpfloat(area.origin.x + area.size.width, <=, WIDTH);
+		g_assert_cmpfloat(area.origin.y + area.size.height, <=,
+				  HEIGHT);
+	}
+
+	/* Never larger than usual. */
+	eval(&fixture, CONNECT("(filter-delete (find-node net \"top\"))"
+			       "(filter-delete (find-node net \"far\"))"));
+	act(&fixture, "network.view-all");
+	redraw(&fixture);
+	g_assert_cmpfloat_with_epsilon(
+		get_area(&fixture, find_node(&fixture, "right")).origin.x
+		- get_area(&fixture, find_node(&fixture, "left")).origin.x,
+		168.5, 1);
+	finish(&fixture);
+}
+
+/* The view gets the focus from a click, but Tab goes through its nodes. */
+static void test_tab(GtkWindow *window)
+{
+	fixture_t fixture;
+
+	show(&fixture, window, "(lambda (net) #t)");
+	gtk_window_set_focus(GTK_WINDOW(fixture.window), NULL);
+	gtk_widget_child_focus(fixture.window, GTK_DIR_TAB_FORWARD);
+	g_assert_true(get_focus(&fixture) == fixture.view);
+	g_assert_false(gtk_widget_child_focus(fixture.view,
+					      GTK_DIR_TAB_FORWARD));
+
+	eval(&fixture, TWO_NODES);
+	redraw(&fixture);
+	g_assert_true(gtk_widget_child_focus(fixture.view,
+					     GTK_DIR_TAB_FORWARD));
+	g_assert_true(get_focus(&fixture) == find_node(&fixture, "left"));
+	g_assert_false(gtk_widget_child_focus(fixture.view,
+					      GTK_DIR_TAB_BACKWARD));
+	finish(&fixture);
+}
+
 void add_tests(void)
 {
+	/* First, because the clipboard has to be empty. */
+	ui_add_test("/network-view/no-selection", test_no_selection);
 	ui_add_test("/network-view/load", test_load);
 	ui_add_test("/network-view/plugin", test_plugin);
 	ui_add_test("/network-view/add-and-delete", test_add_and_delete);
@@ -1301,4 +2183,19 @@ void add_tests(void)
 	ui_add_test("/network-view/delete-pulled", test_delete_pulled);
 	ui_add_test("/network-view/delete-network", test_delete_network);
 	ui_add_test("/network-view/delete-view", test_delete_view);
+	ui_add_test("/network-view/select", test_select);
+	ui_add_test("/network-view/select-box", test_select_box);
+	ui_add_test("/network-view/move-selection", test_move_selection);
+	ui_add_test("/network-view/group", test_group);
+	ui_add_test("/network-view/collapse", test_collapse);
+	ui_add_test("/network-view/collapse-twice", test_collapse_twice);
+	ui_add_test("/network-view/clipboard", test_clipboard);
+	ui_add_test("/network-view/copy-collapsed", test_copy_collapsed);
+	ui_add_test("/network-view/copy-next-to", test_copy_next_to);
+	ui_add_test("/network-view/delete-selection", test_delete_selection);
+	ui_add_test("/network-view/in-use", test_in_use);
+	ui_add_test("/network-view/zoom", test_zoom);
+	ui_add_test("/network-view/drag-zoomed", test_drag_zoomed);
+	ui_add_test("/network-view/view-all", test_view_all);
+	ui_add_test("/network-view/tab", test_tab);
 }

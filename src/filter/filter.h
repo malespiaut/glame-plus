@@ -204,6 +204,11 @@ do { \
  * success, NULL on error. */
 filter_t *filter_creat(filter_t *t);
 
+/* Clones nodes of one network (NULL terminated array) and the pipes between
+ * them into a new network. The other nodes do not matter. Returns NULL on
+ * error, the new network on success. */
+filter_t *filter_copy_nodes(filter_t **nodes);
+
 /* Creates a new filter for use by cloning an existing one
  * specified by a plugin. */
 filter_t *filter_instantiate(plugin_t *p);

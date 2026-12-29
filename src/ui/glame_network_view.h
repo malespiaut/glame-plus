@@ -14,11 +14,28 @@
  * drag, and each pipe as a GlameNetworkPipe. Dragging from port to port adds a
  * pipe. Follows changes of the network. Put it into a GtkScrolledWindow. The
  * values of its adjustments are the position in the network that is shown at
- * the top left, which can be negative.
+ * the top left, times the zoom, which can be negative.
  *
- * Actions, for the child with the focus:
- * - "network.connect": connects a port to the next one that gets this action
- * - "network.delete": deletes a pipe */
+ * Selected nodes have GTK_STATE_FLAG_SELECTED. A click selects a node and what
+ * is in its group, Shift or Ctrl and a click adds or removes it, and dragging
+ * from free space selects all nodes in a box.
+ *
+ * Actions for the child with the focus:
+ * - "network.connect": connects a port to the next one that gets this action,
+ *   or selects only this node
+ * - "network.toggle": adds the node to the selection, or removes it
+ * - "network.delete": deletes the pipe, or without one the selection
+ *
+ * Actions for the selection, which do nothing without one:
+ * - "network.copy": copies the nodes and the pipes between them, for all views
+ * - "network.group", "network.ungroup": lets nodes move as one
+ * - "network.collapse": puts two or more nodes into a new network
+ * - "network.expand": replaces a single network with its nodes
+ *
+ * Other actions:
+ * - "network.paste": puts the copy at the pointer, or into the middle
+ * - "network.zoom-in", "network.zoom-out": so does Ctrl and the mouse wheel
+ * - "network.view-all": centers all nodes, smaller if they do not fit */
 #define GLAME_TYPE_NETWORK_VIEW (glame_network_view_get_type())
 G_DECLARE_FINAL_TYPE(GlameNetworkView, glame_network_view,
 		     GLAME, NETWORK_VIEW, GtkWidget)

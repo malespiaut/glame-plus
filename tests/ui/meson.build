@@ -28,6 +28,10 @@ ui_link_args = {
     '-Wl,--wrap=gtk_uri_launcher_launch_finish',
   ],
   'import': ['-Wl,--wrap=import_file'],
+  'network-view': [
+    '-Wl,--wrap=gtk_event_controller_get_current_event_state',
+    '-Wl,--wrap=gtk_event_controller_scroll_get_unit',
+  ],
   'peaks': ['-Wl,--wrap=sw_read,--wrap=sw_open,--wrap=sw_close'],
   'wave-view': [
     '-Wl,--wrap=glame_peaks_get,--wrap=sw_open,--wrap=sw_close',
