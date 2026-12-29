@@ -152,6 +152,7 @@ struct filter_param {
 #define FILTERPARAM_MAP_NODE "_node"
 #define FILTERPARAM_MAP_LABEL "_label"
 #define FILTERPARAM_SET_SCM "_scm"
+#define FILTERPARAM_DEFAULT "_default"	/* present until the value is set */
 #define FILTERPARAM_END NULL
 
 /* Hints for the GUI: how to edit the parameter. All are optional, and
@@ -180,7 +181,8 @@ extern "C" {
 /* To change the value of a parameter use the following function.
  * Note that on a successful change 0 is returned and a GLSIG_PARAM_CHANGED
  * signal is emitted. -1 is returned on an error such as memory shortage
- * or a rejected change by the set_param() method of the filter. */
+ * or a rejected change by the set_param() method of the filter.
+ * Removes FILTERPARAM_DEFAULT, unless val is filterparam_val(param). */
 int filterparam_set(filter_param_t *param, const void *val);
 
 /* Convenience wrappers for filterparam_set() which take standard

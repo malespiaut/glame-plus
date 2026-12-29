@@ -60,7 +60,7 @@ if have_ladspa
   ladspa_env = uninstalled_env
   ladspa_env.set('LADSPA_PATH', meson.current_build_dir())
   test('ladspa', find_program('run-test.sh'),
-    args: [cglame, files('ladspa.scm'), '5'],
+    args: [cglame, files('ladspa.scm'), '22'],
     env: ladspa_env,
     depends: [uninstalled_files, ladspa_hints],
     protocol: 'tap')

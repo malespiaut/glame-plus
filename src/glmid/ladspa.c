@@ -473,20 +473,204 @@ static int ladspa_f(filter_t * n)
 }
 
 
+/* Returns the limits of a control at the given samplerate, or 0. */
+static void get_bounds(const LADSPA_PortRangeHint *hint, long rate,
+		       LADSPA_Data *lower, LADSPA_Data *upper)
+{
+	LADSPA_PortRangeHintDescriptor d = hint->HintDescriptor;
+
+	*lower = LADSPA_IS_HINT_BOUNDED_BELOW(d) ? hint->LowerBound : 0;
+	*upper = LADSPA_IS_HINT_BOUNDED_ABOVE(d) ? hint->UpperBound : 0;
+	if (LADSPA_IS_HINT_SAMPLE_RATE(d)) {
+		*lower *= rate;
+		*upper *= rate;
+	}
+}
+
+/* Returns the default value of a control at the given samplerate. */
+static LADSPA_Data get_default(const LADSPA_PortRangeHint *hint, long rate)
+{
+	LADSPA_PortRangeHintDescriptor d = hint->HintDescriptor;
+	LADSPA_Data lower, upper, value;
+
+	get_bounds(hint, rate, &lower, &upper);
+	if (lower > 0 && upper > 0 && LADSPA_IS_HINT_LOGARITHMIC(d))
+		value = 0.0; /* -- assume db, 0 is sane default, then. (was: sqrt(lower * upper);) */
+	else
+		value = 0.5 * (lower + upper);
+	if (LADSPA_IS_HINT_INTEGER(d))
+		value = (LADSPA_Data) (long) (value + 0.5);
+	if (LADSPA_IS_HINT_TOGGLED(d))
+		value = 0.0;
+	if (!LADSPA_IS_HINT_HAS_DEFAULT(d))
+		return value;
+
+	if (LADSPA_IS_HINT_DEFAULT_MINIMUM(d))
+		value = lower;
+	else if (LADSPA_IS_HINT_DEFAULT_MAXIMUM(d))
+		value = upper;
+	else if (LADSPA_IS_HINT_DEFAULT_LOW(d))
+		value = LADSPA_IS_HINT_LOGARITHMIC(d)
+			? exp(log(lower)*0.75 + log(upper)*0.25)
+			: lower*0.75 + upper*0.25;
+	else if (LADSPA_IS_HINT_DEFAULT_MIDDLE(d))
+		value = LADSPA_IS_HINT_LOGARITHMIC(d)
+			? exp(0.5*(log(lower) + log(upper)))
+			: 0.5*(lower+upper);
+	else if (LADSPA_IS_HINT_DEFAULT_HIGH(d))
+		value = LADSPA_IS_HINT_LOGARITHMIC(d)
+			? exp(log(lower)*0.25 + log(upper)*0.75)
+			: lower*0.25 + upper*0.75;
+	else if (LADSPA_IS_HINT_DEFAULT_0(d))
+		value = 0.0;
+	else if (LADSPA_IS_HINT_DEFAULT_1(d))
+		value = 1.0;
+	else if (LADSPA_IS_HINT_DEFAULT_100(d))
+		value = 100.0;
+	else if (LADSPA_IS_HINT_DEFAULT_440(d))
+		value = 440.0;
+
+	return value;
+}
+
+/* Sets a hint that depends on the samplerate. A second property remembers the
+ * computed text. Once the hint differs from it, somebody has changed the hint,
+ * and it stays. The property is not removed then, because a loaded network
+ * starts with those of the plugin. */
+static void fit_hint(filter_param_t *param, const char *key, double val)
+{
+	const char *hint, *computed;
+	char computed_key[32], buf[64];
+
+	snprintf(computed_key, sizeof(computed_key), "_computed%s", key);
+	hint = filterparam_get_property(param, key);
+	computed = filterparam_get_property(param, computed_key);
+	if (hint && (!computed || strcmp(hint, computed))) {
+		filterparam_set_property(param, computed_key, "changed");
+		return;
+	}
+	snprintf(buf, sizeof(buf), "%.3f", val);
+	filterparam_set_property(param, key, buf);
+	filterparam_set_property(param, computed_key, buf);
+}
+
+/* Sets the hints for the range of a control at the given samplerate. */
+static void set_range(filter_param_t *param, const LADSPA_PortRangeHint *hint,
+		      long rate)
+{
+	LADSPA_PortRangeHintDescriptor d = hint->HintDescriptor;
+	int bound_below = LADSPA_IS_HINT_BOUNDED_BELOW(d);
+	int bound_above = LADSPA_IS_HINT_BOUNDED_ABOVE(d);
+	int isint = LADSPA_IS_HINT_INTEGER(d);
+	LADSPA_Data lower, upper;
+	double min, max, step, page;
+
+	get_bounds(hint, rate, &lower, &upper);
+	if (bound_below && bound_above && !isint) {
+		int lrange, lstep, lpage;
+		/* optimize step/page dependend on min-max range */
+		lrange = floor(log10(upper-lower));
+		lstep = MIN(0, lrange-2);
+		lpage = (lrange + lstep) / 2;
+		if (lstep == lpage)
+			lpage++;
+		step = pow(10.0, lstep);
+		page = pow(10.0, lpage);
+		min = lower;
+		max = upper;
+	} else if ((bound_below || bound_above) && !isint) {
+		min = bound_below ? lower : -1e19;
+		max = bound_above ? upper : 1e19;
+		step = 0.01;
+		page = 0.1;
+	} else if ((bound_above || bound_below) && isint) {
+		min = bound_below ? lower : -1000;
+		max = bound_above ? upper : 1000;
+		step = page = 1.0;
+	} else if (LADSPA_IS_HINT_TOGGLED(d)) {
+		min = 0.0;
+		max = step = page = 1.0;
+	} else {
+		return;
+	}
+
+	if (!LADSPA_IS_HINT_SAMPLE_RATE(d)) {
+		filterparam_set_range(param, min, max, step, page);
+		return;
+	}
+	fit_hint(param, FILTERPARAM_MIN, min);
+	fit_hint(param, FILTERPARAM_MAX, max);
+	fit_hint(param, FILTERPARAM_STEP, step);
+	fit_hint(param, FILTERPARAM_PAGE, page);
+}
+
+/* Fits the parameters that nobody has set to a new samplerate. */
+static void set_defaults(filter_t *n, long rate)
+{
+	const LADSPA_Descriptor *desc = (const LADSPA_Descriptor *)n->priv;
+	unsigned long i;
+
+	for (i = 0; i < desc->PortCount; i++) {
+		const LADSPA_PortRangeHint *hint = &desc->PortRangeHints[i];
+		filter_param_t *param;
+		LADSPA_Data value;
+
+		if (!LADSPA_IS_HINT_SAMPLE_RATE(hint->HintDescriptor)
+		    || !(param = filterparamdb_get_param(filter_paramdb(n),
+							 desc->PortNames[i]))
+		    || !filterparam_get_property(param, FILTERPARAM_DEFAULT)) {
+			continue;
+		}
+		value = get_default(hint, rate);
+		set_range(param, hint, rate);
+		if (FILTER_PARAM_IS_LONG(param)) {
+			filterparam_set_long(param, value);
+		} else {
+			filterparam_set_double(param, value);
+		}
+		filterparam_set_property(param, FILTERPARAM_DEFAULT, "true");
+	}
+}
+
+/* The samplerate is that of the audio input. Plugins without one have a
+ * parameter for it. */
+static void handle_rate_change(glsig_handler_t *h, long sig, va_list va)
+{
+	filter_param_t *param;
+	filter_pipe_t *pipe;
+	filter_t *n;
+	long rate;
+
+	if (sig == GLSIG_PIPE_CHANGED) {
+		GLSIGH_GETARGS1(va, pipe);
+		if (filterpipe_type(pipe) != FILTER_PIPETYPE_SAMPLE
+		    || filterport_get_property(filterpipe_dest(pipe),
+					       "!CONTROL")) {
+			return;
+		}
+		n = filterport_filter(filterpipe_dest(pipe));
+		rate = filterpipe_sample_rate(pipe);
+	} else {
+		GLSIGH_GETARGS1(va, param);
+		if (strcmp(filterparam_label(param), "GLAME Sample Rate")) {
+			return;
+		}
+		n = filterparam_filter(param);
+		rate = filterparam_val_long(param);
+	}
+	if (rate > 0) {
+		set_defaults(n, rate);
+	}
+}
+
+
 /* This call examines a LADSPA plugin descriptor and uses it to set up
    a of GLAME plugin. */
 int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 			plugin_t * psPlugin)
 {
 	char *pcBuffer;
-	LADSPA_Data fBound1, fBound2, fRecommendation;
 	unsigned long lPortIndex;
-	/* Use a hard-coded sample rate here based on likely human use
-	   rather than actual system sample rate. This is only used to
-	   generate a default value on a slider when range values are WRT a
-	   sample rate. The plugin itself is obliged to handle any values
-	   correctly. */
-	unsigned long lSampleRate = 48000;
 	int bHasAudioInput;
 	LADSPA_PortDescriptor iPortDescriptor;
 	filter_port_t *psPort;
@@ -502,6 +686,9 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 	   data. This allows the ladspa_f call to work out what is going
 	   on. */
 	psFilter->priv = (void *) psDescriptor;
+	glsig_add_handler(filter_emitter(psFilter),
+			  GLSIG_PIPE_CHANGED | GLSIG_PARAM_CHANGED,
+			  handle_rate_change, NULL);
 
 	bHasAudioInput = 0;
 	for (lPortIndex = 0; lPortIndex < psDescriptor->PortCount;
@@ -544,76 +731,12 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 		if (LADSPA_IS_PORT_INPUT(iPortDescriptor)
 		    && LADSPA_IS_PORT_CONTROL(iPortDescriptor)) {
 			filter_param_t *param;
-			int bound_below = 0, bound_above = 0, isint = 0, toggled = 0;
-			fBound1 = 0;
-			fBound2 = 0;
-			if (LADSPA_IS_HINT_BOUNDED_BELOW
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				bound_below = 1;
-				fBound1 =
-				    psDescriptor->PortRangeHints[lPortIndex].LowerBound;
-			}
-			if (LADSPA_IS_HINT_BOUNDED_ABOVE
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				bound_above = 1;
-				fBound2 =
-				    psDescriptor->PortRangeHints[lPortIndex].UpperBound;
-			}
-			if (LADSPA_IS_HINT_SAMPLE_RATE
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				fBound1 *= lSampleRate;
-				fBound2 *= lSampleRate;
-			}
-			if (fBound1 > 0
-			    && fBound2 > 0
-			    && LADSPA_IS_HINT_LOGARITHMIC
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor))
-				fRecommendation = 0.0; /* -- assume db, 0 is sane default, then. (was: sqrt(fBound1 * fBound2);) */
-			else
-				fRecommendation =
-				    0.5 * (fBound1 + fBound2);
-			if (LADSPA_IS_HINT_INTEGER
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				isint = 1;
-				fRecommendation =
-				    (LADSPA_Data) (long) (fRecommendation +
-							  0.5);
-			}
-			if (LADSPA_IS_HINT_TOGGLED
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				toggled = 1;
-				fRecommendation = 0.0;
-			}
-			if (LADSPA_IS_HINT_HAS_DEFAULT
-			    (psDescriptor->PortRangeHints[lPortIndex].HintDescriptor)) {
-				const LADSPA_PortRangeHintDescriptor *d;
-				d = &psDescriptor->PortRangeHints[lPortIndex].HintDescriptor;
-				if (LADSPA_IS_HINT_DEFAULT_MINIMUM(*d))
-					fRecommendation = fBound1;
-				else if (LADSPA_IS_HINT_DEFAULT_MAXIMUM(*d))
-					fRecommendation = fBound2;
-				else if (LADSPA_IS_HINT_DEFAULT_LOW(*d))
-					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
-						? exp(log(fBound1)*0.75 + log(fBound2)*0.25)
-						: fBound1*0.75 + fBound2*0.25;
-				else if (LADSPA_IS_HINT_DEFAULT_MIDDLE(*d))
-					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
-						? exp(0.5*(log(fBound1) + log(fBound2)))
-						: 0.5*(fBound1+fBound2);
-				else if (LADSPA_IS_HINT_DEFAULT_HIGH(*d))
-					fRecommendation = LADSPA_IS_HINT_LOGARITHMIC(*d)
-						? exp(log(fBound1)*0.25 + log(fBound2)*0.75)
-						: fBound1*0.25 + fBound2*0.75;
-				else if (LADSPA_IS_HINT_DEFAULT_0(*d))
-					fRecommendation = 0.0;
-				else if (LADSPA_IS_HINT_DEFAULT_1(*d))
-					fRecommendation = 1.0;
-				else if (LADSPA_IS_HINT_DEFAULT_100(*d))
-					fRecommendation = 100.0;
-				else if (LADSPA_IS_HINT_DEFAULT_440(*d))
-					fRecommendation = 440.0;
-			}
-			if  (isint || toggled) {
+			const LADSPA_PortRangeHint *hint =
+				&psDescriptor->PortRangeHints[lPortIndex];
+			LADSPA_Data fRecommendation =
+				get_default(hint, GLAME_DEFAULT_SAMPLERATE);
+			if (LADSPA_IS_HINT_INTEGER(hint->HintDescriptor)
+			    || LADSPA_IS_HINT_TOGGLED(hint->HintDescriptor)) {
 				param = filterparamdb_add_param_long(
 					filter_paramdb(psFilter),
 					psDescriptor->PortNames[lPortIndex],
@@ -632,32 +755,13 @@ int installLADSPAPlugin(const LADSPA_Descriptor * psDescriptor,
 				continue;
 			}
 
-			if (bound_below && bound_above && !isint) {
-				float step, page;
-				int lrange, lstep, lpage;
-				/* optimize step/page dependend on min-max range */
-				lrange = floor(log10(fBound2-fBound1));
-				lstep = MIN(0, lrange-2);
-				lpage = (lrange + lstep) / 2;
-				if (lstep == lpage)
-					lpage++;
-				step = pow(10.0, lstep);
-				page = pow(10.0, lpage);
+			set_range(param, hint, GLAME_DEFAULT_SAMPLERATE);
+			if (LADSPA_IS_HINT_BOUNDED_BELOW(hint->HintDescriptor)
+			    && LADSPA_IS_HINT_BOUNDED_ABOVE(hint->HintDescriptor)
+			    && !LADSPA_IS_HINT_INTEGER(hint->HintDescriptor))
 				filterparam_set_property(param, FILTERPARAM_WIDGET, "slider");
-				filterparam_set_range(param, fBound1, fBound2, step, page);
-			} else if ((bound_below || bound_above) && !isint) {
-				filterparam_set_range(param,
-						      bound_below ? fBound1 : -1e19,
-						      bound_above ? fBound2 : 1e19,
-						      0.01, 0.1);
-			} else if ((bound_above || bound_below) && isint) {
-				filterparam_set_range(param,
-						      bound_below ? fBound1 : -1000,
-						      bound_above ? fBound2 : 1000,
-						      1.0, 1.0);
-			} else if (toggled) {
-				filterparam_set_range(param, 0.0, 1.0, 1.0, 1.0);
-			}
+			if (LADSPA_IS_HINT_SAMPLE_RATE(hint->HintDescriptor))
+				filterparam_set_property(param, FILTERPARAM_DEFAULT, "true");
 		}
 	}
 
