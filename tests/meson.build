@@ -45,6 +45,19 @@ if oss_header != ''
     link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile]))
 endif
 
+# Exports its symbols for the plugins, like cglame. Replaces sw_write().
+edit_net = executable('edit-net', 'edit-net.c',
+  include_directories: [inc, include_directories('../src/plugins')],
+  dependencies: [guile, libxml],
+  link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile],
+  link_args: '-Wl,--wrap=sw_write',
+  export_dynamic: true)
+test('edit networks', find_program('run-test.sh'),
+  args: [edit_net, '/dev/null', '53'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 test('search paths', find_program('search-paths.sh'),
   args: cglame.full_path(),
   env: uninstalled_env,

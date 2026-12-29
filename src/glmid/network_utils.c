@@ -184,30 +184,21 @@ int net_apply_node(filter_t *net, filter_t *node)
 	return 0;
 }
 
-filter_t *net_apply_audio_out(filter_t *net)
+filter_t *net_add_audio_out(filter_t *net, filter_t **render)
 {
 	filter_port_t *out, *in;
 	filter_pipe_t *pipe;
 	double pos;
-	filter_t *aout = NULL, *render = NULL;
+	filter_t *aout;
 
-	if (!net)
-		return NULL;
-
-	/* create the render node and apply it to the network */
-	if (!(render = filter_instantiate(plugin_get("render")))
-	    || filter_add_node(net, render, "render") == -1
-	    || net_apply_node(net, render) == -1)
+	*render = net_add_plugin_by_name(net, "render");
+	aout = filter_instantiate(plugin_get("audio_out"));
+	if (!*render || filter_add_node(net, aout, "audio-out") == -1)
 		goto err;
-
-	/* create the audio out node */
-	if (!(aout = filter_instantiate(plugin_get("audio_out")))
-	    || filter_add_node(net, aout, "audio-out") == -1)
-		goto err;
-	in = filterportdb_get_port(filter_portdb(aout), PORTNAME_IN);
 
 	/* connect render and audio out - FIXME */
-	out = filterportdb_get_port(filter_portdb(render), PORTNAME_OUT);
+	out = filterportdb_get_port(filter_portdb(*render), PORTNAME_OUT);
+	in = filterportdb_get_port(filter_portdb(aout), PORTNAME_IN);
 	if (!(pipe = filterport_connect(out, in)))
 		goto err;
 	pos = FILTER_PIPEPOS_LEFT;
@@ -222,11 +213,24 @@ filter_t *net_apply_audio_out(filter_t *net)
 	return aout;
 
  err:
-	if (render)
-		filter_delete(render);
-	if (aout)
-		filter_delete(aout);
+	filter_delete(*render);
+	filter_delete(aout);
 	return NULL;
+}
+
+filter_t *net_apply_audio_out(filter_t *net)
+{
+	filter_t *aout, *render;
+
+	if (!(aout = net_add_audio_out(net, &render)))
+		return NULL;
+	if (net_apply_node(net, render) == -1) {
+		filter_delete(render);
+		filter_delete(aout);
+		return NULL;
+	}
+
+	return aout;
 }
 
 
