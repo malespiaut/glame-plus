@@ -910,13 +910,76 @@ static gpsm_grp_t *resample_tracks(const char *filename, gpsm_grp_t *grp,
 	return copy;
 }
 
-gpsm_grp_t *import_file(const char *filename, int rate,
+/* Multiply all samples by factor, and set peak to the highest absolute value
+ * that they had before. Returns 0 on success, -1 on error or if cancelled. */
+static int scale_tracks(gpsm_grp_t *grp, SAMPLE factor, SAMPLE *peak,
+			progress_t *progress, const char **message)
+{
+	double done = 0.0, total = (double)gpsm_grp_nritems(grp)
+				   * gpsm_item_hsize(grp);
+	SAMPLE buf[BLOCK_FRAMES];
+	gpsm_item_t *item;
+	ssize_t size;
+	swfd_t fd;
+	int i;
+
+	*peak = 0.0;
+	gpsm_grp_foreach_item(grp, item) {
+		fd = sw_open(gpsm_swfile_filename(item), O_RDWR);
+		while ((size = sw_read(fd, buf, sizeof(buf))) > 0) {
+			if (progress_report(progress, done, total)) {
+				*message = NULL;
+				goto fail;
+			}
+			for (i = 0; i < size / SAMPLE_SIZE; i++) {
+				*peak = MAX(*peak, fabsf(buf[i]));
+				buf[i] *= factor;
+			}
+			if (factor != 1.0
+			    && (sw_lseek(fd, -size, SEEK_CUR) == -1
+				|| sw_write(fd, buf, size) != size)) {
+				*message = cannot_write;
+				goto fail;
+			}
+			done += size / SAMPLE_SIZE;
+		}
+		if (size == -1) {
+			*message = "Cannot read the swapfile";
+			goto fail;
+		}
+		sw_close(fd);
+	}
+	return 0;
+
+fail:
+	sw_close(fd);
+	return -1;
+}
+
+static int normalize_tracks(gpsm_grp_t *grp, progress_t *progress,
+			    const char **message)
+{
+	SAMPLE peak;
+
+	progress->size /= 2;
+	if (scale_tracks(grp, 1.0, &peak, progress, message) == -1) {
+		return -1;
+	}
+	if (peak == 0.0) {
+		return 0;
+	}
+	progress->start += progress->size;
+	return scale_tracks(grp, 1.0 / peak, &peak, progress, message);
+}
+
+gpsm_grp_t *import_file(const char *filename, int rate, import_level_t level,
 			import_progress_t progress, void *data,
 			const char **message)
 {
 	progress_t p = { progress, data, 0.0, 1.0 };
 	const char *resample_message;
 	gpsm_grp_t *grp, *copy;
+	double step;
 	reader_t *r;
 	int res, resample;
 
@@ -935,8 +998,9 @@ gpsm_grp_t *import_file(const char *filename, int rate,
 				   "missing, it needs FFTW 2";
 			goto fail;
 		}
-		p.size = 0.5;
 	}
+	step = 1.0 / (1 + resample + (level == IMPORT_NORMALIZE));
+	p.size = step;
 
 	if (!(grp = new_tracks(filename, r->info.rate, r->info.channels))) {
 		*message = "Cannot create tracks in the swapfile";
@@ -948,17 +1012,26 @@ gpsm_grp_t *import_file(const char *filename, int rate,
 		gpsm_item_destroy((gpsm_item_t *)grp);
 		return NULL;
 	}
-	if (!resample) {
-		return grp;
-	}
 
-	p.start = 0.5;
-	copy = resample_tracks(filename, grp, rate, &p, &resample_message);
-	if (!copy) {
-		*message = resample_message;
+	if (resample) {
+		p.start = step;
+		copy = resample_tracks(filename, grp, rate, &p,
+				       &resample_message);
+		gpsm_item_destroy((gpsm_item_t *)grp);
+		if (!(grp = copy)) {
+			*message = resample_message;
+			return NULL;
+		}
 	}
-	gpsm_item_destroy((gpsm_item_t *)grp);
-	return copy;
+	if (level == IMPORT_NORMALIZE) {
+		p.start = 1.0 - step;
+		p.size = step;
+		if (normalize_tracks(grp, &p, message) == -1) {
+			gpsm_item_destroy((gpsm_item_t *)grp);
+			return NULL;
+		}
+	}
+	return grp;
 
 fail:
 	reader_free(r);

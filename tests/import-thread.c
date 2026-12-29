@@ -57,24 +57,55 @@ static void write_wav(const char *name, int left, int right)
 	fclose(file);
 }
 
-static void *import_wav(void *grp)
-{
+typedef struct {
+	import_level_t level;
+	double cancel_at;	/* the fraction of the progress */
+	double fraction;	/* the last one, or -1.0 if they went back */
+	gpsm_grp_t *grp;
 	const char *message;
+} import_t;
 
-	*(gpsm_grp_t **)grp = import_file("in.wav", 0, NULL, NULL, &message);
+static int report(double fraction, void *data)
+{
+	import_t *import = data;
+
+	import->fraction = fraction >= import->fraction ? fraction : -1.0;
+
+	return fraction >= import->cancel_at;
+}
+
+static void *import_wav(void *data)
+{
+	import_t *import = data;
+
+	import->grp = import_file("in.wav", 0, import->level, report, import,
+				  &import->message);
 
 	return NULL;
 }
 
-static gpsm_grp_t *import_in_thread(void)
+static import_t import_in_thread(import_level_t level, double cancel_at)
 {
-	gpsm_grp_t *grp = NULL;
+	import_t import = { level, cancel_at };
 	pthread_t thread;
 
-	pthread_create(&thread, NULL, import_wav, &grp);
+	pthread_create(&thread, NULL, import_wav, &import);
 	pthread_join(thread, NULL);
 
-	return grp;
+	return import;
+}
+
+static int count_files(void)
+{
+	SWDIR *dir = sw_opendir();
+	int count = 0;
+
+	while (sw_readdir(dir) != -1) {
+		count++;
+	}
+	sw_closedir(dir);
+
+	return count;
 }
 
 /* Whether the track has this value in all samples. */
@@ -113,11 +144,31 @@ static int has_both(gpsm_grp_t *grp, double left, double right)
 
 static void run_tests(void)
 {
+	import_t import;
+	int files;
+
 	swapfile_creat("swapfile", 0);
 	gpsm_init("swapfile", 5);
 
 	write_wav("in.wav", 8192, -16384);
-	check("Import in a thread", has_both(import_in_thread(), 0.25, -0.5));
+	import = import_in_thread(IMPORT_KEEP_LEVEL, 2.0);
+	check("Import in a thread", has_both(import.grp, 0.25, -0.5));
+
+	import = import_in_thread(IMPORT_NORMALIZE, 2.0);
+	check("Normalized import", has_both(import.grp, 0.5, -1.0));
+	check("Progress of a normalized import",
+	      import.fraction > 0.75 && import.fraction <= 1.0);
+
+	/* Decoding is the first half, scaling the last quarter. */
+	files = count_files();
+	import = import_in_thread(IMPORT_NORMALIZE, 0.8);
+	check("Cancel while normalizing",
+	      !import.grp && !import.message && import.fraction >= 0.8
+	      && count_files() == files);
+
+	write_wav("in.wav", 0, 0);
+	import = import_in_thread(IMPORT_NORMALIZE, 2.0);
+	check("Normalized import of silence", has_both(import.grp, 0.0, 0.0));
 
 	gpsm_close();
 	exit(0);

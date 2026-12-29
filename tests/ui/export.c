@@ -241,7 +241,8 @@ static void expect_samples(const char *name, long start, long frames,
 {
 	char *path = home_path(name);
 	const char *message;
-	gpsm_grp_t *group = import_file(path, 0, NULL, NULL, &message);
+	gpsm_grp_t *group = import_file(path, 0, IMPORT_KEEP_LEVEL,
+					NULL, NULL, &message);
 	SAMPLE *samples = g_new(SAMPLE, frames);
 	gpsm_item_t *item;
 	int track = 0;

@@ -885,7 +885,8 @@ static SCM gls_gpsm_import(SCM s_filename, SCM s_rate, SCM s_progress)
 	SCM_ASSERT(SCM_UNBNDP(s_progress) || gh_procedure_p(s_progress),
 		   s_progress, SCM_ARG3, "gpsm-import");
 	filename = gh_scm2newstr(s_filename, &filename_len);
-	grp = import_file(filename, rate, report_to_scm, &progress, &message);
+	grp = import_file(filename, rate, IMPORT_KEEP_LEVEL, report_to_scm,
+			  &progress, &message);
 	free(filename);
 	return import_result(grp ? 0 : -1,
 			     grp ? gpsmitem2scm((gpsm_item_t *)grp) : SCM_BOOL_F,
