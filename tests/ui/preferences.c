@@ -175,9 +175,11 @@ static gpointer get_row(GtkWidget *dialog, const char *name)
 	return row;
 }
 
-static gboolean is_laid_out(gpointer widget)
+/* A dialog has a size before its content is mapped. Until then, closing it
+ * does nothing in libadwaita 1.5. */
+static gboolean is_mapped(gpointer widget)
 {
-	return gtk_widget_get_width(widget) > 0;
+	return gtk_widget_get_mapped(widget);
 }
 
 static GtkWidget *open_dialog(GtkWindow *window)
@@ -198,7 +200,7 @@ static GtkWidget *open_dialog(GtkWindow *window)
 				   NULL);
 	dialog = adw_application_window_get_visible_dialog(self);
 	g_assert_true(GLAME_IS_PREFERENCES(dialog));
-	ui_wait_until(is_laid_out, get_row(GTK_WIDGET(dialog), "browse"));
+	ui_wait_until(is_mapped, get_row(GTK_WIDGET(dialog), "browse"));
 
 	return GTK_WIDGET(dialog);
 }
