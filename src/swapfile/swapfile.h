@@ -49,6 +49,16 @@
  * storage requirement for metadata is quite difficult.
  */
 
+/* Threads: files, clusters and their caches belong to the whole process, and
+ * locks protect them. While one thread changes the swapfile, others may open,
+ * read and close files, also the changed one, but not through the same swfd_t.
+ * sw_read() may then return old and new data mixed, or less than asked, even 0,
+ * if the file gets shorter. A change is no reason for it to return -1. It may
+ * also return data from another place, everywhere behind a change that keeps the
+ * length: sw_sendfile() without SWSENDFILE_INSERT inserts and then cuts, and
+ * others may read in between. None of this holds for sw_fstat() and sw_mmap().
+ * Close the swapfile only when no other thread uses it. */
+
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/mman.h>

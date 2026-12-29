@@ -68,6 +68,17 @@ if have_ladspa
     protocol: 'tap')
 endif
 
+test('swapfile threads', find_program('run-test.sh'),
+  args: [executable('swapfile-threads', 'swapfile-threads.c',
+      include_directories: inc,
+      link_with: libswapfile,
+      dependencies: threads),
+    '/dev/null', '8'],
+  protocol: 'tap',
+  # It writes a lot, which slows the other tests down.
+  is_parallel: false,
+  timeout: 120)
+
 test('sample formats', executable('sample_formats', 'sample_formats.c',
   include_directories: inc,
   dependencies: libm))
