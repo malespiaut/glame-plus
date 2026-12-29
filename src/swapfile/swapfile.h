@@ -56,7 +56,9 @@
  * if the file gets shorter. A change is no reason for it to return -1. It may
  * also return data from another place, everywhere behind a change that keeps the
  * length: sw_sendfile() without SWSENDFILE_INSERT inserts and then cuts, and
- * others may read in between. None of this holds for sw_fstat() and sw_mmap().
+ * others may read in between. sw_fstat() returns the size and the cluster of one
+ * moment, and both may change right after it. None of this holds for sw_mmap(),
+ * nor for sw_lseek() with SEEK_END.
  * Close the swapfile only when no other thread uses it. */
 
 #include <sys/types.h>
