@@ -53,6 +53,7 @@ struct export {
 	filter_t *writer;
 	filter_launchcontext_t *context;
 	gpsm_grp_t *tracks;	/* flat copy of the exported item */
+	long frames;
 	char *filename;
 	char *tmpname;		/* NULL if there is no temporary file */
 };
@@ -137,12 +138,15 @@ static void add_compression(export_type_t *type, int filetype, int id,
 			    const char *name)
 {
 	export_compression_t *compression;
-	unsigned int formats = 0;
+	unsigned int formats = 0, stereo_formats = 0;
 	int i;
 
 	for (i = 0; export_formats[i].name; i++) {
 		if (can_write(filetype, &export_formats[i], id, 1)) {
 			formats |= 1 << i;
+		}
+		if (can_write(filetype, &export_formats[i], id, 2)) {
+			stereo_formats |= 1 << i;
 		}
 	}
 	if (!formats || !name
@@ -153,6 +157,7 @@ static void add_compression(export_type_t *type, int filetype, int id,
 	compression->name = name;
 	compression->id = id;
 	compression->formats = formats;
+	compression->stereo_formats = stereo_formats;
 }
 
 static void add_compressions(export_type_t *type, int filetype)
@@ -482,7 +487,9 @@ static const char *build_network(export_t *exp, const export_type_t *type,
 			return "The tracks have different sample rates";
 		}
 		if (!net_add_gpsm_input(exp->net, (gpsm_swfile_t *)it,
-					0, -1, 0)) {
+					settings->start,
+					settings->length ? settings->length
+					: -1, 0)) {
 			return "Cannot read the tracks";
 		}
 	}
@@ -618,6 +625,8 @@ export_t *export_start(gpsm_item_t *item, const char *filename,
 		*error = "Cannot copy the tracks";
 		goto fail;
 	}
+	exp->frames = settings->length ? settings->length
+		: gpsm_item_hsize(exp->tracks) - settings->start;
 	if ((*error = build_network(exp, type, settings))) {
 		goto fail;
 	}
@@ -637,12 +646,11 @@ float export_progress(export_t *exp)
 {
 	filter_param_t *pos = filterparamdb_get_param(
 		filter_paramdb(exp->writer), FILTERPARAM_LABEL_POS);
-	long frames = gpsm_item_hsize(exp->tracks);
 
-	if (frames == 0) {
+	if (exp->frames <= 0) {
 		return 0.0;
 	}
-	return MIN(1.0, (float)filterparam_val_get_pos(pos) / frames);
+	return MIN(1.0, (float)filterparam_val_get_pos(pos) / exp->frames);
 }
 
 int export_is_ready(export_t *exp)
@@ -667,8 +675,13 @@ const char *export_finish(export_t *exp)
 	return error;
 }
 
-void export_cancel(export_t *exp)
+void export_stop(export_t *exp)
 {
 	filter_terminate(exp->context);
+}
+
+void export_cancel(export_t *exp)
+{
+	export_stop(exp);
 	export_free(exp);
 }

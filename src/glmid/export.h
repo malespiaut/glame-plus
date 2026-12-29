@@ -48,6 +48,7 @@ typedef struct {
 	const char *name;
 	int id;			/* AF_COMPRESSION_* */
 	unsigned int formats;	/* bit i is set if export_formats[i] works */
+	unsigned int stereo_formats;	/* the same, for two channels */
 } export_compression_t;
 
 #define EXPORT_MAX_COMPRESSIONS 16
@@ -87,6 +88,10 @@ typedef struct {
 	const char *compression; /* NULL: the default of the type */
 	export_render_t render;
 
+	/* The part to export, in samples. Without length, up to the end. */
+	long start;
+	long length;
+
 	/* Values for the parameters of the filters write_mp3_file and
 	 * write_oggvorbis_file. */
 	int mp3_quality;
@@ -106,6 +111,10 @@ typedef struct export export_t;
  * export_finish(). Returns NULL on error, and a message in *error. */
 export_t *export_start(gpsm_item_t *item, const char *filename,
 		       const export_settings_t *settings, const char **error);
+
+/* Stops the export and waits until it has stopped. Any thread may call this.
+ * Then only export_cancel() is allowed, and does not have to wait. */
+void export_stop(export_t *exp);
 
 /* Returns how much is written, from 0.0 to 1.0. */
 float export_progress(export_t *exp);

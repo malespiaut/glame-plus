@@ -5,6 +5,7 @@
  */
 
 #include "glame_window.h"
+#include "glame_export.h"
 #include "glame_preferences.h"
 #include "glame_swapfile_page.h"
 #include "glame_tree.h"
@@ -46,6 +47,8 @@ static void swapfile_state_changed(GlameWindow *self)
 					      "win.console", TRUE);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.rename", TRUE);
+		gtk_widget_action_set_enabled(GTK_WIDGET(self),
+					      "win.export", TRUE);
 	}
 }
 
@@ -94,6 +97,25 @@ static void rename_action(GtkWidget *widget, const char *name,
 	glame_tree_rename(GLAME_WINDOW(widget)->tree);
 }
 
+static void export_action(GtkWidget *widget, const char *name,
+			  GVariant *parameter)
+{
+	GlameItem *item;
+
+	/* The keyboard shortcut also works while a dialog is open. */
+	if (adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(widget))) {
+		return;
+	}
+	item = glame_tree_get_selected(GLAME_WINDOW(widget)->tree);
+	if (!item) {
+		gtk_widget_error_bell(widget);
+		return;
+	}
+	adw_dialog_present(ADW_DIALOG(glame_export_new(item, 0, 0)), widget);
+	g_object_unref(item);
+}
+
 static void glame_window_class_init(GlameWindowClass *class)
 {
 	GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
@@ -116,6 +138,8 @@ static void glame_window_class_init(GlameWindowClass *class)
 					console_action);
 	gtk_widget_class_install_action(widget_class, "win.rename", NULL,
 					rename_action);
+	gtk_widget_class_install_action(widget_class, "win.export", NULL,
+					export_action);
 }
 
 static void glame_window_init(GlameWindow *self)
@@ -128,6 +152,7 @@ static void glame_window_init(GlameWindow *self)
 				      FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.console", FALSE);
 	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.rename", FALSE);
+	gtk_widget_action_set_enabled(GTK_WIDGET(self), "win.export", FALSE);
 }
 
 GlameWindow *glame_window_new(GlameApplication *app)

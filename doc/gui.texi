@@ -702,45 +702,53 @@ Cancels the current action.
 @node The Export Dialog, The Apply Filter Dialog, The Import Dialog, Dialogs
 @subsection The Export Dialog
 
-The export dialog appears in case you select "Export..." from the popup menu or
-@pxref{The Wave Editor}. The dialog contains the following buttons:
+The export dialog writes a project, a group or a track to an audio file. Select
+it in the tree, then press @kbd{Ctrl+E} or use the entry @dfn{Export} in the
+main menu. The dialog only offers what works together, and starts with the
+settings of the last export:
 
 @table @code
-@item File Format
-You can either select "auto" or a specific filetype supported by libaudiofile.
-In case you select "auto" the type is chosen by the suffix of the file.
+@item File Type
+The type of the file, with its extension. It counts even if you give the file
+another extension.
 
-@item Compression Type
-If this button is active, you can choose a compression codec.
+@item Compression
+How the samples are compressed. There are no choices for MP3 and Ogg Vorbis,
+which have @dfn{Quality} settings instead.
 
 @item Sample Format
-Here you can choose the format of a single sample. Note: Not all sample types
-work with all formats. In case your combination is not supported an error
-requester will pop up.
+The format of a single sample.
 
-@item Render Options
-You have three choices:
+@item Channels
+You have up to three choices. MP3 files have the setting @dfn{Lame mode}
+instead.
 
 @table @code
-@item original
-The number of channels in your current project is preserved while saving, e.g.
-you can save a wav file with an arbitrary number of channels. This is in fact
-supported by the standard. Good luck hunting applications that implement it,
-though.
+@item Original
+The file gets one channel for each track, e.g. you can save a wav file with an
+arbitrary number of channels. This is in fact supported by the standard. Good
+luck hunting applications that implement it, though. If the file type cannot
+hold that many channels, the tracks are rendered to stereo or mono.
 
-@item mono
-The project is rendered into a mono file.
+@item Mono
+The tracks are rendered into a mono file.
 
-@item stereo
-The project is rendered into a stereo file. Channels are panned according to
-their given position.
+@item Stereo
+The tracks are rendered into a stereo file. They are panned according to their
+given position.
 @end table
 
+@item Tags
+What MP3 and Ogg Vorbis files say about themselves. GLAME remembers all but
+the title and the number of the track.
+
 @item Export
-Export the current project.
+Asks for the name of the file, then exports. An existing file is replaced only
+after everything is written.
 
 @item Cancel
-Cancels the current action.
+Stops a running export, and leaves an existing file as it was. Otherwise closes
+the dialog. Closing the dialog in another way also stops the export.
 @end table
 
 @node The Apply Filter Dialog, , The Export Dialog, Dialogs

@@ -33,8 +33,6 @@ G_BEGIN_DECLS
 
 gpsm_item_t *glame_import_dialog(GtkWindow *parent);
 
-GnomeDialog *glame_export_dialog(gpsm_item_t *item, GtkWindow *parent);
-
 G_END_DECLS
 
 #endif
