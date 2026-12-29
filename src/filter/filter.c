@@ -131,12 +131,39 @@ void _filter_free(filter_t *f)
 }
 
 
+/* Gives the copies of nodes in net the pipes from the outputs of node, with
+ * their parameters. Leaves out pipes to nodes without a copy. */
+static int _copy_pipes(filter_t *net, filter_t *node)
+{
+	filter_t *source, *dest;
+	filter_param_t *param;
+	filter_pipe_t *c, *p;
+
+	glame_list_foreach(&node->connections, filter_pipe_t, list, c) {
+		source = filter_get_node(net, filter_name(filterport_filter(c->real_source)));
+		dest = filter_get_node(net, filter_name(filterport_filter(c->real_dest)));
+		if (!source || !dest) {
+			continue;
+		}
+		if (!(p = filterport_connect(filterportdb_get_port(filter_portdb(source), filterport_label(c->real_source)),
+					     filterportdb_get_port(filter_portdb(dest), filterport_label(c->real_dest))))) {
+			return -1;
+		}
+		filterparamdb_foreach_param(filterpipe_destparamdb(c), param) {
+			filterparam_set(filterparamdb_get_param(filterpipe_destparamdb(p), filterparam_label(param)), filterparam_val(param));
+		}
+		filterparamdb_foreach_param(filterpipe_sourceparamdb(c), param) {
+			filterparam_set(filterparamdb_get_param(filterpipe_sourceparamdb(p), filterparam_label(param)), filterparam_val(param));
+		}
+	}
+
+	return 0;
+}
+
 filter_t *_filter_instantiate(filter_t *f)
 {
-	filter_t *n, *node, *source, *dest;
-	filter_pipe_t *p;
+	filter_t *n, *node;
 	filter_param_t *param;
-	filter_pipe_t *c;
 
 	/* allocate new structure. */
 	if (!(n = _filter_alloc()))
@@ -168,21 +195,9 @@ filter_t *_filter_instantiate(filter_t *f)
 	}
 
 	/* and connections */
-	/* second create the connections (loop through all outputs)
-	 * and copy pipe parameters */
 	filter_foreach_node(f, node) {
-		glame_list_foreach(&node->connections, filter_pipe_t, list, c) {
-			source = filter_get_node(n, filter_name(filterport_filter(c->real_source)));
-			dest = filter_get_node(n, filter_name(filterport_filter(c->real_dest)));
-			if (!(p = filterport_connect(filterportdb_get_port(filter_portdb(source), filterport_label(c->real_source)),
-									   filterportdb_get_port(filter_portdb(dest), filterport_label(c->real_dest)))))
-				goto err;
-			filterparamdb_foreach_param(filterpipe_destparamdb(c), param) {
-				filterparam_set(filterparamdb_get_param(filterpipe_destparamdb(p), filterparam_label(param)), filterparam_val(param));
-			}
-			filterparamdb_foreach_param(filterpipe_sourceparamdb(c), param) {
-				filterparam_set(filterparamdb_get_param(filterpipe_sourceparamdb(p), filterparam_label(param)), filterparam_val(param));
-			}
+		if (_copy_pipes(n, node) == -1) {
+			goto err;
 		}
 	}
 
@@ -226,6 +241,30 @@ filter_t *filter_creat(filter_t *template)
 	if (template)
 		return _filter_instantiate(template);
 	return _filter_alloc();
+}
+
+filter_t *filter_copy_nodes(filter_t **nodes)
+{
+	filter_t *net, *copy, **n;
+
+	if (!nodes || !*nodes || !(net = filter_creat(NULL))) {
+		return NULL;
+	}
+	for (n = nodes; *n; n++) {
+		if (!(copy = filter_creat(*n))
+		    || filter_add_node(net, copy, filter_name(*n)) == -1) {
+			filter_delete(net);
+			return NULL;
+		}
+	}
+	for (n = nodes; *n; n++) {
+		if (_copy_pipes(net, *n) == -1) {
+			filter_delete(net);
+			return NULL;
+		}
+	}
+
+	return net;
 }
 
 filter_t *filter_instantiate(plugin_t *p)

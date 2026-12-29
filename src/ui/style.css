@@ -14,8 +14,8 @@ networkview, waveview {
   color: @view_fg_color;
 }
 
-/* Not while one of its toggles has the focus. */
-waveview:focus:focus-visible {
+/* Not while something inside of it has the focus. */
+networkview:focus:focus-visible, waveview:focus:focus-visible {
   outline: 2px solid alpha(@accent_color, 0.5);
   outline-offset: -2px;
 }
@@ -42,6 +42,11 @@ networknode {
   background-color: @card_bg_color;
   background-image: image(@view_bg_color);
   color: @view_fg_color;
+}
+
+networknode:selected {
+  border-color: @accent_bg_color;
+  box-shadow: 0 0 0 4px alpha(@accent_bg_color, 0.6);
 }
 
 /* Not while one of its ports has the focus. */
