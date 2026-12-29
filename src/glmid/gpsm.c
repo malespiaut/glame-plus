@@ -757,6 +757,13 @@ static gpsm_item_t *gpsm_newitem(int type)
 
 gpsm_swfile_t *gpsm_newswfile(const char *label)
 {
+	return gpsm_newswfile_with(label, glame_config_get_long_with_default(
+		"audio_io/input_rate", GLAME_DEFAULT_SAMPLERATE), 0.0);
+}
+
+gpsm_swfile_t *gpsm_newswfile_with(const char *label, int samplerate,
+				   float position)
+{
 	gpsm_swfile_t *swfile;
 	swfd_t fd;
 
@@ -773,9 +780,8 @@ gpsm_swfile_t *gpsm_newswfile(const char *label)
 			     O_RDWR|O_CREAT|O_EXCL)) == -1)
 		;
 	sw_close(fd);
-	swfile->samplerate = glame_config_get_long_with_default("audio_io/input_rate", 
-								GLAME_DEFAULT_SAMPLERATE);
-	swfile->position = 0.0;
+	swfile->samplerate = samplerate;
+	swfile->position = position;
 	hash_add_swfile(swfile);
 
 	return swfile;

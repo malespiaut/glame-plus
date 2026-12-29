@@ -754,16 +754,15 @@ static gpsm_grp_t *new_tracks(const char *filename, int rate, int channels)
 
 	for (i = 0; i < channels; i++) {
 		snprintf(track, sizeof(track), "track-%i", i);
-		if (!(swfile = gpsm_newswfile(track))) {
-			gpsm_item_destroy((gpsm_item_t *)grp);
-			return NULL;
-		}
 		position = FILTER_PIPEPOS_CENTRE;
 		if (channels > 1 && i < 2) {
 			position = i == 0 ? FILTER_PIPEPOS_LEFT
 					  : FILTER_PIPEPOS_RIGHT;
 		}
-		gpsm_swfile_set(swfile, rate, position);
+		if (!(swfile = gpsm_newswfile_with(track, rate, position))) {
+			gpsm_item_destroy((gpsm_item_t *)grp);
+			return NULL;
+		}
 		gpsm_item_place(grp, (gpsm_item_t *)swfile, 0, i);
 	}
 	return grp;
