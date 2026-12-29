@@ -39,33 +39,23 @@ extern void swcluster_set_cache(int, int, int, size_t);
 int cmd_argc;
 char **cmd_argv;
 char *swfname;
+static int swf_created;
 
 
 
 /* Update globals derived from preferences and provide defaults to
- * all configurables.
- * Returns -1 if it seems we didnt have a valid config for now. */
-static int update_preferences()
+ * all configurables but the swapfile path. That has to exist. */
+static void update_preferences()
 {
 	filter_t *filter;
-	char *swappath = NULL;
 	char *ainplugin = NULL, *aindev = NULL;
 	char *aoutplugin = NULL, *aoutdev = NULL;
 	char s[256];
-	long maxundo, res = 0;
+	long maxundo;
 	long wbufsize, maxlru, maxfds, maxmaps, maxvm;
 	long rate;
 
-	/* Check, if we have anything configured already. */
-	if (glame_config_get_string("swapfile/defaultpath", &swappath) == -1)
-		res = -1;
-	else
-		free(swappath);
-
-	/* Set default swapfile path and max. undo depth */
-	snprintf(s, 255, "%s/.glameswap", getenv("HOME"));
-	swappath = glame_config_get_string_with_default("swapfile/defaultpath", s);
-
+	/* Set max. undo depth */
 	glame_config_get_long("swapfile/maxundo", &maxundo);
 	gpsm_set_max_saved_ops(maxundo);
 
@@ -131,24 +121,32 @@ static int update_preferences()
 	/* Display summary. */
 	DPRINTF(
 "Preferences:\n"
-"\tSwapfile directory %s\n"
 "\tUndo stack depth is %li\n"
 "\tAudio input plugin %s, device \"%s\", rate %li\n"
 "\tAudio output plugin %s, device \"%s\"\n"
 "\tGLAME_WBUFSIZE %i\n",
-                swappath, maxundo, ainplugin, aindev, rate,
+                maxundo, ainplugin, aindev, rate,
                 aoutplugin, aoutdev, _GLAME_WBUFSIZE);
 
 	/* Free temp. storage. */
-	free(swappath);
 	free(aoutplugin);
 	if (aoutdev)
 		free(aoutdev);
 	free(ainplugin);
 	if (aindev)
 		free(aindev);
+}
 
-	return res;
+/* Makes the created swapfile the default, unless there is one already. */
+static void save_swapfile_path()
+{
+	char *path;
+
+	if (glame_config_get_string("swapfile/defaultpath", &path) == -1
+	    && (path = realpath(swfname, NULL))) {
+		glame_config_set_string("swapfile/defaultpath", path);
+	}
+	free(path);
 }
 
 
@@ -157,6 +155,8 @@ static int update_preferences()
 void sc_main()
 {
 	long maxundo;
+	if (swf_created)
+		save_swapfile_path();
 	if (!swfname)
 		glame_config_get_string("swapfile/defaultpath", &swfname);
 	glame_config_get_long("swapfile/maxundo", &maxundo);
@@ -249,6 +249,7 @@ int main(int argc, char **argv)
 			perror("ERROR: Cannot create swapfile");
 			exit(1);
 		}
+		swf_created = 1;
 	}
 
 
