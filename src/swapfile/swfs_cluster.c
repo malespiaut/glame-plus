@@ -106,12 +106,15 @@ static int __cluster_meta_open(long name, int flags);
 static struct swcluster *_cluster_creat(long name);
 static struct swcluster *_cluster_stat(long name, s32 known_size);
 static int _cluster_readfiles(struct swcluster *c);
-static void _cluster_writefiles(struct swcluster *c);
-static void _cluster_truncate(struct swcluster *c, s32 size);
+static int _cluster_writefiles(struct swcluster *c);
+static ssize_t _cluster_read(struct swcluster *c, void *buf,
+			     size_t count, off_t offset);
+static int _cluster_truncate(struct swcluster *c, s32 size);
+static int _cluster_save(struct swcluster *c);
 static void _cluster_put(struct swcluster *c);
 #define _cluster_needfiles(c) do { if ((c)->flags & SWC_NOT_IN_CORE) if (_cluster_readfiles(c) == -1) SWPANIC("metadata vanished under us"); } while (0)
-#define _cluster_needdata(c) do { if ((c)->flags & SWC_CREAT || (c)->fd == -1) __cluster_needdata(c); } while (0)
-static void __cluster_needdata(struct swcluster *c);
+#define _cluster_needdata(c) (((c)->flags & SWC_CREAT || (c)->fd == -1) ? __cluster_needdata(c) : 0)
+static int __cluster_needdata(struct swcluster *c);
 
 
 static inline int swread(int fd, void *buf, size_t count)
@@ -233,6 +236,8 @@ static void cluster_cleanup()
 	/* Clear the cluster lru. */
 	LOCKCLUSTERS;
 	while ((c = glame_list_gethead(&clusterslru, struct swcluster, lru))) {
+		if (_cluster_save(c) == -1)
+			SWAPFILE_MARK_UNCLEAN("Cannot save cluster");
 		hash_remove_swcluster(c);
 		glame_list_del_init(&c->lru);
 		_cluster_put(c);
@@ -246,6 +251,8 @@ static void cluster_cleanup()
 			if (c->usage != 0)
 				DPRINTF("Cluster leak somewhere\n");
 			DPRINTF("Unused cluster not in lru?\n");
+			if (_cluster_save(c) == -1)
+				SWAPFILE_MARK_UNCLEAN("Cannot save cluster");
 			hash_remove_swcluster(c);
 			_cluster_put(c);
 		}
@@ -325,8 +332,9 @@ static void cluster_put(struct swcluster *c, int flags)
 	 * this was the last one. */
 	LOCKCLUSTERS;
 	if (--(c->usage) == 0) {
-		/* Free the cluster, if requested. */
-		if (flags & CLUSTERPUT_FREE) {
+		/* Free the cluster, if requested. If it cannot be saved,
+		 * for example on a full disk, keep it and try again later. */
+		if ((flags & CLUSTERPUT_FREE) && _cluster_save(c) == 0) {
 			hash_remove_swcluster(c);
 			UNLOCKCLUSTERS;
 			_cluster_put(c);
@@ -336,17 +344,17 @@ static void cluster_put(struct swcluster *c, int flags)
 		/* Put cluster into the lru. */
 		glame_list_add(&c->lru, &clusterslru);
 		clusterslrucnt++;
-		if (clusterslrucnt > clustersmaxlru) {
+		while (clusterslrucnt > clustersmaxlru) {
 			struct swcluster *c2;
 			c2 = glame_list_gettail(&clusterslru, struct swcluster, lru);
 			if (!c2)
 				DERROR("Bug in lru accounting");
+			if (_cluster_save(c2) == -1)
+				break;
 			hash_remove_swcluster(c2);
 			glame_list_del_init(&c2->lru);
 			clusterslrucnt--;
-			UNLOCKCLUSTERS;
 			_cluster_put(c2);
-			LOCKCLUSTERS;
 		}
 	}
 	UNLOCKCLUSTERS;
@@ -514,7 +522,8 @@ static char *_cluster_mmap(struct swcluster *c, int prot, int flags)
 	if (flags == MAP_PRIVATE) {
 		/* FIXME: cannot unmap these later - need anon. cluster. */
 		DERROR("unimplemented");
-		_cluster_needdata(c);
+		if (_cluster_needdata(c) == -1)
+			return MAP_FAILED;
 		return mmap(NULL, c->size, prot, flags, c->fd, 0);
 	}
 
@@ -544,7 +553,8 @@ static char *_cluster_mmap(struct swcluster *c, int prot, int flags)
 	}
 
 	/* Ok, create a new shared mapping of the cluster. */
-	_cluster_needdata(c);
+	if (_cluster_needdata(c) == -1)
+		return MAP_FAILED;
 	c->map_addr = mmap(NULL, c->size, prot, MAP_SHARED, c->fd, 0);
 	if (c->map_addr == MAP_FAILED) {
 		c->map_addr = NULL;
@@ -638,11 +648,33 @@ static int cluster_munmap(char *start)
 	return res;
 }
 
-static void cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
-			  struct swcluster **ch, struct swcluster **ct)
+/* Copies size bytes from offset to a new cluster. Uses write() and not a
+ * mapping, because on a full disk a mapping causes a SIGBUS, not an error.
+ * Returns NULL on error. */
+static struct swcluster *_cluster_copy(struct swcluster *c, s32 offset,
+				       s32 size)
 {
-	char *m, *mh, *mt;
+	struct swcluster *cc;
+	char buf[65536];
+	s32 done, cnt;
 
+	if (!(cc = cluster_alloc(size)))
+		return NULL;
+	for (done = 0; done < size; done += cnt) {
+		cnt = MIN(sizeof(buf), size - done);
+		if (_cluster_read(c, buf, cnt, offset + done) != cnt
+		    || cluster_write(cc, buf, cnt, done) != cnt) {
+			cluster_put(cc, CLUSTERPUT_FREE);
+			return NULL;
+		}
+	}
+
+	return cc;
+}
+
+static int cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
+			 struct swcluster **ch, struct swcluster **ct)
+{
 	if (!c || offset < 0 || offset > c->size
 	    || cutcnt < 0 || offset+cutcnt > c->size
 	    || (!ch && !ct))
@@ -657,100 +689,77 @@ static void cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
 		SWPANIC("Splitting mapped cluster");
 	}
 
-	if (c->files_cnt == 1) {
-		/* If the cluster is not shared, things are a lot
-		 * simpler. */
-		if (ct && !ch) {
-			if ((m = _cluster_mmap(c, PROT_READ|PROT_WRITE, MAP_SHARED)) == MAP_FAILED)
-				SWPANIC("Cannot mmap cluster");
-			memmove(m, m + offset + cutcnt,
-				c->size - offset - cutcnt);
-			_cluster_munmap(c);
-			_cluster_truncate(c, c->size - offset - cutcnt);
-			*ct = cluster_get(c->name, 0, c->size);
-		} else if (!ct && ch) {
-			_cluster_truncate(c, offset);
+	if (ct && !(*ct = _cluster_copy(c, offset + cutcnt,
+					c->size - offset - cutcnt)))
+		goto err;
+	if (ch) {
+		/* If the cluster is not shared, it can become the head. */
+		if (c->files_cnt != 1)
+			*ch = _cluster_copy(c, 0, offset);
+		else if (_cluster_truncate(c, offset) == 0)
 			*ch = cluster_get(c->name, 0, c->size);
-		} else /* if (ct && ch) */ {
-			if (!(*ct = cluster_alloc(c->size - offset - cutcnt))
-			    || (m = _cluster_mmap(c, PROT_READ,
-						  MAP_SHARED)) == MAP_FAILED
-			    || (mt = _cluster_mmap(*ct, PROT_WRITE,
-						   MAP_SHARED)) == MAP_FAILED)
-				SWPANIC("Cannot alloc/mmap cluster");
-			memcpy(mt, m + offset + cutcnt,
-			       c->size - offset - cutcnt);
-			_cluster_munmap(*ct);
-			_cluster_munmap(c);
-			_cluster_truncate(c, offset);
-			*ch = cluster_get(c->name, 0, c->size);
+		else
+			*ch = NULL;
+		if (!*ch) {
+			if (ct)
+				cluster_put(*ct, CLUSTERPUT_FREE);
+			goto err;
 		}
-	} else {
-		/* Umm, now we have to copy in any case. */
-		if ((m = _cluster_mmap(c, PROT_READ,
-				       MAP_SHARED)) == MAP_FAILED)
-			SWPANIC("Cannot mmap cluster");
-		if (ch) {
-			if (!(*ch = cluster_alloc(offset))
-			    || (mh = _cluster_mmap(*ch, PROT_WRITE,
-						   MAP_SHARED)) == MAP_FAILED)
-				SWPANIC("Cannot alloc/mmap cluster");
-			memcpy(mh, m, offset);
-			_cluster_munmap(*ch);
-		}
-		if (ct) {
-			if (!(*ct = cluster_alloc(c->size - offset - cutcnt))
-			    || (mt = _cluster_mmap(*ct, PROT_WRITE,
-						   MAP_SHARED)) == MAP_FAILED)
-				SWPANIC("Cannot alloc/mmap cluster");
-			memcpy(mt, m + offset + cutcnt,
-			       c->size - offset - cutcnt);
-			_cluster_munmap(*ct);
-		}
-		_cluster_munmap(c);
 	}
 
 	UNLOCKCLUSTER(c);
+	return 0;
+
+ err:
+	UNLOCKCLUSTER(c);
+	return -1;
 }
 
 static int cluster_truncate(struct swcluster *c, s32 size)
 {
+	int res;
+
 	LOCKCLUSTER(c);
-	_cluster_truncate(c, size);
+	res = _cluster_truncate(c, size);
 	UNLOCKCLUSTER(c);
 
-	return 0;
+	return res;
 }
 
 static struct swcluster *cluster_unshare(struct swcluster *c)
 {
-	struct swcluster *cc;
-	char *m, *mc;
+	struct swcluster *cc = c;
 
 	LOCKCLUSTER(c);
 
 	/* If we have only one reference to a file, we might just
-	 * return the cluster. */
+	 * return the cluster. Else we have to copy the whole cluster
+	 * (and return the copy instead of the original). */
 	_cluster_needfiles(c);
-	if (c->files_cnt <= 1) {
-		UNLOCKCLUSTER(c);
-		return c;
-	}
-
-	/* Now we have to copy the whole cluster (and return the copy
-	 * instead of the original). */
-	if (!(cc = cluster_alloc(c->size))
-	    || (m = _cluster_mmap(c, PROT_READ, MAP_SHARED)) == MAP_FAILED
-	    || (mc = _cluster_mmap(cc, PROT_WRITE, MAP_SHARED)) == MAP_FAILED)
-		SWPANIC("Cannot alloc/mmap clusters");
-	memcpy(mc, m, c->size);
-	_cluster_munmap(c);
-	_cluster_munmap(cc);
+	if (c->files_cnt > 1)
+		cc = _cluster_copy(c, 0, c->size);
 	UNLOCKCLUSTER(c);
 
 	return cc;
 }
 
+
+static ssize_t _cluster_read(struct swcluster *c, void *buf,
+			     size_t count, off_t offset)
+{
+	/* If we have a mapping with PROT_READ, we may memcpy
+	 * to satisfy the read. */
+	if (c->map_addr && (c->map_prot & PROT_READ)) {
+		memcpy(buf, c->map_addr + offset, count);
+		return count;
+	}
+
+	/* Else we're going to need the fd and do a pread. */
+	if (_cluster_needdata(c) == -1)
+		return -1;
+	lseek(c->fd, offset, SEEK_SET);
+	return swread(c->fd, buf, count);
+}
 
 static ssize_t cluster_read(struct swcluster *c, void *buf,
 			    size_t count, off_t offset)
@@ -758,18 +767,7 @@ static ssize_t cluster_read(struct swcluster *c, void *buf,
 	ssize_t res;
 
 	LOCKCLUSTER(c);
-	/* If we have a mapping with PROT_READ, we may memcpy
-	 * to satisfy the read. */
-	if (c->map_addr && (c->map_prot & PROT_READ)) {
-		memcpy(buf, c->map_addr + offset, count);
-		res = count;
-
-	/* Else we're going to need the fd and do a pread. */
-	} else {
-		_cluster_needdata(c);
-		lseek(c->fd, offset, SEEK_SET);
-		res = swread(c->fd, buf, count);
-	}
+	res = _cluster_read(c, buf, count, offset);
 	UNLOCKCLUSTER(c);
 
 	return res;
@@ -792,8 +790,9 @@ static ssize_t cluster_write(struct swcluster *c, const void *buf,
 		res = count;
 
 	/* Else we're going to need the fd and do a pwrite. */
+	} else if (_cluster_needdata(c) == -1) {
+		res = -1;
 	} else {
-		_cluster_needdata(c);
 		lseek(c->fd, offset, SEEK_SET);
 		res = swwrite(c->fd, buf, count);
 	}
@@ -989,16 +988,15 @@ static int _cluster_readfiles(struct swcluster *c)
  * If the cluster is not SWC_DIRTY this has no effect. The
  * SWC_DIRTY flag is cleared. Also for SWC_NOT_IN_CORE this
  * is a nop, too.
- * Failure is not permitted at any stage of this operation,
- * so we SWPANIC in this case, but see SWFAIL(). */
-static void _cluster_writefiles(struct swcluster *c)
+ * Returns -1 on error, then SWC_DIRTY stays set. */
+static int _cluster_writefiles(struct swcluster *c)
 {
 	int fd, size;
 
 	if (!(c->flags & SWC_DIRTY)
 	    || c->flags & SWC_NOT_IN_CORE
 	    || swap.error)
-		return;
+		return 0;
 
 	/* Open the metadatafile for writing (creating it, if it
 	 * does not already exist), truncate it to the right
@@ -1007,14 +1005,16 @@ static void _cluster_writefiles(struct swcluster *c)
 	if ((fd = __cluster_meta_open(c->name, O_RDWR|O_CREAT)) == -1
 	    || ftruncate(fd, size) == -1
 	    || swwrite(fd, c->files, size) != size) {
-		SWFAIL("cannot write cluster metadata");
+		check_failed();
 		if (fd != -1)
 			close(fd);
-		return;
+		return -1;
 	}
 	c->flags &= ~SWC_DIRTY;
 	close(fd);
 	clusters_writefilescnt++;
+
+	return 0;
 }
 
 
@@ -1047,53 +1047,83 @@ static inline int __cluster_data_open(struct swcluster *c, int flags)
 }
 
 /* Create the clusters datafile, if necessary, and truncate it to
- * the right size. */
-static void __cluster_needdata(struct swcluster *c)
+ * the right size. Returns -1 on error. */
+static int __cluster_needdata(struct swcluster *c)
 {
 	if (!(c->flags & SWC_CREAT)) {
 		if (__cluster_data_open(c, O_RDWR) == -1)
-			SWPANIC("Cannot open cluster");
+			return -1;
 	} else {
-		if (c->fd != -1)
-			DERROR("SWC_CREAT, but file open!?");
-		if (__cluster_data_open(c, O_RDWR|O_CREAT) == -1)
-			SWPANIC("Cannot create cluster");
-		if (ftruncate(c->fd, c->size) == -1)
-			SWPANIC("Cannot truncate cluster");
+		/* The file is already open, if the last try failed. */
+		if (__cluster_data_open(c, O_RDWR|O_CREAT) == -1
+		    || ftruncate(c->fd, c->size) == -1)
+			return -1;
 		c->flags &= ~SWC_CREAT;
 		clusters_creatcnt++;
 	}
+
+	return 0;
 }
 
 /* Set the clusters size and truncate the on-disk file, if it
- * is already open, else just postpone that via SWC_CREAT. */
-static void _cluster_truncate(struct swcluster *c, s32 size)
+ * is already open, else just postpone that via SWC_CREAT.
+ * Returns -1 on error, then the size stays. */
+static int _cluster_truncate(struct swcluster *c, s32 size)
 {
+	s32 old_size = c->size;
+
 	/* If SWC_CREAT is set, we can just adjust the in-memory
 	 * size of the cluster and be done with it. */
 	if (c->flags & SWC_CREAT) {
 		c->size = size;
-		return;
+		return 0;
 	}
 
 	/* Need the data. */
-	_cluster_needdata(c);
+	if (_cluster_needdata(c) == -1)
+		return -1;
 
 	/* Now, we have to adjust mappings of the cluster. */
 	_cluster_fixmap(c, size);
 
-	/* Next, truncate the on-disk data file. */
-	if (ftruncate(c->fd, size) == -1)
-		SWPANIC("Cannot truncate cluster");
-
 	/* Update in-memory size. */
 	c->size = size;
+
+	/* Next, truncate the on-disk data file. */
+	if (ftruncate(c->fd, size) == -1) {
+		_cluster_fixmap(c, old_size);
+		c->size = old_size;
+		return -1;
+	}
+
+	return 0;
+}
+
+/* Is there no file left that uses the cluster? Fsck still looks for one. */
+static int _cluster_is_unused(struct swcluster *c)
+{
+	return !SWCHECKING() && !(c->flags & SWC_NOT_IN_CORE)
+		&& c->files_cnt == 0;
+}
+
+/* Writes everything to disk that is only in memory. Call this before
+ * _cluster_put(), which loses it. Returns -1 on error. */
+static int _cluster_save(struct swcluster *c)
+{
+	if (_cluster_is_unused(c))
+		return 0;
+	if ((c->flags & SWC_CREAT) && _cluster_needdata(c) == -1) {
+		check_failed();
+		return -1;
+	}
+	return _cluster_writefiles(c);
 }
 
 /* Free the cluster struct from memory and possibly cleanup. */
 static void _cluster_put(struct swcluster *c)
 {
 	char s[256];
+	int err;
 
 	if (!glame_list_empty(&c->lru))
 		DERROR("Freeing cluster in lru");
@@ -1102,10 +1132,6 @@ static void _cluster_put(struct swcluster *c)
 	if (is_hashed_mapping(c))
 		DERROR("Freeing mapped cluster");
 
-	/* Close the data fd - or create the file, if
-	 * necessary. */
-	if ((c->flags & SWC_CREAT) && c->files_cnt != 0)
-		_cluster_needdata(c);
 	/* Kill possible mappings. */
 	if (c->map_addr)
 		_cluster_killmap(c);
@@ -1119,16 +1145,18 @@ static void _cluster_put(struct swcluster *c)
 	}
 
 	/* If there are no users (files) left, unlink the
-	 * on-disk representations. Fsck still looks for users. */
-	if (!SWCHECKING() && !(c->flags & SWC_NOT_IN_CORE) && c->files_cnt == 0) {
+	 * on-disk representations, if there are any. But if a file could
+	 * not be written, its old version on disk may need the cluster. */
+	if (_cluster_is_unused(c) && swap.clean) {
+		err = errno;
 		snprintf(s, 255, "%s/%lX/%lX", swap.clusters_meta_base,
 			 c->name & 0xff, c->name >> 8);
 		unlink(s);
 		snprintf(s, 255, "%s/%lX/%lX", swap.clusters_data_base,
 			 c->name & 0xff, c->name >> 8);
 		unlink(s);
-	} else if (c->flags & SWC_DIRTY)
-		_cluster_writefiles(c);
+		errno = err;
+	}
 	if (c->files)
 		free(c->files);
 	pthread_mutex_destroy(&c->mx);

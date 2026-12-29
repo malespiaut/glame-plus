@@ -356,7 +356,8 @@ void swapfile_close()
 		sw_close(f->fd);
 	}
 
-	/* Cleanup cluster subsystem. */
+	/* Cleanup file and cluster subsystem. */
+	file_cleanup();
 	cluster_cleanup();
 
 	/* Remove the .lock file - only, if clean, else force fsck
@@ -1130,6 +1131,8 @@ ssize_t sw_sendfile(swfd_t out_fd, swfd_t in_fd, size_t count, int mode)
 {
 	struct swfd *_ofd;
 	struct swfd *_ifd;
+	s64 old_size, end;
+	int res = 0;
 
 	if (!SWAPFILE_RW()) {
 		errno = EINVAL;
@@ -1184,32 +1187,35 @@ ssize_t sw_sendfile(swfd_t out_fd, swfd_t in_fd, size_t count, int mode)
 	 */
 	/* First update the output file, if necessary. */
 	if (_ofd) {
-		if (mode & SWSENDFILE_INSERT) {
-			if (_ofd->file->clusters->size < _ofd->offset) {
-				LOCK;
-				file_truncate(_ofd->file, _ofd->offset);
-				UNLOCK;
-			}
-			file_insert(_ofd->file, _ofd->offset,
-				    _ifd->file, _ifd->offset, count);
-		} else {
-			if (_ofd->file->clusters->size < _ofd->offset + count) {
-				LOCK;
-				file_truncate(_ofd->file, _ofd->offset + count);
-				UNLOCK;
-			}
-			file_replace(_ofd->file, _ofd->offset,
-				     _ifd->file, _ifd->offset, count);
+		old_size = _ofd->file->clusters->size;
+		end = _ofd->offset + (mode & SWSENDFILE_INSERT ? 0 : count);
+		if (old_size < end) {
+			LOCK;
+			res = file_truncate(_ofd->file, end);
+			UNLOCK;
+		}
+		if (res == 0)
+			res = mode & SWSENDFILE_INSERT
+				? file_insert(_ofd->file, _ofd->offset,
+					      _ifd->file, _ifd->offset, count)
+				: file_replace(_ofd->file, _ofd->offset,
+					       _ifd->file, _ifd->offset, count);
+		if (res == -1) {
+			LOCK;
+			file_truncate(_ofd->file, old_size);
+			UNLOCK;
+			return -1;
 		}
 		_ofd->offset = _ofd->offset + count;
 	}
-	/* Then update the input file, if necessary */
+	/* Then update the input file, if necessary. This cannot fail after
+	 * the update of the output file, which already split the clusters. */
 	if (mode & SWSENDFILE_CUT)
-		file_cut(_ifd->file, _ifd->offset, count);
+		res = file_cut(_ifd->file, _ifd->offset, count);
 	else
 		_ifd->offset += count;
 
-	return 0;
+	return res;
 }
 
 /* Update the file pointer position like lseek(2). */
@@ -1486,11 +1492,9 @@ ssize_t sw_write(swfd_t fd, const void *buf, size_t count)
 	/* Did we have to truncate the file and were not be able
 	 * to write all data? We may have to fix the truncation here. */
 	if (cnt != 0 && old_size != -1) {
-		if (old_offset + (count-cnt) > old_size) {
-			LOCK;
-			file_truncate(_fd->file, old_offset + (count-cnt));
-			UNLOCK;
-		}
+		LOCK;
+		file_truncate(_fd->file, MAX(old_size, old_offset + (s64)(count-cnt)));
+		UNLOCK;
 	}
 
 	if (err && (count-cnt == 0))

@@ -235,6 +235,8 @@ Maps the actual (file pointer position, see @code{sw_lseek} and
 @code{sw_fstat}) cluster into memory with parameters like mmap(2) - no
 size or offset need to be specified as they are determined by the actual
 cluster offset and size.
+Do not write to the mapping: if the disk is full, that ends the program
+with a SIGBUS. Use @code{sw_write}.
 @end deftypefun
 
 

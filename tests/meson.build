@@ -116,6 +116,20 @@ test('disk full', find_program('run-test.sh'),
   depends: uninstalled_files,
   protocol: 'tap')
 
+# Exports its symbols for the plugins, like cglame. Replaces the functions that
+# need space on the disk.
+disk_full_edit = executable('disk-full-edit', 'disk-full-edit.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=mmap64',
+  export_dynamic: true)
+test('disk full edit', find_program('run-test.sh'),
+  args: [disk_full_edit, '/dev/null', '15'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
 # Exports its symbols for the plugins, like cglame. Replaces mkdir()
 # and write().
 open_swapfile = executable('open_swapfile', 'open_swapfile.c',

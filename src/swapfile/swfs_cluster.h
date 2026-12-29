@@ -152,17 +152,19 @@ static ssize_t cluster_write(struct swcluster *c, const void *buf,
  * The head cluster may be identical to c afterwards, if there was only
  * one user of c, but two references are returned. This operation is
  * able to throw away (truncate) the resulting head/tail, if ch or
- * ct is NULL. */
-static void cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
-			  struct swcluster **ch, struct swcluster **ct);
+ * ct is NULL. Returns 0 on success. Returns -1 and changes nothing on
+ * error, for example if the disk is full. */
+static int cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
+			 struct swcluster **ch, struct swcluster **ct);
 
 
 /* Truncates the cluster to the specified size, if the cluster is not
- * shared and returns 0, else (shared cluster) -1 is returned. */
+ * shared and returns 0, else (shared cluster) or on error -1 is returned. */
 static int cluster_truncate(struct swcluster *c, s32 size);
 
 
-/* Copy the cluster, if it is shared, else return the original cluster. */
+/* Copy the cluster, if it is shared, else return the original cluster.
+ * Returns NULL, if it cannot be copied. */
 static struct swcluster *cluster_unshare(struct swcluster *c);
 
 
