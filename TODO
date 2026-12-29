@@ -105,11 +105,6 @@ gui/waveeditgui
 	- poll for selection change at play time, updating
 	  swin params
 
-gui/libgtkwaveform
-	[richi, xwolf]
-	- change color of background / foreground (make that configurable)
-	- fix marker redrawing
-
 gui/edit_filter
 	[xwolf]
 	- do (simple) autorouter
