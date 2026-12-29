@@ -91,6 +91,11 @@ static int redirect_set(filter_param_t *param, const void *val)
 		DPRINTF("No such param %s\n", map_label);
 		return -1;
 	}
+	/* The parameter can be a new one with the old name. */
+	if (filterparam_type(p) != filterparam_type(param)) {
+		DPRINTF("Wrong type of param %s\n", map_label);
+		return -1;
+	}
 	return filterparam_set(p, val);
 }
 
