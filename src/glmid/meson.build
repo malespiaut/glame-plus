@@ -12,6 +12,7 @@ libglmid = static_library('glmid',
   'glscript_swapfile.c',
   'gpsm.c',
   'gpsmop.c',
+  'import.c',
   'network_utils.c',
   have_ladspa ? ['ladspa.c'] : [],
   c_args: [
@@ -19,7 +20,7 @@ libglmid = static_library('glmid',
     '-DPKGSCRIPTSDIR="@0@"'.format(pkgscriptsdir),
   ],
   include_directories: inc,
-  dependencies: [guile, libxml, threads, ltdl, audiofile, libm])
+  dependencies: [guile, libxml, threads, ltdl, audiofile, mad, vorbis, libm])
 
 foreach script : ['glame.scm', 'glame_testsuite.scm']
   uninstalled_files += fs.copyfile(script,

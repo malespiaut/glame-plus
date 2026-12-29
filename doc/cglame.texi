@@ -479,6 +479,29 @@ procedures are available:
 @end defun
 
 
+Audio files are imported, and inspected before that, with
+
+@defun gpsm-import filename [rate [progress]]
+Imports a file into a new group and evaluates to it. The type of the
+file is detected from its content. If @code{rate} is a number, the
+file is resampled to this rate. The procedure @code{progress} is called
+from time to time with the finished fraction, a number from 0 to 1. If it
+evaluates to @code{#f}, the import is cancelled and evaluates to
+@code{#f}, too.
+@end defun
+
+@defun import-get-info filename
+Evaluates to a list of the format, the samplerate, the number of channels
+and the number of frames that the file announces.
+@end defun
+
+@defun import-get-stats filename [progress]
+Evaluates to a list of the RMS of the loudest channel and the DC offset of
+the channel with the largest one. @code{progress} works like that of
+@code{gpsm-import}.
+@end defun
+
+
 For structuring, modifying and traversing of the gpsm tree the
 following procedures are available:
 

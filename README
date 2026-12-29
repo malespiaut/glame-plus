@@ -65,8 +65,9 @@ The rest is optional. Meson leaves out what it does not find:
 - GTK 4.14 and libadwaita 1.5 or later, for the graphical program 'glame'.
   Its tests need Xvfb.
 - libaudiofile, for full-featured I/O to files.
-- libmp3lame, for Mp3 export. Mp3 import runs the program mpg123.
-- libvorbis with libvorbisfile and libvorbisenc, for Ogg export.
+- libmad, for Mp3 import. The filter read-mp3 runs the program mpg123.
+- libmp3lame, for Mp3 export.
+- libvorbis with libvorbisfile and libvorbisenc, for Ogg import and export.
 - ALSA (alsa-lib 0.9.0 or later), for full-featured I/O to your soundcard.
   OSS may suffice, too. ESD 0.2.0 or later is supported for output.
 - FFTW 2 in single precision (libsfftw and libsrfftw), for the FFT plugins.

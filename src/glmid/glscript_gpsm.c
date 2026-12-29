@@ -27,6 +27,7 @@
 #include "gpsm.h"
 #include "gpsmop.h"
 #include "export.h"
+#include "import.h"
 #include "glscript.h"
 
 
@@ -846,7 +847,92 @@ static SCM gls_gpsm_resample(SCM s_item, SCM s_rate, SCM s_proc)
 }
 
 
+/*
+ * Import of audio files.
+ */
 
+/* Evaluates to s_result if res is 0, and shows the message as a warning. If res
+ * is -1, throws the message, or evaluates to #f if the user cancelled. */
+static SCM import_result(int res, SCM s_result, const char *message)
+{
+	if (res == -1 && message) {
+		GLAME_THROW_OBJ(scm_makfrom0str(message));
+	}
+	if (res == -1) {
+		return SCM_BOOL_F;
+	}
+	if (message) {
+		scm_puts("Warning: ", scm_current_error_port());
+		scm_puts(message, scm_current_error_port());
+		scm_newline(scm_current_error_port());
+	}
+	return s_result;
+}
+
+static SCM gls_gpsm_import(SCM s_filename, SCM s_rate, SCM s_progress)
+{
+	op_progress_t progress = { s_progress, 0.0, OP_RUNNING };
+	int filename_len, rate = 0;
+	const char *message;
+	char *filename;
+	gpsm_grp_t *grp;
+
+	SCM_ASSERT(gh_string_p(s_filename), s_filename,
+		   SCM_ARG1, "gpsm-import");
+	if (!SCM_UNBNDP(s_rate) && scm_is_true(s_rate)) {
+		rate = scm_to_int(s_rate);
+	}
+	SCM_ASSERT(SCM_UNBNDP(s_progress) || gh_procedure_p(s_progress),
+		   s_progress, SCM_ARG3, "gpsm-import");
+	filename = gh_scm2newstr(s_filename, &filename_len);
+	grp = import_file(filename, rate, report_to_scm, &progress, &message);
+	free(filename);
+	return import_result(grp ? 0 : -1,
+			     grp ? gpsmitem2scm((gpsm_item_t *)grp) : SCM_BOOL_F,
+			     message);
+}
+
+static SCM gls_import_get_info(SCM s_filename)
+{
+	import_info_t info = { 0 };
+	const char *message;
+	char *filename;
+	int filename_len, res;
+
+	SCM_ASSERT(gh_string_p(s_filename), s_filename,
+		   SCM_ARG1, "import-get-info");
+	filename = gh_scm2newstr(s_filename, &filename_len);
+	res = import_get_info(filename, &info, &message);
+	free(filename);
+	return import_result(res,
+			     scm_list_4(scm_makfrom0str(info.format),
+					scm_from_int(info.rate),
+					scm_from_int(info.channels),
+					scm_from_long(info.frames)),
+			     message);
+}
+
+static SCM gls_import_get_stats(SCM s_filename, SCM s_progress)
+{
+	op_progress_t progress = { s_progress, 0.0, OP_RUNNING };
+	import_stats_t stats = { 0 };
+	const char *message;
+	char *filename;
+	int filename_len, res;
+
+	SCM_ASSERT(gh_string_p(s_filename), s_filename,
+		   SCM_ARG1, "import-get-stats");
+	SCM_ASSERT(SCM_UNBNDP(s_progress) || gh_procedure_p(s_progress),
+		   s_progress, SCM_ARG2, "import-get-stats");
+	filename = gh_scm2newstr(s_filename, &filename_len);
+	res = import_get_stats(filename, &stats, report_to_scm, &progress,
+			       &message);
+	free(filename);
+	return import_result(res,
+			     scm_list_2(gh_double2scm(stats.rms),
+					gh_double2scm(stats.dc_offset)),
+			     message);
+}
 
 /*
  * Export.
@@ -1074,6 +1160,11 @@ int glscript_init_gpsm()
 	glame_reg_export ("gpsm-item-remove", 1, 0, 0, gls_gpsm_item_remove);
 	glame_reg_export ("gpsm-hbox-cut", 1, 0, 0, gls_gpsm_hbox_cut);
 	glame_reg_export ("gpsm-vbox-cut", 1, 0, 0, gls_gpsm_vbox_cut);
+
+	/* Import. */
+	glame_reg_export ("gpsm-import", 1, 2, 0, gls_gpsm_import);
+	glame_reg_export ("import-get-info", 1, 0, 0, gls_import_get_info);
+	glame_reg_export ("import-get-stats", 1, 1, 0, gls_import_get_stats);
 
 	/* gpsm notification. */
 	glame_reg_export ("gpsm-notify-swapfile-change",

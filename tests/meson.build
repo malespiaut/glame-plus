@@ -1,3 +1,18 @@
+# The import and export tests depend on the optional libraries.
+files_count = 22
+if vorbis[0].found()
+  files_count += 8
+endif
+if lame.found()
+  files_count += 1
+endif
+if lame.found() and mad.found()
+  files_count += 16
+endif
+if srfftw.found() and sfftw.found()
+  files_count += 1
+endif
+
 # Name: number of checks, and the exit status if it is not 0.
 tests = {
   'swapfile': ['18'],
@@ -10,8 +25,7 @@ tests = {
   'samples': ['3'],
   'export': [(18 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
-  'files': [(3 + (vorbis[0].found() ? 2 : 0)
-    + (lame.found() ? 1 : 0)).to_string()],
+  'files': [files_count.to_string()],
   'stale-handle': ['4'],
   'hints': ['5'],
   'error': ['1'],
@@ -71,6 +85,20 @@ edit_net = executable('edit-net', 'edit-net.c',
   export_dynamic: true)
 test('edit networks', find_program('run-test.sh'),
   args: [edit_net, '/dev/null', '53'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
+# Like edit-net.
+disk_full = executable('disk-full', 'disk-full.c',
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: '-Wl,--wrap=sw_write',
+  export_dynamic: true)
+test('disk full', find_program('run-test.sh'),
+  args: [disk_full, '/dev/null',
+    srfftw.found() and sfftw.found() ? '2' : '1'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
