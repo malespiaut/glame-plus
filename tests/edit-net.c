@@ -394,17 +394,15 @@ static int undo_restores(gpsm_grp_t *grp)
 static int run(edit_net_t *n)
 {
 	filter_launchcontext_t *context;
+	int res;
 
 	if (!(context = filter_launch(n->net, _GLAME_WBUFSIZE))) {
 		return -1;
 	}
-	if (filter_start(context) == 0) {
-		/* Returns -1 if the network has already ended (#60). */
-		filter_wait(context);
-	}
+	res = filter_start(context) == 0 && filter_wait(context) == 0 ? 0 : -1;
 	filter_launchcontext_unref(&context);
 
-	return filter_has_error(n->net) ? -1 : 0;
+	return res;
 }
 
 /* Applies effect to the range and deletes it. */
@@ -663,13 +661,14 @@ static void test_start(void)
 	filter_delete(net);
 }
 
-/* Applies a fake effect like a GUI, which must not wait. */
+/* Applies a fake effect like a GUI, which must not wait. Returns -3 if
+ * filter_wait() has another result for the finished network. */
 static int apply_polling(gpsm_grp_t *grp, long mode)
 {
 	filter_t *effect = new_fake_effect(mode);
 	filter_launchcontext_t *context;
 	edit_net_t n;
-	int res = -2;
+	int res = -2, wait_res;
 
 	if (edit_net_apply(&n, (gpsm_item_t *)grp, START, LENGTH, effect)
 	    == EDIT_NET_OK
@@ -678,8 +677,12 @@ static int apply_polling(gpsm_grp_t *grp, long mode)
 		while (!filter_is_ready(context)) {
 			usleep(1000);
 		}
+		wait_res = filter_wait(context);
 		filter_launchcontext_unref(&context);
 		res = edit_net_apply_finish(&n, APPLY_CHANGE_LENGTH);
+		if ((wait_res == 0) != (res == 0)) {
+			res = -3;
+		}
 	}
 	edit_net_cleanup(&n);
 	filter_delete(effect);
