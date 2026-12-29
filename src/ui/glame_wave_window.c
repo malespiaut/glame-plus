@@ -10,6 +10,7 @@
 #include "glame_apply.h"
 #include "glame_export.h"
 #include "glame_item.h"
+#include "glame_operation.h"
 #include "glame_wave_view.h"
 #include "glame_wave_window.h"
 #include "glconfig.h"
@@ -40,6 +41,7 @@ typedef struct {
 	const char *name;
 	state_t needs;
 	void (*run)(GlameWaveWindow *self);
+	const char *type;	/* of the parameter, or NULL */
 } operation_t;
 
 /* Belongs to the job. */
@@ -78,6 +80,8 @@ struct _GlameWaveWindow {
 	AdwSplitButton *record;
 	GtkToggleButton *loop;
 	GMenuModel *menu;
+	GMenu *operation_menu;
+	const char *operation;	/* the chosen plugin of this menu */
 
 	gpsm_grp_t *tracks;	/* links, all at position 0 */
 	GlameWaveView *view;
@@ -132,19 +136,29 @@ static gboolean has_common(gpsm_grp_t *tracks, gpsm_grp_t *others)
 }
 
 /* Returns a job that uses one of the tracks, or NULL. */
-static run_t *find_run(GlameWaveWindow *self)
+static run_t *find_run_of(gpsm_grp_t *tracks)
 {
 	guint i;
 
 	for (i = 0; runs && i < runs->len; i++) {
 		run_t *run = g_ptr_array_index(runs, i);
 
-		if (has_common(self->tracks, run->tracks)) {
+		if (has_common(tracks, run->tracks)) {
 			return run;
 		}
 	}
 
 	return NULL;
+}
+
+static run_t *find_run(GlameWaveWindow *self)
+{
+	return find_run_of(self->tracks);
+}
+
+gboolean glame_wave_window_can_use(gpsm_grp_t *tracks)
+{
+	return !find_run_of(tracks);
 }
 
 gboolean glame_wave_window_can_run(GlameWaveWindow *self)
@@ -188,7 +202,7 @@ static gint64 get_length(GlameWaveWindow *self)
 /* Puts links to the active tracks into a new group. Destroy it after use. */
 static gpsm_item_t *get_active(GlameWaveWindow *self)
 {
-	gpsm_grp_t *active = gpsm_newgrp("active");
+	gpsm_grp_t *active = gpsm_newgrp(gpsm_item_label(self->tracks));
 	gpsm_item_t *track;
 	guint i = 0;
 
@@ -390,7 +404,7 @@ static void show_edit_error(GlameWaveWindow *self)
  */
 
 /* In every window with these tracks, because each may be the last to close. */
-static void count_track_change(gpsm_grp_t *tracks)
+void glame_wave_window_changed(gpsm_grp_t *tracks)
 {
 	GtkApplication *app = GTK_APPLICATION(g_application_get_default());
 	GList *item;
@@ -408,7 +422,7 @@ static void count_track_change(gpsm_grp_t *tracks)
 
 static void count_change(GlameWaveWindow *self)
 {
-	count_track_change(self->tracks);
+	glame_wave_window_changed(self->tracks);
 }
 
 typedef int (*edit_func_t)(gpsm_item_t *item, long pos, long size);
@@ -640,6 +654,18 @@ static void apply_filter(GlameWaveWindow *self)
 	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
 }
 
+static void apply_operation(GlameWaveWindow *self)
+{
+	gpsm_item_t *tracks = glame_operation_takes_all(self->operation)
+		? get_tracks(self) : get_active(self);
+	gint64 start, length;
+
+	length = glame_wave_view_get_selection(self->view, &start);
+	glame_operation_start(GTK_WIDGET(self), self->operation, tracks, start,
+			      length);
+	gpsm_item_destroy(tracks);
+}
+
 static void cancel(GlameWaveWindow *self)
 {
 	glame_job_cancel(find_run(self)->job);
@@ -694,8 +720,8 @@ static void export_selection(GlameWaveWindow *self)
 /* Playback and recording.
  */
 
-static run_t *add_run(GlameWaveWindow *self, GlameJob *job,
-		      glame_run_kind_t kind);
+static run_t *add_run(gpsm_grp_t *tracks, GlameWaveWindow *owner,
+		      GlameJob *job, glame_run_kind_t kind);
 
 static const char *get_play_error(edit_net_error_t error)
 {
@@ -797,7 +823,7 @@ static void play_finished(GlameJob *job, play_t *play)
 	gint64 marker = play->old_marker;
 
 	if ((play->options & EDIT_NET_RECORD) && !play->net.undo_saved) {
-		count_track_change(play->net.tracks);
+		glame_wave_window_changed(play->net.tracks);
 	}
 	if (!play->window) {
 		return;
@@ -862,7 +888,7 @@ static void start_play(GlameWaveWindow *self, gint64 start, gint64 end,
 	g_signal_connect_swapped(job, "notify::fraction",
 				 G_CALLBACK(play_moved), play);
 	g_signal_connect(job, "finished", G_CALLBACK(play_finished), play);
-	add_run(self, job, options & EDIT_NET_RECORD
+	add_run(self->tracks, self, job, options & EDIT_NET_RECORD
 		? GLAME_RUN_EDIT : GLAME_RUN_READ)->plays = TRUE;
 }
 
@@ -1059,6 +1085,8 @@ static const operation_t operations[] = {
 	{ "wave.redo", CAN_REDO | CAN_EDIT, redo },
 	{ "wave.apply-filter", HAS_SELECTION | HAS_ACTIVE | CAN_EDIT,
 	  apply_filter },
+	{ "wave.apply-operation", HAS_SELECTION | HAS_ACTIVE | CAN_EDIT,
+	  apply_operation, "s" },
 	{ "wave.play", CAN_PLAY, play },
 	{ "wave.play-all", HAS_AUDIO | CAN_EDIT, play_all },
 	{ "wave.play-selection", HAS_SELECTION | CAN_EDIT, play_selection },
@@ -1148,6 +1176,8 @@ static void run_operation(GtkWidget *widget, const char *name,
 		gtk_widget_error_bell(widget);
 		return;
 	}
+	self->operation = parameter ? g_variant_get_string(parameter, NULL)
+		: NULL;
 	operation->run(self);
 }
 
@@ -1281,14 +1311,14 @@ static void run_finished(GlameJob *job, run_t *run)
 	update_all_windows();
 }
 
-static run_t *add_run(GlameWaveWindow *self, GlameJob *job,
-		      glame_run_kind_t kind)
+static run_t *add_run(gpsm_grp_t *tracks, GlameWaveWindow *owner,
+		      GlameJob *job, glame_run_kind_t kind)
 {
 	run_t *run = g_new0(run_t, 1);
 
 	run->job = job;
-	run->tracks = gpsm_grp_link(self->tracks);
-	run->owner = self;
+	run->tracks = gpsm_grp_link(tracks);
+	run->owner = owner;
 	run->kind = kind;
 	if (!runs) {
 		runs = g_ptr_array_new_with_free_func(free_run);
@@ -1303,7 +1333,13 @@ static run_t *add_run(GlameWaveWindow *self, GlameJob *job,
 void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
 			   glame_run_kind_t kind)
 {
-	add_run(self, job, kind);
+	add_run(self->tracks, self, job, kind);
+}
+
+void glame_wave_window_use(gpsm_grp_t *tracks, GlameWaveWindow *owner,
+			   GlameJob *job, glame_run_kind_t kind)
+{
+	add_run(tracks, owner, job, kind);
 }
 
 static void leave_runs(GlameWaveWindow *self)
@@ -1439,13 +1475,16 @@ static void glame_wave_window_class_init(GlameWaveWindowClass *class)
 					     loop);
 	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
 					     menu);
+	gtk_widget_class_bind_template_child(widget_class, GlameWaveWindow,
+					     operation_menu);
 	gtk_widget_class_bind_template_callback(widget_class, queue_update);
 	gtk_widget_class_bind_template_callback(widget_class, focus_changed);
 	gtk_widget_class_bind_template_callback(widget_class, right_pressed);
 
 	for (i = 0; i < G_N_ELEMENTS(operations); i++) {
 		gtk_widget_class_install_action(widget_class,
-						operations[i].name, NULL,
+						operations[i].name,
+						operations[i].type,
 						run_operation);
 	}
 	for (i = 0; i < G_N_ELEMENTS(keys); i++) {
@@ -1471,6 +1510,8 @@ static void glame_wave_window_init(GlameWaveWindow *self)
 	g_object_unref(loop);
 	add_play_keys(self);
 	keep_focus_on_click(GTK_WIDGET(self->toolbar_view));
+	glame_operation_fill_menu(self->operation_menu,
+				  "wave.apply-operation");
 }
 
 GlameWaveWindow *glame_wave_window_get_active(void)

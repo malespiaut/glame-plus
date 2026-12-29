@@ -171,6 +171,7 @@ int resample_register(plugin_t *p)
 {
 	plugin_set(p, PLUGIN_DESCRIPTION, "resample a gpsm subtree");
 	plugin_set(p, PLUGIN_CATEGORY, "Frequency");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Resample");
 	plugin_set(p, PLUGIN_LABEL, "Resample");
 
 	return 0;

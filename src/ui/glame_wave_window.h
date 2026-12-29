@@ -40,6 +40,16 @@ gboolean glame_wave_window_can_run(GlameWaveWindow *self);
 void glame_wave_window_run(GlameWaveWindow *self, GlameJob *job,
 			   glame_run_kind_t kind);
 
+/* The same for any tracks. The owner is the window that started the job, or
+ * NULL. This is only for jobs that use other tracks than those of the window. */
+gboolean glame_wave_window_can_use(gpsm_grp_t *tracks);
+void glame_wave_window_use(gpsm_grp_t *tracks, GlameWaveWindow *owner,
+			   GlameJob *job, glame_run_kind_t kind);
+
+/* Call this after a change of the tracks. If they are not in the project tree,
+ * closing the last window then asks first. */
+void glame_wave_window_changed(gpsm_grp_t *tracks);
+
 /* Returns the wave editor that had the focus last, or NULL if none is open. */
 GlameWaveWindow *glame_wave_window_get_active(void);
 

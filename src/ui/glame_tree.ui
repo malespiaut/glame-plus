@@ -368,6 +368,11 @@
       </item>
     </section>
     <section>
+      <submenu id="operation_menu">
+        <attribute name="label" translatable="yes">_Apply Operation</attribute>
+      </submenu>
+    </section>
+    <section>
       <item>
         <attribute name="label" translatable="yes">_Track Reset…</attribute>
         <attribute name="action">tree.reset</attribute>

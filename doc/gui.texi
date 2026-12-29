@@ -137,9 +137,11 @@ aligned tracks all starting at horizontal position zero and of the same length.
 From a more practical edge, use this option to render a multi-track recording
 in, say, two stereo tracks.
 
-@item Apply operation
-applies the selected operation to the whole current group. Useful
-operations include things like volume normalization or resampling.
+@item Apply Operation
+applies the selected operation to the whole current group, for example to
+normalize its volume or to resample it. @xref{Operations}. An operation with an
+ellipsis shows a dialog first. If another one takes a while, a dialog shows its
+progress, and can cancel it.
 
 @item Import into Group...
 imports files as sub-groups into the selected group. This entry is in the
@@ -176,9 +178,9 @@ by deleting the track, emptying @code{[deleted]} and re-adding the track.
 @item Group
 puts the current item into a new group.
 
-@item Apply operation
-applies the selected operation to the whole current item. Useful
-operations include things like volume normalization or resampling.
+@item Apply Operation
+applies the selected operation to the whole current item, in the same way as for
+a group.
 
 @item Export...
 exports the current item as an ordinary sound file. Export
@@ -414,9 +416,10 @@ that are not muted are played back even during recording.  Inactive
 tracks do not show the active selection and are not affected by effects
 and operations you apply.
 
-The @code{Apply operation} submenu allows you to apply operations like
-normalize or fade to the current selection. Some operations pop up windows
-for additional arguments.
+The @code{Apply Operation} submenu applies operations like normalize or
+fade to the active tracks of the selection (@pxref{Operations}). Operations with
+an ellipsis show a dialog first. The bar at the bottom shows the progress and can
+cancel it. Each operation is one undo step.
 
 @code{Apply Filter} applies a filter to the active tracks of the selection.
 You can listen to the result before (@pxref{The Apply Filter Dialog}).
