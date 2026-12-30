@@ -43,6 +43,16 @@
 	      '(#t #t))))
   '(0 1 2))
 
+; Plugins only use the first 31 bytes.
+(define long-name (make-string 100 #\x))
+(swtest "Use a long name for a plugin"
+	(lambda ()
+	  (let ((net (filter-new)))
+	    (add net "sine" "source")
+	    (glame_create_plugin net long-name))
+	  (plugin-name (plugin-get long-name)))
+	(make-string 31 #\x))
+
 ; Nodes added to the plugin later are not marked as parts of it.
 ; Returns if the plugin runs, and the number of pipes mix has.
 (define (delete-later name proc)

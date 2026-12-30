@@ -64,7 +64,7 @@ static struct glame_list_head plugin_list = GLAME_LIST_HEAD_INIT(plugin_list);
 
 static void mangle_name(char *dest, size_t len, const char *name)
 {
-	strncpy(dest, name, len);
+	snprintf(dest, len, "%s", name);
 	while ((dest = strchr(dest, '-')))
 		*dest = '_';
 }
