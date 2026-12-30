@@ -153,6 +153,7 @@ static GtkToggleButton *add_toggle(GlameChannel *self, GtkBox *box,
 
 	g_signal_connect_object(button, "toggled", G_CALLBACK(changed), self,
 				G_CONNECT_SWAPPED);
+	gtk_widget_add_css_class(button, "marked");
 	gtk_box_append(box, button);
 
 	return GTK_TOGGLE_BUTTON(button);

@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include <string.h>
 #include <glib/gi18n.h>
 #include "filter.h"
+#include "glame_entry_error.h"
 #include "glame_help.h"
 #include "glame_properties.h"
 
@@ -18,6 +20,7 @@ struct _GlameProperties {
 	AdwSpinRow *samplerate;
 	GtkWidget *position_row;
 	GtkScale *position;
+	GtkLabel *error;
 	GtkWidget *apply;
 
 	GlameItem *item;
@@ -27,22 +30,34 @@ struct _GlameProperties {
 
 G_DEFINE_FINAL_TYPE(GlameProperties, glame_properties, ADW_TYPE_DIALOG)
 
+/* Returns why the item cannot have this name, or NULL if it can. */
+static const char *refusal(GlameItem *item, const char *name)
+{
+	if (glame_item_accepts_label(item, name)) {
+		return NULL;
+	}
+	if (!glame_item_get_gpsm(item)) {
+		return _("This item no longer exists.");
+	}
+	if (!name[strspn(name, " \t\n\v\f\r")]) {
+		return _("The name cannot be empty.");
+	}
+
+	return _("GLAME uses this name itself.");
+}
+
 static void name_changed(GlameProperties *self)
 {
-	gboolean valid;
+	const char *text;
 
 	/* While the template is built, there is no item. */
 	if (!self->item) {
 		return;
 	}
-	valid = glame_item_accepts_label(self->item,
-		gtk_editable_get_text(GTK_EDITABLE(self->name)));
-	gtk_widget_set_sensitive(self->apply, valid);
-	if (valid) {
-		gtk_widget_remove_css_class(GTK_WIDGET(self->name), "error");
-	} else {
-		gtk_widget_add_css_class(GTK_WIDGET(self->name), "error");
-	}
+	text = refusal(self->item,
+		       gtk_editable_get_text(GTK_EDITABLE(self->name)));
+	gtk_widget_set_sensitive(self->apply, !text);
+	glame_entry_set_error(GTK_WIDGET(self->name), self->error, text);
 }
 
 /* Writes only what the user changed: the widgets round the values. */
@@ -121,6 +136,8 @@ static void glame_properties_class_init(GlamePropertiesClass *class)
 					     position_row);
 	gtk_widget_class_bind_template_child(widget_class, GlameProperties,
 					     position);
+	gtk_widget_class_bind_template_child(widget_class, GlameProperties,
+					     error);
 	gtk_widget_class_bind_template_child(widget_class, GlameProperties,
 					     apply);
 	gtk_widget_class_bind_template_callback(widget_class, name_changed);

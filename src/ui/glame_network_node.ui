@@ -56,6 +56,13 @@
           </object>
         </child>
         <child>
+          <object class="GtkImage" id="error">
+            <property name="icon-name">dialog-error-symbolic</property>
+            <property name="pixel-size">12</property>
+            <property name="accessible-role">presentation</property>
+          </object>
+        </child>
+        <child>
           <object class="GtkLabel" id="name">
             <property name="hexpand">True</property>
             <property name="ellipsize">end</property>

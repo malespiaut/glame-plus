@@ -44,6 +44,9 @@
               <object class="GtkToggleButton" id="loop">
                 <property name="icon-name">media-playlist-repeat-symbolic</property>
                 <property name="tooltip-text" translatable="yes">Loop Playback</property>
+                <style>
+                  <class name="marked"/>
+                </style>
               </object>
             </child>
             <child type="end">
