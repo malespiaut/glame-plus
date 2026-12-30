@@ -80,7 +80,7 @@ static void __glame_do_panic(const char *file, const char *func, int line, const
 
 #ifndef NO_VARARG_MACROS
 # ifdef DEBUG
-#define DPRINTF(msg, args...) printf("%s: " msg, __PRETTY_FUNCTION__ , ## args)
+#define DPRINTF(msg, args...) fprintf(stderr, "%s: " msg, __PRETTY_FUNCTION__ , ## args)
 # else
 #define DPRINTF(msg, args...)
 # endif
@@ -90,7 +90,7 @@ static inline void DPRINTF(const char *templ, ...)
 {
 	va_list	args;
 	va_start(args, templ);
-	vprintf(templ, args);
+	vfprintf(stderr, templ, args);
 	va_end(args);
 }
 # else
