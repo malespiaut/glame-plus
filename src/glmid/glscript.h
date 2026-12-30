@@ -164,6 +164,10 @@ extern long filter_smob_tag;
 filter_t *scm2filter(SCM filter_smob);
 SCM filter2scm(filter_t *filter);
 void scminvalidatefilter(SCM filter_smob);
+/* For a filter that C code owns and shows to Scheme code. Handles of it do not
+ * own it: neither the garbage collector nor Scheme code can delete it, or give
+ * it to a network or a plugin. */
+void glscript_keep_filter(filter_t *filter);
 #define filter_p(s) (SCM_SMOB_PREDICATE(filter_smob_tag, (s)))
 
 extern long swdir_smob_tag;
