@@ -35,7 +35,6 @@
 #include <libintl.h>
 #include "glmid.h"
 #include "tree/gltree.h"
-#include "edit_filter/filtereditgui.h"
 #include "util/glame_gui_utils.h"
 #include "gpsm.h"
 #include "clipboard.h"
@@ -58,13 +57,8 @@ static GtkWidget *app;
  	GNOMEUIINFO_END 
  }; 
 
-static void new_network_cb(GtkWidget *menu, void *blah); 
-void glame_load_network(GtkWidget *bla, void *blu);
 static void load_plugin_cb(GtkWidget* foo, void *bar);
 static GnomeUIInfo filter_menu_uiinfo[] = { 
- 	GNOMEUIINFO_MENU_NEW_ITEM(N_("New Filternetwork"), N_("Creates a new filternetwork"), new_network_cb, NULL), 
-	GNOMEUIINFO_MENU_OPEN_ITEM(glame_load_network, NULL), 
- 	GNOMEUIINFO_SEPARATOR, 
  	GNOMEUIINFO_ITEM(N_("Load Plugin"),N_("Loads and registers a plugin"), load_plugin_cb,NULL),
  	GNOMEUIINFO_END 
  };
@@ -100,14 +94,6 @@ static GnomeUIInfo menubar_uiinfo[] =
    GNOMEUIINFO_END 
  }; 
 
-
-static void new_network_cb(GtkWidget *menu, void * blah) 
-{ 
- 	GtkWidget *feg; 
- 	feg = glame_filtereditgui_new(NULL, FALSE); 
- 	gtk_quit_add_destroy(1, GTK_OBJECT(feg)); 
- 	gtk_widget_show(feg); 
-} 
 
 static void load_plugin_cb(GtkWidget*bla,void*blu) 
 { 
@@ -222,7 +208,6 @@ static void gui_main()
 
 	/* Init GUI dependend subsystems. */
 	glame_accel_init();
-	glame_filtereditgui_init();
 
 	/* create swapfile gui - in a scrolled window */
 	swapfile = glame_gltree_init(gpsm_root());

@@ -20,8 +20,6 @@ mid-layer: richi
 
 gui: xwolf, richi
 	src/gui/*
-     xwolf
-	src/gui/edit_filter/*
 
 plugins: mag
 	src/plugins/* (unless listed elsewhere)

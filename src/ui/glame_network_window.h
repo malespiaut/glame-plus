@@ -9,6 +9,7 @@
 
 #include <adwaita.h>
 #include "filter.h"
+#include "glame_network_view.h"
 #include "gpsm.h"
 
 /* Shows a network with a GlameNetworkView. Closes when the network is
@@ -41,5 +42,14 @@ void glame_network_window_edit(GtkWidget *parent, filter_t *net,
 
 /* Returns whether closing the window asks first. */
 gboolean glame_network_window_unsaved(GlameNetworkWindow *self);
+
+/* Returns the network editor that had the focus last, or NULL if none is open.
+ */
+GlameNetworkWindow *glame_network_window_active(void);
+
+GlameNetworkView *glame_network_window_get_view(GlameNetworkWindow *self);
+
+/* Returns the network, which belongs to the window or to another network. */
+filter_t *glame_network_window_get_net(GlameNetworkWindow *self);
 
 #endif

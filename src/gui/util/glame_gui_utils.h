@@ -36,7 +36,6 @@ extern "C" {
 #include <libgnomecanvas/gnome-canvas.h>
 #include "filter.h"
 #include "util.h"
-#include "edit_filter/glamecanvas.h"
 
 
 #define GLAME_LOGO PKGPIXMAPSDIR "/glame-logo.jpg"

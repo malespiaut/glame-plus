@@ -16,6 +16,7 @@ ui_tests = {
   'export': 'C.UTF-8',
   'network-file': 'C.UTF-8',
   'network-menu': 'C.UTF-8',
+  'network-script': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'peaks': 'C.UTF-8',
   'wave-script': 'C.UTF-8',

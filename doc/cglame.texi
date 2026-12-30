@@ -715,14 +715,14 @@ undo. This procedure needs FFTW 2.
 @node Scheme GUI interaction, , Scheme GPSM API, Wrapped API
 @subsection Scheme GUI interaction
 
-These procedures only exist in @file{glame}, for example in its console. They
-control the wave editor that had the focus last. If none is open,
-@code{waveedit-gpsm-grp} and the procedures without arguments from
-@code{waveedit-cut} on evaluate to @code{#f}, and all others to
-@code{#unspecified}. An argument of the wrong type is an error in any case.
+These procedures only exist in @file{glame}, for example in its console. Call
+them only from the main thread, not from threads that you start. An argument of
+the wrong type is always an error.
 
-Positions and lengths are in samples, as exact integers. Call the procedures
-only from the main thread, not from threads that you start.
+The @code{waveedit} procedures control the wave editor that had the focus last.
+If none is open, @code{waveedit-gpsm-grp} and the procedures without arguments from
+@code{waveedit-cut} on evaluate to @code{#f}, and all others to
+@code{#unspecified}. Positions and lengths are in samples, as exact integers.
 
 @defun waveedit-new item
 Opens a wave editor for a group or a track. It is then the one that the other
@@ -794,6 +794,60 @@ These do the same as the menu entries, and evaluate to @code{#unspecified}. If
 an entry cannot be used now, for example because nothing is selected or because
 a dialog is open, nothing happens. @code{waveedit-export-selection} opens the
 export dialog and does not wait for the user.
+@end defun
+
+The @code{editfilter} procedures control the network editor that had the focus
+last. If none is open, all but @code{editfilter-new} do nothing and evaluate to
+@code{#f}.
+
+@defun editfilter-new net
+Opens a network editor for a copy of the network. It is then the one that the
+other procedures control. Evaluates to @code{#f} if @file{glame} has no window
+at all.
+@end defun
+
+@defun editfilter-network
+Evaluates to the network that the editor shows. You can change its nodes and
+pipes, and the editor follows. The network belongs to the editor:
+@code{filter-delete} and procedures that would put it into another network or a
+plugin throw a @code{glame-error}. When the window closes, the network stops,
+even if a script started it, and is deleted. To keep it, copy it with
+@code{filter-new}. Only the network of a node, opened with ``Open Down'',
+belongs to the network around it. Deleting it closes the window.
+@end defun
+
+@defun editfilter-redraw
+Shows changes that the editor did not notice, such as the error of a node.
+@end defun
+
+@defun editfilter-view-all
+@defunx editfilter-zoom-in [factor]
+@defunx editfilter-zoom-out [factor]
+@code{editfilter-view-all} centers all nodes, and makes them smaller if they do
+not fit. The others show the nodes @var{factor} times as large or as small. It
+must be above 0, and is 1.5 if you leave it out. The zoom goes from 0.1 to 5.
+@end defun
+
+@defun editfilter-get-selection
+Evaluates to a list of the selected nodes, for example for
+@code{filter-collapse}.
+@end defun
+
+@defun editfilter-delete-selection
+@defunx editfilter-group-selection
+@defunx editfilter-ungroup-selection
+@defunx editfilter-collapse-selection
+@defunx editfilter-expand-selected
+These do the same as the menu entries for the selected nodes, and evaluate to
+@code{#unspecified}. If an entry cannot be used now, for example because too few
+nodes are selected, the network runs or a dialog is open, nothing happens.
+@end defun
+
+@defun editfilter-clipboard
+@defunx editfilter-set-clipboard! net
+All network editors and their menus share one clipboard, a network with the
+copied nodes. Both procedures copy it. @code{editfilter-clipboard} throws a
+@code{glame-error} if nothing was copied yet.
 @end defun
 
 

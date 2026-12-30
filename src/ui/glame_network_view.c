@@ -370,6 +370,14 @@ static void select_only(GlameNetworkView *self, GtkWidget *node)
 	select_group(self, node, SELECT);
 }
 
+gboolean glame_network_view_selected(GlameNetworkView *self,
+				     filter_t *node)
+{
+	GtkWidget *widget = find_node(self, node);
+
+	return widget && is_selected(widget);
+}
+
 static GPtrArray *get_selection(GlameNetworkView *self)
 {
 	GPtrArray *filters = g_ptr_array_new();
@@ -707,6 +715,13 @@ static void sync_network(GlameNetworkView *self)
 	sync_nodes(self);
 	sync_pipes(self);
 	mark_ports(self);
+}
+
+void glame_network_view_redraw(GlameNetworkView *self)
+{
+	if (self->net) {
+		sync_network(self);
+	}
 }
 
 gboolean glame_network_view_show_error(GlameNetworkView *self)
@@ -1363,7 +1378,7 @@ static void zoom_axis(GlameNetworkView *self, GtkOrientation orientation,
 }
 
 /* Keeps what is under the pointer there, or else what is in the middle. */
-static void zoom_by(GlameNetworkView *self, double factor)
+void glame_network_view_zoom_by(GlameNetworkView *self, double factor)
 {
 	double zoom = CLAMP(self->zoom * factor, MIN_ZOOM, MAX_ZOOM);
 	const graphene_point_t middle = get_middle(self);
@@ -1392,7 +1407,7 @@ static gboolean scroll(GtkEventControllerScroll *controller, double dx,
 	    != GDK_SCROLL_UNIT_WHEEL) {
 		dy /= TOUCHPAD_PIXELS;
 	}
-	zoom_by(self, pow(ZOOM_STEP, -dy));
+	glame_network_view_zoom_by(self, pow(ZOOM_STEP, -dy));
 
 	return GDK_EVENT_STOP;
 }
@@ -1429,6 +1444,17 @@ static void refuse_in_use(GlameNetworkView *self)
 	       _("The network is in use and cannot be changed"));
 }
 
+filter_t *glame_network_get_clipboard(void)
+{
+	return clipboard;
+}
+
+void glame_network_set_clipboard(filter_t *net)
+{
+	filter_delete(clipboard);
+	clipboard = net;
+}
+
 static void copy_selection(GlameNetworkView *self)
 {
 	GPtrArray *filters = get_selection(self);
@@ -1438,8 +1464,7 @@ static void copy_selection(GlameNetworkView *self)
 		g_ptr_array_add(filters, NULL);
 		copy = filter_copy_nodes((filter_t **)filters->pdata);
 		if (copy) {
-			filter_delete(clipboard);
-			clipboard = copy;
+			glame_network_set_clipboard(copy);
 		} else {
 			refuse(self, first_selected(self),
 			       _("The nodes cannot be copied"));
@@ -1628,12 +1653,12 @@ static void toggle_focused(GlameNetworkView *self)
 
 static void zoom_in(GlameNetworkView *self)
 {
-	zoom_by(self, ZOOM_STEP);
+	glame_network_view_zoom_by(self, ZOOM_STEP);
 }
 
 static void zoom_out(GlameNetworkView *self)
 {
-	zoom_by(self, 1 / ZOOM_STEP);
+	glame_network_view_zoom_by(self, 1 / ZOOM_STEP);
 }
 
 /* Centers the nodes, and makes them smaller if they do not fit. */
@@ -1879,6 +1904,7 @@ static const struct {
 	{ "network.copy", copy_selection },
 	{ "network.paste", paste },
 	{ "network.delete", delete_focused },
+	{ "network.delete-selection", delete_selection },
 	{ "network.group", group_selection },
 	{ "network.ungroup", ungroup_selection },
 	{ "network.collapse", collapse_selection },
