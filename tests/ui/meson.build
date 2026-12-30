@@ -1,5 +1,6 @@
 # Name: the locale that the test runs in.
 ui_tests = {
+  'accessibility': 'C.UTF-8',
   'accel': 'C.UTF-8',
   'window': 'C.UTF-8',
   'console': 'C.UTF-8',
@@ -32,6 +33,7 @@ ui_tests = {
 }
 # To replace functions of the engine.
 ui_link_args = {
+  'accessibility': ['-Wl,--wrap=gtk_accessible_announce'],
   'apply': [
     '-Wl,--wrap=gtk_file_launcher_launch',
     '-Wl,--wrap=gtk_file_launcher_launch_finish',

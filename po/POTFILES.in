@@ -10,6 +10,7 @@ src/ui/glame_apply.c
 src/ui/glame_apply.ui
 src/ui/glame_channel.c
 src/ui/glame_console.ui
+src/ui/glame_curve.c
 src/ui/glame_export.c
 src/ui/glame_export.ui
 src/ui/glame_help.c

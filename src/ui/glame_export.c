@@ -403,6 +403,9 @@ static void show_error(GlameExport *self, const char *error)
 
 	adw_banner_set_title(self->banner, text);
 	adw_banner_set_revealed(self->banner, TRUE);
+	/* Screen readers do not notice a banner. */
+	gtk_accessible_announce(GTK_ACCESSIBLE(self), text,
+				GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
 	g_free(text);
 }
 

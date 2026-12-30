@@ -148,6 +148,15 @@ static void sync_port(GtkWidget *widget, filter_port_t *port)
 		g_string_append(text, ": ");
 		glame_network_append_text(text, description);
 	}
+	if (filterport_get_property(port, "!CONTROL")) {
+		g_string_append_printf(text, "\n%s",
+				       _("Control port"));
+	}
+	if (glame_network_is_external(port)) {
+		g_string_append_printf(text, "\n%s",
+				       _("The network offers this port"));
+	}
+	/* This is also the description for screen readers. */
 	gtk_widget_set_tooltip_text(widget, text->str);
 	g_string_free(text, TRUE);
 }
@@ -257,15 +266,22 @@ static void append_errors(GString *text, filter_t *filter)
 	}
 }
 
-static void sync_error(GlameNetworkNode *self)
+static void sync_state(GlameNetworkNode *self)
 {
+	const gboolean is_locked = glame_network_is_immutable(self->filter);
 	GString *text = g_string_new(NULL);
 
 	append_errors(text, self->filter);
+	gtk_widget_set_visible(self->lock, is_locked);
 	if (text->len > 0) {
 		gtk_widget_add_css_class(GTK_WIDGET(self), "error");
 	} else {
 		gtk_widget_remove_css_class(GTK_WIDGET(self), "error");
+	}
+	if (is_locked) {
+		g_string_append(text, text->len > 0 ? "\n" : "");
+		g_string_append(text,
+				gtk_widget_get_tooltip_text(self->lock));
 	}
 	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
 				       GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
@@ -281,11 +297,9 @@ void glame_network_node_sync(GlameNetworkNode *self)
 	gtk_label_set_text(self->name, name->str);
 	g_string_free(name, TRUE);
 
-	gtk_widget_set_visible(self->lock,
-			       glame_network_is_immutable(self->filter));
 	show_icon(self);
 	show_ports(self);
-	sync_error(self);
+	sync_state(self);
 }
 
 static double get_coordinate(GlameNetworkNode *self, const char *property)

@@ -302,6 +302,10 @@ static void show_button(AdwSplitButton *button, const char *icon,
 {
 	adw_split_button_set_icon_name(button, icon);
 	gtk_widget_set_tooltip_text(GTK_WIDGET(button), tooltip);
+	/* Otherwise its name for screen readers is that of its menu. */
+	gtk_accessible_update_property(GTK_ACCESSIBLE(button),
+				       GTK_ACCESSIBLE_PROPERTY_LABEL, tooltip,
+				       -1);
 }
 
 /* While the tracks play, the buttons stop them. */
@@ -856,7 +860,7 @@ static void play_moved(play_t *play)
 	    && !shows_range(self, play->net.start, play->net.length)) {
 		glame_wave_view_follow_marker(self->view, position);
 	} else {
-		glame_wave_view_set_marker(self->view, position);
+		glame_wave_view_play_marker(self->view, position);
 	}
 }
 

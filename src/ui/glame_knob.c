@@ -38,7 +38,12 @@ struct _GlameKnob {
 	double drag_start;	/* the value when the drag began */
 };
 
-G_DEFINE_FINAL_TYPE(GlameKnob, glame_knob, GTK_TYPE_WIDGET)
+static void range_init(GtkAccessibleRangeInterface *interface);
+
+/* Without the interface, a screen reader gets no value. */
+G_DEFINE_FINAL_TYPE_WITH_CODE(GlameKnob, glame_knob, GTK_TYPE_WIDGET,
+			      G_IMPLEMENT_INTERFACE(GTK_TYPE_ACCESSIBLE_RANGE,
+						    range_init))
 
 
 /* The texts. The format may run Scheme, so do not call it while drawing.
@@ -261,6 +266,19 @@ static gboolean move_knob(GtkWidget *widget, GVariant *args, gpointer data)
 	gtk_adjustment_set_value(adjustment, value);
 
 	return GDK_EVENT_STOP;
+}
+
+/* A screen reader can also set the value. */
+static gboolean set_current_value(GtkAccessibleRange *range, double value)
+{
+	gtk_adjustment_set_value(GLAME_KNOB(range)->adjustment, value);
+
+	return TRUE;
+}
+
+static void range_init(GtkAccessibleRangeInterface *interface)
+{
+	interface->set_current_value = set_current_value;
 }
 
 

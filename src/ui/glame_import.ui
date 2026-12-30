@@ -58,6 +58,8 @@
                     <property name="enable-expansion">False</property>
                     <child>
                       <object class="AdwSpinRow" id="rate">
+                        <!-- Otherwise libadwaita 1.6 and later hide it from screen readers. -->
+                        <property name="accessible-role">list-item</property>
                         <property name="title" translatable="yes">Sample Rate</property>
                         <property name="subtitle" translatable="yes">In hertz</property>
                         <property name="numeric">True</property>

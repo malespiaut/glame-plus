@@ -20,6 +20,9 @@
             <property name="margin-bottom">6</property>
             <signal name="activate" handler="search_activated" swapped="yes"/>
             <signal name="stop-search" handler="adw_dialog_close" swapped="yes"/>
+            <accessibility>
+              <property name="label" translatable="yes">Search filters</property>
+            </accessibility>
           </object>
         </child>
         <property name="content">

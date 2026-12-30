@@ -61,8 +61,11 @@ double glame_wave_view_to_x(GlameWaveView *self, double sample);
 gint64 glame_wave_view_get_marker(GlameWaveView *self);
 void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker);
 
-/* Sets the marker, and scrolls to keep it visible: in the middle, if it moves
- * to the right. */
+/* Sets the marker while the tracks play. Screen readers stay silent. */
+void glame_wave_view_play_marker(GlameWaveView *self, gint64 marker);
+
+/* Like glame_wave_view_play_marker(), and scrolls to keep the marker visible:
+ * in the middle, if it moves to the right. */
 void glame_wave_view_follow_marker(GlameWaveView *self, gint64 marker);
 
 /* Returns the length, which is 0 if nothing is selected. */

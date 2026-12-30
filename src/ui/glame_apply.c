@@ -79,6 +79,9 @@ static void show_error(GlameApply *self, const char *error)
 {
 	adw_banner_set_title(self->banner, error);
 	adw_banner_set_revealed(self->banner, TRUE);
+	/* Screen readers do not notice a banner. */
+	gtk_accessible_announce(GTK_ACCESSIBLE(self), error,
+				GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
 }
 
 static void update_buttons(GlameApply *self)

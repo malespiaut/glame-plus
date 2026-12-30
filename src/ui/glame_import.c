@@ -106,7 +106,18 @@ static void update_row(import_file_t *file)
 	append_line(text, file->level);
 	append_line(text, file->problem);
 	adw_action_row_set_subtitle(file->row, text->str);
+	/* GTK 4.24 does not take the description from the subtitle. */
+	gtk_accessible_reset_relation(GTK_ACCESSIBLE(file->row),
+				      GTK_ACCESSIBLE_RELATION_DESCRIBED_BY);
+	gtk_accessible_update_property(GTK_ACCESSIBLE(file->row),
+				       GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+				       text->str, -1);
 	g_string_free(text, TRUE);
+	if (file->problem) {
+		gtk_accessible_announce(GTK_ACCESSIBLE(file->row),
+			file->problem,
+			GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
+	}
 
 	if (file->state == FILE_FAILED) {
 		gtk_image_set_from_icon_name(file->icon,

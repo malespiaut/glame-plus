@@ -5,6 +5,7 @@
  */
 
 #include <glib/gi18n.h>
+#include "glame_entry_error.h"
 #include "glame_help.h"
 #include "glame_network_dialogs.h"
 #include "glame_network_node.h"
@@ -58,17 +59,8 @@ static void name_changed(GlameRedirect *self)
 	}
 	in_use = is_in_use(self, name);
 	gtk_widget_set_sensitive(self->apply, *name && !in_use);
-	show_error(self, in_use ? _("The network already has this name.")
-		   : NULL);
-	if (in_use) {
-		gtk_widget_add_css_class(GTK_WIDGET(self->name), "error");
-	} else {
-		gtk_widget_remove_css_class(GTK_WIDGET(self->name), "error");
-	}
-	gtk_accessible_update_state(GTK_ACCESSIBLE(self->name),
-				    GTK_ACCESSIBLE_STATE_INVALID, in_use
-				    ? GTK_ACCESSIBLE_INVALID_TRUE
-				    : GTK_ACCESSIBLE_INVALID_FALSE, -1);
+	glame_entry_set_error(GTK_WIDGET(self->name), self->error, in_use
+			      ? _("The network already has this name.") : NULL);
 }
 
 static void set_name(GlameRedirect *self, const char *name)
