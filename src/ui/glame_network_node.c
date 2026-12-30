@@ -236,6 +236,43 @@ gboolean glame_network_is_immutable(filter_t *filter)
 	return immutable && atoi(immutable);
 }
 
+/* Appends the errors of the filter, or of those inside of it. A filter that
+ * notices late only has the message left. */
+static void append_errors(GString *text, filter_t *filter)
+{
+	filter_t *node;
+
+	if (FILTER_IS_NETWORK(filter)) {
+		filter_foreach_node(filter, node) {
+			append_errors(text, node);
+		}
+		return;
+	}
+	if (filter_has_error(filter) || filter_errstr(filter)) {
+		g_string_append(text, text->len > 0 ? "\n" : "");
+		g_string_append(text, _("Error: "));
+		glame_network_append_text(text, filter_errstr(filter)
+					  ? filter_errstr(filter)
+					  : _("unknown"));
+	}
+}
+
+static void sync_error(GlameNetworkNode *self)
+{
+	GString *text = g_string_new(NULL);
+
+	append_errors(text, self->filter);
+	if (text->len > 0) {
+		gtk_widget_add_css_class(GTK_WIDGET(self), "error");
+	} else {
+		gtk_widget_remove_css_class(GTK_WIDGET(self), "error");
+	}
+	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
+				       GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+				       text->str, -1);
+	g_string_free(text, TRUE);
+}
+
 void glame_network_node_sync(GlameNetworkNode *self)
 {
 	GString *name = g_string_new(NULL);
@@ -248,6 +285,7 @@ void glame_network_node_sync(GlameNetworkNode *self)
 			       glame_network_is_immutable(self->filter));
 	show_icon(self);
 	show_ports(self);
+	sync_error(self);
 }
 
 static double get_coordinate(GlameNetworkNode *self, const char *property)
@@ -323,6 +361,7 @@ static gboolean show_values(gpointer data)
 {
 	GlameNetworkNode *self = data;
 	GString *text = g_string_new(NULL);
+	GString *errors = g_string_new(NULL);
 	filter_param_t *param;
 
 	self->timeout = 0;
@@ -334,11 +373,11 @@ static gboolean show_values(gpointer data)
 			glame_network_append_value(text, param);
 		}
 	}
-	if (filter_has_error(self->filter) && filter_errstr(self->filter)) {
-		g_string_append_c(text, '\n');
-		g_string_append(text, _("Error: "));
-		glame_network_append_text(text, filter_errstr(self->filter));
+	append_errors(errors, self->filter);
+	if (errors->len > 0) {
+		g_string_append_printf(text, "\n%s", errors->str);
 	}
+	g_string_free(errors, TRUE);
 
 	gtk_label_set_text(self->values, text->str);
 	g_string_free(text, TRUE);
@@ -383,6 +422,21 @@ void glame_network_node_show_text(GlameNetworkNode *self, GtkWidget *widget,
 	gtk_popover_popup(self->popover);
 	self->timeout = g_timeout_add_seconds(GLAME_NETWORK_MESSAGE_SECONDS,
 					      hide_text, self);
+}
+
+gboolean glame_network_node_show_error(GlameNetworkNode *self)
+{
+	GString *text = g_string_new(NULL);
+	gboolean has_failed;
+
+	append_errors(text, self->filter);
+	has_failed = text->len > 0;
+	if (has_failed) {
+		glame_network_node_show_text(self, GTK_WIDGET(self), text->str);
+	}
+	g_string_free(text, TRUE);
+
+	return has_failed;
 }
 
 static void pointer_enter(GlameNetworkNode *self)

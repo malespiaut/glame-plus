@@ -75,9 +75,9 @@ void glame_wave_window_play(GlameWaveWindow *self, gint64 start, gint64 end,
 			    gint64 rec_start, int options,
 			    glame_marker_mode_t mode);
 
-/* Closes all wave editors. If one of them would lose changes, it asks the user
- * instead, or shows the dialog that it already has. Then all stay open, and
- * this returns FALSE. */
+/* Closes all wave and network editors. If one of them would lose changes, it
+ * asks the user instead, or shows the dialog that it already has. Then all stay
+ * open, and this returns FALSE. */
 gboolean glame_wave_window_close_all(GtkApplication *app);
 
 #endif

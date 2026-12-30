@@ -61,6 +61,23 @@
         <attribute name="action">win.record-wave</attribute>
       </item>
     </section>
+    <section>
+      <submenu>
+        <attribute name="label" translatable="yes">Networ_k</attribute>
+        <item>
+          <attribute name="label" translatable="yes">_New</attribute>
+          <attribute name="action">win.new-network</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Open…</attribute>
+          <attribute name="action">win.open-network</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">_Load Plugin…</attribute>
+          <attribute name="action">win.load-plugin</attribute>
+        </item>
+      </submenu>
+    </section>
     <section id="project_section">
       <item>
         <attribute name="label" translatable="yes">_Rename</attribute>

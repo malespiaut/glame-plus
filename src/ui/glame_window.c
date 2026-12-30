@@ -8,6 +8,8 @@
 #include "glame_window.h"
 #include "glame_export.h"
 #include "glame_import.h"
+#include "glame_network_file.h"
+#include "glame_network_window.h"
 #include "glame_preferences.h"
 #include "glame_swapfile_page.h"
 #include "glame_tree.h"
@@ -33,8 +35,9 @@ static const char *move_actions[] = {
 	"win.cut", "win.paste-before", "win.paste-into", "win.paste-after"
 };
 
-static const char *wave_actions[] = {
-	"win.edit-file", "win.record-wave"
+static const char *editor_actions[] = {
+	"win.edit-file", "win.record-wave", "win.new-network",
+	"win.open-network", "win.load-plugin"
 };
 
 static gboolean is_opening(GlameWindow *self)
@@ -76,9 +79,9 @@ static void swapfile_state_changed(GlameWindow *self)
 			gtk_widget_action_set_enabled(GTK_WIDGET(self),
 						      move_actions[i], TRUE);
 		}
-		for (i = 0; i < G_N_ELEMENTS(wave_actions); i++) {
+		for (i = 0; i < G_N_ELEMENTS(editor_actions); i++) {
 			gtk_widget_action_set_enabled(GTK_WIDGET(self),
-						      wave_actions[i], TRUE);
+						      editor_actions[i], TRUE);
 		}
 		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
 					       self->tree_actions);
@@ -366,6 +369,29 @@ static void record_wave_action(GtkWidget *widget, const char *name,
 	gpsm_item_destroy((gpsm_item_t *)group);
 }
 
+
+/* Networks and plugins.
+ */
+
+static void new_network_action(GtkWidget *widget, const char *name,
+			       GVariant *parameter)
+{
+	glame_network_window_edit(widget, filter_creat(NULL), NULL, NULL);
+}
+
+static void open_network_action(GtkWidget *widget, const char *name,
+				GVariant *parameter)
+{
+	glame_network_file_choose(GTK_WINDOW(widget), GLAME_OPEN_NETWORK);
+}
+
+static void load_plugin_action(GtkWidget *widget, const char *name,
+			       GVariant *parameter)
+{
+	glame_network_file_choose(GTK_WINDOW(widget), GLAME_LOAD_PLUGIN);
+}
+
+
 static void glame_window_finalize(GObject *object)
 {
 	g_clear_object(&GLAME_WINDOW(object)->import_folder);
@@ -420,6 +446,12 @@ static void glame_window_class_init(GlameWindowClass *class)
 					edit_file_action);
 	gtk_widget_class_install_action(widget_class, "win.record-wave", NULL,
 					record_wave_action);
+	gtk_widget_class_install_action(widget_class, "win.new-network", NULL,
+					new_network_action);
+	gtk_widget_class_install_action(widget_class, "win.open-network", NULL,
+					open_network_action);
+	gtk_widget_class_install_action(widget_class, "win.load-plugin", NULL,
+					load_plugin_action);
 	for (i = 0; i < G_N_ELEMENTS(move_actions); i++) {
 		gtk_widget_class_install_action(widget_class, move_actions[i],
 						NULL, move_action);
@@ -470,9 +502,9 @@ static void glame_window_init(GlameWindow *self)
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      move_actions[i], FALSE);
 	}
-	for (i = 0; i < G_N_ELEMENTS(wave_actions); i++) {
+	for (i = 0; i < G_N_ELEMENTS(editor_actions); i++) {
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
-					      wave_actions[i], FALSE);
+					      editor_actions[i], FALSE);
 	}
 }
 

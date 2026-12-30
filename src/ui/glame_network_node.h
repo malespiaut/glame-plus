@@ -43,6 +43,10 @@ GtkWidget *glame_network_node_find_port(GlameNetworkNode *self,
 void glame_network_node_show_text(GlameNetworkNode *self, GtkWidget *widget,
 				  const char *text);
 
+/* Shows for some seconds why the filter has failed. Returns FALSE if it has
+ * not. */
+gboolean glame_network_node_show_error(GlameNetworkNode *self);
+
 /* Hides the message or the parameter values, until the pointer enters again. */
 void glame_network_node_popdown(GlameNetworkNode *self);
 
