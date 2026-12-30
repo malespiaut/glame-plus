@@ -27,7 +27,6 @@
 
 #include <string.h>
 #include "gltree.h"
-#include "util/glame_gui_utils.h"
 #include "glscript.h"
 
 

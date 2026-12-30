@@ -35,7 +35,6 @@
 #include <libintl.h>
 #include "glmid.h"
 #include "tree/gltree.h"
-#include "util/glame_gui_utils.h"
 #include "gpsm.h"
 #include "clipboard.h"
 #include "glame_accelerator.h"
@@ -50,7 +49,6 @@ static GtkWidget *app;
 
 /* Forward declarations. */ 
  static void gui_quit(GtkWidget *widget, gpointer data); 
- static GtkWidget* glame_about(void); 
 /* Menus. */
  static GnomeUIInfo swapfile_menu_uiinfo[] = { 
  	GNOMEUIINFO_MENU_EXIT_ITEM (gui_quit, NULL), 
@@ -65,11 +63,7 @@ static GnomeUIInfo filter_menu_uiinfo[] = {
 
 static GnomeUIInfo help_menu_uiinfo[] =
 { 
-	GNOMEUIINFO_ITEM_DATA(N_("_Help"),N_("Opens a gnome help browser"),glame_help_goto,(gpointer)"info:glame",NULL), 
- 	GNOMEUIINFO_ITEM_DATA(N_("Quick Start Guide"), N_("Opens a gnome help browser with the quick start guide"), glame_help_goto, (gpointer)"info:glame#Quick_Start_Guide", NULL), 
  	GNOMEUIINFO_ITEM_DATA(N_("List key-bindings"), N_("Lists the current key-bindings"), glame_accel_widget_data_cb, (gpointer)"list_keybindings", NULL), 
- 	GNOMEUIINFO_SEPARATOR, 
- 	GNOMEUIINFO_MENU_ABOUT_ITEM (glame_about, NULL), 
  	GNOMEUIINFO_END 
 }; 
 
@@ -115,68 +109,6 @@ static void load_plugin_cb(GtkWidget*bla,void*blu)
 } 
 
 
-
-/*
- * The GLAME About dialog.
- */
-
-static GtkWidget* glame_about(void)
-{
-	/* FIXME: gnome_about_new() apparently does not gettext() the
-	 * authors argument, and gettext() cannot handle argvz-style
-	 * string arrays. Looks like we might have to work around the
-	 * issue by allocating dynamically. But it sucks. Leave it
-	 * untranslated for now.
-	 */
-	GdkPixbuf* log;
-	const gchar *authors[]={
-		N_("Richard Guenther"),
-		N_("Alexander Ehlert"),
-		N_("Daniel Kobras"),
-		N_("Johannes Hirche"),
-		N_("and others"),
-		NULL
-	};
-	const gchar *documenters[]={
-		N_("Richard Guenther"),
-		N_("Daniel Kobras"),
-		N_("Alexander Ehlert"),
-		NULL
-	};
-	GtkWidget *about;
-	char *logo;
-	
-	logo = GLAME_LOGO;
-
-	if (access(logo, R_OK) == -1)
-		logo = "../data/pixmaps/glame-logo.jpg";
-	log = gdk_pixbuf_new_from_file(logo,NULL);
-	about = gnome_about_new ("GLAME", 
-				 VERSION, 
-				 _("Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras and others"),
-				 _(
-				   "This program is free software; you can redistribute it and/or modify "
-				   "it under the terms of the GNU General Public License as published by "
-				   "the Free Software Foundation; either version 2 of the License, or "
-				   "(at your option) any later version.\n"
-				   "This program is distributed in the hope that it will be useful, "
-				   "but WITHOUT ANY WARRANTY; without even the implied warranty of "
-				   "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the "
-				   "GNU General Public License for more details.\n"
-				   "You should have received a copy of the GNU General Public License "
-				   "along with this program; if not, write to the Free Software "
-				   "Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"),
-				 authors,
-				 documenters,
-				 _("Daniel Kobras\nLaurent Georget\nBenno Senoner\nAllan Lyckegaard"),
-				 log);
-	gtk_object_set_data (GTK_OBJECT (about), "about", about);
-	gtk_window_set_modal (GTK_WINDOW (about), FALSE);
-	gtk_window_set_wmclass (GTK_WINDOW (about), "Glameabout", "Glame");
-	gtk_window_set_position (GTK_WINDOW (about), GTK_WIN_POS_CENTER_ALWAYS);
-	gtk_widget_show(about);
-	return about;
-}
 
 /*
  * Real main and cleanup stuff.
