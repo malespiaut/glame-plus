@@ -114,17 +114,10 @@ struct op *_op_get_undo(gpsm_swfile_t **files, int cnt);
 #define X1(item) (gpsm_item_hposition(item) + gpsm_item_hsize(item) - 1)
 #define Y0(item) (gpsm_item_vposition(item))
 #define Y1(item) (gpsm_item_vposition(item) + gpsm_item_vsize(item) - 1)
-#define POS_IS_INSIDE(x, y, item) \
-        (X0(item) <= x && x <= X1(item) && Y0(item) <= y && y <= Y1(item))
-#define ITEMS_DO_OVERLAP(it1, it2) \
-        (POS_IS_INSIDE(X0(it1), Y0(it1), it2) \
-	 || POS_IS_INSIDE(X1(it1), Y0(it1), it2) \
-	 || POS_IS_INSIDE(X0(it1), Y1(it1), it2) \
-	 || POS_IS_INSIDE(X1(it1), Y1(it1), it2) \
-         || POS_IS_INSIDE(X0(it2), Y0(it2), it1) \
-	 || POS_IS_INSIDE(X1(it2), Y0(it2), it1) \
-	 || POS_IS_INSIDE(X0(it2), Y1(it2), it1) \
-	 || POS_IS_INSIDE(X1(it2), Y1(it2), it1))
+/* An empty item counts as one sample or one row. */
+#define ITEM_OVERLAPS_BOX(item, box) \
+	(X0(item) <= X1(box) && X0(box) <= MAX(X0(item), X1(item)) \
+	 && Y0(item) <= Y1(box) && Y0(box) <= MAX(Y0(item), Y1(item)))
 
 
 /*
@@ -1170,61 +1163,145 @@ static int is_inside(gpsm_grp_t *grp, gpsm_item_t *item)
 	return 0;
 }
 
+/* Gets the box that it has after item is removed. */
+static void get_box_without(gpsm_item_t *it, gpsm_item_t *item,
+			    gpsm_item_t *box)
+{
+	gpsm_item_t *child, inner;
+
+	box->hposition = gpsm_item_hposition(it);
+	box->vposition = gpsm_item_vposition(it);
+	box->hsize = gpsm_item_hsize(it);
+	box->vsize = gpsm_item_vsize(it);
+	if (!is_inside(gpsm_item_parent(item), it)) {
+		return;
+	}
+
+	box->hsize = 0;
+	box->vsize = 0;
+	gpsm_grp_foreach_item((gpsm_grp_t *)it, child) {
+		if (child == item) {
+			continue;
+		}
+		get_box_without(child, item, &inner);
+		box->hsize = MAX(box->hsize, inner.hposition + inner.hsize);
+		box->vsize = MAX(box->vsize, inner.vposition + inner.vsize);
+	}
+}
+
 int gpsm_item_can_place(gpsm_grp_t *grp, gpsm_item_t *item,
 			long hpos, long vpos)
 {
-	gpsm_item_t *it, dummy;
-	int can;
+	gpsm_item_t *it, *grown = NULL, box, other;
+	long hsize, vsize, hend, vend;
 
 	if (!root || !grp || !GPSM_ITEM_IS_GRP(grp)
 	    || !item || is_inside(grp, item)
 	    || hpos < 0 || vpos < 0)
 		return 0;
 
+	if (!gpsm_placement_checks) {
+		return 1;
+	}
+
 	/* Check, if the box (hpos, vpos) - (hpos+hsize, vpos+vsize)
 	 * overlaps with a box inside grp _or_ the placement will
 	 * cause the grp to expand and overlap with something along
 	 * the grps parents.
-	 * Note that we need to ignore the item itself.
+	 * Note that we need to ignore the item itself, also in the
+	 * size of the groups around its old position.
 	 */
 
-	/* FIXME: handle pre-removal (and grp fixup) of item from
-	 *        its old position! */
-
-	dummy.hposition = hpos;
-	dummy.vposition = vpos;
-	dummy.hsize = MAX(1, gpsm_item_hsize(item));
-	dummy.vsize = MAX(1, gpsm_item_vsize(item));
-	gpsm_grp_foreach_item(grp, it) {
-		if (it == item)
-			continue;
-		if (gpsm_placement_checks && ITEMS_DO_OVERLAP(it, &dummy))
+	box.hposition = hpos;
+	box.vposition = vpos;
+	hsize = gpsm_item_hsize(item);
+	vsize = gpsm_item_vsize(item);
+	box.hsize = MAX(1, hsize);
+	box.vsize = MAX(1, vsize);
+	hend = hpos + hsize;
+	vend = vpos + vsize;
+	for (;;) {
+		gpsm_grp_foreach_item(grp, it) {
+			if (it == item || it == grown) {
+				continue;
+			}
+			get_box_without(it, item, &other);
+			if (!ITEM_OVERLAPS_BOX(&other, &box)) {
+				continue;
+			}
+			/* Without height, a grown group is not in the way.
+			 * It may also already share its position with an
+			 * empty one in front of it. */
+			if (grown && (!vsize || (!other.vsize
+			     && ITEM_OVERLAPS_BOX(&other, grown)))) {
+				continue;
+			}
 			return 0;
+		}
+
+		/* Go upward with the enlarged grp at its old position, until
+		 * one does not grow, as this box did fit already. */
+		if (!gpsm_item_parent(grp)
+		    || (gpsm_item_hsize(grp) >= hend
+			&& gpsm_item_vsize(grp) >= vend)) {
+			return 1;
+		}
+		grown = (gpsm_item_t *)grp;
+		get_box_without(grown, item, &box);
+		hsize = MAX(box.hsize, hend);
+		vsize = MAX(box.vsize, vend);
+		box.hsize = MAX(1, hsize);
+		box.vsize = MAX(1, vsize);
+		hend = box.hposition + hsize;
+		vend = box.vposition + vsize;
+		grp = gpsm_item_parent(grp);
+	}
+}
+
+/* Finds the item of grp that a new one goes in front of, or NULL for the end.
+ * Keeps a vbox, or else a hbox, if the position allows that. */
+static gpsm_item_t *find_succ(gpsm_grp_t *grp, gpsm_item_t *item,
+			      long hpos, long vpos)
+{
+	int vbox = gpsm_grp_is_vbox(grp);
+	int hbox = gpsm_grp_is_hbox(grp);
+	gpsm_item_t *succ = NULL, *right;
+
+	/* An empty group shares its position with the item behind it. */
+	if (vbox) {
+		gpsm_grp_foreach_item(grp, succ) {
+			if (Y1(succ) >= vpos) {
+				break;
+			}
+		}
+		/* If they are side by side, a hbox keeps their order in time. */
+		if (!hbox || !succ
+		    || Y0(succ) >= vpos + MAX(1, gpsm_item_vsize(item))) {
+			return succ;
+		}
+	}
+	if (hbox) {
+		gpsm_grp_foreach_item(grp, right) {
+			if (X1(right) >= hpos) {
+				break;
+			}
+		}
+		/* If they overlap in time, a vbox may still be possible. */
+		if (vbox && right
+		    && X0(right) < hpos + gpsm_item_hsize(item)) {
+			return succ;
+		}
+		return right;
 	}
 
-	/* Now we need to "recurse" upward, trying to replace the
-	 * (possibly) enlarged grp at its old position. Note that
-	 * we dont need to handle shrinking, as the larger box did
-	 * fit already. Also we can bail out, if grp->parent == NULL.
-	 */
-	if (!gpsm_item_parent(grp)
-	    || gpsm_item_hsize(grp) >= hpos + gpsm_item_hsize(item)
-	    || gpsm_item_vsize(grp) >= vpos + gpsm_item_vsize(item))
-		return 1;
-	/* Save grps size - adjust it for recursion. */
-	dummy.hsize = gpsm_item_hsize(grp);
-	dummy.vsize = gpsm_item_vsize(grp);
-	grp->item.hsize = MAX(gpsm_item_hsize(grp),
-			      hpos + gpsm_item_hsize(item));
-	grp->item.vsize = MAX(gpsm_item_vsize(grp),
-			      vpos + gpsm_item_vsize(item));
-	can = gpsm_item_can_place(gpsm_item_parent(grp), (gpsm_item_t *)grp,
-				  gpsm_item_hposition(grp),
-				  gpsm_item_vposition(grp));
-	grp->item.hsize = dummy.hsize;
-	grp->item.vsize = dummy.vsize;
+	/* if its neither, try to be clever */
+	gpsm_grp_foreach_item(grp, succ) {
+		if (Y0(succ) > vpos || X0(succ) > hpos) {
+			break;
+		}
+	}
 
-	return can;
+	return succ;
 }
 
 int gpsm_item_place(gpsm_grp_t *grp, gpsm_item_t *item,
@@ -1244,25 +1321,8 @@ int gpsm_item_place(gpsm_grp_t *grp, gpsm_item_t *item,
 			  GPSM_SIG_ITEM_CHANGED|GPSM_SIG_ITEM_REMOVE,
 			  handle_itemchange, item);
 
-	/* Find the insertion point inside the grps child list.
-	 * Try to preserve hbox / vbox properties. */
-	if (!gpsm_placement_checks) {
-		/* gpsm_open() reads the items in the right order. An empty
-		 * group shares its position with the next item. */
-		succ = NULL;
-	} else if (gpsm_grp_is_vbox(grp) && !gpsm_grp_is_hbox(grp)) {
-		gpsm_grp_foreach_item(grp, succ)
-			if (Y0(succ) >= vpos)
-				break;
-	} else if (gpsm_grp_is_hbox(grp) && !gpsm_grp_is_vbox(grp)) {
-		gpsm_grp_foreach_item(grp, succ)
-			if (X0(succ) >= hpos)
-				break;
-	} else /* if its neither, try to be clever */ {
-		gpsm_grp_foreach_item(grp, succ)
-			if (Y0(succ) > vpos || X0(succ) > hpos)
-				break;
-	}
+	/* gpsm_open() reads the items in the right order. */
+	succ = gpsm_placement_checks ? find_succ(grp, item, hpos, vpos) : NULL;
 
 	/* Do the placement. */
 	_place_tail(grp, item, succ, hpos, vpos);
