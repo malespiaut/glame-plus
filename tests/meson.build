@@ -147,15 +147,15 @@ test('disk full', find_program('run-test.sh'),
   protocol: 'tap')
 
 # Exports its symbols for the plugins, like cglame. Replaces the functions that
-# need space on the disk.
+# need space on the disk, and the one that copies tracks.
 disk_full_edit = executable('disk-full-edit', 'disk-full-edit.c',
   include_directories: inc,
   dependencies: [guile, libxml],
   link_with: engine,
-  link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=mmap64',
+  link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=mmap64,--wrap=sw_sendfile',
   export_dynamic: true)
 test('disk full edit', find_program('run-test.sh'),
-  args: [disk_full_edit, '/dev/null', '34'],
+  args: [disk_full_edit, '/dev/null', '37'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap',

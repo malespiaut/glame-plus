@@ -50,7 +50,7 @@ long clipboard_hsize();
 long clipboard_vsize();
 
 /* Returns a COW copy of the current contents of the clipboard or
- * NULL, if it was empty. */
+ * NULL, if it was empty or on error. */
 gpsm_grp_t *clipboard_get();
 
 

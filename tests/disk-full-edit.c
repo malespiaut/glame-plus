@@ -108,6 +108,23 @@ void *__wrap_mmap64(void *start, size_t size, int prot, int flags, int fd,
 	return __real_mmap64(start, size, prot, flags, fd, offset);
 }
 
+ssize_t __real_sw_sendfile(swfd_t out, swfd_t in, size_t count, int mode);
+ssize_t __wrap_sw_sendfile(swfd_t out, swfd_t in, size_t count, int mode);
+
+static int copies = UNLIMITED;
+
+/* A copy of a whole file shares its clusters and writes nothing at once, so a
+ * full disk alone does not make it fail. */
+ssize_t __wrap_sw_sendfile(swfd_t out, swfd_t in, size_t count, int mode)
+{
+	if (copies == 0) {
+		errno = ENOSPC;
+		return -1;
+	}
+	copies--;
+	return __real_sw_sendfile(out, in, count, mode);
+}
+
 
 static void check(const char *name, int success)
 {
@@ -342,6 +359,96 @@ static void check_operations(void)
 		}
 	}
 	gpsm_item_destroy((gpsm_item_t *)source);
+}
+
+
+/* Copies of groups. They return the number of tracks, or 0 on error.
+ */
+
+static int count_tracks(gpsm_grp_t *copy)
+{
+	gpsm_grp_t *links;
+	int count;
+
+	if (!copy) {
+		return 0;
+	}
+	links = gpsm_collect_swfiles((gpsm_item_t *)copy);
+	/* An empty copy is not an error. */
+	count = links ? gpsm_grp_nritems(links) : -1;
+	gpsm_item_destroy((gpsm_item_t *)links);
+	gpsm_item_destroy((gpsm_item_t *)copy);
+	return count;
+}
+
+static int copy_group(gpsm_grp_t *grp)
+{
+	return count_tracks(gpsm_grp_cow(grp));
+}
+
+static int copy_clipboard(gpsm_grp_t *grp)
+{
+	return count_tracks(clipboard_get());
+}
+
+static int copy_for_mix(gpsm_grp_t *grp)
+{
+	clipboard_mix_t *mix = clipboard_mix_new((gpsm_item_t *)grp, START);
+
+	if (!mix) {
+		return 0;
+	}
+	clipboard_mix_free(mix);
+	return TRACKS;
+}
+
+/* The sync writes files that are only in memory. */
+static int count_files(void)
+{
+	SWDIR *dir;
+	int count = 0;
+
+	swapfile_sync();
+	dir = sw_opendir();
+	while (sw_readdir(dir) != -1) {
+		count++;
+	}
+	sw_closedir(dir);
+	return count;
+}
+
+/* Lets each of the needed copies fail once. */
+static int copies_all_or_none(int (*copy)(gpsm_grp_t *), gpsm_grp_t *grp,
+			      int needed)
+{
+	int files = count_files();
+	int i, tracks;
+
+	for (i = 0; i < needed; i++) {
+		copies = i;
+		tracks = copy(grp);
+		copies = UNLIMITED;
+		if (tracks != 0 || count_files() != files) {
+			fprintf(stderr, "not all after %i copies\n", i);
+			return 0;
+		}
+	}
+	return copy(grp) == TRACKS && count_files() == files;
+}
+
+static void check_copies(void)
+{
+	gpsm_grp_t *grp = new_tracks();
+
+	clipboard_copy((gpsm_item_t *)grp, START, LENGTH);
+	check("Copy of the clipboard",
+	      copies_all_or_none(copy_clipboard, grp, TRACKS));
+	check("Copies for a mix",
+	      copies_all_or_none(copy_for_mix, grp, 2 * TRACKS));
+	/* The first track stays, the second goes into a group in the group. */
+	gpsm_item_group(gpsm_grp_next(grp, gpsm_grp_first(grp)));
+	check("Copy of a group", copies_all_or_none(copy_group, grp, TRACKS));
+	gpsm_item_destroy((gpsm_item_t *)grp);
 }
 
 
@@ -702,6 +809,7 @@ static void run_tests(void)
 		exit(1);
 	}
 	check_operations();
+	check_copies();
 	check_random_edits();
 	check_close();
 	check_tree_growth();

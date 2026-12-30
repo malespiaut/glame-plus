@@ -69,7 +69,10 @@ gpsm_grp_t *clipboard_get()
 
 	grp = gpsm_newgrp("clipboard");
 	gpsm_grp_foreach_item(root, item) {
-		swfile = gpsm_swfile_cow((gpsm_swfile_t *)item);
+		if (!(swfile = gpsm_swfile_cow((gpsm_swfile_t *)item))) {
+			gpsm_item_destroy((gpsm_item_t *)grp);
+			return NULL;
+		}
 		gpsm_item_place(grp, (gpsm_item_t *)swfile,
 				0, gpsm_item_vsize(grp));
 	}
@@ -381,8 +384,7 @@ clipboard_mix_t *clipboard_mix_new(gpsm_item_t *item, long pos)
 	mix->copies = gpsmop_copy_tracks(mix->tracks);
 	mix->clip = clipboard_get();
 	mix->pos = pos;
-	if (!mix->copies
-	    || gpsm_grp_nritems(mix->clip) != gpsm_grp_nritems(root)) {
+	if (!mix->copies || !mix->clip) {
 		clipboard_mix_free(mix);
 		return NULL;
 	}
