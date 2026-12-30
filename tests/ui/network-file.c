@@ -1150,6 +1150,13 @@ static void test_inner_network(GtkWindow *window)
 	g_assert_false(gtk_widget_get_visible(get_child(
 		inner, GLAME_TYPE_NETWORK_WINDOW, "run_button")));
 
+	/* There is no Save, not even with its shortcut. */
+	g_assert_false(gtk_widget_get_visible(get_child(
+		inner, GLAME_TYPE_NETWORK_WINDOW, "save_button")));
+	activate(inner, "editor.save");
+	g_assert_null(adw_application_window_get_visible_dialog(
+		ADW_APPLICATION_WINDOW(inner)));
+
 	/* This saves a copy, and leaves the outer network as it is. */
 	choose_own("inner.scm");
 	activate(inner, "editor.save-as");

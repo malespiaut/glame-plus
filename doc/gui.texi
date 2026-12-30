@@ -3,673 +3,622 @@
 @node Graphical Frontend, Console Frontend, Quick Start Guide, Top
 @chapter Graphical Frontend (glame)
 
-Nonsurprisingly, GLAME's graphical frontend is called @file{glame}. Usually, it
-will be invoked without any arguments. An optional file name may be given
-though, indicating an alternative location of GLAME's internal swapfile.
-@xref{The Main Window}, for details.
+Nonsurprisingly, GLAME's graphical frontend is called @file{glame}. Usually, you
+start it from the menu of your desktop, or without any arguments. If you give it
+the names of audio files, or open such files with GLAME in a file manager, it
+imports them (@pxref{The Import Dialog}). There is only one GLAME at a time:
+starting it again shows the window of the one that runs.
 
-A note to the DIY folks: When running @file{glame} straight from its source
-tree without prior installation, @code{glame/src/} has to be your current
-working directory. Otherwise, @file{glame} won't be able to find its plugins.
+The graphical frontend has three kinds of windows. The main window shows your
+projects, and is the only one at the beginning. The wave editor and the
+filternetwork editor open from there, in as many windows as you like. Should you
+ever feel lost, just press the right mouse button, and a context sensitive menu
+will pop up and hopefully present you with the option you were looking for. The
+menu button in the title bar, which @kbd{F10} opens, has everything else.
 
-The graphical frontend consists of three parts. The main window, also called
-the Swapfile GUI, is the only one active right at the beginning. The wave
-editor and the filternetwork editor can be activated from there. Controlling
-@file{glame} is supposed to be rather intuitive. Should you ever feel lost,
-just try pressing the right mouse button, and a context sensitive menu will pop
-up and hopefully present you with the option you were looking for. The
-@code{F1} key and the @code{Help} buttons open the section of this manual about
-the current window, dialog or filter in your web browser.
+The @kbd{F1} key, @code{Help} in the menus and the @code{Help} buttons open the
+section of this manual about the current window, dialog or filter in your web
+browser.
 
 @menu
 * The Main Window::
 * The Wave Editor::
 * The Filternetwork Editor::
 * Dialogs::
+* Keyboard Shortcuts::          The default keys, and how to change them
 @end menu
 
 @node The Main Window, The Wave Editor, , Graphical Frontend
 @section The Main Window
 
-On startup, @file{glame} will present you with an application window in
-well-known GNOME design that contains a tree view of the so-called
-@dfn{swapfile} currently in use. Representations of all the sound tracks you
-want to edit will be stored here, so it's certainly a wise idea to put the
-swapfile on a partition with plenty of free space. When you start @file{glame}
-for the first time, it asks where to put the swapfile, by default in
-@file{~/.glameswap}. Later, you can configure its location in the
-preferences dialog available from the main menu. Note that you need to
-restart @file{glame} for the change to become active.
+GLAME keeps all the sound tracks that you edit in one folder, the so-called
+@dfn{swapfile}. When you start @file{glame} for the first time, it asks where to
+put it, by default in @file{~/.glameswap}. It's certainly a wise idea to choose
+a disk with plenty of free space. Later, you can choose another swapfile in the
+preferences (@pxref{The Preferences Dialog}).
 
 If @file{glame} cannot open the swapfile, it tells you why, for example that
 another GLAME uses it, and what you can do. After a crash, it offers to repair
 the swapfile. It never does so without asking you.
 
-Within the swapfile, individual audio tracks are combined to @dfn{projects}.
-You can create new projects using the entry @dfn{New Project} in the
-main menu.  This will insert a new item into the tree view of the
-swapfile.  To change the name of a project, group or track, select it and
-press @kbd{F2}, or use the entry @dfn{Rename} in the main menu. Then type the
-new name in its place and press @kbd{Enter}, or @kbd{Escape} to keep the old
-one. A name cannot be empty.
+There is no command to save a project: all that you do is in the swapfile. To
+quit, close the main window. If there are waves outside of the projects or
+networks that you have not saved, GLAME asks first. @kbd{Ctrl+C} in the terminal,
+@code{kill} and the end of the session also save the projects, but do not ask.
 
-For each project, group and track, the tree shows its size in samples, the
-number of tracks, the duration and the sample rate. There is no duration and no
-sample rate if the tracks of a group have different rates. The groups
-@code{[deleted]}, @code{[clipboard]} and @code{[unrecognized tracks]} have a
-special meaning. They are below the projects, and you cannot rename them or
-give their names to other items.
+@subsection The project tree
+
+The main window contains a tree view of the swapfile. Individual audio
+@dfn{tracks} are combined to @dfn{projects}, which can be subdivided further into
+@dfn{groups}. For each of them, the tree shows its size in samples, the number of
+tracks, the duration and the sample rate. There is no duration and no sample rate
+if the tracks of a group have different rates.
+
+The groups @code{[deleted]}, @code{[clipboard]} and @code{[unrecognized tracks]}
+have a special meaning. They are below the projects, and you cannot rename them
+or give their names to other items.
 
 To move an item, drag it to another place in the tree. A frame around a group
 means that the item goes to the end of that group, a line between two rows that
 it goes there. Below the last row it goes to the end of the projects. If there
 is neither a frame nor a line, the item cannot go there. A group, for example,
-cannot go into itself.
+cannot go into itself. With the keyboard, use @code{Cut} and one of the
+@code{Paste} commands of the main menu.
 
-With the keyboard, select the item and press @key{Ctrl-X}. Then select another
-one and press @key{Ctrl-V} to move the item into that group, or behind that
-track. @key{Ctrl-Shift-V} moves it in front of the selected item, and
-@key{Ctrl-Alt-V} behind it, also if that is a group. The main menu has the same
-commands.
+Most commands work on the selected item. Click on an item to select it. The
+context menu of an item works on that one, even if another one is selected.
 
-Now you're all set to start importing @dfn{files} into your new project, or to
-subdivide it further into @dfn{groups}. A context sensitive menu offering
-operations on groups or items respectively pops up when you press the
-right mouse button, or the menu key or @kbd{Shift+F10} for the row with the
-keyboard focus.  The title of the menu always hints at the name
-of the group or track you are applying the operation to.  The main menu, which
-@kbd{F10} opens, has the same operations for the selected item under
-@dfn{Group or Track}.  Operations that are not possible are grey.  Those are
-your options:
+@subsection The main menu
 
-@subsection Operations on groups
-
-@table @code
-@item Edit 
-pops up a new window of the wave editor @pxref{The Wave Editor} containing 
-all items of the group, where you can easily modify them. This operation is
-not allowed for groups that in turn contain further sub-groups. The
-@code{w} key, @kbd{Enter} and a double click open the wave editor, too.
-
-@item Group properties...
-pops up a window where you can change the properties of the group such
-as its name.
-
-@item Delete
-moves the current group and all its items to the group @code{[deleted]}. If it
-is @code{[deleted]} itself, this empties it.
-
-@item Add group
-adds a new group to the current group.
-
-@item Add clipboard
-adds the contents of the clipboard as a new group to the current
-group. The clipboard's contents are populated via the edit operations in
-the wave editor.
-
-@item Add mono track
-adds a new mono wave to the current group. This is useful when you want to
-start recording a new track, or paste some random stuff into a separate location.
-
-@item Add stereo track
-Same as above, but adds two track for stereo recording instead of a single one.
-
-@item Link Selected Here
-links the selected item into the current group. Linking means that a change on
-the link will also modify the original and vice versa. Select the item, then
-open the menu of the group with the right mouse button. With the keyboard, move
-from the selected item to the group with @kbd{Ctrl} and the arrow keys.
-
-@item Copy Selected Here
-copies the selected item into the current group. Unlike linking, copying
-creates a distinct item, meaning that a change to the copy will not alter the
-original and vice versa.
-
-@item Merge with parent
-moves all the current group's children up one level and deletes the current
-group.
-
-@item Flatten
-merges all children of the current group into the minimum number of vertically
-aligned tracks all starting at horizontal position zero and of the same length.
-From a more practical edge, use this option to render a multi-track recording
-in, say, two stereo tracks.
-
-@item Apply Operation
-applies the selected operation to the whole current group, for example to
-normalize its volume or to resample it. @xref{Operations}. An operation with an
-ellipsis shows a dialog first. If another one takes a while, a dialog shows its
-progress, and can cancel it.
-
-@item Import into Group...
-imports files as sub-groups into the selected group. This entry is in the
-main menu. @xref{The Import Dialog}.
-
-@item Export...
-exports all children of the group as an ordinary sound file. Export
-is done through a powerful export dialog which is described in the
-dialogs section.
-@end table
-
-@subsection Operations on items
-
-@table @code
-@item Edit
-pops up a new window of the wave editor @pxref{The Wave Editor},
-where you can modify the selected item. The @code{w} key, @kbd{Enter} and
-a double click open the wave editor, too.
-
-@item Track properties...
-pops up a window where you can change the properties of the track such
-as its name, its samplerate and position in the stereo field.  Note
-that changing the samplerate does not do resampling.
-
-@item Delete
-moves the current item to the group @code{[deleted]}.
-
-@item Track reset
-replaces the current track with an empty track, throwing away all
-data.  Note this operation cannot be undone, so GLAME asks first. It is to avoid wasting
-undo memory for repeated recordings.  You can achieve the same effect
-by deleting the track, emptying @code{[deleted]} and re-adding the track.
-
-@item Group
-puts the current item into a new group.
-
-@item Apply Operation
-applies the selected operation to the whole current item, in the same way as for
-a group.
-
-@item Export...
-exports the current item as an ordinary sound file. Export
-is done through a powerful export dialog which is described in the
-dialogs section.
-@end table
-
-@ignore
-Sequencing multiple waves in the main window is rather easy.  Using drag and
-drop while pressing some modifier keys, you can move waves between horizontally
-(hbox) and vertically (vbox) sequenced boxes (groups).  See below for a list of
-available modifier keys.
-
-To move a wave to a different place first hold down the
-proper modifier to select the mode, then select the item you
-want to move with the left mouse button and start dragging it. The
-destination is located just before the wave you drop onto, or at the last
-position of the group you drop onto respectively.
-
-The following two modes are supported and can be selected via the specified
-modifier keys:
-
-@table @code
-@item CTRL
-moves an item into a vbox. Here items are sorted one track per item.
-
-@item SHIFT
-moves an item into a hbox. Here items are sequenced horizontally, all
-belonging to the same track.
-@end table
-
-While dragging, you can see the mouse cursor change from a
-circle (indicating a drop at the current position is not possible which
-in turn indicates a wrong group type of the current group) to a
-hand (indicating a drop is possible). You can cancel a drop by dropping
-back on the original dragged item.
-
-If you want to change a vbox into a hbox or vice versa, you need to go through
-an intermediate group. First create a dummy group and start moving items there.
-Then move items back to the original group with the right mode.
-Note that you can move whole groups at once. So sequencing stereo
-waves is possible, too, without breaking the stereo groupings.
-
-In the main window's tree view you can use the following keyboard
-shortcuts to change the waves speaker positions. The active
-wave is denoted by the item the mouse is pointing at.
-
-@table @code
-@item CTRL-l
-associates the active wave with the left channel.
-
-@item CTRL-r
-associates the active wave with the right channel.
-
-@item CTRL-m
-associates the active wave with both channels (mono).
-@end table
-@end ignore
-
-@subsection Menu items
-
-The following items are present in the main menu:
+These are the items of the main menu:
 
 @table @code
 @item New Project
-Creates a new project (a toplevel group).
-
-@item Edit File...
-Very quick shortcut to edit one file. After you have chosen the file, the import
-dialog shows it. Then a wave editor opens. Note that the file is not stored in
-the project tree, but is removed from GLAME's swapfile once you close the wave
-editor. So you really want to export the file once you are finished editing. If
-you did not, GLAME asks before it closes the window.
-
-@item Record Wave
-Quick shortcut to record to an empty stereo track. A wave editor opens with an
-empty stereo track where you can start recording into. Export the results to a
-file before closing the window, as this wave is not in the project tree either.
+Adds an empty project to the tree.
 
 @item Import...
-Imports files into the GLAME swapfile without creating a project first: each
-file becomes a project. This entry is in the main menu, and while there are no
-projects, the window has a button for it. You can also drop files from a file
-manager on the project tree. @xref{The Import Dialog}.
+Imports files into the swapfile. Each file becomes a project. While there are no
+projects, the window also has a button for it. You can also drop files from a
+file manager on the project tree. @xref{The Import Dialog}.
 
-@item Empty [deleted]
-Deletes all entries in the @code{[deleted]} folder. This operation cannot
-be undone, so GLAME asks first. Deleted elements are usually just moved to the @code{[deleted]}
-folder so you can undo deletes by just moving items back. Emptying the
-@code{[deleted]} folder can also be done by deleting the @code{[deleted]}
-folder itself.
+@item Import into Group...
+Imports files as sub-groups into the selected group.
+
+@item Edit File...
+A quick way to edit one file. After you have chosen the file, the import dialog
+shows it. Then a wave editor opens. The file does not become part of a project,
+and is removed from the swapfile once you close the wave editor. So export it
+when you are finished. If it has changes that you did not export, GLAME asks
+before it closes the window.
+
+@item Record Wave
+A quick way to record. A wave editor opens with an empty stereo track. This wave
+is not part of a project either, so export it before you close the window.
+
+@item Network
+Has the items of the next table.
+
+@item Rename
+Lets you change the name of the selected project, group or track in its place.
+Press @kbd{Enter} to accept the new name, or @kbd{Escape} to keep the old one. A
+name cannot be empty.
+
+@item Export...
+Writes the selected project, group or track to an audio file. @xref{The Export
+Dialog}.
+
+@item Cut
+Marks the selected item. It moves when you paste it.
+
+@item Paste Before
+@itemx Paste Into
+@itemx Paste After
+Moves the item that you have cut in front of the selected item, to the end of the
+selected group, or behind the selected item. If a track is selected,
+@code{Paste Into} moves the item behind it.
+
+@item Group or Track
+Has the same items as the context menu, see below, for the selected item.
+
+@item Empty [deleted]...
+Deletes everything in the group @code{[deleted]}. This cannot be undone, so GLAME
+asks first. Until then, you can undo a deletion by moving the item back.
 
 @item Sync
-Syncs the metadata of the swapfile to disk. That's mostly a debugging aid that
-you usually should not need to invoke.
+Writes the data about the projects to the disk now. That's mostly a debugging aid
+that you should not need.
 
-@item Quit
-Exits GLAME. The current state of the swapfile is saved and the project
-tree will persist in its current state. Ctrl+C in the terminal, @code{kill} and
-the end of the session do the same, but do not ask about waves that are not in
-the project tree, or networks that are not saved.
+@item Console
+Opens the Scheme console, see below.
+
+@item Keyboard Shortcuts
+Shows all shortcuts, and lets you change them. @xref{Keyboard Shortcuts}.
+
+@item Preferences
+Opens the preferences. @xref{The Preferences Dialog}.
+
+@item Help
+Opens this section of the manual.
+
+@item Quick Start Guide
+Opens the part of the manual for the impatient. @xref{Quick Start Guide}.
+
+@item About GLAME
+Shows the version, the authors and the licence.
 @end table
 
 These are the items of @code{Network} in the main menu:
 
 @table @code
 @item New
-Opens a new empty window of the filternetwork editor.
+Opens an empty window of the filternetwork editor. @xref{The Filternetwork
+Editor}.
 
 @item Open...
-Opens a saved filternetwork in a new window of the filternetwork editor. The
-file dialog starts in your own folder for networks,
-@file{~/.local/share/glame/networks}. A network file is a Scheme program that
-can do everything you can do, so GLAME asks before it opens one from another
-folder. If a file does not load, the console shows why.
+Opens a saved network in a new window of the filternetwork editor. The file
+dialog starts in your own folder for networks,
+@file{~/.local/share/glame/networks}. A network file is a Scheme program that can
+do everything you can do, so GLAME asks before it opens one from another folder.
+If a file does not load, the console shows why.
 
-@item Load Plugin
-You can manually load plugins into glame by using the @code{Load Plugin}
-menu item. GLAME asks here, too, if the file is not in your own folder for
-networks. This is useful for instance to use
-external LADSPA plugins or custom filternetworks you didn't put into
-the default GLAME search directory.
+@item Load Plugin...
+Loads a LADSPA plugin, a plugin of GLAME, or a saved network as a filter. This is
+for files that are not in the folders that GLAME searches itself. GLAME asks
+here, too, if the file is not in your own folder for networks.
 @end table
 
+@subsection The menu of a project, group or track
 
-By selecting @code{Console} in the main menu, you get access to the
-powerful backend of glame that can be controlled via a scheme scripting
-language. Type a command and press @kbd{Enter}. The up and down arrow keys
-bring back earlier commands. The console also shows error messages, such as
-those of the filters in a network that you run there. It keeps the last 200000
-characters. Closing it does not clear it.
+A click with the right mouse button on a project, group or track opens its
+context menu. So do the menu key and @kbd{Shift+F10}, for the row with the
+keyboard focus. The title of the menu is the name of the item. Entries that are
+not possible are grey.
+
+@table @code
+@item Edit
+Opens the item in a new window of the wave editor (@pxref{The Wave Editor}). A
+double click and @kbd{Enter} do the same. A group that contains other groups
+cannot be edited, but each of those can.
+
+@item Properties...
+Shows the name of the item, and lets you change it. A track also has a sample
+rate and a position in the stereo field. Changing the sample rate does not
+resample the track, so it plays faster or slower.
+
+@item Delete
+Moves the item to the group @code{[deleted]}. If it is @code{[deleted]} itself,
+this empties it, after a question.
+
+@item Add Group
+Adds an empty group to this group.
+
+@item Add Clipboard
+Adds what you have cut or copied in a wave editor as a new group to this group.
+
+@item Add Mono Track
+Adds an empty track to this group. This is useful when you want to record
+something, or paste some random stuff into a separate place.
+
+@item Add Stereo Track
+Adds a group with two empty tracks, one for the left and one for the right
+channel.
+
+@item Link Selected Here
+Links the selected item into this group. A change of the link also changes the
+original and vice versa. Select the item, then open the menu of the group with
+the right mouse button. With the keyboard, move from the selected item to the
+group with @kbd{Ctrl} and the arrow keys.
+
+@item Copy Selected Here
+Copies the selected item into this group. Unlike with a link, a change of the
+copy does not change the original and vice versa.
+
+@item Group
+Puts the track into a new group.
+
+@item Merge with Parent
+Moves everything in this group up one level, and deletes the group.
+
+@item Flatten
+Merges everything in this group into the smallest number of tracks. All of them
+then start at the beginning and have the same length.
+
+@item Apply Operation
+Changes all tracks of the item, for example to normalize the volume.
+@xref{Operations}. An operation with an ellipsis shows a dialog first. If another
+one takes a while, a dialog shows its progress, and can cancel it.
+
+@item Track Reset...
+Replaces the track with an empty one, and throws away its audio. This cannot be
+undone, so GLAME asks first. It frees the space of a recording that you want to
+repeat.
+@end table
+
+@subsection The Scheme console
+
+The console, which @code{Console} in the main menu opens, gives you access to the
+powerful backend of GLAME with the scripting language Scheme. @xref{Console
+Frontend}. Type a command and press @kbd{Enter}. The up and down arrow keys bring
+back earlier commands. The button in the title bar clears the output.
+
+The console also shows error messages, such as those of the filters in a network
+that you run there. It keeps the last 200000 characters. Closing it does not
+clear it.
 
 GLAME does not react to anything else while a command runs. To interrupt a
 command that takes too long, press @kbd{Ctrl+C} in the terminal where you
 started @file{glame}, or send the signal @code{SIGINT} with
-@code{pkill -INT -x glame}. This stops scheme code and @code{net-run}. Other
-procedures of GLAME finish their work first. If no command is running, it
-ends GLAME without saving the project.
-
-From the main menu you can open the preferences dialog, from
-the @code{Help} menu you can invoke a gnome help browser with this
-documentation, or jump directly to the quick start guide.
-
-
+@code{pkill -INT -x glame}. This stops Scheme code and @code{net-run}. Other
+procedures of GLAME finish their work first. If no command is running, it quits
+GLAME.
 
 @node The Wave Editor, The Filternetwork Editor, The Main Window, Graphical Frontend
 @section The Wave Editor
 
-The wave editor pops up when the @code{Edit} function is applied to either a
-group or a single item of the swapfile tree.
-Editing is done on all items of a particular group
-at once. Functions to edit and explore the current items can be reached via
-the right mouse button, the menu in the title bar and its buttons. The wave
-editor is also reached through the @code{Edit File} menu entry or the @code{w}
-accelerator.
-
-The tracks of a group must have the same sample rate and start at the same
+The wave editor shows one track, or all tracks of a group, which you then edit at
+once. The tracks of a group must have the same sample rate and start at the same
 time. Otherwise GLAME says why it cannot edit the group. Often @code{Flatten}
 helps.
 
-Simple editing can be done using the ordinary @code{Cut}, @code{Copy},
-@code{Paste}, @code{Delete}, @code{Undo} and @code{Redo} operations, that work
-on the current selection. @code{Paste} inserts the clipboard at the marker,
-@code{Replace} puts it over what is there, and @code{Mix} adds it to that.
-@code{Crop to Selection} deletes everything else. You can cut and paste between
-different windows, if the numbers of active tracks match. When you open
-multiple windows for the same wave, they will be kept in sync
-automatically. Keybindings for @code{Cut}, @code{Copy}, @code{Paste},
-@code{Delete}, @code{Undo} and @code{Redo} are @code{Ctrl-x}, @code{Ctrl-c},
-@code{Ctrl-v}, @code{Ctrl-k}, @code{Ctrl-z} and @code{Ctrl-r}.
+The buttons in the title bar are for what you need most. The right mouse button
+and the menu button both open the menu with everything else. You can open several
+windows for the same wave. They show the same audio, but each has its own
+marker, selection and zoom.
 
-Mixing a long clipboard takes some time. The window shows the progress, and you
-can cancel it. Until it is finished, no window can edit the same wave.
+@subsection The marker and the selection
 
-You can export the current selection by choosing the @code{Export Selection}
-menu entry or by pressing the @code{Ctrl-s} keyboard shortcut. @code{Export}
-(@code{Ctrl-e}) saves the whole wave. This is especially useful for a wave
-opened through the @code{Edit File} menu entry, as this one is not in the
-swapfile tree.
+A click sets the @dfn{marker}, a vertical line. To select a part of the wave,
+drag the mouse with the left button pressed. If you drag past the edge of the
+window, the wave scrolls. The line above the waves tells the time of the marker
+and of the selection.
 
-To control the view use @code{Zoom to Selection}, @code{Zoom In},
-@code{Zoom Out}, @code{View All} and @code{Go to Marker}. @kbd{Page Down} zooms
-in and @kbd{Page Up} zooms out.
-
-To specify the current selection simply use the mouse and drag it with
-the left mouse-button pressed. Alternatively you can use the @code{Select None}
-(@code{Ctrl-Shift-a}) or @code{Select All} (@code{Ctrl-a}) menu items to remove
-the actual selection or select the whole wave. Pressing shift and the
-left mouse-button selects everything starting from the marker position (which
-you can set using the left mouse-button) to the current position. The selection
-and the marker position can be changed with dragging the marker or the
-selections left or right edge (the cursor will change if you move over them).
-If you drag past the edge of the wave, it scrolls. With @kbd{Ctrl}, a click moves
-the edge of the selection that is nearer. The time of the marker and of the
-selection is shown above the waves.
-
-Each track has four toggles on its left. Edits only change tracks that are
-@code{Active}, and only those show the selection. Recording goes to the tracks
-with @code{Record}. @code{Mute} silences a track, and @code{Solo} plays only the
-tracks that have it. A line at the bottom of a toggle shows that it is on. With
-the keyboard, @key{Tab} leads to the toggles, and @key{Space} switches the one
-with the focus.
+Afterwards you can drag the marker and both edges of the selection. The mouse
+cursor changes over them. With @kbd{Shift}, a click selects everything from the
+marker to that place. With @kbd{Ctrl}, it moves the edge of the selection that is
+nearer.
 
 With the keyboard, @kbd{Ctrl} and the left or right arrow key move the marker,
-@kbd{Ctrl-Home} and @kbd{Ctrl-End} move it to the start and the end. The same
+@kbd{Ctrl+Home} and @kbd{Ctrl+End} move it to the start and the end. The same
 keys with @kbd{Shift} instead of @kbd{Ctrl} move one edge of the selection, which
 begins at the marker if nothing is selected. With @kbd{Ctrl} and @kbd{Shift} they
 move the other edge. The steps are smaller the further you zoom in, down to a
-single sample.
+single sample. The arrow keys, @kbd{Home} and @kbd{End} alone scroll.
 
-The play button in the title bar plays the selection, or from the marker to the
-end if nothing is selected. The menu next to it has @code{Play All},
-@code{Play Selection} and @code{Play from Marker}. The marker follows the
-playback. If the wave does not fit into the window, the view scrolls, unless you
-turn that off in the preferences. While it plays, the button stops it, and no
-window can edit the same wave. Afterwards the marker returns to its old place,
-except after playing from the marker.
+The mouse wheel with @kbd{Ctrl} zooms at the pointer.
 
-With @code{Loop Playback}, playback repeats until you stop it. A change of this
-toggle counts from the next start on.
+@subsection The toggles of the tracks
 
-The record button records into the selection, or at the marker if nothing is
-selected. The menu next to it has @code{Record at Marker} and @code{Record into
-Selection}. A recording at the marker goes on until you press the stop button,
-also past the end of the wave. If the marker is before the selection,
-@code{Record into Selection} plays from the marker on, but records only into the
-selection. @code{Undo} removes a whole recording.
+Each track has four toggles on its left. A line at the bottom of a toggle shows
+that it is on. With the keyboard, @kbd{Tab} leads to the toggles, and
+@kbd{Space} switches the one with the focus.
 
-The @code{Space} key plays from the marker, @code{Ctrl-Space} plays the
-selection, or the whole wave if nothing is selected, and @code{Shift-Space} does
-the same in a loop. @code{r} records at the marker. While GLAME plays or
-records, each of these keys stops it.
+@table @code
+@item Active
+Only active tracks show the selection, and only these are changed by what you do.
+At the beginning, all tracks are active.
 
-If you close the window, playback and recording stop.
+@item Record
+A recording goes to the tracks with this toggle.
 
-Note that for all of the recording and playback functionality you need to
-adjust the @code{Record}, @code{Mute} and @code{Active} toggle buttons
-to the left of each track.  Tracks that are not in recording mode
-(activated @code{Record} button) are not recorded into.  Tracks
-that are not muted are played back even during recording.  Inactive
-tracks do not show the active selection and are not affected by effects
-and operations you apply.
+@item Mute
+Silences the track.
 
-The @code{Apply Operation} submenu applies operations like normalize or
-fade to the active tracks of the selection (@pxref{Operations}). Operations with
-an ellipsis show a dialog first. The bar at the bottom shows the progress and can
-cancel it. Each operation is one undo step.
+@item Solo
+Plays only the tracks that have this toggle.
+@end table
 
-@code{Apply Filter} applies a filter to the active tracks of the selection.
-You can listen to the result before (@pxref{The Apply Filter Dialog}).
+@subsection The menu of the wave editor
 
-Alternatively, you can pop up the filternetwork editor
-@pxref{The Filternetwork Editor}, where you can construct a custom
-filter or use @code{Apply Custom Network...} which creates a filternetwork
-framework containing necessary inputs and outputs specified by the
-current selection of the active tracks. Without a selection, they are for all
-that follows the marker. You can undo each run of this network in the wave
-editor. While it runs, the tracks cannot be edited.
+@table @code
+@item Undo
+@itemx Redo
+Takes back the last change, or makes it again. The preferences say how many steps
+GLAME remembers.
+
+@item Cut
+@itemx Copy
+Puts the selection into the clipboard. @code{Cut} also removes it, and what
+follows moves to its place.
+
+@item Paste
+Inserts the clipboard at the marker. You can cut and paste between different
+windows, if the numbers of active tracks match.
+
+@item Replace
+Puts the clipboard over what is at the marker.
+
+@item Mix
+Adds the clipboard to what is at the marker. If it is long, the window shows the
+progress, and you can cancel it. Until it is finished, no window can edit the
+same wave.
+
+@item Delete
+Removes the selection, but not into the clipboard.
+
+@item Crop to Selection
+Deletes everything but the selection.
+
+@item Play
+@itemx Record
+Have the items of the next two tables. The arrows next to the play and the record
+button open them, too.
+
+@item Apply Filter...
+Applies a filter to the active tracks of the selection. You can listen to the
+result before. @xref{The Apply Filter Dialog}.
+
+@item Apply Operation
+Applies an operation like normalize or fade to the active tracks of the
+selection. @xref{Operations}. An operation with an ellipsis shows a dialog first.
+The bar at the bottom shows the progress, and can cancel it. Each operation is
+one undo step.
+
+@item Apply Custom Network...
+Opens the filternetwork editor with a network that has an input and an output for
+each active track of the selection. Without a selection, they are for all that
+follows the marker. Put filters between them, and run the network. You can undo
+each run in the wave editor. While it runs, the tracks cannot be edited.
+
+@item Select All
+@itemx Select None
+Selects the whole wave, or removes the selection.
+
+@item Zoom In
+@itemx Zoom Out
+Shows less, or more, of the wave.
+
+@item Zoom to Selection
+Makes the selection fill the window.
+
+@item View All
+Shows the whole wave.
+
+@item Go to Marker
+Scrolls to the marker.
+
+@item Export...
+Writes the whole wave to an audio file. This is what you need for a wave from
+@code{Edit File} or @code{Record Wave}. @xref{The Export Dialog}.
+
+@item Export Selection...
+Writes only the selection to an audio file, from all tracks.
+
+@item Keyboard Shortcuts
+Shows the shortcuts of this window, and lets you change them. @xref{Keyboard
+Shortcuts}.
+
+@item Help
+Opens this section of the manual.
+@end table
+
+@subsection Playing
+
+The play button plays the selection, or from the marker to the end if nothing is
+selected. While it plays, the same button stops it. The menu @code{Play} has these
+items:
+
+@table @code
+@item Play All
+@itemx Play Selection
+@itemx Play from Marker
+Plays the wave, the selection, or from the marker to the end.
+
+@item Stop
+Stops playing.
+
+@item Loop
+Repeats what you play until you stop it. The toggle @code{Loop Playback} in the
+title bar does the same. A change counts from the next start on.
+@end table
+
+The marker follows the playback. If the wave does not fit into the window, the
+view scrolls, unless you turn that off in the preferences. Afterwards the marker
+returns to its old place, except after playing from the marker. While a wave
+plays, no window can edit it. If you close the window, it stops.
+
+If you hear nothing, look at the page @code{Audio} of the preferences, and at the
+volume of your computer.
+
+@subsection Recording
+
+First switch on @code{Record} for the tracks to record into. The record button
+records into the selection, or at the marker if nothing is selected. While GLAME
+records, it plays all tracks that are not muted, and also what it records. If you
+use a microphone without headphones, mute the tracks that you record into, or the
+speakers may howl. The menu @code{Record} has these items:
+
+@table @code
+@item Record at Marker
+Records until you stop it, also past the end of the wave.
+
+@item Record into Selection
+Records only into the selection. If the marker is before the selection, GLAME
+plays from the marker on.
+
+@item Stop
+Stops recording.
+@end table
+
+@code{Undo} removes a whole recording.
 
 @node The Filternetwork Editor, Dialogs, The Wave Editor, Graphical Frontend
 @section The Filternetwork Editor
 
-The filternetwork editor is opened when you choose one of the custom
-functions in the wave editor, or the item @code{New} under
-@code{Network} in the main menu of the main window. The filternetwork editor
-comprises of a header bar at the top of the window to execute, save and apply
-other functions, and a main canvas for connecting and adding
-new nodes to the network. A preexisting network can be edited by opening
-it with the item @code{Open...} at the same place.
+A filter network has filters as its nodes, and pipes that carry audio from one to
+the other. To open an empty one, choose @code{New} under @code{Network} in the
+main menu. @code{Open...} at the same place opens a saved one. To apply a network
+to a wave, choose @code{Apply Custom Network...} in the wave editor.
 
-All functionality in the editing window is controlled via context menus and
-shortcuts. The right mouse button opens the menu of a node, a port, a pipe or
-the canvas. With the keyboard, the menu key or @kbd{Shift-F10} opens the menu
-of what has the focus, and @kbd{Escape} gives the focus to the canvas. With
-@code{One-Button Mouse} in the preferences, a double click opens the menus, too.
+The window has a canvas with the nodes. Its title bar has buttons to run and to
+save the network, one for the @code{Network Properties}, and the menu:
+
+@table @code
+@item Save As...
+Saves the network under another name.
+
+@item Register as Plugin...
+Makes a filter of the network, until you quit GLAME.
+
+@item Keyboard Shortcuts
+Shows the shortcuts of this window, and lets you change them. @xref{Keyboard
+Shortcuts}.
+
+@item Help
+Opens this section of the manual.
+@end table
+
+Everything else is in context menus. The right mouse button opens the menu of a
+node, a port, a pipe or the canvas. With the keyboard, the menu key or
+@kbd{Shift+F10} opens the menu of what has the focus, and @kbd{Escape} gives the
+focus to the canvas. With @code{One-Button Mouse} in the preferences, a double
+click opens the menus, too.
+
+@subsection Building a network
 
 The menu of the canvas has the following items:
 
 @table @code
-@item Add Node
-Opens a dialog with all plugins, bundled into categories. Type to search for a
-name or a description. Selecting a plugin adds a node cloned from it to the
-network, at the place of the menu.
+@item Add Node...
+Opens a dialog with all filters, bundled into categories. Type to search for a
+name or a description. The filter that you choose becomes a node of the network,
+at the place of the menu.
 
 @item Paste
 Pastes the last copied nodes at the place of the menu.
 
 @item Network Properties
 Shows the ports and the parameters that the network has when it is a node in
-another network, and lets you delete them. The button in the header bar opens
-the same dialog.
+another network, and lets you delete them. The button in the title bar opens the
+same dialog.
 @end table
 
-When a new node is added, its icon appears on the
-editing canvas.  It shows its input ports (if available) on the left, and
-output ports on the right. If no ports of a type are available, the
-corresponding side bar appears gray.
+A node shows its inputs as a red bar on the left, and its outputs as a green bar
+on the right. Where it has none, there is no bar.
 
-To connect two plugins, click on the output port using the left mouse button,
-and drag the appearing pipe to the desired input port. If a connection is
-possible, a pipe connection will be drawn. With the keyboard, @key{Tab} leads
-to each node and its ports, and @key{Space} chooses a port and then the other
-one. The same port again gives up. To manipulate per-pipe parameters of
-the connected nodes, open the context menu of the pipe.
+To connect two nodes, drag the mouse with the left button pressed from an output
+to an input. A pipe appears if the connection is possible. With the keyboard,
+@kbd{Tab} leads to each node and its ports, and @kbd{Space} chooses a port and
+then the other one. The same port again gives up.
 
-Clicking with the left mouse button on a node will highlight it with a blue
-frame, thus marking it as selected. Alternatively, nodes can be selected
-by clicking with the left mouse button into empty space in the editor, holding
-it down and dragging the appearing box over the desired nodes in well known
-file-manager fashion. With @kbd{Shift} or @kbd{Ctrl}, a click adds a node to
-the selection or removes it, and a box adds to the selection. A click into empty
-space selects nothing. With the keyboard, @kbd{Space} selects the node with the
-focus, and @kbd{Ctrl-Space} adds or removes it. Dragging one of the selected
-nodes moves all of them. So do @kbd{Alt} and an arrow key, which first select the
-node with the focus if it is not selected.
+If you hover over a node, a port or a pipe for a little while, its current
+parameters are shown. The delay can be changed in the preferences. A click on a
+node brings it to the top.
 
-Selections may be manipulated in a number of fashions. A selection of two or
-more nodes can be
-collapsed by either choosing the corresponding context menu in the node menu or
-the @code{c} shortcut.  Once a selection is collapsed, a new node appears in
-place of it. Connections to nodes in the selection to outside nodes are saved
-and ports appear on the collapsed node.  Collapsed selections are real new
-subnets and may be saved and opened down, and just as any node representing a
-network expanded in-place using the corresponding menu entry or the @code{e}
-shortcut. A node gets another name if the network already has one with its name.
+@subsection Selecting and moving nodes
 
-You can copy the selected nodes and paste them into the same or any other
-network window. They keep their parameters and the connections between them, and
-appear at the pointer, or in the middle of the window if the pointer is
-elsewhere.
+A click on a node selects it. A blue frame shows which nodes are selected. To
+select several nodes, press the left mouse button in empty space, and drag a box
+over them. With @kbd{Shift} or @kbd{Ctrl}, a click adds a node to the selection or
+removes it, and a box adds to the selection. A click into empty space selects
+nothing. With the keyboard, @kbd{Space} selects the node with the focus, and
+@kbd{Ctrl+Space} adds or removes it.
 
-Finally, if you hover over an icon or port or the circle contained in a pipe
-for a little while, the current parameter settings are shown, and the node is
-raised to the top.  The hovering delay can be adjusted in the preferences
-window.  The same applies for the connection between two nodes.
+Dragging one of the selected nodes moves all of them. So do @kbd{Alt} and an
+arrow key, which first select the node with the focus if it is not selected.
 
-The menu of a node has the following items. It leaves out what is not possible
-with the node. If the node is not selected, the menu selects only that one.
+@subsection The menu of a node
+
+If the node is not selected, the menu selects only that one. Otherwise,
+properties, copying, deleting, grouping and collapsing work on all selected
+nodes. The menu leaves out what is not possible.
 
 @table @code
 @item Properties
-Opens a property dialog which lets you modify the network node's parameters.
-If you have selected multiple nodes of the same type, this property dialog will
-modify all nodes parameters at once, that is they appear linked. Nodes of
-different types each have their own part of the dialog.
+Shows the parameters of the nodes, and lets you change them, for many filters
+also while the network runs. For several nodes with the same filter, one change
+counts for all of them. Nodes with different filters each have their own part of
+the dialog.
 
-@item Redirect Parameter
-Opens a dialog where you can create network-wide parameters (which are
-visible if you use the network as plugin from inside other networks)
-which map to parameters of nodes inside the network. You can delete
-network-wide parameters with @code{Network Properties} in the menu of the
-canvas.
-
-@item Delete
-Deletes the selected nodes from the network and kills all connections to/from
-them.
+@item Redirect Parameter...
+Makes a parameter of the node a parameter of the network. You can set it when the
+network is a node in another network. To delete it again, use @code{Network
+Properties}.
 
 @item Copy
-Copies the set of selected nodes. They can be replicated using the @code{Paste}
-menu entry of the canvas.
+Copies the nodes, with their parameters and the connections between them. You can
+paste them into any network window.
 
-@item Group, Ungroup
-Keeps the selected nodes together, or separates them, see below.
+@item Delete
+Deletes the nodes and all their connections.
+
+@item Group
+@itemx Ungroup
+Keeps the selected nodes together, so that you can only select and move them as
+one, or separates them. Groups are not saved.
 
 @item Collapse
-Collapses the current set of selected nodes to a sub-network which will
-be embedded in the current network. This network can be edited if
-opened via the @code{Open Down} menu entry.
+Replaces the selected nodes with one node, which contains them as a network of its
+own. It has ports for all connections to other nodes.
 
 @item Expand
-Expands the current node, replacing it with its network contents.
+Replaces the node with the network that it contains.
 
 @item Open Down
-Opens a new network editor window for the current node, exposing its
-internal structure for editing.
+Opens the network that the node contains in a window of its own.
 
 @item About Node
-Opens a dialog with the description for the node, its ports and
-parameters.
+Describes the node, its ports and its parameters.
 
 @item Help
-Opens the help browser with the documentation for the current node.
+Opens the section of this manual about the filter.
 @end table
 
+@subsection The menus of a port and a pipe
 
 The menu of a port has one item:
 
 @table @code
-@item Redirect Port
-Creates a new network-wide port which maps to the current one. A dialog
-will ask you for a name for the new port. You can delete network-wide
-ports with @code{Network Properties} in the menu of the canvas.
+@item Redirect Port...
+Makes the port a port of the network, and asks for its name. You can connect it
+when the network is a node in another network. To delete it again, use
+@code{Network Properties}.
 @end table
 
-The menu of a pipe has the following items:
+The menu of a pipe has the following items. The first two are only there if the
+filter has such parameters.
 
 @table @code
 @item Source Properties
-Opens a property dialog which lets you modify the parameters for the
-source end of the current pipe.
+Shows the parameters of the output where the pipe begins.
 
 @item Destination Properties
-Opens a property dialog which lets you modify the parameters for the
-destination end of the current pipe.
+Shows the parameters of the input where the pipe ends, for example its volume in a
+mixer.
 
 @item Delete
-Kills the current pipe.
+Deletes the pipe.
 @end table
 
+@subsection Zoom
 
-There are a few keyboard shortcuts which expose additional features:
+@kbd{+} and @kbd{Page Down} zoom in, @kbd{-} and @kbd{Page Up} zoom out. So does
+the mouse wheel with @kbd{Ctrl}. What is under the pointer stays in its place.
+@kbd{V} centers all nodes, and makes them smaller if they do not fit into the
+window.
 
-@table @code
-@item Shift-F10, Menu
-Opens the menu of what has the focus.
+@subsection Running and saving a network
 
-@item Insert
-Adds a node.
+The button @code{Run} in the title bar, or @kbd{F5}, starts the network. While it
+runs, the same button stops it. If something is not set up correctly, the node
+that failed turns red and gets an icon before its name. Hover over it to read the
+error. This mark goes away when you run the network again.
 
-@item Alt-Return
-Opens the properties of the selected nodes.
+The button @code{Save}, or @kbd{Ctrl+S}, saves the network. The first time, and
+with @code{Save As...} in the menu, GLAME asks for the name and the category that
+the network has as a filter, and for a file. If you load this file with
+@code{Load Plugin...} in the main menu, the filter is in this category. If you
+close the window with changes that are not saved, GLAME asks first.
 
-@item d, Delete
-Deletes all nodes of the current selection including pipes to/from them. If you
-have clicked on a pipe, it deletes only that one.
+With @code{Register as Plugin...}, you find the network in the list of @code{Add
+Node...} at once, also in other windows. Later changes of the network do not
+change the plugin. To be of use as a filter, a network needs ports. So first
+choose @code{Redirect Port...} for the inputs and outputs that others shall
+connect, and @code{Redirect Parameter...} for what they shall change.
 
-@item y, Ctrl-c
-Copies the current selection.
+A window from @code{Open Down} shows a part of another network. It cannot run
+alone, and @code{Save As...} saves a copy.
 
-@item p, Ctrl-v
-Pastes the copied nodes.
-
-@item g
-Groups the current selection. Grouping will let you select and move the nodes as
-one item, exposing no additional features. Groups are not saved.
-
-@item u
-Ungroups the current selected group.
-
-@item c
-Collapses the current selection.
-
-@item e
-Expands the current node.
-
-@item +, Page Down
-Zooms in.
-
-@item -, Page Up
-Zooms out.
-
-@item v
-Shows all nodes.
-@end table
-
-
-The created network can be executed with the corresponding button in the
-header bar, or with @kbd{F5}. At execution time this button turns into a stop
-button which can be used to abort executing the network.  If anything is not set
-up correctly, the malicious plugin will be drawn in red with an icon before its
-name. Its error will be displayed when hovering over it. This mark goes away
-when you execute the network again.
-
-Once you found your network to be adequate, you may save it using the
-@code{Save} button in the header bar, or @kbd{Ctrl-s}. The first time, and with
-@code{Save As...} in the menu, GLAME asks for the name and the category that the
-network has as a filter, and for a file. If you load this file with
-@code{Load Plugin}, the filter is in this category. If you close the window with
-changes that are not saved, GLAME asks first.
-
-With @code{Register as Plugin...} in the menu, you can also register the network
-as a new plugin. You find it in the list of @code{Add Node} at once, also in
-other networks, until you quit GLAME. Later changes of the network do not change
-the plugin. A node can only run as part of its network, so a window from
-@code{Open Down} cannot execute it, and saves a copy.
-
-Before you register a network, you have to add ports
-to your toplevel and/or redirect parameters from nodes. Ports can be redirected
-by choosing @code{Redirect Port} from the context menu of the
-port. Parameters are redirected by choosing @code{Redirect Parameter} from the
-context menu of the node.  You can delete or look at the external interface by
-selecting the @code{Network Properties} button.
-
-As a final feature, the zoom level can be adjusted with the @code{zoom in}
-and @code{zoom out} buttons, or with @kbd{Ctrl} and the mouse wheel. What is
-under the pointer stays in its place. The @code{View all} button centers all
-nodes, and makes them smaller if they do not fit into the window.
-
-
-
-@node Dialogs, , The Filternetwork Editor, Graphical Frontend
+@node Dialogs, Keyboard Shortcuts, The Filternetwork Editor, Graphical Frontend
 @section Dialogs
 
 @menu
@@ -682,143 +631,112 @@ nodes, and makes them smaller if they do not fit into the window.
 @node The Preferences Dialog, The Import Dialog, , Dialogs
 @subsection The Preferences Dialog
 
-In the preferences dialog, which you can reach from the main menu or with
-@kbd{Ctrl+,}, you can change GLAME's configuration including the swapfile
-setup and your audio setup. Each change is saved in @file{~/.glamerc} and used
-at once. Only another swapfile needs a restart of GLAME.
+The preferences open from the main menu or with @kbd{Ctrl+,}. Each change is saved
+in @file{~/.glamerc} and used at once. Only another swapfile needs a restart of
+GLAME. The dialog has four pages.
 
-The dialog has four pages: @dfn{Swapfile}, @dfn{Filter Network},
-@dfn{Wave Editor} and @dfn{Audio}. We're going through them separately.
+The page @code{Swapfile} has the following entries:
 
-The first page is the @dfn{Swapfile} page which has the following
-entries:
 @table @code
 @item Location
-Here you can configure where GLAME should place its internal representation
-of the audio data. Note that GLAME uses this as a permanent storage to save
-the complete application state. The swapfile's contents survive a restart.
-If there is no swapfile in the folder that you choose, GLAME creates an empty
-one. It does not move your audio data there. GLAME uses the other swapfile
-after a restart.
+Where GLAME keeps the projects and their audio. If there is no swapfile in the
+folder that you choose, GLAME creates an empty one. It does not move your audio
+there. GLAME uses the other swapfile after a restart.
 
 @item Undo Steps
-Here you can configure the amount of edit steps you want to be able to
-undo. This is a global number. Remember that each step of undo needs
-space in the swapfile. If you lower the number, GLAME deletes the oldest steps
-at once.
+How many edit steps you can undo. Each step needs space in the swapfile. If you
+lower the number, GLAME deletes the oldest steps at once.
 
 @item Cache Size
-Here you can specify the maximum amount of virtual memory used for caching
-wave data. Note that the physical caching is done by the operating system
-as we are using memory map based access. Specifying more than about
-three quarters of available physical memory does not make sense and will
-slow things down.
+How much virtual memory GLAME uses for audio data, in megabytes. The operating
+system does the physical caching. More than about three quarters of the physical
+memory does not make sense, and slows things down.
 @end table
 
-
-The @code{Filter Network} page lets you configure some UI parameters
-which are
+The page @code{Filter Network} has two entries:
 
 @table @code
 @item Popup Delay
-The time until the description properties pop up.
+The time until the parameters appear under the pointer, in milliseconds.
 
 @item One-Button Mouse
-Maps other-than-left mouse-button operations to multi-clicks on
-the left button. This is only useful if you are using mice with less
-than two buttons.
+A double click opens the menus in the filternetwork editor, in addition to the
+right mouse button.
 @end table
 
-The @code{Wave Editor} page has one entry:
+The page @code{Wave Editor} has one entry:
 
 @table @code
 @item Scroll While Playing
-Whether the wave view should scroll while playing. This is usually
-a good idea, but on slow machines disabling this may fix dropouts
-during playback. The marker still moves.
-
+Whether the wave scrolls while it plays. Turn this off if playback drops out. The
+marker still moves.
 @end table
 
-The @code{Audio} page lets you configure the default audio input
-and output device.
+The page @code{Audio} has the devices for recording and for playback:
 
 @table @code
 @item Sound System
-Here you can select the plugin which should be used for recording
-(@code{audio_in}) and for playback (@code{audio_out}). The list has the plugins
-that are available, for example @code{ALSA} for @code{alsa_audio_in}. With
+The plugin for recording (@code{audio_in}) and for playback (@code{audio_out}).
+The list has those that are available, for example @code{ALSA}. With
 @code{Automatic}, GLAME chooses one itself.
 
 @item Device
-Specify the device corresponding to the sound-card you want to
-use. For OSS, this will be one of the @code{/dev/dsp} devices,
-for ALSA @code{plughw:0,0} or similar. If you select another sound system or
-leave this empty, GLAME uses the default device of the sound system.
+The sound card. For ALSA, this is @code{plughw:0,0} or similar, for OSS one of the
+@file{/dev/dsp} devices. If you select another sound system or leave this empty,
+GLAME uses the default device of the sound system. A sound card may be busy while
+another program uses it.
 
 @item Sample Rate
 The sample rate for recording.
 
 @item Buffer Size
-This number specifies the default size of audio fragments that
-get passed through the audio processing networks of GLAME. Choose
-large values (1024) for slow machines, low values (128) for low
-latency networks. The minimum internal latency can be calculated
-as buffer size divided by the samplerate (128 / 44100 Hz = 2.9 ms).
-Note that the audio fragment size is usually limited by your audio
-hardware, so this is only a hint.
+How many samples GLAME processes at once. Large values such as 1024 prevent
+dropouts, small ones such as 128 are for networks that must react fast. A buffer
+of 128 samples at 44100 Hz lasts 2.9 ms. The sound card may use another size.
 @end table
-
-Note that if you have certain sound daemons running such as @code{artsd}
-from KDE or @code{esd} from GNOME you may need to kill them before you
-can access your audio devices from within GLAME.
-
 
 @node The Import Dialog, The Export Dialog, The Preferences Dialog, Dialogs
 @subsection The Import Dialog
 
-The import dialog opens after you choose files with "Import" or "Import into
-Group" in the main menu, or drop files on the project tree. It lists all
-files with their format, sample rate, channels and duration. If a file cannot
-be imported, its row tells why, and the other files are imported without it.
+The import dialog opens after you choose files with @code{Import...} or
+@code{Import into Group...} in the main menu, or drop files on the project tree.
+It lists all files with their format, sample rate, channels and duration. If a
+file cannot be imported, its row tells why, and the other files are imported
+without it.
 
 @table @code
 @item Get RMS and DC Offset
-Extract statistic information from all files. RMS is the root mean
-square of the file, which gives a measure of the file's signal amplitude.
-DC Offset shows the mean deviation of the signal from zero. For a perfectly
-symmetric sampler hardware, the dc offset should be zero. In case your soundcard
-records an asymmetric signal, this is the measure for it. You can remove such
-a dc offset with a @pxref{highpass} filter with cutoff frequency set to 0 Hz.
-If a file has several channels, you see the values of the channels where they
-are the largest.
+Measures all files. RMS is the root mean square of the file, which tells how loud
+it is. The DC offset is the mean deviation of the signal from zero. It should be
+zero, but some sound cards record an asymmetric signal. You can remove a DC offset
+with a filter (@pxref{highpass}). If a file has several channels, you see the
+values of the channels where they are the largest.
 
 @item Resample
-If you turn this on, you can enter your desired sample frequency.
-The files are then resampled to this frequency while importing. Note: The current
-resampling is FFT based. If you select a new frequency whose ratio to the old
-one is other than a power of 2, resampling can be very slow. Resampling needs
-FFTW 2.
+Converts the files to another sample rate. This is fast if one rate is the other
+one times a power of 2, and can be very slow otherwise. It needs FFTW 2.
 
 @item Normalize
-Scales each file so that its loudest sample reaches full scale. All channels
-of a file are scaled by the same factor.
+Scales each file so that its loudest sample reaches full scale. All channels of a
+file are scaled by the same factor.
 
 @item Import
 Starts the import. The dialog closes when all files are imported. It stays open
 if there was a problem with a file, for example if a part of it is missing.
 
 @item Cancel
-Cancels the current action. The files that are already imported stay in the
-project tree. If nothing is running, this closes the dialog.
+Stops what runs. The files that are already imported stay in the project tree. If
+nothing is running, this closes the dialog.
 @end table
 
 @node The Export Dialog, The Apply Filter Dialog, The Import Dialog, Dialogs
 @subsection The Export Dialog
 
 The export dialog writes a project, a group or a track to an audio file. Select
-it in the tree, then press @kbd{Ctrl+E} or use the entry @dfn{Export} in the
-main menu. The dialog only offers what works together, and starts with the
-settings of the last export:
+it in the tree, then press @kbd{Ctrl+E} or use @code{Export...} in the main menu.
+The wave editor has the same dialog for the whole wave and for the selection. The
+dialog only offers what works together, and starts with the settings of the last
+export:
 
 @table @code
 @item File Type
@@ -827,35 +745,33 @@ another extension.
 
 @item Compression
 How the samples are compressed. There are no choices for MP3 and Ogg Vorbis,
-which have @dfn{Quality} settings instead.
+which have @code{Quality} settings instead.
 
 @item Sample Format
 The format of a single sample.
 
 @item Channels
-You have up to three choices. MP3 files have the setting @dfn{Lame mode}
+You have up to three choices. MP3 files have the setting @code{Lame mode}
 instead.
 
 @table @code
 @item Original
-The file gets one channel for each track, e.g. you can save a wav file with an
-arbitrary number of channels. This is in fact supported by the standard. Good
-luck hunting applications that implement it, though. If the file type cannot
-hold that many channels, the tracks are rendered to stereo or mono.
+The file gets one channel for each track. If the file type cannot hold that many
+channels, the tracks are rendered to stereo or mono. WAV files can hold many, but
+few programs can play them.
 
 @item Mono
-The tracks are rendered into a mono file.
+The tracks are rendered to one channel.
 
 @item Stereo
-The tracks are rendered into a stereo file. They are panned according to their
-given position.
+The tracks are rendered to two channels, according to their stereo positions.
 @end table
 
 @item Tags
 What MP3 and Ogg Vorbis files say about themselves. GLAME remembers all but
 the title and the number of the track.
 
-@item Export
+@item Export...
 Asks for the name of the file, then exports. An existing file is replaced only
 after everything is written.
 
@@ -867,23 +783,22 @@ the dialog. Closing the dialog in another way also stops the export.
 @node The Apply Filter Dialog, , The Export Dialog, Dialogs
 @subsection The Apply Filter Dialog
 
-The apply filter dialog is reached from the wave editor with the entry
-@code{Apply Filter} of the menu. It operates on the active tracks of the current
-selection.
+This dialog opens with @code{Apply Filter...} in the wave editor. It works on the
+active tracks of the selection.
 
 First choose a filter. Type to search for its name, its category or a word of its
-description, and press @key{Enter} to take the first one that was found. The list
+description, and press @kbd{Enter} to take the first one that was found. The list
 only has filters with audio input and output. If a filter has several inputs, it
 needs as many active tracks.
 
-Then change the parameters of the filter. The button on the left or @key{Escape}
+Then change the parameters of the filter. The button on the left or @kbd{Escape}
 leads back to the list, and stops what runs.
 
-Drag a knob up or down, or use the arrow keys, @key{Page Up}, @key{Page Down},
-@key{Home} and @key{End}. In a curve, click to add a point, drag a point to
+Drag a knob up or down, or use the arrow keys, @kbd{Page Up}, @kbd{Page Down},
+@kbd{Home} and @kbd{End}. In a curve, click to add a point, drag a point to
 move it, and drag it out of the graph to remove it. With the keyboard, the
-arrow keys move the selected point, @key{Page Up} and @key{Page Down} select
-another one, @key{Insert} or @key{Enter} adds one, and @key{Delete} removes it.
+arrow keys move the selected point, @kbd{Page Up} and @kbd{Page Down} select
+another one, @kbd{Insert} or @kbd{Enter} adds one, and @kbd{Delete} removes it.
 
 Two switches control what @code{Apply} and @code{Preview} do:
 
@@ -917,4 +832,149 @@ Stops what runs and closes the dialog. Nothing changes.
 Opens the section of this manual about the filter, if there is one.
 @end table
 
+@node Keyboard Shortcuts, , Dialogs, Graphical Frontend
+@section Keyboard Shortcuts
 
+@kbd{Ctrl+?} shows the shortcuts that you can change: those of all windows in the
+main window, and those of one window in the editors. The tables below also have
+those that are always there, marked with a star. If you give their keys to
+shortcuts of your own, yours come first. In all windows, @kbd{F1}* opens the
+manual, and @kbd{Shift+F10}* or the menu key* the context menu. @kbd{F10}* opens
+the main menu, which all windows but the console have.
+
+In a text field, keys such as @kbd{W} only type a letter.
+
+@subsection Shortcuts of the main window
+
+@multitable @columnfractions .3 .7
+@headitem Key @tab Action
+@item @kbd{W}, @kbd{Enter}*
+@tab Edit the item in a wave editor
+@item @kbd{F2}*
+@tab Rename the item
+@item @kbd{Ctrl+E}*
+@tab Export the item
+@item @kbd{Ctrl+X}*
+@tab Cut the item, to move it
+@item @kbd{Ctrl+V}*
+@tab Paste into the selected group
+@item @kbd{Ctrl+Shift+V}*
+@tab Paste before the selected item
+@item @kbd{Ctrl+Alt+V}*
+@tab Paste after the selected item
+@item @kbd{Ctrl+L}, @kbd{Ctrl+M}, @kbd{Ctrl+R}
+@tab Move the track to the left, the center or the right of the stereo field
+@item @kbd{+}*, @kbd{-}*
+@tab Expand or collapse the row with the focus
+@item @kbd{Ctrl+,}*
+@tab Preferences
+@item @kbd{Ctrl+?}
+@tab Keyboard shortcuts
+@end multitable
+
+@subsection Shortcuts of the wave editor
+
+@multitable @columnfractions .3 .7
+@headitem Key @tab Action
+@item @kbd{Space}
+@tab Play from the marker, or stop
+@item @kbd{Ctrl+Space}
+@tab Play the selection, or all if nothing is selected, or stop
+@item @kbd{Shift+Space}
+@tab The same in a loop
+@item @kbd{Ctrl+Shift+Space}
+@tab Play from the marker to the end of the selection, or stop
+@item @kbd{R}
+@tab Record at the marker, or stop
+@item @kbd{Ctrl+Z}
+@tab Undo
+@item @kbd{Ctrl+R}, @kbd{Ctrl+Shift+Z}*
+@tab Redo
+@item @kbd{Ctrl+X}, @kbd{Ctrl+C}, @kbd{Ctrl+V}
+@tab Cut, copy, paste
+@item @kbd{Ctrl+K}, @kbd{Delete}*
+@tab Delete the selection
+@item @kbd{Ctrl+A}*, @kbd{Ctrl+Shift+A}*
+@tab Select all, select none
+@item @kbd{Ctrl+Left}*, @kbd{Ctrl+Right}*
+@tab Move the marker
+@item @kbd{Ctrl+Home}*, @kbd{Ctrl+End}*
+@tab Move the marker to the start or the end
+@item @kbd{Shift} and the same keys*
+@tab Move one edge of the selection
+@item @kbd{Ctrl+Shift} and the same keys*
+@tab Move the other edge of the selection
+@item @kbd{Page Down}, @kbd{Page Up}
+@tab Zoom in, zoom out
+@item @kbd{Left}, @kbd{Right}
+@tab Scroll by one page
+@item @kbd{Home}, @kbd{End}
+@tab Scroll to the start or the end
+@item @kbd{S}
+@tab Switch @code{Scroll While Playing} in the preferences
+@item @kbd{Ctrl+E}*
+@tab Export the wave
+@item @kbd{Ctrl+S}
+@tab Export the selection
+@item @kbd{Ctrl+?}
+@tab Keyboard shortcuts
+@end multitable
+
+@subsection Shortcuts of the filternetwork editor
+
+@multitable @columnfractions .3 .7
+@headitem Key @tab Action
+@item @kbd{F5}*
+@tab Run or stop the network
+@item @kbd{Ctrl+S}*, @kbd{Ctrl+Shift+S}*
+@tab Save, save as
+@item @kbd{Insert}*
+@tab Add a node
+@item @kbd{Alt+Enter}*
+@tab Properties of the selected nodes
+@item @kbd{Space}*, @kbd{Enter}*
+@tab Select the node with the focus, or connect the port with the focus
+@item @kbd{Ctrl+Space}*
+@tab Add the node with the focus to the selection, or remove it
+@item @kbd{Alt} and the arrow keys*
+@tab Move the selected nodes
+@item @kbd{Escape}*
+@tab Give up a connection, and give the focus to the canvas
+@item @kbd{D}, @kbd{Delete}, @kbd{Backspace}*
+@tab Delete the pipe with the focus, or the selected nodes
+@item @kbd{Y}, @kbd{Ctrl+C}*
+@tab Copy the selected nodes
+@item @kbd{P}, @kbd{Ctrl+V}*
+@tab Paste
+@item @kbd{G}, @kbd{U}
+@tab Group, ungroup
+@item @kbd{C}
+@tab Collapse the selected nodes
+@item @kbd{E}
+@tab Expand the selected node
+@item @kbd{+}, @kbd{Page Down}
+@tab Zoom in
+@item @kbd{-}, @kbd{Page Up}
+@tab Zoom out
+@item @kbd{]}, @kbd{[}
+@tab Zoom in or out in larger steps
+@item @kbd{V}
+@tab View all nodes
+@item @kbd{Ctrl+?}
+@tab Keyboard shortcuts
+@end multitable
+
+@subsection Changing the shortcuts
+
+@code{Keyboard Shortcuts} in the menu of each window lists the shortcuts. Click on
+one to change it, or on the plus button to add one. Then press the button beside
+@code{Key}, and the new key, or @kbd{Escape} to keep the old one. The dialog warns
+you if the key already does something else in that window.
+
+What a shortcut does is Scheme code, so it can do more than the menus.
+@xref{Scheme GUI interaction}. @code{Remove Shortcut} removes one, also if it
+comes with GLAME. @code{Reset All...} brings back those that come with GLAME, for
+the windows in the list.
+
+GLAME saves your changes in @file{~/.glame-accels}. If it cannot read a part of
+this file, it says so when it starts, and uses the rest.

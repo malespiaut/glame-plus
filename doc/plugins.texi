@@ -46,7 +46,7 @@ GLAME and the sound hardware. @file{audio-in} is for recording,
 @file{audio-out} does the playback. 
 Actually, there are several instances of those plugins for different sound
 systems like ESD, ALSA, OSS, and native SGI. If available on the system, 
-they can be accessed directly via @file{oss-audio-out}, @file{esd-audio-in} 
+they can be accessed directly via @file{oss-audio-out}, @file{alsa-audio-in} 
 and the like, using the same sets of parameters. Think of @file{audio-in} and 
 @file{audio-out} as sane default methods dependent on the system's capabilities.
 Those defaults can be configured via the GUIs preferences dialog, too.
