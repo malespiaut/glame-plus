@@ -1502,6 +1502,42 @@ static void test_select_box(GtkWindow *window)
 	finish(&fixture);
 }
 
+static void test_move_keys(GtkWindow *window)
+{
+	fixture_t fixture;
+	GtkWidget *left, *right;
+	graphene_rect_t area;
+	int i;
+
+	show(&fixture, window, TWO_NODES);
+	left = find_node(&fixture, "left");
+	right = find_node(&fixture, "right");
+	gtk_widget_grab_focus(left);
+	ui_type_key(GTK_WINDOW(fixture.window), GDK_KEY_Right, GDK_ALT_MASK);
+	ui_type_key(GTK_WINDOW(fixture.window), GDK_KEY_Right, GDK_ALT_MASK);
+	ui_type_key(GTK_WINDOW(fixture.window), GDK_KEY_Left, GDK_ALT_MASK);
+	ui_type_key(GTK_WINDOW(fixture.window), GDK_KEY_Down, GDK_ALT_MASK);
+	expect_position(&fixture, "left", "-255.0", "15.0");
+	expect_position(&fixture, "right", "-96.5", "118.0");
+	g_assert_true(gtk_widget_get_state_flags(left)
+		      & GTK_STATE_FLAG_SELECTED);
+
+	/* Every selected node moves, and one can still see it. */
+	gtk_widget_grab_focus(right);
+	gtk_widget_activate_action(fixture.view, "network.toggle", NULL);
+	for (i = 0; i < 100; i++) {
+		ui_type_key(GTK_WINDOW(fixture.window), GDK_KEY_KP_Up,
+			    GDK_ALT_MASK);
+	}
+	expect_position(&fixture, "left", "-255.0", "-985.0");
+	expect_position(&fixture, "right", "-96.5", "-882.0");
+	redraw(&fixture);
+	area = get_area(&fixture, right);
+	g_assert_cmpfloat(area.origin.y, >=, 0);
+	g_assert_cmpfloat(area.origin.y + area.size.height, <=, HEIGHT);
+	finish(&fixture);
+}
+
 static void test_move_selection(GtkWindow *window)
 {
 	fixture_t fixture;
@@ -2164,6 +2200,7 @@ void add_tests(void)
 	ui_add_test("/network-view/remove-in-thread", test_remove_in_thread);
 	ui_add_test("/network-view/ports", test_ports);
 	ui_add_test("/network-view/move", test_move);
+	ui_add_test("/network-view/move-keys", test_move_keys);
 	ui_add_test("/network-view/no-move", test_no_move);
 	ui_add_test("/network-view/focus-scrolls", test_focus_scrolls);
 	ui_add_test("/network-view/values", test_values);
