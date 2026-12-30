@@ -26,6 +26,7 @@ ui_tests = {
   'play': 'C.UTF-8',
   'operation': 'C.UTF-8',
   'help': 'C.UTF-8',
+  'instance': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
@@ -81,9 +82,10 @@ foreach name, locale : ui_tests
   ui_env = uninstalled_env
   ui_env.set('LC_ALL', locale)
   ui_env.set('CGLAME', cglame.full_path())
+  ui_env.set('GLAME', glame.full_path())
   ui_env.set('G_TEST_SRCDIR', meson.current_source_dir())
   test('ui ' + name, find_program('../run-ui.sh'),
     args: program,
     env: ui_env,
-    depends: [uninstalled_files, cglame, manual_html])
+    depends: [uninstalled_files, cglame, glame, manual_html])
 endforeach

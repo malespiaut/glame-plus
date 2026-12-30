@@ -15,6 +15,10 @@ G_DECLARE_FINAL_TYPE(GlameWindow, glame_window,
 
 GlameWindow *glame_window_new(GlameApplication *app);
 
+/* Shows the import dialog for the files. Waits until the swapfile is open and
+ * the window has no other dialog. */
+void glame_window_import(GlameWindow *self, GFile **files, int n_files);
+
 /* Closes the window and its dialogs without asking. While the swapfile opens,
  * it only hides the window, which closes when that is done. */
 void glame_window_force_close(GlameWindow *self);

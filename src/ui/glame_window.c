@@ -25,6 +25,7 @@ struct _GlameWindow {
 	GlameSwapfilePage *swapfile_page;
 	GlameTree *tree;
 	GFile *import_folder;	/* of the last import, or NULL */
+	GListStore *waiting;	/* files to import, see import_waiting() */
 	GtkMenuButton *menu_button;
 	GMenu *project_section;
 
@@ -46,6 +47,34 @@ static gboolean is_opening(GlameWindow *self)
 {
 	return glame_swapfile_page_state(self->swapfile_page)
 		== GLAME_SWAPFILE_OPENING;
+}
+
+/* Runs again when the swapfile is open and when a dialog has closed. */
+static void import_waiting(GlameWindow *self)
+{
+	GlameItem *root;
+
+	if (!self->waiting
+	    || g_list_model_get_n_items(G_LIST_MODEL(self->waiting)) == 0
+	    || glame_swapfile_page_state(self->swapfile_page)
+	    != GLAME_SWAPFILE_OPEN
+	    || adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(self))) {
+		return;
+	}
+	root = glame_item_get((gpsm_item_t *)gpsm_root());
+	adw_dialog_present(ADW_DIALOG(glame_import_new(
+		G_LIST_MODEL(self->waiting), root)), GTK_WIDGET(self));
+	g_object_unref(root);
+	g_list_store_remove_all(self->waiting);
+}
+
+void glame_window_import(GlameWindow *self, GFile **files, int n_files)
+{
+	g_list_store_splice(self->waiting, g_list_model_get_n_items(
+				    G_LIST_MODEL(self->waiting)), 0,
+			    (gpointer *)files, n_files);
+	import_waiting(self);
 }
 
 static void swapfile_state_changed(GlameWindow *self)
@@ -87,6 +116,7 @@ static void swapfile_state_changed(GlameWindow *self)
 		}
 		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
 					       self->tree_actions);
+		import_waiting(self);
 	}
 }
 
@@ -280,27 +310,18 @@ static void import_into_action(GtkWidget *widget, const char *name,
 static gboolean files_dropped(GlameWindow *self, const GValue *value)
 {
 	GSList *files, *file;
-	GListStore *list;
-	GlameItem *root;
 
 	if (adw_application_window_get_visible_dialog(
 		    ADW_APPLICATION_WINDOW(self))) {
 		return FALSE;
 	}
 
-	list = g_list_store_new(G_TYPE_FILE);
 	files = gdk_file_list_get_files(g_value_get_boxed(value));
 	for (file = files; file; file = file->next) {
-		g_list_store_append(list, file->data);
+		g_list_store_append(self->waiting, file->data);
 	}
 	g_slist_free(files);
-
-	root = glame_item_get((gpsm_item_t *)gpsm_root());
-	adw_dialog_present(ADW_DIALOG(glame_import_new(G_LIST_MODEL(list),
-						       root)),
-			   GTK_WIDGET(self));
-	g_object_unref(root);
-	g_object_unref(list);
+	import_waiting(self);
 
 	return TRUE;
 }
@@ -410,6 +431,7 @@ static void glame_window_finalize(GObject *object)
 static void glame_window_dispose(GObject *object)
 {
 	g_clear_object(&GLAME_WINDOW(object)->tree_actions);
+	g_clear_object(&GLAME_WINDOW(object)->waiting);
 
 	G_OBJECT_CLASS(glame_window_parent_class)->dispose(object);
 }
@@ -488,7 +510,10 @@ static void glame_window_init(GlameWindow *self)
 	GtkDropTarget *drop_target;
 	guint i;
 
+	self->waiting = g_list_store_new(G_TYPE_FILE);
 	gtk_widget_init_template(GTK_WIDGET(self));
+	g_signal_connect(self, "notify::visible-dialog",
+			 G_CALLBACK(import_waiting), NULL);
 	self->tree_actions = glame_tree_actions_new(GTK_WIDGET(self));
 	g_menu_append_submenu(self->project_section, _("Gro_up or Track"),
 			      glame_tree_get_item_menu(self->tree));

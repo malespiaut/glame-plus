@@ -56,7 +56,7 @@ libglameui = static_library('glameui',
   include_directories: inc,
   dependencies: ui_deps)
 
-executable('glame', 'main.c',
+glame = executable('glame', 'main.c',
   c_args: ui_args,
   include_directories: inc,
   dependencies: ui_deps,

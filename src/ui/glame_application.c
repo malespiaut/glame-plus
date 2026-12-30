@@ -157,12 +157,28 @@ static void glame_application_activate(GApplication *app)
 	gtk_window_present(window);
 }
 
+/* Files from the command line or the file manager, also of a second GLAME. */
+static void glame_application_open(GApplication *app, GFile **files,
+				   int n_files, const char *hint)
+{
+	GList *item = gtk_application_get_windows(GTK_APPLICATION(app));
+	GlameWindow *window;
+
+	while (item && !GLAME_IS_WINDOW(item->data)) {
+		item = item->next;
+	}
+	window = item ? item->data : glame_window_new(GLAME_APPLICATION(app));
+	gtk_window_present(GTK_WINDOW(window));
+	glame_window_import(window, files, n_files);
+}
+
 static void glame_application_class_init(GlameApplicationClass *class)
 {
 	GApplicationClass *app_class = G_APPLICATION_CLASS(class);
 
 	app_class->startup = glame_application_startup;
 	app_class->activate = glame_application_activate;
+	app_class->open = glame_application_open;
 	app_class->shutdown = glame_application_shutdown;
 }
 
@@ -178,7 +194,8 @@ void glame_app_show_console(GlameApplication *self)
 GlameApplication *glame_application_new(void)
 {
 	return g_object_new(GLAME_TYPE_APPLICATION,
-			    "application-id", GLAME_APPLICATION_ID, NULL);
+			    "application-id", GLAME_APPLICATION_ID,
+			    "flags", G_APPLICATION_HANDLES_OPEN, NULL);
 }
 
 static void (*ui_main)(void);
