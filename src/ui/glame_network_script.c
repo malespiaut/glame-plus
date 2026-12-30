@@ -169,6 +169,22 @@ static SCM edit_selection(const char *action)
 	return run_action(action);
 }
 
+/* The pipe with the focus, or else the selection */
+static SCM gls_editfilter_delete_focus(void)
+{
+	return edit_selection("network.delete");
+}
+
+static SCM gls_editfilter_copy(void)
+{
+	return edit_selection("network.copy");
+}
+
+static SCM gls_editfilter_paste(void)
+{
+	return edit_selection("network.paste");
+}
+
 static SCM gls_editfilter_delete(void)
 {
 	return edit_selection("network.delete-selection");
@@ -241,6 +257,11 @@ void glame_network_script_init(void)
 			   gls_editfilter_get_selection);
 	scm_c_define_gsubr("editfilter-delete-selection", 0, 0, 0,
 			   gls_editfilter_delete);
+	scm_c_define_gsubr("editfilter-delete-focused", 0, 0, 0,
+			   gls_editfilter_delete_focus);
+	scm_c_define_gsubr("editfilter-copy-selection", 0, 0, 0,
+			   gls_editfilter_copy);
+	scm_c_define_gsubr("editfilter-paste", 0, 0, 0, gls_editfilter_paste);
 	scm_c_define_gsubr("editfilter-group-selection", 0, 0, 0,
 			   gls_editfilter_group);
 	scm_c_define_gsubr("editfilter-ungroup-selection", 0, 0, 0,

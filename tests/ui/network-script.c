@@ -2,6 +2,7 @@
 
 #include <libguile.h>
 #include "glame_network_node.h"
+#include "glame_network_pipe.h"
 #include "glame_network_view.h"
 #include "glame_network_window.h"
 #include "glscript.h"
@@ -176,6 +177,9 @@ static const char *const calls[] = {
 	"(editfilter-zoom-out 2)",
 	"(editfilter-get-selection)",
 	"(editfilter-delete-selection)",
+	"(editfilter-delete-focused)",
+	"(editfilter-copy-selection)",
+	"(editfilter-paste)",
 	"(editfilter-group-selection)",
 	"(editfilter-ungroup-selection)",
 	"(editfilter-collapse-selection)",
@@ -216,6 +220,9 @@ static const struct {
 	{ "(editfilter-zoom-out 1 2)", "wrong-number-of-args" },
 	{ "(editfilter-get-selection 1)", "wrong-number-of-args" },
 	{ "(editfilter-delete-selection 1)", "wrong-number-of-args" },
+	{ "(editfilter-delete-focused 1)", "wrong-number-of-args" },
+	{ "(editfilter-copy-selection 1)", "wrong-number-of-args" },
+	{ "(editfilter-paste 1)", "wrong-number-of-args" },
 	{ "(editfilter-group-selection 1)", "wrong-number-of-args" },
 	{ "(editfilter-ungroup-selection 1)", "wrong-number-of-args" },
 	{ "(editfilter-collapse-selection 1)", "wrong-number-of-args" },
@@ -678,6 +685,51 @@ static void test_clipboard(GtkWindow *window)
 	discard_all();
 }
 
+static GtkWidget *find_pipe(void)
+{
+	GtkWidget *pipe = gtk_widget_get_first_child(GTK_WIDGET(get_view()));
+
+	while (pipe && !GLAME_IS_NETWORK_PIPE(pipe)) {
+		pipe = gtk_widget_get_next_sibling(pipe);
+	}
+
+	return pipe;
+}
+
+/* Those of the default shortcuts. */
+static void test_shortcuts(GtkWindow *window)
+{
+	GtkWidget *pipe;
+
+	define_net();
+	open_window("net");
+	toggle("middle");
+	run("(editfilter-copy-selection)");
+	expect_selection("(\"middle\")");
+	expect_nodes("(\"dest\" \"middle\" \"other\" \"source\")");
+	run("(editfilter-paste)");
+	expect("(length (filter-nodes (editfilter-network)))", "5");
+	/* The new one is selected, and not on top of the other one. */
+	expect("(length (editfilter-get-selection))", "1");
+	expect("(equal? (get-property (car (editfilter-get-selection))"
+	       " \"canvas_x\") \"150\")", "#f");
+	run("(editfilter-delete-focused)");
+	expect_nodes("(\"dest\" \"middle\" \"other\" \"source\")");
+
+	/* A pipe with the focus, and not the selection */
+	toggle("middle");
+	pipe = find_pipe();
+	g_assert_true(gtk_widget_grab_focus(pipe));
+	g_object_add_weak_pointer(G_OBJECT(pipe), (gpointer *)&pipe);
+	run("(editfilter-delete-focused)");
+	expect_nodes("(\"dest\" \"middle\" \"other\" \"source\")");
+	expect_selection("(\"middle\")");
+	settle();
+	g_assert_null(pipe);
+	g_assert_nonnull(find_pipe());
+	discard_all();
+}
+
 void add_tests(void)
 {
 	ui_add_test("/network-script/no-window", test_no_window);
@@ -694,4 +746,5 @@ void add_tests(void)
 	ui_add_test("/network-script/dialog", test_dialog);
 	ui_add_test("/network-script/running", test_running);
 	ui_add_test("/network-script/clipboard", test_clipboard);
+	ui_add_test("/network-script/shortcuts", test_shortcuts);
 }
