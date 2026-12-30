@@ -223,7 +223,7 @@ tree_operations = executable('tree-operations', 'tree-operations.c',
   link_args: fast_math,
   export_dynamic: true)
 test('tree operations', find_program('run-test.sh'),
-  args: [tree_operations, '/dev/null', '26'],
+  args: [tree_operations, '/dev/null', '27'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')
