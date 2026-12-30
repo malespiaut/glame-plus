@@ -32,9 +32,8 @@ In the source directory do
 > meson install -C build
 and you will get the program 'cglame' installed. See INSTALL for more.
 
-The graphical program 'glame' is being ported from GTK 2 to GTK 4. It is built
-if GTK and libadwaita are there, but only opens an empty window so far. Its old
-source is in src/gui, which is not built.
+The graphical program 'glame' uses GTK 4 and is built if GTK and libadwaita are
+there. Its old source for GTK 2 is in src/gui, which is not built.
 
 There is a command line interface to glame (with some extended
 features and with some features missing) called 'cglame'. You will end
@@ -77,7 +76,7 @@ The rest is optional. Meson leaves out what it does not find:
 
 Current Status (as of version 2.0.1):
 =====================================
-- GUI, being ported to GTK 4 in src/ui - old source in src/gui
+- GUI for GTK 4 in src/ui - old source for GTK 2 in src/gui
   * wave editor
   * filter network editor for customizing filters
 - usable console UI - cglame
