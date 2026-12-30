@@ -266,16 +266,6 @@ void fbuf_queue(filter_pipe_t *p, filter_buffer_t *fbuf)
 /* Internal API used for cleanup in filter_ops.c
  */
 
-void fbuf_drain(filter_pipe_t *p)
-{
-	char buf[128];
-
-	fcntl(p->dest_fd, F_SETFL, O_NONBLOCK);
-	fcntl(p->source_fd, F_SETFL, O_NONBLOCK);
-	while (read(p->dest_fd, buf, 128) != -1)
-		;
-}
-
 /* Externally locked against concurrent access of list. */
 int fbuf_free_buffers(struct glame_list_head *list)
 {

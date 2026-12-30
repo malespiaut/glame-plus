@@ -53,9 +53,6 @@ struct glame_list_head {
 
 #define GLAME_LIST_HEAD_INIT(name) { &(name), &(name) }
 
-#define GLAME_LIST_HEAD(name) \
-	struct glame_list_head name = GLAME_LIST_HEAD_INIT(name)
-
 #define GLAME_INIT_LIST_HEAD(ptr) do { \
 	(ptr)->next = (ptr); (ptr)->prev = (ptr); \
 } while (0)
@@ -170,35 +167,6 @@ static inline void __list_del(struct glame_list_head * prev,
 static inline int glame_list_empty(struct glame_list_head *head)
 {
 	return head->next == head;
-}
-
-/* Splice in "list" into "head" */
-static inline void glame_list_splice(struct glame_list_head *list, struct glame_list_head *head)
-{
-	struct glame_list_head *first = list->next;
-
-	if (first != list) {
-		struct glame_list_head *last = list->prev;
-		struct glame_list_head *at = head->next;
-
-		first->prev = head;
-		head->next = first;
-
-		last->next = at;
-		at->prev = last;
-	}
-}
-
-/* Splice from-to out of "list" */
-static inline void glame_list_unsplice(struct glame_list_head *list,
-				     struct glame_list_head *from, struct glame_list_head *to)
-{
-        list->next = from;
-	list->prev = to;
-	from->prev->next = to->next;
-	to->next->prev = from->prev;
-	from->prev = list;
-	to->next = list;
 }
 
 /* Get a pointer to the specified type out of a ptr which points to the

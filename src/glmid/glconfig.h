@@ -46,11 +46,7 @@ void glame_config_load();
 void glame_config_sync();
 
 
-/* Get the config SCM pair associated with the provided key (key . value).
- * If there is nothing associated with the key, a new empty node
- * is created and returned. Use this for reading and writing to
- * the GLAME config space. Returns #unspecified on error. */
-SCM glame_config_get(const char *key, SCM s_default);
+/* Sets the value of key in the GLAME config space. */
 void glame_config_set(const char *key, SCM s_value);
 
 

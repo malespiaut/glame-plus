@@ -2970,31 +2970,6 @@ static int _op_undo(struct op *op)
 
 
 
-void gpsm_position_transform(gpsm_item_t *source, gpsm_grp_t *dest,
-			     long *hpos, long *vpos)
-{
-	gpsm_grp_t *grp;
-
-	/* First source to "global" transformation. */
-	*hpos = 0;
-	*vpos = 0;
-	grp = gpsm_item_parent(source);
-	while (gpsm_item_parent(grp)) {
-		*hpos += gpsm_item_hposition(grp);
-		*vpos += gpsm_item_vposition(grp);
-		grp = gpsm_item_parent(grp);
-	}
-
-	/* Second, backwards "to local" transformation. */
-	grp = dest;
-	while (gpsm_item_parent(grp)) {
-		*hpos -= gpsm_item_hposition(grp);
-		*vpos -= gpsm_item_vposition(grp);
-		grp = gpsm_item_parent(grp);
-	}
-}
-
-
 /* Compares the tracks at any depth below grp with *samplerate, which is -1
  * until the first track sets it. Returns -1 if one differs, else 0. */
 static int compare_samplerates(gpsm_grp_t *grp, int *samplerate)

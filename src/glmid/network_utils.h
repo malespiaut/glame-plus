@@ -48,11 +48,6 @@ filter_t *net_add_gpsm_input(filter_t *net, gpsm_swfile_t *swfile,
 filter_t *net_add_gpsm_output(filter_t *net, gpsm_swfile_t *swfile,
 			      long start, long length, long flags);
 
-/* Applys the provided effect (by cloning it) to all unconnected
- * matching output ports in the network. The first available input port
- * of the effect is used. Returns 0 on success, -1 on error. */
-int net_apply_effect(filter_t *net, filter_t *effect);
-
 /* Applys the provided node (already inside the net) to all unconnected
  * matching output ports in the network. The first available input port
  * of the node is used. Returns 0 on success, -1 on error. */
@@ -76,8 +71,7 @@ int net_notify_changes(filter_t *net);
 
 /* Links params of two filters, i.e. updates of source will update
  * dest, too (but not the other way around). */
-void *net_link_params(filter_t *dest, filter_t *source);
-void net_unlink_params(void *handle);
+void net_link_params(filter_t *dest, filter_t *source);
 
 
 #endif

@@ -605,11 +605,6 @@ int gpsm_grp_flatten(gpsm_grp_t *grp);
  * This frees its audio, with all undo steps, unless there is a link to it. */
 int gpsm_swfile_reset(gpsm_swfile_t *swfile);
 
-/* Transforms the position of the source item to a position inside
- * the dest group - i.e. both represent the same global position. */
-void gpsm_position_transform(gpsm_item_t *source, gpsm_grp_t *dest,
-			     long *hpos, long *vpos);
-
 /* Queries a possibly common samplerate of a group.  Returns -1,
  * if there are different samplerates (or no swfiles) in the group. */
 int gpsm_group_common_samplerate(gpsm_grp_t *grp);

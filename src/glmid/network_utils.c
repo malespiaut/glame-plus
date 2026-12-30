@@ -112,46 +112,6 @@ filter_t *net_add_gpsm_output(filter_t *net, gpsm_swfile_t *swfile,
 	return f;
 }
 
-int net_apply_effect(filter_t *net, filter_t *effect)
-{
-	filter_port_t *out, *in;
-	filter_t *f, *e;
-
-	if (!net || !effect)
-		return -1;
-
-	filter_foreach_node(net, f) {
-		/* Use the first "matching" node output. */
-		filterportdb_foreach_port(filter_portdb(f), out) {
-			if (!filterport_is_output(out)
-			    || filterport_get_property(out, "!CONTROL")
-			    || !FILTER_PORTS_ARE_COMPATIBLE(filterport_type(out), FILTER_PORTTYPE_SAMPLE)
-			    || filterport_get_pipe(out))
-				continue;
-
-			/* This is ok only because nodes get inserted at
-			 * the head. */
-			if (!(e = filter_creat(effect))
-			    || filter_add_node(net, e, "effect") == -1)
-				return -1;
-
-			/* Use the first "matching" effect input. */
-			filterportdb_foreach_port(filter_portdb(e), in) {
-				if (filterport_is_input(in)
-			    	    && !filterport_get_property(in, "!CONTROL")
-				    && FILTER_PORTS_ARE_COMPATIBLE(filterport_type(in), FILTER_PORTTYPE_SAMPLE))
-					break;
-			}
-			if (!in || !filterport_connect(out, in)) {
-				filter_delete(e);
-				return -1;
-			}
-		}
-	}
-
-	return 0;
-}
-
 int net_apply_node(filter_t *net, filter_t *node)
 {
 	filter_port_t *out, *in;
@@ -269,7 +229,7 @@ static void lp_update(glsig_handler_t *h, long sig, va_list va)
 	filterparam_set(dst_p, filterparam_val(src_p));
 }
 
-void *net_link_params(filter_t *dest, filter_t *source)
+void net_link_params(filter_t *dest, filter_t *source)
 {
 	struct lp_x *lp;
 
@@ -286,17 +246,6 @@ void *net_link_params(filter_t *dest, filter_t *source)
 	lp->dst_delete_handler = glsig_add_handler(
 		filter_emitter(dest), GLSIG_FILTER_DELETED,
 		lp_cleanup, lp);
-
-	return lp;
-}
-
-void net_unlink_params(void *handle)
-{
-	struct lp_x *lp = (struct lp_x *)handle;
-	glsig_delete_handler(lp->upd_handler);
-	glsig_delete_handler(lp->src_delete_handler);
-	glsig_delete_handler(lp->dst_delete_handler);
-	free(lp);
 }
 
 

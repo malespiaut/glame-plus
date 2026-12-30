@@ -105,21 +105,6 @@ int print_pointer(SCM pointer_smob, SCM port, scm_print_state *pstate);
 SCM equalp_pointer(SCM pointer_smob1, SCM pointer_smob2);
 SCM pointer2scm(void *pointer, long smob_tag);
 void *scm2pointer(SCM pointer_smob, long smob_tag);
-void scminvalidatepointer(SCM pointer_smob, long smob_tag);
-
-
-/* SMOB for generic C long - for internal use only.
- */
-
-struct long_smob {
-	long val;
-};
-#define SCM2LONGSMOB(s) ((struct long_smob *)SCM_SMOB_DATA(s))
-
-int print_long(SCM long_smob, SCM port, scm_print_state *pstate);
-SCM equalp_long(SCM long_smob1, SCM long_smob2);
-SCM long2scm(long val, long smob_tag);
-long scm2long(SCM long_smob, long smob_tag);
 
 
 /* SMOBs for gpsm_item_t, ...
@@ -157,7 +142,6 @@ extern long param_smob_tag;
 extern long plugin_smob_tag;
 #define scm2plugin(s) ((plugin_t *)scm2pointer(s, plugin_smob_tag))
 #define plugin2scm(p) pointer2scm(p, plugin_smob_tag)
-#define scminvalidateplugin(s) scminvalidatepointer(s, plugin_smob_tag)
 #define plugin_p(s) (SCM_SMOB_PREDICATE(plugin_smob_tag, (s)))
 
 extern long filter_smob_tag;
@@ -173,7 +157,6 @@ void glscript_keep_filter(filter_t *filter);
 extern long swdir_smob_tag;
 #define scm2swdir(s) (SWDIR *)scm2pointer(s, swdir_smob_tag)
 #define swdir2scm(p) pointer2scm((void *)p, swdir_smob_tag)
-#define scminvalidateswdir(s) scminvalidatepointer(s, swdir_smob_tag)
 #define swdir_p(s) (SCM_SMOB_PREDICATE(swdir_smob_tag, (s)))
 
 extern long swfd_smob_tag;

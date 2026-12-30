@@ -118,7 +118,6 @@ static inline char *glame_scm2bytes(SCM s_str, int *lenp)
 #define gh_list scm_list_n
 
 /* Calling and evaluating. */
-#define gh_call1(proc, a) scm_call_1 (proc, a)
 #define gh_call2(proc, a, b) scm_call_2 (proc, a, b)
 #define gh_call3(proc, a, b, c) scm_call_3 (proc, a, b, c)
 #define gh_lookup(name) scm_variable_ref (scm_c_lookup (name))
