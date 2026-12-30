@@ -29,8 +29,8 @@ gboolean ui_has_label(GtkWidget *widget, const char *text);
 /* Does what the widget has bound to the key. The widget needs no focus. */
 void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers);
 
-/* Gives the key to the widget with the focus, then to those around it, as GTK
- * does in the bubble phase. */
+/* Gives the key to the widget with the focus, and to those around it, in the
+ * capture phase and the bubble phase of GTK. */
 void ui_type_key(GtkWindow *window, guint key, GdkModifierType modifiers);
 
 #endif

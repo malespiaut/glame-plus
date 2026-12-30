@@ -804,6 +804,26 @@ static gboolean is_active(gpointer button)
 	return gtk_toggle_button_get_active(button);
 }
 
+/* The space bar switches the toggle of a track that has the focus. */
+static void test_toggle_keys(GtkWindow *window)
+{
+	GtkWidget *toggle;
+
+	window = open_project(window);
+	toggle = find_visible(window, "Mute");
+	gtk_widget_grab_focus(toggle);
+	ui_type_key(window, GDK_KEY_space, 0);
+	ui_wait_until(is_active, toggle);
+	g_assert_true(is_idle(window));
+
+	/* The other keys still belong to the wave. */
+	select_range(window);
+	set_limits(NO_LIMIT, NO_LIMIT);
+	ui_type_key(window, GDK_KEY_space, GDK_CONTROL_MASK);
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(heard_length, ==, LENGTH);
+}
+
 /* With the keyboard, the space bar belongs to the button. */
 static void test_tab_focus(GtkWindow *window)
 {
@@ -1325,6 +1345,7 @@ void add_tests(void)
 	ui_add_test("/play/stop", test_stop);
 	ui_add_test("/play/loop", test_loop);
 	ui_add_test("/play/keys", test_keys);
+	ui_add_test("/play/toggle-keys", test_toggle_keys);
 	ui_add_test("/play/click-focus", test_click_focus);
 	ui_add_test("/play/tab-focus", test_tab_focus);
 	ui_add_test("/play/mute", test_mute);

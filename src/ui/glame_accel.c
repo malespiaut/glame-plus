@@ -149,10 +149,14 @@ const glame_accel_t *glame_accel_get(GtkShortcut *shortcut)
 	return g_object_get_data(G_OBJECT(shortcut), ACCEL_KEY);
 }
 
-/* A text field, a menu or the values of a node need the keys themselves. */
-static gboolean uses_keys(GtkWidget *focus, GtkRoot *window)
+/* A text field, a menu or the values of a node need the keys themselves. The
+ * space bar clicks a button. */
+static gboolean uses_keys(GtkWidget *focus, GtkRoot *window,
+			  const glame_accel_t *accel)
 {
-	return GTK_IS_TEXT(focus) || GTK_IS_TEXT_VIEW(focus)
+	return (GTK_IS_BUTTON(focus) && accel->key == GDK_KEY_space
+		&& accel->state == 0)
+		|| GTK_IS_TEXT(focus) || GTK_IS_TEXT_VIEW(focus)
 		|| gtk_widget_get_native(focus) != GTK_NATIVE(window);
 }
 
@@ -162,7 +166,7 @@ static gboolean run_shortcut(GtkWidget *widget, GVariant *args, gpointer data)
 	GtkRoot *window = gtk_widget_get_root(widget);
 	GtkWidget *focus = gtk_root_get_focus(window);
 
-	if (focus && uses_keys(focus, window)) {
+	if (focus && uses_keys(focus, window, accel)) {
 		return GDK_EVENT_PROPAGATE;
 	}
 	/* The code may close the window. */

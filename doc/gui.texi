@@ -377,7 +377,8 @@ selection is shown above the waves.
 Each track has four toggles on its left. Edits only change tracks that are
 @code{Active}, and only those show the selection. Recording goes to the tracks
 with @code{Record}. @code{Mute} silences a track, and @code{Solo} plays only the
-tracks that have it.
+tracks that have it. With the keyboard, @key{Tab} leads to the toggles, and @key{Space} switches the one
+with the focus.
 
 With the keyboard, @kbd{Ctrl} and the left or right arrow key move the marker,
 @kbd{Ctrl-Home} and @kbd{Ctrl-End} move it to the start and the end. The same
