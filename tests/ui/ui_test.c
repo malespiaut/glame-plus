@@ -143,8 +143,13 @@ static gboolean has_key(gpointer trigger, gpointer key)
 	return gtk_shortcut_trigger_equal(trigger, key);
 }
 
+typedef enum {
+	CAPTURE = 1,
+	BUBBLE = 2
+} phases_t;
+
 static gboolean try_key(GtkWidget *widget, guint key,
-			GdkModifierType modifiers)
+			GdkModifierType modifiers, phases_t phases)
 {
 	GListModel *controllers = gtk_widget_observe_controllers(widget);
 	GtkShortcutTrigger *trigger = gtk_keyval_trigger_new(key, modifiers);
@@ -153,11 +158,14 @@ static gboolean try_key(GtkWidget *widget, guint key,
 
 	for (i = 0; i < g_list_model_get_n_items(controllers); i++) {
 		GObject *controller = g_list_model_get_object(controllers, i);
+		GtkPropagationPhase phase =
+			gtk_event_controller_get_propagation_phase(
+				GTK_EVENT_CONTROLLER(controller));
 		/* Some only tell menus their keys. */
 		guint n = GTK_IS_SHORTCUT_CONTROLLER(controller)
-			&& gtk_event_controller_get_propagation_phase(
-				GTK_EVENT_CONTROLLER(controller))
-			!= GTK_PHASE_NONE
+			&& phase != GTK_PHASE_NONE
+			&& phases & (phase == GTK_PHASE_CAPTURE ? CAPTURE
+				     : BUBBLE)
 			? g_list_model_get_n_items(G_LIST_MODEL(controller))
 			: 0;
 
@@ -184,7 +192,18 @@ static gboolean try_key(GtkWidget *widget, guint key,
 
 void ui_press_key(GtkWidget *widget, guint key, GdkModifierType modifiers)
 {
-	g_assert_true(try_key(widget, key, modifiers));
+	g_assert_true(try_key(widget, key, modifiers, CAPTURE | BUBBLE));
+}
+
+/* From the window, or the dialog in it, to the widget. */
+static gboolean capture_key(GtkWidget *widget, guint key,
+			    GdkModifierType modifiers)
+{
+	GtkWidget *parent = ADW_IS_DIALOG(widget) ? NULL
+		: gtk_widget_get_parent(widget);
+
+	return (parent && capture_key(parent, key, modifiers))
+		|| try_key(widget, key, modifiers, CAPTURE);
 }
 
 void ui_type_key(GtkWindow *window, guint key, GdkModifierType modifiers)
@@ -194,7 +213,10 @@ void ui_type_key(GtkWindow *window, guint key, GdkModifierType modifiers)
 	if (!widget) {
 		widget = GTK_WIDGET(window);
 	}
-	while (widget && !try_key(widget, key, modifiers)) {
+	if (capture_key(widget, key, modifiers)) {
+		return;
+	}
+	while (widget && !try_key(widget, key, modifiers, BUBBLE)) {
 		/* The window gets no keys while it has a dialog. */
 		widget = ADW_IS_DIALOG(widget) ? NULL
 			: gtk_widget_get_parent(widget);
