@@ -280,21 +280,26 @@ you usually should not need to invoke.
 Exits GLAME. The current state of the swapfile is saved and the project
 tree will persist in its current state. Ctrl+C in the terminal, @code{kill} and
 the end of the session do the same, but do not ask about waves that are not in
-the project tree.
+the project tree, or networks that are not saved.
 @end table
 
-These are the items of the @code{Filternetwork} menu:
+These are the items of @code{Network} in the main menu:
 
 @table @code
-@item New Filternetwork
+@item New
 Opens a new empty window of the filternetwork editor.
 
 @item Open...
-Opens a saved filternetwork in a new window of the filternetwork editor.
+Opens a saved filternetwork in a new window of the filternetwork editor. The
+file dialog starts in your own folder for networks,
+@file{~/.local/share/glame/networks}. A network file is a Scheme program that
+can do everything you can do, so GLAME asks before it opens one from another
+folder. If a file does not load, the console shows why.
 
 @item Load Plugin
 You can manually load plugins into glame by using the @code{Load Plugin}
-menu item from the filternetwork menu. This is useful for instance to use
+menu item. GLAME asks here, too, if the file is not in your own folder for
+networks. This is useful for instance to use
 external LADSPA plugins or custom filternetworks you didn't put into
 the default GLAME search directory.
 @end table
@@ -434,13 +439,12 @@ current selection.
 @section The Filternetwork Editor
 
 The filternetwork editor is opened when you choose one of the custom
-functions in the wave editor, or the item @code{New Filternetwork} in
-the @code{Filternetwork} menu of the main window. The filternetwork editor
-comprises of a tool bar at the top of the window to execute, save and apply
+functions in the wave editor, or the item @code{New} under
+@code{Network} in the main menu of the main window. The filternetwork editor
+comprises of a header bar at the top of the window to execute, save and apply
 other functions, and a main canvas for connecting and adding
 new nodes to the network. A preexisting network can be edited by opening
-it from the @code{Open...} item in the @code{Filternetwork} menu of the
-main window.
+it with the item @code{Open...} at the same place.
 
 All functionality in the editing window is controlled via context menus and
 shortcuts. The right mouse button opens the menu of a node, a port, a pipe or
@@ -626,14 +630,26 @@ Shows all nodes.
 
 
 The created network can be executed with the corresponding button in the
-toolbar. At execution time this button turns into a stop button which
-can be used to abort executing the network.  If anything is not set up
-correctly, the malicious plugin will be drawn in red, and the error will
-be displayed when hovering over it.
+header bar, or with @kbd{F5}. At execution time this button turns into a stop
+button which can be used to abort executing the network.  If anything is not set
+up correctly, the malicious plugin will be drawn in red with its error, which
+will also be displayed when hovering over it. This mark goes away when you
+execute the network again.
 
 Once you found your network to be adequate, you may save it using the
-@code{Save} button in the toolbar. You can also register the network as a new
-plugin that can be used in other networks. Before that, you have to add ports
+@code{Save} button in the header bar, or @kbd{Ctrl-s}. The first time, and with
+@code{Save As...} in the menu, GLAME asks for the name and the category that the
+network has as a filter, and for a file. If you load this file with
+@code{Load Plugin}, the filter is in this category. If you close the window with
+changes that are not saved, GLAME asks first.
+
+With @code{Register as Plugin...} in the menu, you can also register the network
+as a new plugin. You find it in the list of @code{Add Node} at once, also in
+other networks, until you quit GLAME. Later changes of the network do not change
+the plugin. A node can only run as part of its network, so a window from
+@code{Open Down} cannot execute it, and saves a copy.
+
+Before you register a network, you have to add ports
 to your toplevel and/or redirect parameters from nodes. Ports can be redirected
 by choosing @code{Redirect Port} from the context menu of the
 port. Parameters are redirected by choosing @code{Redirect Parameter} from the

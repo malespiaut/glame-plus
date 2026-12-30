@@ -44,6 +44,13 @@ networknode {
   color: @view_fg_color;
 }
 
+/* It has failed. */
+networknode.error {
+  border-color: @error_color;
+  background-image: image(alpha(@error_bg_color, 0.4));
+  color: @view_fg_color;
+}
+
 networknode:selected {
   border-color: @accent_bg_color;
   box-shadow: 0 0 0 4px alpha(@accent_bg_color, 0.6);

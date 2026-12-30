@@ -9,6 +9,7 @@
     <file preprocess="xml-stripblanks">glame_network_node.ui</file>
     <file preprocess="xml-stripblanks">glame_network_window.ui</file>
     <file preprocess="xml-stripblanks">glame_operation.ui</file>
+    <file preprocess="xml-stripblanks">glame_plugin_name.ui</file>
     <file preprocess="xml-stripblanks">glame_preferences.ui</file>
     <file preprocess="xml-stripblanks">glame_properties.ui</file>
     <file preprocess="xml-stripblanks">glame_redirect.ui</file>

@@ -10,6 +10,7 @@
 #include "glame_apply.h"
 #include "glame_export.h"
 #include "glame_item.h"
+#include "glame_network_window.h"
 #include "glame_operation.h"
 #include "glame_wave_view.h"
 #include "glame_wave_window.h"
@@ -1400,15 +1401,23 @@ static gboolean glame_wave_window_close_request(GtkWindow *window)
 		->close_request(window);
 }
 
+static gboolean has_changes(gpointer window)
+{
+	return (GLAME_IS_WAVE_WINDOW(window) && would_lose_changes(window))
+		|| (GLAME_IS_NETWORK_WINDOW(window)
+		    && glame_network_window_unsaved(window));
+}
+
 gboolean glame_wave_window_close_all(GtkApplication *app)
 {
-	GList *windows = g_list_copy(gtk_application_get_windows(app));
+	/* A network closes the windows of its nodes. */
+	GList *windows = g_list_copy_deep(gtk_application_get_windows(app),
+					  (GCopyFunc)g_object_ref, NULL);
 	gboolean possible = TRUE;
 	GList *item;
 
 	for (item = windows; item && possible; item = item->next) {
-		if (GLAME_IS_WAVE_WINDOW(item->data)
-		    && would_lose_changes(item->data)) {
+		if (has_changes(item->data)) {
 			gtk_window_present(item->data);
 			/* Closing would only close a dialog that is open. */
 			if (!adw_application_window_get_visible_dialog(
@@ -1419,11 +1428,12 @@ gboolean glame_wave_window_close_all(GtkApplication *app)
 		}
 	}
 	for (item = windows; item && possible; item = item->next) {
-		if (GLAME_IS_WAVE_WINDOW(item->data)) {
+		if (GLAME_IS_WAVE_WINDOW(item->data)
+		    || GLAME_IS_NETWORK_WINDOW(item->data)) {
 			gtk_window_destroy(item->data);
 		}
 	}
-	g_list_free(windows);
+	g_list_free_full(windows, g_object_unref);
 
 	return possible;
 }

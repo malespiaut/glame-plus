@@ -183,7 +183,7 @@ to the ALSA version du jour.  If you're lucky, @file{plughw:0,0} and
 Probably they aren't.
 
 Now for some real fun.  From the Swapfile GUI, you can launch the Filternetwork
-Editor.  @dfn{New Filternetwork} is the menu entry we're talking about.  You
+Editor.  @dfn{New} under @dfn{Network} in the main menu is the entry we're talking about.  You
 are already familiar with the window that pops up--remember the wave factory?
 This time, however, the factory is completely empty.  Two filters,
 @file{audio_in} and @file{audio_out}, will make it work just-in-time, though.

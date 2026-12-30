@@ -9,6 +9,26 @@
       <object class="AdwToolbarView">
         <child type="top">
           <object class="AdwHeaderBar">
+            <child type="start">
+              <object class="GtkButton" id="run_button">
+                <property name="action-name">editor.run</property>
+              </object>
+            </child>
+            <child type="start">
+              <object class="GtkButton" id="save_button">
+                <property name="icon-name">document-save-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Save</property>
+                <property name="action-name">editor.save</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Menu</property>
+                <property name="primary">True</property>
+                <property name="menu-model">menu</property>
+              </object>
+            </child>
             <child type="end">
               <object class="GtkButton">
                 <property name="icon-name">document-properties-symbolic</property>
@@ -24,4 +44,16 @@
       </object>
     </property>
   </template>
+  <menu id="menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Save _As…</attribute>
+        <attribute name="action">editor.save-as</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Register as Plugin…</attribute>
+        <attribute name="action">editor.register</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

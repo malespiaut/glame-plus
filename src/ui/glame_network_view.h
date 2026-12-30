@@ -44,4 +44,9 @@ G_DECLARE_FINAL_TYPE(GlameNetworkView, glame_network_view,
  * view is empty. */
 GtkWidget *glame_network_view_new(filter_t *net);
 
+/* Call this after the network has run, or after its errors are cleared. Marks
+ * the nodes that have failed, shows their errors, and gives one of them the
+ * focus. Returns FALSE if there are none. */
+gboolean glame_network_view_show_error(GlameNetworkView *self);
+
 #endif

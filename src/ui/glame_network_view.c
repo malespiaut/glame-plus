@@ -709,6 +709,25 @@ static void sync_network(GlameNetworkView *self)
 	mark_ports(self);
 }
 
+gboolean glame_network_view_show_error(GlameNetworkView *self)
+{
+	GtkWidget *node = first_child(self, GLAME_TYPE_NETWORK_NODE);
+	GtkWidget *failed = NULL;
+
+	for (; node; node = next_child(node, GLAME_TYPE_NETWORK_NODE)) {
+		glame_network_node_sync(GLAME_NETWORK_NODE(node));
+		if (glame_network_node_show_error(GLAME_NETWORK_NODE(node))) {
+			failed = node;
+		}
+	}
+	/* This also scrolls to it. */
+	if (failed) {
+		gtk_widget_grab_focus(failed);
+	}
+
+	return failed != NULL;
+}
+
 static void forget_network(GlameNetworkView *self)
 {
 	g_clear_pointer(&self->forward, glame_forward_free);

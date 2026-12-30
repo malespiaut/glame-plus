@@ -14,6 +14,7 @@ ui_tests = {
   'item': 'C.UTF-8',
   'job': 'C.UTF-8',
   'export': 'C.UTF-8',
+  'network-file': 'C.UTF-8',
   'network-menu': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'peaks': 'C.UTF-8',
@@ -32,6 +33,10 @@ ui_link_args = {
     '-Wl,--wrap=gtk_uri_launcher_launch_finish',
   ],
   'import': ['-Wl,--wrap=import_file'],
+  'network-file': [
+    '-Wl,--wrap=gtk_file_dialog_open_finish',
+    '-Wl,--wrap=gtk_file_dialog_save_finish',
+  ],
   'network-menu': [
     '-Wl,--wrap=gtk_gesture_single_get_current_button',
     '-Wl,--wrap=gtk_uri_launcher_launch',
