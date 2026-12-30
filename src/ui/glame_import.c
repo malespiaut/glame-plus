@@ -6,6 +6,7 @@
 
 #include <glib/gi18n.h>
 #include "glame_import.h"
+#include "glame_help.h"
 #include "glame_job.h"
 #include "glplugin.h"
 #include "gpsmop.h"
@@ -509,6 +510,7 @@ static void glame_import_class_init(GlameImportClass *class)
 					measure_action);
 	gtk_widget_class_install_action(widget_class, "import.cancel", NULL,
 					cancel_action);
+	glame_help_bind(widget_class, "The Import Dialog");
 }
 
 static void glame_import_init(GlameImport *self)

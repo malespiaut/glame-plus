@@ -49,7 +49,8 @@ libglameui = static_library('glameui',
   'glame_wave_window.c',
   'glame_window.c',
   import('gnome').compile_resources('glame-resources', 'glame.gresource.xml'),
-  c_args: [ui_args, '-DPKGPIXMAPSDIR="@0@"'.format(pkgpixmapsdir)],
+  c_args: [ui_args, '-DPKGPIXMAPSDIR="@0@"'.format(pkgpixmapsdir),
+    '-DPKGHELPDIR="@0@"'.format(pkghelpdir)],
   include_directories: inc,
   dependencies: ui_deps)
 

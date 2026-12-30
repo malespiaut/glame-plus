@@ -283,7 +283,7 @@ int pipe_in_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "pipe input");
 	plugin_set(p, PLUGIN_PIXMAP, "pipe.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Input");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Abusing_External_Apps");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Abusing External Apps");
 	plugin_set(p, PLUGIN_LABEL, "Unix pipe input");
 	filter_register(f, p);
 
@@ -426,7 +426,7 @@ int pipe_out_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "pipe output");
 	plugin_set(p, PLUGIN_PIXMAP, "pipe.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Output");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Abusing_External_Apps");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Abusing External Apps");
 	plugin_set(p, PLUGIN_LABEL, "Unix pipe output");
 	filter_register(f, p);
 

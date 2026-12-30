@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "export.h"
 #include "glame_export.h"
+#include "glame_help.h"
 #include "glame_job.h"
 #include "glame_param.h"
 #include "glconfig.h"
@@ -643,6 +644,7 @@ static void glame_export_class_init(GlameExportClass *class)
 					save_action);
 	gtk_widget_class_install_action(widget_class, "export.cancel", NULL,
 					cancel_action);
+	glame_help_bind(widget_class, "The Export Dialog");
 }
 
 static void glame_export_init(GlameExport *self)

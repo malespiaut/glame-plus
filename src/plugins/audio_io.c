@@ -267,7 +267,7 @@ filter_t *aio_generic_register_input(plugin_t *pl, char *name,
 	plugin_set(pl, PLUGIN_DESCRIPTION, "record stream");
 	plugin_set(pl, PLUGIN_PIXMAP, "input.png");
 	plugin_set(pl, PLUGIN_CATEGORY, "Input");
-	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "Audio_I_O");
+	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "Audio I/O");
 	filter_register(filter, pl);
 
 	return filter;
@@ -307,7 +307,7 @@ filter_t *aio_generic_register_output(plugin_t *pl, char *name, int (*f)(filter_
 	plugin_set(pl, PLUGIN_DESCRIPTION, "playback stream");
 	plugin_set(pl, PLUGIN_PIXMAP, "output.png");
         plugin_set(pl, PLUGIN_CATEGORY, "Output");
-	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "Audio_I_O");	
+	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "Audio I/O");	
 	
 	filter_register(filter, pl);
 
@@ -352,7 +352,7 @@ int audio_out_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "playback stream");
 	plugin_set(p, PLUGIN_PIXMAP, "output.png");
         plugin_set(p, PLUGIN_CATEGORY, "Output");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Audio_I_O");	
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Audio I/O");	
 
 	return filter_register(audio_out_f, p);
 }
@@ -384,7 +384,7 @@ int audio_in_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "record stream");
 	plugin_set(p, PLUGIN_PIXMAP, "input.png");
         plugin_set(p, PLUGIN_CATEGORY, "Input");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Audio_I_O");	
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Audio I/O");	
 
 	return filter_register(audio_in_f, p);
 }

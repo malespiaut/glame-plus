@@ -127,7 +127,7 @@ int drop_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "drops n streams");
 	plugin_set(p, PLUGIN_PIXMAP, "drop.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Routing");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions_and_Dead_Ends");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions and Dead Ends");
 	
 	return filter_register(f, p);
 }
@@ -386,7 +386,7 @@ int one2n_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "replicates one input n times");
 	plugin_set(p, PLUGIN_PIXMAP, "one2n.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Routing");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions_and_Dead_Ends");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions and Dead Ends");
 
 	return filter_register(f, p);
 }
@@ -564,7 +564,7 @@ int buffer_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "buffers a stream");
 	plugin_set(p, PLUGIN_PIXMAP, "buffer.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Routing");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions_and_Dead_Ends");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions and Dead Ends");
 	
 	return filter_register(f, p);
 }

@@ -11,6 +11,7 @@
 #include "glame_network_dialogs.h"
 #include "glame_network_file.h"
 #include "glame_network_window.h"
+#include "glame_help.h"
 #include "glame_plugin_name.h"
 #include "glame_wave_window.h"
 #include "glmid.h"
@@ -633,6 +634,7 @@ static void glame_network_window_class_init(GlameNetworkWindowClass *class)
 				actions[i].name, NULL);
 		}
 	}
+	glame_help_bind(widget_class, "The Filternetwork Editor");
 }
 
 static void glame_network_window_init(GlameNetworkWindow *self)

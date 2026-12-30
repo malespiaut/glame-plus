@@ -185,8 +185,13 @@ void ui_type_key(GtkWindow *window, guint key, GdkModifierType modifiers)
 {
 	GtkWidget *widget = gtk_window_get_focus(window);
 
+	if (!widget) {
+		widget = GTK_WIDGET(window);
+	}
 	while (widget && !try_key(widget, key, modifiers)) {
-		widget = gtk_widget_get_parent(widget);
+		/* The window gets no keys while it has a dialog. */
+		widget = ADW_IS_DIALOG(widget) ? NULL
+			: gtk_widget_get_parent(widget);
 	}
 	g_assert_nonnull(widget);
 }

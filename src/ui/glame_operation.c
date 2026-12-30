@@ -740,19 +740,13 @@ static void cancel_action(GtkWidget *widget, const char *name,
 	adw_dialog_close(ADW_DIALOG(widget));
 }
 
-static void help_failed(GtkWidget *widget, const char *error)
-{
-	show_error(GLAME_OPERATION(widget), error);
-}
-
 static void help_action(GtkWidget *widget, const char *name,
 			GVariant *parameter)
 {
 	plugin_t *plugin = plugin_get(
 		dialog_plugins[GLAME_OPERATION(widget)->kind]);
 
-	glame_help_open(widget, plugin_query(plugin, PLUGIN_GUI_HELP_PATH),
-			help_failed);
+	glame_help_open(widget, plugin_query(plugin, PLUGIN_GUI_HELP_PATH));
 }
 
 
@@ -837,6 +831,8 @@ static void glame_operation_class_init(GlameOperationClass *class)
 					cancel_action);
 	gtk_widget_class_install_action(widget_class, "operation.help", NULL,
 					help_action);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F1, 0,
+					    "operation.help", NULL);
 }
 
 static void glame_operation_init(GlameOperation *self)

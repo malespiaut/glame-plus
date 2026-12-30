@@ -6,6 +6,7 @@
 
 #include <string.h>
 #include <glib/gi18n.h>
+#include "glame_help.h"
 #include "glame_plugin_name.h"
 #include "glmid.h"
 
@@ -93,6 +94,7 @@ static void glame_plugin_name_class_init(GlamePluginNameClass *class)
 	gtk_widget_class_bind_template_callback(widget_class, apply_clicked);
 	gtk_widget_class_bind_template_callback(widget_class,
 						adw_dialog_close);
+	glame_help_bind(widget_class, "The Filternetwork Editor");
 }
 
 static void glame_plugin_name_init(GlamePluginName *self)

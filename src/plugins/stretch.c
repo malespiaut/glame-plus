@@ -326,7 +326,7 @@ int stretch_register(plugin_t *p)
 		   "stretch a stream by a given factor");
 	plugin_set(p, PLUGIN_PIXMAP, "stretch.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Time");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }

@@ -14,6 +14,7 @@
 #include "glame_operation.h"
 #include "glame_wave_view.h"
 #include "glame_wave_window.h"
+#include "glame_help.h"
 #include "glconfig.h"
 #include "network_utils.h"
 
@@ -1576,6 +1577,7 @@ static void glame_wave_window_class_init(GlameWaveWindowClass *class)
 					    GDK_SHIFT_MASK, "menu.popup", NULL);
 	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_Menu, 0,
 					    "menu.popup", NULL);
+	glame_help_bind(widget_class, "The Wave Editor");
 }
 
 static void glame_wave_window_init(GlameWaveWindow *self)

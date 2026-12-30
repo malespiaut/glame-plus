@@ -8,6 +8,7 @@
 #include <glib/gi18n.h>
 #include "glame_job.h"
 #include "glame_preferences.h"
+#include "glame_help.h"
 #include "glame_swapfile_page.h"
 #include "glconfig.h"
 #include "glplugin.h"
@@ -406,6 +407,7 @@ static void glame_preferences_class_init(GlamePreferencesClass *class)
 	gtk_widget_class_bind_template_callback(widget_class, plugin_label);
 	gtk_widget_class_install_action(widget_class, "preferences.browse",
 					NULL, browse_action);
+	glame_help_bind(widget_class, "The Preferences Dialog");
 }
 
 static void glame_preferences_init(GlamePreferences *self)

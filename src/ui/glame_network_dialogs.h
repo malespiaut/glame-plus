@@ -10,8 +10,12 @@
 #include <adwaita.h>
 #include "filter.h"
 
-/* Each of these shows a dialog over parent, a widget in a window. The dialogs
- * follow the network, and close when what they show is deleted. */
+/* The name of the page about the filter, for glame_help_open(). */
+const char *glame_filter_help(filter_t *filter);
+
+/* Each of these shows a dialog over parent, a widget in a window with the action
+ * of glame_help_bind(). The dialogs follow the network, and close when what they
+ * show is deleted. */
 
 /* The parameters of one or more filters. If all are of the same type, there is
  * one set of controls, and each change applies to all of them. */

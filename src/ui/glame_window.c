@@ -7,6 +7,7 @@
 #include <glib/gi18n.h>
 #include "glame_window.h"
 #include "glame_export.h"
+#include "glame_help.h"
 #include "glame_import.h"
 #include "glame_network_file.h"
 #include "glame_network_window.h"
@@ -456,6 +457,7 @@ static void glame_window_class_init(GlameWindowClass *class)
 		gtk_widget_class_install_action(widget_class, move_actions[i],
 						NULL, move_action);
 	}
+	glame_help_bind(widget_class, "The Main Window");
 
 	/* Not as accelerators of the application: those come before the text
 	 * fields, which use the same keys. */

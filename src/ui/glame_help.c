@@ -7,44 +7,73 @@
 #include <glib/gi18n.h>
 #include "glame_help.h"
 
-typedef struct {
-	GtkWidget *widget;
-	void (*failed)(GtkWidget *widget, const char *error);
-} request_t;
+/* Names the page like makeinfo, see "HTML Xref Node Name Expansion" in the
+ * manual of Texinfo. */
+static GFile *get_page(const char *node)
+{
+	const char *directory = g_getenv("GLAME_HELP_PATH");
+	GString *name = g_string_new(NULL);
+	GFile *page;
+
+	for (; *node; node++) {
+		if (g_ascii_isalnum(*node)) {
+			g_string_append_c(name, *node);
+		} else if (*node == ' ') {
+			g_string_append_c(name, '-');
+		} else {
+			g_string_append_printf(name, "_%04x", (guchar)*node);
+		}
+	}
+	g_string_append(name, ".html");
+	page = g_file_new_build_filename(directory ? directory : PKGHELPDIR,
+					 name->str, NULL);
+	g_string_free(name, TRUE);
+
+	return page;
+}
 
 static void help_opened(GObject *launcher, GAsyncResult *result, gpointer data)
 {
-	request_t *request = data;
+	GtkWidget *widget = data;
 	GError *error = NULL;
-	char *text;
+	AdwDialog *dialog;
 
-	if (!gtk_uri_launcher_launch_finish(GTK_URI_LAUNCHER(launcher), result,
-					    &error)) {
-		/* For example "info:glame#Echo" */
-		text = g_strdup_printf(
-			_("Cannot open %s: %s"),
-			gtk_uri_launcher_get_uri(GTK_URI_LAUNCHER(launcher)),
-			error->message);
-		request->failed(request->widget, text);
-		g_free(text);
+	if (!gtk_file_launcher_launch_finish(GTK_FILE_LAUNCHER(launcher),
+					     result, &error)) {
+		/* The window can be closed by now. */
+		if (gtk_widget_get_root(widget)) {
+			dialog = adw_alert_dialog_new(
+				_("Cannot Open the Manual"), error->message);
+			adw_alert_dialog_add_response(ADW_ALERT_DIALOG(dialog),
+						      "close", _("_Close"));
+			adw_dialog_present(dialog, widget);
+		}
 		g_error_free(error);
 	}
-	g_object_unref(request->widget);
-	g_free(request);
+	g_object_unref(widget);
 }
 
-void glame_help_open(GtkWidget *widget, const char *node,
-		     void (*failed)(GtkWidget *widget, const char *error))
+void glame_help_open(GtkWidget *widget, const char *node)
 {
-	char *uri = g_strconcat("info:glame#", node, NULL);
-	GtkUriLauncher *launcher = gtk_uri_launcher_new(uri);
-	request_t *request = g_new(request_t, 1);
+	GFile *page = get_page(node);
+	GtkFileLauncher *launcher = gtk_file_launcher_new(page);
 
-	request->widget = g_object_ref(widget);
-	request->failed = failed;
-	gtk_uri_launcher_launch(launcher,
-				GTK_WINDOW(gtk_widget_get_root(widget)), NULL,
-				help_opened, request);
+	gtk_file_launcher_launch(launcher,
+				 GTK_WINDOW(gtk_widget_get_root(widget)), NULL,
+				 help_opened, g_object_ref(widget));
 	g_object_unref(launcher);
-	g_free(uri);
+	g_object_unref(page);
+}
+
+static void help_action(GtkWidget *widget, const char *name, GVariant *node)
+{
+	glame_help_open(widget, g_variant_get_string(node, NULL));
+}
+
+void glame_help_bind(GtkWidgetClass *widget_class, const char *node)
+{
+	gtk_widget_class_install_action(widget_class, "help.open", "s",
+					help_action);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F1, 0,
+					    "help.open", "s", node);
 }

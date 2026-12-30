@@ -138,6 +138,7 @@ configure_file(output: 'config.h', configuration: conf)
 
 
 pkglibdir = get_option('prefix') / get_option('libdir') / 'glame'
+pkghelpdir = get_option('prefix') / get_option('datadir') / 'doc/glame/html'
 pkgpixmapsdir = get_option('prefix') / get_option('datadir') / 'glame/pixmaps'
 pkgscriptsdir = get_option('prefix') / get_option('datadir') / 'glame/scripts'
 
@@ -151,6 +152,7 @@ subdir('src')
 
 build_src = meson.current_build_dir() / 'src'
 uninstalled_env = environment({
+  'GLAME_HELP_PATH': meson.current_build_dir() / 'doc/html',
   'GLAME_PIXMAP_PATH': meson.current_source_dir() / 'data/pixmaps',
   'GLAME_PLUGIN_PATH': build_src / 'plugins',
   'GLAME_SCRIPT_PATH': [build_src / 'glmid', build_src / 'plugins'],

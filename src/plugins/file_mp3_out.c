@@ -380,7 +380,7 @@ int write_mp3_file_register(plugin_t * pl)
 	plugin_set(pl, PLUGIN_DESCRIPTION, "write a mp3 file");
 	plugin_set(pl, PLUGIN_PIXMAP, "output.png");
 	plugin_set(pl, PLUGIN_CATEGORY, "Output");
-	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File_I_O");
+	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File I/O");
 
 	filter_register(f, pl);
 	defaults = f;

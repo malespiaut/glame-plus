@@ -49,8 +49,14 @@ void glame_dialog_close_at(AdwDialog *dialog, glsig_emitter_t *emitter,
 	add_forward(dialog, emitter, deleted, deleted_signal, dialog);
 }
 
-static AdwDialog *new_dialog(const char *title, GtkWidget *content)
+/* The page of a dialog that is not about one filter. */
+#define EDITOR_PAGE "The Filternetwork Editor"
+
+/* F1 opens the page of the manual. The window gets no keys meanwhile. */
+static AdwDialog *new_dialog(const char *title, GtkWidget *content,
+			     const char *page)
 {
+	GtkEventController *keys = gtk_shortcut_controller_new();
 	AdwDialog *dialog = adw_dialog_new();
 	GtkWidget *view = adw_toolbar_view_new();
 	char *valid = g_utf8_make_valid(title, -1);
@@ -63,7 +69,34 @@ static AdwDialog *new_dialog(const char *title, GtkWidget *content)
 	adw_dialog_set_content_width(dialog, 480);
 	g_free(valid);
 
+	gtk_shortcut_controller_add_shortcut(
+		GTK_SHORTCUT_CONTROLLER(keys),
+		gtk_shortcut_new_with_arguments(
+			gtk_keyval_trigger_new(GDK_KEY_F1, 0),
+			gtk_named_action_new("help.open"), "s", page));
+	gtk_widget_add_controller(GTK_WIDGET(dialog), keys);
+
 	return dialog;
+}
+
+const char *glame_filter_help(filter_t *filter)
+{
+	const char *page = filter->plugin
+		? plugin_query(filter->plugin, PLUGIN_GUI_HELP_PATH) : NULL;
+
+	return page ? page : "Plugin Collection";
+}
+
+static void add_help_button(AdwDialog *dialog, const char *page)
+{
+	GtkWidget *bar = gtk_action_bar_new();
+	GtkWidget *button = gtk_button_new_with_mnemonic(_("_Help"));
+
+	gtk_actionable_set_action_name(GTK_ACTIONABLE(button), "help.open");
+	gtk_actionable_set_action_target(GTK_ACTIONABLE(button), "s", page);
+	gtk_action_bar_pack_end(GTK_ACTION_BAR(bar), button);
+	adw_toolbar_view_add_bottom_bar(
+		ADW_TOOLBAR_VIEW(adw_dialog_get_child(dialog)), bar);
 }
 
 void glame_show_error(GtkWidget *parent, const char *text)
@@ -162,6 +195,8 @@ void glame_show_node_params(GtkWidget *parent, GPtrArray *filters)
 {
 	filter_t *first = g_ptr_array_index(filters, 0);
 	const gboolean is_linked = filters->len > 1 && have_same_type(filters);
+	const gboolean has_page = filters->len == 1 || is_linked;
+	const char *help = has_page ? glame_filter_help(first) : EDITOR_PAGE;
 	GtkWidget *page = adw_preferences_page_new();
 	AdwDialog *dialog;
 	char *title;
@@ -170,8 +205,11 @@ void glame_show_node_params(GtkWidget *parent, GPtrArray *filters)
 	title = filters->len == 1 ? g_strdup(filter_name(first))
 		: g_strdup_printf(ngettext("%u Node", "%u Nodes",
 					   filters->len), filters->len);
-	dialog = new_dialog(title, page);
+	dialog = new_dialog(title, page, help);
 	g_free(title);
+	if (has_page) {
+		add_help_button(dialog, help);
+	}
 
 	for (i = 0; i < filters->len; i++) {
 		filter_t *filter = g_ptr_array_index(filters, i);
@@ -208,7 +246,7 @@ void glame_show_pipe_params(GtkWidget *parent, filter_pipe_t *pipe,
 			    filter_paramdb_t *params, const char *title)
 {
 	GtkWidget *page = adw_preferences_page_new();
-	AdwDialog *dialog = new_dialog(title, page);
+	AdwDialog *dialog = new_dialog(title, page, EDITOR_PAGE);
 
 	add_group(page, glame_param_panel_new(params));
 	glame_dialog_close_at(dialog, filterpipe_emitter(pipe),
@@ -326,7 +364,7 @@ void glame_show_node_about(GtkWidget *parent, filter_t *filter)
 	add_group(page, ports);
 	add_group(page, params);
 
-	dialog = new_dialog(_("About Node"), page);
+	dialog = new_dialog(_("About Node"), page, glame_filter_help(filter));
 	glame_dialog_close_at(dialog, filter_emitter(filter),
 			      GLSIG_FILTER_DELETED);
 	adw_dialog_present(dialog, parent);
@@ -452,7 +490,7 @@ void glame_show_network_params(GtkWidget *parent, filter_t *net)
 	self->page = adw_preferences_page_new();
 	show_interface(self);
 
-	dialog = new_dialog(_("Network Properties"), self->page);
+	dialog = new_dialog(_("Network Properties"), self->page, EDITOR_PAGE);
 	g_object_set_data_full(G_OBJECT(dialog), "interface", self, g_free);
 	glame_dialog_close_at(dialog, filter_emitter(net),
 			      GLSIG_FILTER_DELETED);

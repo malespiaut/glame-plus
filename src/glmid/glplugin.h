@@ -106,7 +106,7 @@ plugin_t *plugin_next(plugin_t *plugin);
 #define PLUGIN_FILTER "!filter"
 #define PLUGIN_GPSMOP "!gpsmop"
 #define PLUGIN_PARENT "!parent"
-#define PLUGIN_GUI_HELP_PATH "!guihelppath"
+#define PLUGIN_GUI_HELP_PATH "!guihelppath"	/* a node of doc/glame.texi */
 #define PLUGIN_LABEL "!label"
 
 #ifdef __cplusplus

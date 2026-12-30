@@ -1835,26 +1835,12 @@ static void show_about(GlameNetworkView *self)
 	}
 }
 
-static void help_failed(GtkWidget *widget, const char *error)
-{
-	/* The window can be closed by now. */
-	if (gtk_widget_get_root(widget)) {
-		glame_show_error(widget, error);
-	}
-}
-
 static void show_help(GlameNetworkView *self)
 {
 	filter_t *filter = get_focused_filter(self);
-	const char *page;
 
-	if (!filter) {
-		return;
-	}
-	page = filter->plugin
-		? plugin_query(filter->plugin, PLUGIN_GUI_HELP_PATH) : NULL;
-	glame_help_open(GTK_WIDGET(self), page ? page : "Plugin_Collection",
-			help_failed);
+	glame_help_open(GTK_WIDGET(self), filter ? glame_filter_help(filter)
+			: "The Filternetwork Editor");
 }
 
 static filter_pipe_t *get_focused_pipe(GlameNetworkView *self)
@@ -1956,7 +1942,8 @@ static const struct {
 	{ GDK_KEY_Menu, 0, "network.menu" },
 	{ GDK_KEY_F10, GDK_SHIFT_MASK, "network.menu" },
 	{ GDK_KEY_Insert, 0, "network.add" },
-	{ GDK_KEY_Return, GDK_ALT_MASK, "network.properties" }
+	{ GDK_KEY_Return, GDK_ALT_MASK, "network.properties" },
+	{ GDK_KEY_F1, 0, "network.help" }
 };
 
 static void run_action(GtkWidget *widget, const char *name,

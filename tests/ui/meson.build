@@ -25,13 +25,18 @@ ui_tests = {
   'apply': 'C.UTF-8',
   'play': 'C.UTF-8',
   'operation': 'C.UTF-8',
+  'help': 'C.UTF-8',
   'locale': 'fr_FR.UTF-8',
 }
 # To replace functions of the engine.
 ui_link_args = {
   'apply': [
-    '-Wl,--wrap=gtk_uri_launcher_launch',
-    '-Wl,--wrap=gtk_uri_launcher_launch_finish',
+    '-Wl,--wrap=gtk_file_launcher_launch',
+    '-Wl,--wrap=gtk_file_launcher_launch_finish',
+  ],
+  'help': [
+    '-Wl,--wrap=gtk_file_launcher_launch',
+    '-Wl,--wrap=gtk_file_launcher_launch_finish',
   ],
   'import': ['-Wl,--wrap=import_file'],
   'network-file': [
@@ -40,8 +45,8 @@ ui_link_args = {
   ],
   'network-menu': [
     '-Wl,--wrap=gtk_gesture_single_get_current_button',
-    '-Wl,--wrap=gtk_uri_launcher_launch',
-    '-Wl,--wrap=gtk_uri_launcher_launch_finish',
+    '-Wl,--wrap=gtk_file_launcher_launch',
+    '-Wl,--wrap=gtk_file_launcher_launch_finish',
   ],
   'network-view': [
     '-Wl,--wrap=gtk_event_controller_get_current_event_state',
@@ -80,5 +85,5 @@ foreach name, locale : ui_tests
   test('ui ' + name, find_program('../run-ui.sh'),
     args: program,
     env: ui_env,
-    depends: [uninstalled_files, cglame])
+    depends: [uninstalled_files, cglame, manual_html])
 endforeach
