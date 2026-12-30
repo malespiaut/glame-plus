@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <sys/resource.h>
 #include <sys/wait.h>
+#include "clipboard.h"
 #include "glame_swapfile_page.h"
 #include "glame_window.h"
 #include "gpsm.h"
@@ -96,7 +97,10 @@ static void expect_project(void)
 static void test_first_run(GtkWindow *window)
 {
 	char *config = home_path(".glamerc");
+	SAMPLE samples[100] = { 0 };
 	gpsm_grp_t *project;
+	gpsm_swfile_t *swfile;
+	swfd_t fd;
 
 	expect_state(window, GLAME_SWAPFILE_WELCOME);
 	ui_save_png(window, "swapfile-welcome.png");
@@ -108,8 +112,18 @@ static void test_first_run(GtkWindow *window)
 	ui_save_png(window, "swapfile-open.png");
 
 	project = gpsm_newgrp("project");
-	gpsm_item_place(project, (gpsm_item_t *)gpsm_newswfile("track"), 0, 0);
+	swfile = gpsm_newswfile("track");
+	gpsm_item_place(project, (gpsm_item_t *)swfile, 0, 0);
 	gpsm_item_place(gpsm_root(), (gpsm_item_t *)project, 0, 0);
+
+	/* Quitting must delete this copy. */
+	fd = sw_open(gpsm_swfile_filename(swfile), O_RDWR);
+	g_assert_cmpint(sw_write(fd, samples, sizeof(samples)), ==,
+			sizeof(samples));
+	sw_close(fd);
+	gpsm_invalidate_swapfile(gpsm_swfile_filename(swfile));
+	g_assert_cmpint(clipboard_copy((gpsm_item_t *)project, 0,
+				       G_N_ELEMENTS(samples)), ==, 0);
 	g_free(config);
 }
 
@@ -117,6 +131,9 @@ static void test_restart(GtkWindow *window)
 {
 	expect_state(window, GLAME_SWAPFILE_OPEN);
 	expect_project();
+	/* A new process would show what is left as unrecognized tracks. This one
+	 * still knows them. */
+	g_assert_true(clipboard_is_empty());
 }
 
 static void rename_in_home(const char *from, const char *to)
