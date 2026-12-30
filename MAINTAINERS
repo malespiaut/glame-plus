@@ -18,9 +18,6 @@ hash: richi
 mid-layer: richi
 	src/glmid/* apart from glame.scm
 
-gui: xwolf, richi
-	src/gui/*
-
 plugins: mag
 	src/plugins/* (unless listed elsewhere)
      mag, nold
