@@ -39,7 +39,10 @@
           </object>
         </child>
         <property name="content">
-          <object class="GtkScrolledWindow" id="scrolled"/>
+          <object class="GtkScrolledWindow" id="scrolled">
+            <!-- It would take the focus of the arrow keys, but not show it. -->
+            <property name="focusable">False</property>
+          </object>
         </property>
       </object>
     </property>

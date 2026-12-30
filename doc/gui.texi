@@ -260,8 +260,9 @@ file before closing the window, as this wave is not in the project tree either.
 
 @item Import...
 Imports files into the GLAME swapfile without creating a project first: each
-file becomes a project. This entry is in the main menu. You can also drop
-files from a file manager on the project tree. @xref{The Import Dialog}.
+file becomes a project. This entry is in the main menu, and while there are no
+projects, the window has a button for it. You can also drop files from a file
+manager on the project tree. @xref{The Import Dialog}.
 
 @item Empty [deleted]
 Deletes all entries in the @code{[deleted]} folder. This operation cannot

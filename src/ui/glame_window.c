@@ -112,8 +112,6 @@ static void swapfile_state_changed(GlameWindow *self)
 	if (glame_swapfile_page_state(self->swapfile_page)
 	    == GLAME_SWAPFILE_OPEN) {
 		glame_tree_set_root(self->tree, gpsm_root());
-		gtk_stack_set_visible_child(self->stack,
-					    GTK_WIDGET(self->tree));
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
 					      "win.preferences", TRUE);
 		gtk_widget_action_set_enabled(GTK_WIDGET(self),
@@ -134,6 +132,9 @@ static void swapfile_state_changed(GlameWindow *self)
 			gtk_widget_action_set_enabled(GTK_WIDGET(self),
 						      editor_actions[i], TRUE);
 		}
+		/* After the actions: the focus goes to a button of one. */
+		gtk_stack_set_visible_child(self->stack,
+					    GTK_WIDGET(self->tree));
 		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
 					       self->tree_actions);
 		add_shortcuts(self);
@@ -538,6 +539,21 @@ static void glame_window_class_init(GlameWindowClass *class)
 			    "help.open", "The Main Window");
 }
 
+static void dialog_changed(GlameWindow *self)
+{
+	GtkWidget *focus;
+
+	import_waiting(self);
+	/* A closed dialog gives the focus back. After the first import that is
+	 * the page without projects, which is gone. */
+	focus = gtk_window_get_focus(GTK_WINDOW(self));
+	if (focus && !gtk_widget_get_mapped(focus)) {
+		gtk_window_set_focus(GTK_WINDOW(self), NULL);
+		gtk_widget_child_focus(GTK_WIDGET(self->tree),
+				       GTK_DIR_TAB_FORWARD);
+	}
+}
+
 static void glame_window_init(GlameWindow *self)
 {
 	GtkDropTarget *drop_target;
@@ -546,7 +562,7 @@ static void glame_window_init(GlameWindow *self)
 	self->waiting = g_list_store_new(G_TYPE_FILE);
 	gtk_widget_init_template(GTK_WIDGET(self));
 	g_signal_connect(self, "notify::visible-dialog",
-			 G_CALLBACK(import_waiting), NULL);
+			 G_CALLBACK(dialog_changed), NULL);
 	self->tree_actions = glame_tree_actions_new(GTK_WIDGET(self));
 	self->accel_problem = glame_accel_load();
 	g_menu_append_submenu(self->project_section, _("Gro_up or Track"),
