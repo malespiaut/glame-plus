@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="GlameAccelDialog" parent="AdwDialog">
+    <property name="title" translatable="yes">Keyboard Shortcuts</property>
+    <property name="content-width">560</property>
+    <property name="content-height">600</property>
+    <child>
+      <object class="GtkEventControllerKey">
+        <property name="propagation-phase">capture</property>
+        <signal name="key-pressed" handler="key_pressed"/>
+      </object>
+    </child>
+    <property name="child">
+      <object class="AdwNavigationView" id="view">
+        <child>
+          <object class="AdwNavigationPage">
+            <property name="title" translatable="yes">Keyboard Shortcuts</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar">
+                    <child type="start">
+                      <object class="GtkButton" id="add">
+                        <property name="icon-name">list-add-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Add Shortcut</property>
+                        <signal name="clicked" handler="add_clicked" swapped="yes"/>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <property name="content">
+                  <object class="AdwPreferencesPage" id="page"/>
+                </property>
+                <child type="bottom">
+                  <object class="GtkButton" id="reset">
+                    <property name="label" translatable="yes">_Reset All…</property>
+                    <property name="use-underline">True</property>
+                    <property name="halign">center</property>
+                    <property name="margin-top">6</property>
+                    <property name="margin-bottom">6</property>
+                    <signal name="clicked" handler="reset_clicked" swapped="yes"/>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwNavigationPage" id="form">
+            <property name="tag">form</property>
+            <property name="title" translatable="yes">Shortcut</property>
+            <property name="child">
+              <object class="AdwToolbarView">
+                <child type="top">
+                  <object class="AdwHeaderBar">
+                    <property name="show-end-title-buttons">False</property>
+                    <child type="end">
+                      <object class="GtkButton" id="save">
+                        <property name="label" translatable="yes">_Save</property>
+                        <property name="use-underline">True</property>
+                        <signal name="clicked" handler="save_clicked" swapped="yes"/>
+                        <style>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <property name="content">
+                  <object class="AdwPreferencesPage">
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <child>
+                          <object class="AdwComboRow" id="scope">
+                            <property name="title" translatable="yes">Window</property>
+                            <signal name="notify::selected" handler="update_form" swapped="yes"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwActionRow">
+                            <property name="title" translatable="yes">Key</property>
+                            <property name="activatable-widget">key</property>
+                            <child type="suffix">
+                              <object class="GtkToggleButton" id="key">
+                                <property name="valign">center</property>
+                                <signal name="toggled" handler="update_form" swapped="yes"/>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwEntryRow" id="desc">
+                            <property name="title" translatable="yes">Description</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <child>
+                          <object class="GtkLabel" id="warning">
+                            <property name="wrap">True</property>
+                            <property name="xalign">0</property>
+                            <property name="accessible-role">alert</property>
+                            <style>
+                              <class name="warning"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title" translatable="yes">Scheme Code</property>
+                        <child>
+                          <object class="GtkScrolledWindow">
+                            <property name="min-content-height">140</property>
+                            <property name="overflow">hidden</property>
+                            <style>
+                              <class name="card"/>
+                            </style>
+                            <property name="child">
+                              <object class="GtkTextView">
+                                <property name="monospace">True</property>
+                                <property name="wrap-mode">word-char</property>
+                                <property name="accepts-tab">False</property>
+                                <property name="top-margin">9</property>
+                                <property name="bottom-margin">9</property>
+                                <property name="left-margin">9</property>
+                                <property name="right-margin">9</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Scheme Code</property>
+                                </accessibility>
+                                <property name="buffer">
+                                  <object class="GtkTextBuffer" id="code">
+                                    <signal name="changed" handler="update_form" swapped="yes"/>
+                                  </object>
+                                </property>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <child>
+                          <object class="GtkButton" id="remove">
+                            <property name="label" translatable="yes">_Remove Shortcut</property>
+                            <property name="use-underline">True</property>
+                            <property name="halign">center</property>
+                            <signal name="clicked" handler="remove_clicked" swapped="yes"/>
+                            <style>
+                              <class name="destructive-action"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

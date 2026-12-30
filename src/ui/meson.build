@@ -12,6 +12,9 @@ ui_deps = [gtk, adwaita, guile, dependency('bdw-gc'), libxml]
 
 libglameui = static_library('glameui',
   'glame_about.c',
+  'glame_accel.c',
+  'glame_accel_dialog.c',
+  'glame_accel_script.c',
   'glame_add_node.c',
   'glame_application.c',
   'glame_apply.c',

@@ -627,6 +627,13 @@ static void test_keys(GtkWindow *window)
 	press(window, GDK_KEY_space, GDK_SHIFT_MASK);
 	expect_loop(window, START, LENGTH);
 
+	/* From the marker to the end of the selection */
+	set_marker(window, START + 200);
+	set_limits(NO_LIMIT, NO_LIMIT);
+	press(window, GDK_KEY_space, GDK_CONTROL_MASK | GDK_SHIFT_MASK);
+	ui_wait_until(is_idle, window);
+	expect_sound(START + 200, LENGTH - 200, 3);
+
 	press(window, GDK_KEY_r, 0);
 	expect_message(window, "Cannot Record", "Turn on “Record”");
 }

@@ -1,5 +1,6 @@
 # Name: the locale that the test runs in.
 ui_tests = {
+  'accel': 'C.UTF-8',
   'window': 'C.UTF-8',
   'console': 'C.UTF-8',
   'swapfile': 'C.UTF-8',

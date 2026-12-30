@@ -6,6 +6,7 @@
 
 #include <math.h>
 #include <glib/gi18n.h>
+#include "glame_accel.h"
 #include "glame_add_node.h"
 #include "glame_forward.h"
 #include "glame_help.h"
@@ -1910,7 +1911,7 @@ static const struct {
 	{ "network.network-properties", show_network_params }
 };
 
-/* From src/gui/default-accels and doc/gui.texi, and what is usual today. */
+/* Besides those in default-accels, where the plus needs Shift. */
 static const struct {
 	guint key;
 	GdkModifierType modifiers;
@@ -1920,25 +1921,13 @@ static const struct {
 	{ GDK_KEY_KP_Enter, 0, "network.connect" },
 	{ GDK_KEY_space, 0, "network.connect" },
 	{ GDK_KEY_space, GDK_CONTROL_MASK, "network.toggle" },
-	{ GDK_KEY_y, 0, "network.copy" },
 	{ GDK_KEY_c, GDK_CONTROL_MASK, "network.copy" },
-	{ GDK_KEY_p, 0, "network.paste" },
 	{ GDK_KEY_v, GDK_CONTROL_MASK, "network.paste" },
-	{ GDK_KEY_d, 0, "network.delete" },
-	{ GDK_KEY_Delete, 0, "network.delete" },
 	{ GDK_KEY_KP_Delete, 0, "network.delete" },
 	{ GDK_KEY_BackSpace, 0, "network.delete" },
-	{ GDK_KEY_g, 0, "network.group" },
-	{ GDK_KEY_u, 0, "network.ungroup" },
-	{ GDK_KEY_c, 0, "network.collapse" },
-	{ GDK_KEY_e, 0, "network.expand" },
 	{ GDK_KEY_plus, 0, "network.zoom-in" },
 	{ GDK_KEY_KP_Add, 0, "network.zoom-in" },
-	{ GDK_KEY_Page_Down, 0, "network.zoom-in" },
-	{ GDK_KEY_minus, 0, "network.zoom-out" },
 	{ GDK_KEY_KP_Subtract, 0, "network.zoom-out" },
-	{ GDK_KEY_Page_Up, 0, "network.zoom-out" },
-	{ GDK_KEY_v, 0, "network.view-all" },
 	{ GDK_KEY_Menu, 0, "network.menu" },
 	{ GDK_KEY_F10, GDK_SHIFT_MASK, "network.menu" },
 	{ GDK_KEY_Insert, 0, "network.add" },
@@ -2101,9 +2090,9 @@ static void glame_network_view_class_init(GlameNetworkViewClass *class)
 						NULL, run_action);
 	}
 	for (i = 0; i < G_N_ELEMENTS(keys); i++) {
-		gtk_widget_class_add_binding_action(
-			widget_class, keys[i].key, keys[i].modifiers,
-			keys[i].action, NULL);
+		glame_accel_bind(widget_class, GLAME_ACCEL_NETWORK,
+				 keys[i].key, keys[i].modifiers,
+				 keys[i].action);
 	}
 	gtk_widget_class_add_binding(widget_class, GDK_KEY_Escape, 0,
 				     cancel_pipe, NULL);
