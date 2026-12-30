@@ -6,1228 +6,3211 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2007-06-07 12:21+0200\n"
+"POT-Creation-Date: 2026-12-30 16:44+0100\n"
 "PO-Revision-Date: 2002-10-05 22:00+10\n"
 "Last-Translator: Laurent Georget <lgeorget@club-internet.fr>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/gui/main.c:77
-msgid "_New Project"
-msgstr "_Nouveau Projet"
+#: data/io.github.malespiaut.Glame.desktop.in:2
+msgid "GLAME"
+msgstr "GLAME"
 
-#: src/gui/main.c:77
-msgid "Creates a new Project group"
-msgstr "Créer un nouveau groupe Projet "
-
-#: src/gui/main.c:78
-msgid "Edit File..."
-msgstr "Editer un fichier"
-
-#: src/gui/main.c:78
-msgid "Imports a file and opens the waveedit window"
-msgstr "Importer un fichier et ouvrir une fenetre d'édition audio"
-
-#: src/gui/main.c:79
+#: data/io.github.malespiaut.Glame.desktop.in:3
 #, fuzzy
-msgid "Record Wave..."
-msgstr "Enreg. depuis curseur"
+msgid "Audio Editor"
+msgstr "Éditeur audio"
 
-#: src/gui/main.c:79
-msgid "Opens a new waveedit window for recording"
-msgstr ""
+#: data/io.github.malespiaut.Glame.desktop.in:4
+#, fuzzy
+msgid "Edit audio and build networks of filters"
+msgstr "Éditer du son et construire des réseaux de filtres"
 
-#: src/gui/main.c:80 src/gui/tree/gltree.c:326
-msgid "Import..."
-msgstr "Importer..."
+#: data/io.github.malespiaut.Glame.desktop.in:11
+#, fuzzy
+msgid "sound;wave;record;effect;filter;mp3;ogg;"
+msgstr "son;onde;enregistrement;effet;filtre;mp3;ogg;"
 
-#: src/gui/main.c:80
-msgid "Imports a file"
-msgstr "Importe un fichier"
-
-#: src/gui/main.c:82
-msgid "Empty [deleted]"
-msgstr "Vider [deleted]"
-
-#: src/gui/main.c:82
-msgid "Kills [deleted] folder"
-msgstr "Tuer un dossier [deleted]"
-
-#: src/gui/main.c:84
-msgid "Show _console"
-msgstr "Afficher _console"
-
-#: src/gui/main.c:84
-msgid "Shows the GLAME console"
-msgstr "Afficher la console GLAME"
-
-#: src/gui/main.c:85
-msgid "Sync"
-msgstr "Sync"
-
-#: src/gui/main.c:85
-msgid "Syncs meta to disk"
-msgstr "Synchronise le fichier d'échange sur  disque"
-
-#: src/gui/main.c:95
-msgid "New Filternetwork"
-msgstr "Nouveau réseau de filtres"
-
-#: src/gui/main.c:95
-msgid "Creates a new filternetwork"
-msgstr "Créer un nouveau réseau de filtres"
-
-#: src/gui/main.c:98 src/gui/main.c:283
+#: src/gui/main.c:59 src/gui/main.c:90 src/ui/glame_network_file.c:155
 msgid "Load Plugin"
 msgstr "Charger Plugin"
 
-#: src/gui/main.c:98
+#: src/gui/main.c:59
 msgid "Loads and registers a plugin"
 msgstr "Charger et référencer un Plugin"
 
-#: src/gui/main.c:104 src/gui/waveeditgui.c:1511
-#: src/gui/edit_filter/canvasfilter.c:1079
-#: src/gui/edit_filter/filtereditgui.c:675
-msgid "_Help"
-msgstr "_Aide"
-
-#: src/gui/main.c:104 src/gui/waveeditgui.c:1511
-#: src/gui/edit_filter/filtereditgui.c:675
-msgid "Opens a gnome help browser"
-msgstr "Ouvrir un navigateur d'aide gnome"
-
-#: src/gui/main.c:105
-msgid "Quick Start Guide"
-msgstr "Guide rapide"
-
-#: src/gui/main.c:105
-msgid "Opens a gnome help browser with the quick start guide"
-msgstr "Ouvrir un navigateur d'aide avec le guide rapide"
-
-#: src/gui/main.c:106 src/gui/waveeditgui.c:1512
-#: src/gui/edit_filter/filtereditgui.c:676
-msgid "List key-bindings"
-msgstr "Liste des raccourcis clavier"
-
-#: src/gui/main.c:106 src/gui/waveeditgui.c:1512
-#: src/gui/edit_filter/filtereditgui.c:676
-msgid "Lists the current key-bindings"
-msgstr "Liste des raccourcis clavier actuels"
-
-#: src/gui/main.c:122
+#: src/gui/main.c:67
 msgid "_Project"
 msgstr "P_rojet"
 
-#: src/gui/main.c:129
+#: src/gui/main.c:74
 msgid "_Filternetwork"
 msgstr "_Réseau de filtres"
 
-#: src/gui/main.c:174
-msgid "New project"
-msgstr "Nouveau Projet"
-
-#: src/gui/main.c:206 src/gui/main.c:240
-msgid "Cannot open wave editor"
-msgstr "Ne peut ouvrir l'éditeur audio"
-
-#: src/gui/main.c:227
-msgid "New wave"
-msgstr ""
-
-#: src/gui/main.c:228 src/gui/tree/gltree.c:770
-msgid "left"
-msgstr "gauche"
-
-#: src/gui/main.c:230 src/gui/tree/gltree.c:772
-msgid "right"
-msgstr "droite"
-
-#: src/gui/main.c:272 src/gui/tree/gltree.c:920
-msgid "Cannot place imported wave"
-msgstr "Ne peut placer le son importé"
-
-#: src/gui/main.c:290
+#: src/gui/main.c:97
 msgid "Error loading plugin"
 msgstr "Erreur de chargement plugin"
 
-#: src/gui/main.c:428
-msgid "Property popup timeout [ms]"
-msgstr "Délai  pour afficher les propriétés [ms]"
+#: src/gui/tree/gltree.c:58
+msgid "Label"
+msgstr "Nom"
 
-#: src/gui/main.c:435
-msgid "Mac mode (one mouse button mode)"
-msgstr "Mode Mac (souris à un bouton)"
+#: src/gui/tree/gltree.c:63 src/ui/glame_tree.ui:184
+msgid "Size"
+msgstr "Taille"
 
-#: src/gui/main.c:450
-msgid "Scroll wave while playing"
-msgstr "Défile pendant lecture"
+#: src/gui/tree/gltree.c:68 src/ui/glame_tree.ui:218
+msgid "Tracks"
+msgstr "Pistes"
 
-#: src/gui/main.c:465
-msgid "You need lots of diskspace available at the swapfile location."
-msgstr "Il faut beaucoup d'espace disque pour le fichier d'échange audio."
+#: src/gui/tree/gltree.c:73 src/ui/glame_tree.ui:252
+msgid "Duration"
+msgstr "Durée"
 
-#: src/gui/main.c:467
-msgid "GLAME doesnt handle running out of disk space very well."
-msgstr "GLAME ne peut pas supporter un espace disque devenu nul ."
-
-#: src/gui/main.c:469 src/gui/main.c:471
-msgid "Swapfile Path"
-msgstr "Emplacement (chemin) du fichier d'échange "
-
-#: src/gui/main.c:480
-msgid "Maximum virtual memory used for caching [MB]"
-msgstr "Maximum de mémoire virtuelle utilisée pour le cache [MB]"
-
-#: src/gui/main.c:483
-msgid "NOTE: Swapfile settings take effect after restart only"
-msgstr ""
-"Les modifications du fichier d'échange  sont effectives  seulement après "
-"redémarrage . "
-
-#: src/gui/main.c:488
-msgid "Depth of undo stack"
-msgstr "Nombre de Undo possibles"
-
-#: src/gui/main.c:535
-msgid "Default input plugin (audio_in)"
-msgstr "Plugin d'entrée par défaut (audio_in)"
-
-#: src/gui/main.c:541
-msgid "Default input device"
-msgstr "Périphérique d'entrée par défaut "
-
-#: src/gui/main.c:545
-msgid "Default input sample rate"
-msgstr "Freq. d'échant. du périphérique d'entrée"
-
-#: src/gui/main.c:565
-msgid "Default output plugin (audio_out)"
-msgstr "Plugin de sortie par défaut (audio_out)"
-
-#: src/gui/main.c:571
-msgid "Default output device"
-msgstr "Périphérique de sortie par défaut"
-
-#: src/gui/main.c:578
-msgid "Size hint for audio buffers [samples]"
-msgstr "Taille suggérée des buffers [nb échantillons]"
-
-#: src/gui/main.c:608
-msgid "Swapfile"
-msgstr "Fichier d'échange"
-
-#: src/gui/main.c:616
-msgid "Filternetwork"
-msgstr "Réseau de filtres"
-
-#: src/gui/main.c:623
-msgid "Waveedit"
-msgstr "Editeur"
-
-#: src/gui/main.c:631
-msgid "Audio I/O"
-msgstr "Audio Entrées/Sorties"
-
-#: src/gui/main.c:701 src/gui/main.c:709
-msgid "Richard Guenther"
-msgstr "Richard Günther [Richi]"
-
-#: src/gui/main.c:702 src/gui/main.c:711
-msgid "Alexander Ehlert"
-msgstr ""
-
-#: src/gui/main.c:703 src/gui/main.c:710
-msgid "Daniel Kobras"
-msgstr ""
-
-#: src/gui/main.c:704
-msgid "Johannes Hirche"
-msgstr ""
-
-#: src/gui/main.c:705
-msgid "and others"
-msgstr "et d'autres"
-
-#: src/gui/main.c:724
-msgid ""
-"Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras and "
-"others"
-msgstr ""
-"Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras "
-"etd'autres"
-
-#: src/gui/main.c:726
-msgid ""
-"This program is free software; you can redistribute it and/or modify it "
-"under the terms of the GNU General Public License as published by the Free "
-"Software Foundation; either version 2 of the License, or (at your option) "
-"any later version.\n"
-"This program is distributed in the hope that it will be useful, but WITHOUT "
-"ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or "
-"FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for "
-"more details.\n"
-"You should have received a copy of the GNU General Public License along with "
-"this program; if not, write to the Free Software Foundation, Inc., 59 Temple "
-"Place, Suite 330, Boston, MA  02111-1307  USA"
-msgstr ""
-"Ce programme est un logiciel libre; vous pouvez le redistribuer et/ou le "
-"modifier sousles termes de la GNU General Public License publiée par la Free "
-"Software Foundation; soit la version 2 de la Licence, soit (à votre choix) "
-"une version ultérieure.\n"
-"Ce programme est distribué dans l'espoir qu'il soit utile, mais SANS AUCUNE "
-"GARANTIE. Voir la Gnu General Public License pour plus de détails .\n"
-"Vous devriez avoir reçu une copie de la GNU General Public License avec ce "
-"programme; sinon, écrivez à la Free Software Foundation  Inc., 59 Temple "
-"Place, Suite 330, Boston, MA  02111-1307  USA"
-
-#: src/gui/main.c:739
-msgid ""
-"Daniel Kobras\n"
-"Laurent Georget\n"
-"Benno Senoner\n"
-"Allan Lyckegaard"
-msgstr ""
-
-#: src/gui/main.c:793
-#, c-format
-msgid ""
-"The GLAME swapfile subsystem is about to commit suicide.\n"
-"The reason for this is:\n"
-"    %s\n"
-"The current pending libc error is:\n"
-"    %s\n"
-"Just restart GLAME after fixing the above (which may be\n"
-"an internal GLAME error, too).\n"
-"\n"
-"-- BYE BYE.\n"
-msgstr ""
-"Le fichier de tampon audio de GLAME va se suicider.\n"
-" La cause  est:\n"
-"    %s\n"
-"L'erreur fournie par la libc est:\n"
-"    %s\n"
-"Redémarrer GLAME après avoir supprimé l'erreur  (qui \n"
-" peut aussi avoir une cause interne à GLAME).\n"
-"\n"
-"-- Au revoir \n"
-
-#: src/gui/main.c:846
-msgid ""
-"Welcome first-time user of GLAME.\n"
-"We need to do some basic setup stuff. Please run through\n"
-"the preferences dialog and check the \"Swapfile Path\" and\n"
-"\"Audio IO\" settings.\n"
-msgstr ""
-"Bienvenue, nouvel utilisateur de GLAME.\n"
-"Il faut d'abord effectuer une configuration de base . \n"
-"SVP, allez dans la boite de dialogue  Préférences et vérifiez \n"
-"le \"chemin du fichier d'échange audio\" et les réglages des \"entrées/"
-"sorties audio\".\n"
-
-#: src/gui/main.c:852
-msgid ""
-"You didnt change/check the configuration.\n"
-"GLAME is exiting now.\n"
-msgstr ""
-"Vous n'avez pas changé/vérifié la configuration.\n"
-"Glame va se terminer.\n"
-
-#: src/gui/main.c:863
-#, c-format
-msgid ""
-"GLAME was unable to create its swapfile\n"
-"because of \"%s\".\n"
-"Please check the configuration.\n"
-msgstr ""
-"Glame n'a pas pu créer son fichier d'échange audio\n"
-"à cause de \"%s\". \n"
-"Vérifiez la configuration svp.\n"
-
-#: src/gui/main.c:938
-msgid "    GLAME version "
-msgstr "    GLAME Version "
-
-#: src/gui/main.c:938
-msgid ""
-", Copyright (C) 1999-2004 by\n"
-"    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
-"    Daniel Kobras and others.\n"
-"    GLAME comes with ABSOLUTELY NO WARRANTY. This is free software,\n"
-"    and you are welcome to redistribute it under certain conditions.\n"
-"\n"
-msgstr ""
-", Copyright (C) 1999-2004 par\n"
-"    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
-"    Daniel Kobras.GLAME est distribué SANS AUCUNE GARANTIE.  \n"
-"    C'est un logiciel libre , et vous pouvez le redistribuer \n"
-"    sous certaines conditions.\n"
-" \n"
-
-#: src/gui/apply.c:172
-msgid "Unable to create input node"
-msgstr "Impossible de créer le module d'entrée"
-
-#: src/gui/apply.c:199 src/gui/apply.c:312
-msgid "Unable to launch network"
-msgstr "Impossible de charger le réseau "
-
-#: src/gui/apply.c:282
-msgid "Cannot construct network"
-msgstr "Impossible de créer le réseau"
-
-#: src/gui/apply.c:400 src/plugins/mixer.c:553
-msgid "Preview"
-msgstr "Lecture"
-
-#: src/gui/apply.c:402 src/plugins/mixer.c:556
-msgid "Apply"
-msgstr "Appliquer"
-
-#: src/gui/apply.c:415
-#, c-format
-msgid "Parameters of %s"
-msgstr "Paramètres de %s"
-
-#: src/gui/apply.c:429
-msgid "Lock size"
-msgstr "Verrouiller taille"
-
-#: src/gui/apply.c:433
-msgid "Loop previewing"
-msgstr "Ecouter en boucle"
-
-#: src/gui/glame_accelerator.c:192
-msgid "No description"
-msgstr "Pas de Description"
-
-#: src/gui/glame_accelerator.c:503 src/gui/edit_filter/filtereditgui.c:779
-msgid "Close"
-msgstr "Fermer"
-
-#: src/gui/importexport.c:203 src/gui/importexport.c:391
-#: src/gui/importexport.c:559
-msgid "Importing..."
-msgstr "Importation..."
-
-#: src/gui/importexport.c:243
-msgid "Error importing Ogg file."
-msgstr "Erreur d'importation fichier Ogg"
-
-#: src/gui/importexport.c:254 src/gui/importexport.c:425
-#: src/gui/importexport.c:582 src/gui/importexport.c:762
-msgid "Done."
-msgstr "Fin."
-
-#: src/gui/importexport.c:347
-#, c-format
-msgid "Importing... %.3lf ksamples/s"
-msgstr "Importation... %.3lf kechant/s"
-
-#: src/gui/importexport.c:410
-#, c-format
-msgid "Had %i recoverable errors, last was: %s"
-msgstr "%i erreurs récupérables, la dernières était: %s"
-
-#: src/gui/importexport.c:417
-#, c-format
-msgid "Failed importing mp3 file: %s"
-msgstr "Erreur en important le fichier mp3: %s"
-
-#: src/gui/importexport.c:452 src/gui/importexport.c:685
-msgid "Select a file first!"
-msgstr "Sélectionnez un fichier svp."
-
-#: src/gui/importexport.c:459
-#, fuzzy
-msgid ""
-"Sorry, no mp3 support.\n"
-"Install libmad and rebuild."
-msgstr ""
-"Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
-"Glame."
-
-#: src/gui/importexport.c:467
-#, fuzzy
-msgid ""
-"Sorry, no ogg support.\n"
-"Install libvorbisfile and rebuild."
-msgstr ""
-"Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
-"Glame."
-
-#: src/gui/importexport.c:601
-msgid "Failed to create importing network"
-msgstr "Impossible d'importer le réseau de filtres "
-
-#: src/gui/importexport.c:709
-msgid "Couldn't create ssp plugin"
-msgstr "Impossible de  créer le plugin ssp"
-
-#: src/gui/importexport.c:716
-msgid "Couldn't create maxrms plugin"
-msgstr "Impossible de créer le plugin maxrms"
-
-#: src/gui/importexport.c:731
-msgid "Analyzing..."
-msgstr "Analyse en cours"
-
-#: src/gui/importexport.c:782
-msgid "Cancelled."
-msgstr "Annulé"
-
-#: src/gui/importexport.c:944
-#, fuzzy
-msgid "Select a file"
-msgstr "Sélectionnez un fichier svp."
-
-#: src/gui/importexport.c:974
-msgid "File Information"
-msgstr "Informations fichier"
-
-#: src/gui/importexport.c:1007
-msgid "Get RMS & DC-Offset"
-msgstr "Calculer RMS & DC-Offset"
-
-#: src/gui/importexport.c:1031 src/plugins/resample.c:141
-msgid "Resample"
-msgstr "Rééchantill."
-
-#: src/gui/importexport.c:1039 src/gui/tree/gltree.c:97
+#: src/gui/tree/gltree.c:78
 msgid "Rate"
 msgstr "Freq."
 
-#: src/gui/importexport.c:1066
-msgid "Import"
-msgstr "Importer"
-
-#: src/gui/importexport.c:1331
-msgid "Select a filename first!"
-msgstr "Sélectionnez d'abord un fichier svp"
-
-#: src/gui/importexport.c:1363
-msgid ""
-"Sorry, no mp3 encoding support.\n"
-"Install Lame encoder and rebuild Glame."
-msgstr ""
-"Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
-"Glame."
-
-#: src/gui/importexport.c:1379
-msgid ""
-"Sorry, no OggVorbis encoding support.\n"
-"Install Ogg and Vorbis libraries rebuild Glame."
-msgstr ""
-"Désolé, pas de support pour l'encodage OggVorbis.Installer les libs Ogg et "
-"Vorbis et recompiler Glame."
-
-#: src/gui/importexport.c:1545
-msgid "Exporting..."
-msgstr "Exportation..."
-
-#: src/gui/importexport.c:1584
-msgid "Error!"
-msgstr "erreur!"
-
-#: src/gui/importexport.c:1654
-msgid "Export as:"
-msgstr "Exporter sous:"
-
-#: src/gui/importexport.c:1684
-msgid "File Format"
-msgstr "Format du fichier"
-
-#: src/gui/importexport.c:1696
-msgid "Main"
-msgstr "Princ."
-
-#: src/gui/importexport.c:1706
-msgid "Compression Type"
-msgstr "Type de compression"
-
-#: src/gui/importexport.c:1715
-msgid "Render Options"
-msgstr "Options de sortie"
-
-#: src/gui/importexport.c:1736
-msgid "Sample Format"
-msgstr "Format"
-
-#: src/gui/importexport.c:1781
-msgid "Mp3 (Lame)"
-msgstr ""
-
-#: src/gui/importexport.c:1925
-msgid "Ogg Vorbis"
-msgstr ""
-
-#: src/gui/importexport.c:2068 src/gui/waveeditgui.c:1641
-msgid "Export"
-msgstr "Export"
-
-#: src/gui/waveeditgui.c:70
-msgid "Zoom to selection"
-msgstr "Zoomer la selection"
-
-#: src/gui/waveeditgui.c:71 src/gui/edit_filter/filtereditgui.c:669
-#: src/gui/edit_filter/filtereditgui.c:771
-msgid "Zoom in"
-msgstr "Zoomer plus"
-
-#: src/gui/waveeditgui.c:72 src/gui/edit_filter/filtereditgui.c:670
-#: src/gui/edit_filter/filtereditgui.c:772
-msgid "Zoom out"
-msgstr "Zoomer moins"
-
-#: src/gui/waveeditgui.c:73 src/gui/edit_filter/filtereditgui.c:671
-#: src/gui/edit_filter/filtereditgui.c:773
-msgid "View all"
-msgstr "Voir tout"
-
-#: src/gui/waveeditgui.c:74
-msgid "Goto marker"
-msgstr "Aller au curseur"
-
-#: src/gui/waveeditgui.c:128 src/gui/waveeditgui.c:1654
-msgid "Select none"
-msgstr "Annuler selection"
-
-#: src/gui/waveeditgui.c:129 src/gui/waveeditgui.c:1649
-msgid "Select all"
-msgstr "Tout selectionner"
-
-#: src/gui/waveeditgui.c:131
-msgid "Export selection"
-msgstr "Exporter selection"
-
-#: src/gui/waveeditgui.c:199
-msgid "Cut"
-msgstr "Couper"
-
-#: src/gui/waveeditgui.c:200 src/gui/edit_filter/filtereditgui.c:660
-msgid "Copy"
-msgstr "Copier"
-
-#: src/gui/waveeditgui.c:201 src/gui/edit_filter/filtereditgui.c:661
-msgid "Paste"
-msgstr "Coller"
-
-#: src/gui/waveeditgui.c:202
-msgid "Replace"
-msgstr "Remplacer"
-
-#: src/gui/waveeditgui.c:203
-msgid "Mix"
-msgstr ""
-
-#: src/gui/waveeditgui.c:204
-msgid "Crop to selection"
-msgstr "Réduire les pistes à la selection"
-
-#: src/gui/waveeditgui.c:206 src/gui/edit_filter/filtereditgui.c:662
-#: src/gui/tree/gltree.c:189 src/gui/tree/gltree.c:263
-msgid "Delete"
-msgstr "Supprimer"
-
-#: src/gui/waveeditgui.c:208
-msgid "Undo"
-msgstr "Défaire"
-
-#: src/gui/waveeditgui.c:209
-msgid "Redo"
-msgstr "Refaire"
-
-#: src/gui/waveeditgui.c:416
-msgid "Error during undo"
-msgstr "Erreur pendant undo"
-
-#: src/gui/waveeditgui.c:431
-msgid "Error during redo"
-msgstr "reeur pendant redo"
-
-#: src/gui/waveeditgui.c:474 src/gui/tree/gltree.c:133
-msgid "Error executing"
-msgstr "Erreur d'execution"
-
-#: src/gui/waveeditgui.c:520 src/gui/waveeditgui.c:761
-msgid "Cannot play/record wave"
-msgstr "Ne peut enregistrer/lire"
-
-#: src/gui/waveeditgui.c:635
-msgid "No audio output support"
-msgstr "Pas de sortie audio disponible"
-
-#: src/gui/waveeditgui.c:639
-msgid "No audio input support"
-msgstr "Pas d'entrée audio disponible"
-
-#: src/gui/waveeditgui.c:644
-msgid "You did not mark any track for playback?"
-msgstr ""
-
-#: src/gui/waveeditgui.c:648
-msgid "You did not mark any track for recording?"
-msgstr ""
-
-#: src/gui/waveeditgui.c:784
-msgid "Your audio device cannot record to so much tracks"
-msgstr ""
-
-#: src/gui/waveeditgui.c:790
-msgid "Error constructing recording/playing network"
-msgstr ""
-
-#: src/gui/waveeditgui.c:852 src/gui/waveeditgui.c:892
-msgid "Nothing selected"
-msgstr "Pas de sélection"
-
-#: src/gui/waveeditgui.c:977
-msgid "Failed to create network"
-msgstr "Impossible de créer le reseau audio"
-
-#: src/gui/waveeditgui.c:1014
-msgid ""
-"Wave modified.\n"
-"Do you really want to close without saving?"
-msgstr ""
-
-#: src/gui/waveeditgui.c:1033 src/gui/tree/gltree.c:176
-#: src/gui/tree/gltree.c:248
-msgid "Edit"
-msgstr "Editer"
-
-#: src/gui/waveeditgui.c:1034
-msgid "View"
-msgstr "Vue"
-
-#: src/gui/waveeditgui.c:1035
-msgid "Select"
-msgstr "Selectionner"
-
-#: src/gui/waveeditgui.c:1037
-msgid "Play all"
-msgstr "Lire tout"
-
-#: src/gui/waveeditgui.c:1038
-msgid "Play selection"
-msgstr "Lire  sélection"
-
-#: src/gui/waveeditgui.c:1039
-msgid "Play from marker"
-msgstr "Lire depuis curseur"
-
-#: src/gui/waveeditgui.c:1041
-msgid "Record at marker"
-msgstr "Enreg. depuis curseur"
-
-#: src/gui/waveeditgui.c:1042
-msgid "Record into selection"
-msgstr "Enreg. dans sélection"
-
-#: src/gui/waveeditgui.c:1044
-msgid "Apply operation"
-msgstr "Effectuer une operation"
-
-#: src/gui/waveeditgui.c:1045
-msgid "Apply filter"
-msgstr "Appliquer un filtre"
-
-#: src/gui/waveeditgui.c:1046
-msgid "Apply custom..."
-msgstr "Appliquer perso..."
-
-#: src/gui/waveeditgui.c:1056
-msgid "all"
-msgstr ""
-
-#: src/gui/waveeditgui.c:1057
-#, fuzzy
-msgid "selection"
-msgstr "Lire  sélection"
-
-#: src/gui/waveeditgui.c:1058
-#, fuzzy
-msgid "from marker"
-msgstr "Lire depuis curseur"
-
-#: src/gui/waveeditgui.c:1063
-#, fuzzy
-msgid "at marker"
-msgstr "Aller au curseur"
-
-#: src/gui/waveeditgui.c:1064
-#, fuzzy
-msgid "into selection"
-msgstr "Enreg. dans sélection"
-
-#: src/gui/waveeditgui.c:1504 src/gui/tree/gltree.c:217
-#: src/gui/tree/gltree.c:331
+#: src/gui/tree/gltree.c:122 src/gui/tree/gltree.c:153
 msgid "Export..."
 msgstr "Exporter..."
 
-#: src/gui/waveeditgui.c:1505
-msgid "Export selection..."
-msgstr "Exporter sélection..."
-
-#: src/gui/waveeditgui.c:1517
-msgid "_File"
-msgstr "_Fichier"
-
-#: src/gui/waveeditgui.c:1524 src/gui/edit_filter/filtereditgui.c:688
-msgid "_Edit"
-msgstr "_Editer"
-
-#: src/gui/waveeditgui.c:1531 src/gui/edit_filter/filtereditgui.c:695
-msgid "_View"
-msgstr "_Vue"
-
-#: src/gui/waveeditgui.c:1538
-msgid "_Select"
-msgstr "_Selectionner"
-
-#: src/gui/waveeditgui.c:1631
+#: src/ui/glame_about.c:58
 #, fuzzy
-msgid "Record"
-msgstr "Refaire"
+msgid "The GLAME authors"
+msgstr "Les auteurs de GLAME"
 
-#: src/gui/waveeditgui.c:1682
-msgid "Loop"
+#: src/ui/glame_about.c:60
+#, fuzzy
+msgid "GNU/Linux Audio Mechanics, an audio editor"
+msgstr "GNU/Linux Audio Mechanics, un éditeur audio"
+
+#: src/ui/glame_about.c:75
+#, fuzzy
+msgid "Contributors"
+msgstr "Contributeurs"
+
+#: src/ui/glame_accel.c:316
+#, fuzzy, c-format
+msgid "Line %li: the shortcut “%s” is not valid.\n"
+msgstr "Ligne %li : le raccourci « %s » n’est pas valide.\n"
+
+#: src/ui/glame_accel.c:378
+#, fuzzy, c-format
+msgid "Line %i: %s"
+msgstr "Ligne %i : %s"
+
+#: src/ui/glame_accel_dialog.c:41
+#, fuzzy
+msgid "Project Window"
+msgstr "Fenêtre des projets"
+
+#: src/ui/glame_accel_dialog.c:42 src/ui/glame_preferences.ui:103
+#, fuzzy
+msgid "Wave Editor"
+msgstr "Éditeur audio"
+
+#: src/ui/glame_accel_dialog.c:43
+#, fuzzy
+msgid "Network Editor"
+msgstr "Éditeur de réseaux"
+
+#: src/ui/glame_accel_dialog.c:49
+#, fuzzy
+msgid "Cannot Save the Shortcuts"
+msgstr "Impossible d’enregistrer les raccourcis"
+
+#: src/ui/glame_accel_dialog.c:51 src/ui/glame_help.c:48
+#: src/ui/glame_import.c:353 src/ui/glame_network_dialogs.c:107
+#: src/ui/glame_operation.c:255 src/ui/glame_tree_actions.c:139
+#: src/ui/glame_wave_window.c:399 src/ui/glame_window.c:95
+#, fuzzy
+msgid "_Close"
+msgstr "_Fermer"
+
+#: src/ui/glame_accel_dialog.c:96
+#, fuzzy, c-format
+msgid "“%s” has this key. If you save, this shortcut replaces it."
 msgstr ""
+"« %s » utilise cette touche. Si vous enregistrez, ce raccourci le remplace."
 
-#: src/gui/waveeditgui.c:1689
-msgid "Scroll"
+#: src/ui/glame_accel_dialog.c:102
+#, fuzzy
+msgid ""
+"This window already does something else with this key. Your shortcut comes "
+"first."
 msgstr ""
+"Cette fenêtre utilise déjà cette touche pour autre chose. Votre raccourci "
+"passe en premier."
 
-#: src/gui/edit_filter/canvasfilter.c:889
-msgid "This item does not have a description"
-msgstr "Cet élément n'a pas de description"
+#: src/ui/glame_accel_dialog.c:118
+#, fuzzy
+msgid "Press a Key…"
+msgstr "Appuyez sur une touche…"
 
-#: src/gui/edit_filter/canvasfilter.c:893
+#: src/ui/glame_accel_dialog.c:119
+#, fuzzy
+msgid "Choose…"
+msgstr "Choisir…"
+
+#: src/ui/glame_accel_dialog.c:244
+msgid "No description"
+msgstr "Pas de Description"
+
+#: src/ui/glame_accel_dialog.c:316
+#, fuzzy
+msgid "Reset Shortcuts?"
+msgstr "Réinitialiser les raccourcis ?"
+
+#: src/ui/glame_accel_dialog.c:317
+#, fuzzy
+msgid ""
+"The shortcuts in this list become those that GLAME comes with. Your own are "
+"lost."
+msgstr ""
+"Les raccourcis de cette liste redeviennent ceux fournis avec GLAME. Les "
+"vôtres sont perdus."
+
+#: src/ui/glame_accel_dialog.c:320 src/ui/glame_apply.ui:78
+#: src/ui/glame_export.ui:26 src/ui/glame_import.c:353
+#: src/ui/glame_network_file.c:108 src/ui/glame_network_window.c:527
+#: src/ui/glame_operation.c:285 src/ui/glame_operation.ui:16
+#: src/ui/glame_plugin_name.ui:17 src/ui/glame_properties.ui:17
+#: src/ui/glame_redirect.ui:17 src/ui/glame_tree_actions.c:150
+#: src/ui/glame_wave_window.c:1382 src/ui/glame_wave_window.ui:115
+#, fuzzy
+msgid "_Cancel"
+msgstr "_Annuler"
+
+#: src/ui/glame_accel_dialog.c:321 src/ui/glame_tree_actions.c:332
+#, fuzzy
+msgid "_Reset"
+msgstr "_Réinitialiser"
+
+#: src/ui/glame_accel_dialog.ui:6 src/ui/glame_accel_dialog.ui:19
+#, fuzzy
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+#: src/ui/glame_accel_dialog.ui:27
+#, fuzzy
+msgid "Add Shortcut"
+msgstr "Ajouter un raccourci"
+
+#: src/ui/glame_accel_dialog.ui:38
+#, fuzzy
+msgid "_Reset All…"
+msgstr "_Tout réinitialiser…"
+
+#: src/ui/glame_accel_dialog.ui:53
+#, fuzzy
+msgid "Shortcut"
+msgstr "Raccourci"
+
+#: src/ui/glame_accel_dialog.ui:61 src/ui/glame_network_window.c:529
+#, fuzzy
+msgid "_Save"
+msgstr "_Enregistrer"
+
+#: src/ui/glame_accel_dialog.ui:77
+#, fuzzy
+msgid "Window"
+msgstr "Fenêtre"
+
+#: src/ui/glame_accel_dialog.ui:83
+msgid "Key"
+msgstr "Touche"
+
+#: src/ui/glame_accel_dialog.ui:95
 msgid "Description"
 msgstr "Description"
 
-#: src/gui/edit_filter/canvasfilter.c:897
-#: src/gui/edit_filter/filtereditgui.c:334
+#: src/ui/glame_accel_dialog.ui:116 src/ui/glame_accel_dialog.ui:134
+#, fuzzy
+msgid "Scheme Code"
+msgstr "Code Scheme"
+
+#: src/ui/glame_accel_dialog.ui:151
+#, fuzzy
+msgid "_Remove Shortcut"
+msgstr "_Supprimer le raccourci"
+
+#: src/ui/glame_add_node.ui:6
+#, fuzzy
+msgid "Add Node"
+msgstr "Ajouter un nœud"
+
+#: src/ui/glame_add_node.ui:17 src/ui/glame_add_node.ui:24
+#: src/ui/glame_apply.ui:26 src/ui/glame_apply.ui:34
+#, fuzzy
+msgid "Search filters"
+msgstr "Rechercher des filtres"
+
+#: src/ui/glame_add_node.ui:42 src/ui/glame_apply.ui:52
+#, fuzzy
+msgid "No filters found"
+msgstr "Aucun filtre trouvé"
+
+#: src/ui/glame_apply.c:102 src/ui/glame_operation.c:393
+#, fuzzy
+msgid "_Stop"
+msgstr "A_rrêter"
+
+#: src/ui/glame_apply.c:102 src/ui/glame_apply.ui:128
+#: src/ui/glame_operation.c:393 src/ui/glame_operation.ui:178
+#, fuzzy
+msgid "_Preview"
+msgstr "A_perçu"
+
+#: src/ui/glame_apply.c:204
+#, fuzzy, c-format
+msgid "The filter failed: %s"
+msgstr "Le filtre a échoué : %s"
+
+#: src/ui/glame_apply.c:214 src/ui/glame_operation.c:226
+#: src/ui/glame_wave_window.c:406
+#, fuzzy
+msgid "Nothing was changed. Maybe there is no space left on the disk."
+msgstr "Rien n’a été modifié. Il n’y a peut-être plus de place sur le disque."
+
+#: src/ui/glame_apply.c:249
+#, fuzzy
+msgid "Another window works on this wave. Try again when it has finished."
+msgstr ""
+"Une autre fenêtre travaille sur ce son. Réessayez quand elle aura terminé."
+
+#: src/ui/glame_apply.c:259 src/ui/glame_wave_window.c:804
+#, fuzzy
+msgid ""
+"There is no sound system for playback. Choose one in the preferences, on the "
+"page “Audio”."
+msgstr ""
+"Il n’y a pas de système audio pour la lecture. Choisissez-en un dans les "
+"préférences, à la page « Audio »."
+
+#: src/ui/glame_apply.c:261
+#, fuzzy
+msgid "The filter does not work with these tracks."
+msgstr "Le filtre ne fonctionne pas avec ces pistes."
+
+#: src/ui/glame_apply.ui:6 src/ui/glame_apply.ui:18
+#, fuzzy
+msgid "Apply Filter"
+msgstr "Appliquer un filtre"
+
+#: src/ui/glame_apply.ui:85 src/ui/glame_operation.ui:23
+#: src/ui/glame_properties.ui:24
+#, fuzzy
+msgid "_Apply"
+msgstr "_Appliquer"
+
+#: src/ui/glame_apply.ui:106
+#, fuzzy
+msgid "Keep Length"
+msgstr "Conserver la durée"
+
+#: src/ui/glame_apply.ui:107
+#, fuzzy
+msgid "What follows the selection does not move"
+msgstr "Ce qui suit la sélection ne bouge pas"
+
+#: src/ui/glame_apply.ui:113
+#, fuzzy
+msgid "Loop Preview"
+msgstr "Aperçu en boucle"
+
+#: src/ui/glame_apply.ui:114
+#, fuzzy
+msgid "Repeat the selection until you stop it"
+msgstr "Répète la sélection jusqu’à ce que vous l’arrêtiez"
+
+#: src/ui/glame_apply.ui:138 src/ui/glame_export.ui:141
+#: src/ui/glame_import.ui:93 src/ui/glame_operation.c:280
+#: src/ui/glame_operation.ui:189 src/ui/glame_wave_window.ui:109
+#, fuzzy
+msgid "Progress"
+msgstr "Progression"
+
+#: src/ui/glame_apply.ui:144 src/ui/glame_network_dialogs.c:93
+#: src/ui/glame_network_menu.c:74 src/ui/glame_network_window.ui:67
+#: src/ui/glame_operation.ui:195 src/ui/glame_wave_window.ui:267
+#: src/ui/glame_window.ui:133
+msgid "_Help"
+msgstr "_Aide"
+
+#: src/ui/glame_channel.c:35
+#, fuzzy
+msgid "Level"
+msgstr "Niveau"
+
+#: src/ui/glame_channel.c:36 src/ui/glame_properties.ui:61
+#: src/ui/glame_properties.ui:68
+#, fuzzy
+msgid "Stereo Position"
+msgstr "Position stéréo"
+
+#: src/ui/glame_channel.c:38
+#, fuzzy
+msgid "Low Gain"
+msgstr "Gain des graves"
+
+#: src/ui/glame_channel.c:39
+#, fuzzy
+msgid "Low Frequency"
+msgstr "Fréquence des graves"
+
+#: src/ui/glame_channel.c:40
+#, fuzzy
+msgid "Middle Gain"
+msgstr "Gain des médiums"
+
+#: src/ui/glame_channel.c:41
+#, fuzzy
+msgid "Middle Frequency"
+msgstr "Fréquence des médiums"
+
+#: src/ui/glame_channel.c:42
+#, fuzzy
+msgid "High Gain"
+msgstr "Gain des aigus"
+
+#: src/ui/glame_channel.c:43
+#, fuzzy
+msgid "High Frequency"
+msgstr "Fréquence des aigus"
+
+#: src/ui/glame_channel.c:70
+#, fuzzy, c-format
+msgid "%.0f dB"
+msgstr "%.0f dB"
+
+#: src/ui/glame_channel.c:75
+#, fuzzy, c-format
+msgid "%.0f Hz"
+msgstr "%.0f Hz"
+
+#: src/ui/glame_channel.c:82 src/ui/glame_properties.c:157
+#, fuzzy
+msgid "Left"
+msgstr "Gauche"
+
+#: src/ui/glame_channel.c:84 src/ui/glame_properties.c:159
+#, fuzzy
+msgid "Center"
+msgstr "Centre"
+
+#: src/ui/glame_channel.c:86 src/ui/glame_properties.c:161
+#, fuzzy
+msgid "Right"
+msgstr "Droite"
+
+#: src/ui/glame_channel.c:172
+#, fuzzy
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: src/ui/glame_channel.c:174 src/ui/glame_wave_view.c:65
+#, fuzzy
+msgid "Solo"
+msgstr "Solo"
+
+#: src/ui/glame_channel.c:175 src/ui/glame_wave_view.c:64
+#, fuzzy
+msgid "Mute"
+msgstr "Muet"
+
+#: src/ui/glame_channel.c:206
+#, fuzzy
+msgid "Equalizer"
+msgstr "Égaliseur"
+
+#: src/ui/glame_console.ui:6
+#, fuzzy
+msgid "Console"
+msgstr "Console"
+
+#: src/ui/glame_console.ui:18
+#, fuzzy
+msgid "Clear Output"
+msgstr "Effacer la sortie"
+
+#: src/ui/glame_console.ui:43 src/ui/glame_network_dialogs.c:294
+#, fuzzy
+msgid "Output"
+msgstr "Sortie"
+
+#: src/ui/glame_console.ui:51 src/ui/glame_console.ui:57
+#, fuzzy
+msgid "Scheme Command"
+msgstr "Commande Scheme"
+
+#: src/ui/glame_curve.c:172
+#, fuzzy, c-format
+msgid "Point %u of %u: position %.0f %%, value %.2f"
+msgstr "Point %u sur %u : position %.0f %%, valeur %.2f"
+
+#: src/ui/glame_export.c:62
+#, fuzzy
+msgid "Original"
+msgstr "Original"
+
+#: src/ui/glame_export.c:62 src/ui/glame_operation.ui:142
+#, fuzzy
+msgid "Mono"
+msgstr "Mono"
+
+#: src/ui/glame_export.c:62 src/ui/glame_operation.ui:141
+#, fuzzy
+msgid "Stereo"
+msgstr "Stéréo"
+
+#: src/ui/glame_export.c:402
+#, fuzzy, c-format
+msgid "Cannot export: %s"
+msgstr "Exportation impossible : %s"
+
+#: src/ui/glame_export.c:479
+#, fuzzy
+msgid "The group or track is gone"
+msgstr "Le groupe ou la piste n’existe plus"
+
+#: src/ui/glame_export.c:555 src/ui/glame_network_window.c:358
+#, fuzzy
+msgid "This is not a local file"
+msgstr "Ce n’est pas un fichier local"
+
+#: src/ui/glame_export.c:572 src/ui/glame_export.ui:6
+msgid "Export"
+msgstr "Export"
+
+#: src/ui/glame_export.c:573
+#, fuzzy
+msgid "_Export"
+msgstr "_Exporter"
+
+#: src/ui/glame_export.c:676
+#, fuzzy
+msgid "Export Selection"
+msgstr "Exporter la sélection"
+
+#: src/ui/glame_export.ui:33 src/ui/glame_wave_window.ui:253
+#: src/ui/glame_window.ui:87
+#, fuzzy
+msgid "_Export…"
+msgstr "_Exporter…"
+
+#: src/ui/glame_export.ui:54
+#, fuzzy
+msgid "File Type"
+msgstr "Type de fichier"
+
+#: src/ui/glame_export.ui:60
+msgid "Compression"
+msgstr "Compression"
+
+#: src/ui/glame_export.ui:66
+msgid "Sample Format"
+msgstr "Format"
+
+#: src/ui/glame_export.ui:72
+msgid "Channels"
+msgstr "Canaux"
+
+#: src/ui/glame_export.ui:73
+#, fuzzy
+msgid ""
+"Original keeps one channel for each track if the file type can hold them"
+msgstr "« Original » garde un canal par piste si le type de fichier le permet"
+
+#: src/ui/glame_export.ui:81
+msgid "Quality"
+msgstr "Qualité"
+
+#: src/ui/glame_export.ui:86
+#, fuzzy
+msgid "Tags"
+msgstr "Étiquettes"
+
+#: src/ui/glame_export.ui:89
+#, fuzzy
+msgid "Title"
+msgstr "Titre"
+
+#: src/ui/glame_export.ui:95
+#, fuzzy
+msgid "Artist"
+msgstr "Artiste"
+
+#: src/ui/glame_export.ui:101
+#, fuzzy
+msgid "Album"
+msgstr "Album"
+
+#: src/ui/glame_export.ui:107
+#, fuzzy
+msgid "Year"
+msgstr "Année"
+
+#: src/ui/glame_export.ui:113
+#, fuzzy
+msgid "Comment"
+msgstr "Commentaire"
+
+#: src/ui/glame_export.ui:119
+#, fuzzy
+msgid "Track"
+msgstr "Numéro de piste"
+
+#: src/ui/glame_export.ui:125
+#, fuzzy
+msgid "Genre"
+msgstr "Genre"
+
+#: src/ui/glame_help.c:46
+#, fuzzy
+msgid "Cannot Open the Manual"
+msgstr "Impossible d’ouvrir le manuel"
+
+#: src/ui/glame_import.c:134
+#, fuzzy
+msgid "Imported"
+msgstr "Importé"
+
+#: src/ui/glame_import.c:147
+#, fuzzy, c-format
+msgid "%i channel"
+msgid_plural "%i channels"
+msgstr[0] "%i canal"
+msgstr[1] "%i canaux"
+
+#: src/ui/glame_import.c:150
+#, fuzzy
+msgid "unknown duration"
+msgstr "durée inconnue"
+
+#: src/ui/glame_import.c:151 src/ui/glame_tree.c:102
+#, fuzzy, c-format
+msgid "%.1f s"
+msgstr "%.1f s"
+
+#: src/ui/glame_import.c:155
+#, fuzzy, c-format
+msgid "%s, %i Hz, %s, %s"
+msgstr "%s, %i Hz, %s, %s"
+
+#: src/ui/glame_import.c:164
+#, fuzzy, c-format
+msgid "RMS %.4f, DC offset %.4f"
+msgstr "RMS %.4f, composante continue %.4f"
+
+#: src/ui/glame_import.c:187
+#, fuzzy
+msgid "Only files on this computer can be imported"
+msgstr "Seuls les fichiers de cet ordinateur peuvent être importés"
+
+#: src/ui/glame_import.c:289
+#, fuzzy
+msgid "The group for the import is gone"
+msgstr "Le groupe de destination n’existe plus"
+
+#: src/ui/glame_import.c:294
+#, fuzzy
+msgid "There is no place for it in the group"
+msgstr "Il n’y a pas de place pour lui dans le groupe"
+
+#: src/ui/glame_import.c:537 src/ui/glame_operation.c:855
+#, fuzzy
+msgid "The plugin Resample is missing, it needs FFTW 2"
+msgstr "Le plugin Resample est absent, il nécessite FFTW 2"
+
+#: src/ui/glame_import.ui:6 src/ui/glame_window.c:310
+msgid "Import"
+msgstr "Importer"
+
+#: src/ui/glame_import.ui:24
+#, fuzzy
+msgid "_Import"
+msgstr "_Importer"
+
+#: src/ui/glame_import.ui:38
+#, fuzzy
+msgid "Files"
+msgstr "Fichiers"
+
+#: src/ui/glame_import.ui:41
+#, fuzzy
+msgid "Get _RMS and DC Offset"
+msgstr "Obtenir la valeur _RMS et la composante continue"
+
+#: src/ui/glame_import.ui:56
+msgid "Resample"
+msgstr "Rééchantill."
+
+#: src/ui/glame_import.ui:63 src/ui/glame_operation.ui:156
+#: src/ui/glame_preferences.ui:141 src/ui/glame_properties.ui:49
+#: src/ui/glame_tree.ui:286
+#, fuzzy
+msgid "Sample Rate"
+msgstr "Fréquence d’échantillonnage"
+
+#: src/ui/glame_import.ui:64 src/ui/glame_operation.ui:157
+#: src/ui/glame_preferences.ui:142
+#, fuzzy
+msgid "In hertz"
+msgstr "En hertz"
+
+#: src/ui/glame_import.ui:78
+#, fuzzy
+msgid "Normalize"
+msgstr "Normaliser"
+
+#: src/ui/glame_import.ui:79
+#, fuzzy
+msgid "Raise the loudest sample of each file to full scale"
+msgstr "Porte l’échantillon le plus fort de chaque fichier à la pleine échelle"
+
+#: src/ui/glame_network_dialogs.c:206
+#, fuzzy, c-format
+msgid "%u Node"
+msgid_plural "%u Nodes"
+msgstr[0] "%u nœud"
+msgstr[1] "%u nœuds"
+
+#: src/ui/glame_network_dialogs.c:227
+#, fuzzy
+msgid "A change applies to all of these nodes."
+msgstr "Une modification s’applique à tous ces nœuds."
+
+#: src/ui/glame_network_dialogs.c:294
+#, fuzzy
+msgid "Input"
+msgstr "Entrée"
+
+#: src/ui/glame_network_dialogs.c:300
+#, fuzzy, c-format
+msgid "Leads to the port %s of %s"
+msgstr "Mène au port %s de %s"
+
+#: src/ui/glame_network_dialogs.c:323
+#, fuzzy, c-format
+msgid "Sets the parameter %s of %s"
+msgstr "Règle le paramètre %s de %s"
+
+#: src/ui/glame_network_dialogs.c:352
+msgid "This item does not have a description"
+msgstr "Cet élément n'a pas de description"
+
+#: src/ui/glame_network_dialogs.c:353 src/ui/glame_network_dialogs.c:450
 msgid "Ports"
 msgstr "Ports"
 
-#: src/gui/edit_filter/canvasfilter.c:910
-#: src/gui/edit_filter/canvasfilter.c:932
-#: src/gui/edit_filter/canvasfilter.c:937
-#: src/gui/edit_filter/filtereditgui.c:349
-#: src/gui/edit_filter/filtereditgui.c:380
-#: src/gui/edit_filter/filtereditgui.c:385
-msgid "Empty"
-msgstr "Vide"
+#: src/ui/glame_network_dialogs.c:357 src/ui/glame_network_dialogs.c:463
+msgid "Parameters"
+msgstr "Paramètres"
 
-#: src/gui/edit_filter/canvasfilter.c:917
-#: src/gui/edit_filter/filtereditgui.c:330
-#: src/gui/edit_filter/filtereditgui.c:768
-msgid "Properties"
-msgstr "Propriétés"
+#: src/ui/glame_network_dialogs.c:367
+#, fuzzy
+msgid "About Node"
+msgstr "À propos du nœud"
 
-#: src/gui/edit_filter/canvasfilter.c:997
-msgid "Export parameters..."
-msgstr "Exporter les paramètres:"
+#: src/ui/glame_network_dialogs.c:392
+#, fuzzy, c-format
+msgid "Delete %s"
+msgstr "Supprimer %s"
 
-#: src/gui/edit_filter/canvasfilter.c:1020
-msgid "Select parameter:"
-msgstr "Selectionner le paramètre:"
+#: src/ui/glame_network_dialogs.c:415 src/ui/glame_network_view.c:1513
+#, fuzzy
+msgid "The network is in use and cannot be changed"
+msgstr "Le réseau est utilisé et ne peut pas être modifié"
 
-#: src/gui/edit_filter/canvasfilter.c:1021
-msgid "External name:"
-msgstr "Nom externe:"
+#: src/ui/glame_network_dialogs.c:452
+#, fuzzy
+msgid "None. The menu of a port adds it here with “Redirect Port”."
+msgstr "Aucun. Le menu d’un port l’ajoute ici avec « Rediriger le port »."
 
-#: src/gui/edit_filter/canvasfilter.c:1067
-#: src/gui/edit_filter/canvaspipe.c:300
+#: src/ui/glame_network_dialogs.c:466
+#, fuzzy
+msgid "None. The menu of a node adds them here with “Redirect Parameter”."
+msgstr ""
+"Aucun. Le menu d’un nœud les ajoute ici avec « Rediriger un paramètre »."
+
+#: src/ui/glame_network_dialogs.c:493 src/ui/glame_network_window.ui:35
+#, fuzzy
+msgid "Network Properties"
+msgstr "Propriétés du réseau"
+
+#: src/ui/glame_network_file.c:72
+#, fuzzy
+msgid ""
+"The plugin cannot be loaded. Maybe there is already one with its name. The "
+"console can show the reason."
+msgstr ""
+"Le plugin ne peut pas être chargé. Il en existe peut-être déjà un du même "
+"nom. La console peut en montrer la raison."
+
+#: src/ui/glame_network_file.c:83
+#, fuzzy
+msgid "The network cannot be loaded. The console can show the reason."
+msgstr ""
+"Le réseau ne peut pas être chargé. La console peut en montrer la raison."
+
+#: src/ui/glame_network_file.c:99
+#, fuzzy
+msgid "Do You Trust This File?"
+msgstr "Faites-vous confiance à ce fichier ?"
+
+#: src/ui/glame_network_file.c:103
+#, fuzzy, c-format
+msgid ""
+"%s\n"
+"\n"
+"This file is a program, and it is not in your folder for networks. It can do "
+"everything that you can do, such as delete your files. Open it only if you "
+"know who has made it."
+msgstr ""
+"%s\n"
+"\n"
+"Ce fichier est un programme, et il n’est pas dans votre dossier de réseaux. "
+"Il peut faire tout ce que vous pouvez faire, comme supprimer vos fichiers. "
+"Ne l’ouvrez que si vous savez qui l’a créé."
+
+#: src/ui/glame_network_file.c:109
+#, fuzzy
+msgid "_Open"
+msgstr "_Ouvrir"
+
+#: src/ui/glame_network_file.c:137
+#, fuzzy
+msgid "This is not a local file."
+msgstr "Ce n’est pas un fichier local."
+
+#: src/ui/glame_network_file.c:155
+#, fuzzy
+msgid "Open Network"
+msgstr "Ouvrir un réseau"
+
+#: src/ui/glame_network_menu.c:24
+#, fuzzy
+msgid "_Add Node…"
+msgstr "_Ajouter un nœud…"
+
+#: src/ui/glame_network_menu.c:25 src/ui/glame_wave_window.ui:146
+msgid "_Paste"
+msgstr "_Coller"
+
+#: src/ui/glame_network_menu.c:29
+#, fuzzy
+msgid "_Network Properties"
+msgstr "Propriétés du _réseau"
+
+#: src/ui/glame_network_menu.c:46
+#, fuzzy
+msgid "_Properties"
+msgstr "_Propriétés"
+
+#: src/ui/glame_network_menu.c:49
+#, fuzzy
+msgid "_Redirect Parameter…"
+msgstr "_Rediriger un paramètre…"
+
+#: src/ui/glame_network_menu.c:55
+#, fuzzy
+msgid "Cop_y"
+msgstr "Cop_ier"
+
+#: src/ui/glame_network_menu.c:56 src/ui/glame_network_menu.c:105
+#: src/ui/glame_tree.ui:343 src/ui/glame_wave_window.ui:158
 msgid "_Delete"
 msgstr "_Supprimer"
 
-#: src/gui/edit_filter/canvasfilter.c:1068
-msgid "_Expand"
-msgstr "_Etendre"
-
-#: src/gui/edit_filter/canvasfilter.c:1069
-msgid "_Open down"
-msgstr "_Open down"
-
-#: src/gui/edit_filter/canvasfilter.c:1071
-msgid "_Redirect parameter"
-msgstr "_rediriger un paramètre"
-
-#: src/gui/edit_filter/canvasfilter.c:1073
-msgid "_Group selection"
+#: src/ui/glame_network_menu.c:61
+#, fuzzy
+msgid "_Group"
 msgstr "_Grouper"
 
-#: src/gui/edit_filter/canvasfilter.c:1074
+#: src/ui/glame_network_menu.c:62
 msgid "_Ungroup"
 msgstr "_Dégrouper"
 
-#: src/gui/edit_filter/canvasfilter.c:1075
-msgid "Cop_y selection"
-msgstr "_Copier la selection"
+#: src/ui/glame_network_menu.c:63
+#, fuzzy
+msgid "_Collapse"
+msgstr "_Réduire"
 
-#: src/gui/edit_filter/canvasfilter.c:1076
-msgid "_Collapse selection"
-msgstr "_Ecraser la selection"
+#: src/ui/glame_network_menu.c:65
+msgid "_Expand"
+msgstr "_Etendre"
 
-#: src/gui/edit_filter/canvasfilter.c:1078
-msgid "_About node..."
-msgstr "A pr_opos du module..."
+#: src/ui/glame_network_menu.c:68
+#, fuzzy
+msgid "_Open Down"
+msgstr "_Ouvrir l’intérieur"
 
-#: src/gui/edit_filter/canvaspipe.c:297
-msgid "_Source properties..."
-msgstr "Propriétés de la _source..."
+#: src/ui/glame_network_menu.c:73
+#, fuzzy
+msgid "_About Node"
+msgstr "À pr_opos du nœud"
 
-#: src/gui/edit_filter/canvaspipe.c:298
-msgid "D_estination properties..."
-msgstr "Propriétés de la d_estination"
+#: src/ui/glame_network_menu.c:84
+#, fuzzy
+msgid "_Redirect Port…"
+msgstr "_Rediriger le port…"
 
-#: src/gui/edit_filter/canvaspipe.c:383 src/gui/edit_filter/canvaspipe.c:435
-#: src/gui/edit_filter/canvaspipe.c:537
+#: src/ui/glame_network_menu.c:95
+#, fuzzy
+msgid "_Source Properties"
+msgstr "Propriétés de la _source"
+
+#: src/ui/glame_network_menu.c:99
+#, fuzzy
+msgid "D_estination Properties"
+msgstr "Propriétés de la _destination"
+
+#: src/ui/glame_network_node.c:141
+#, fuzzy, c-format
+msgid "Input %s"
+msgstr "Entrée %s"
+
+#: src/ui/glame_network_node.c:141
+#, fuzzy, c-format
+msgid "Output %s"
+msgstr "Sortie %s"
+
+#: src/ui/glame_network_node.c:154
+#, fuzzy
+msgid "Control port"
+msgstr "Port de contrôle"
+
+#: src/ui/glame_network_node.c:158
+#, fuzzy
+msgid "The network offers this port"
+msgstr "Le réseau offre ce port"
+
+#: src/ui/glame_network_node.c:263
+#, fuzzy
+msgid "Error: "
+msgstr "Erreur : "
+
+#: src/ui/glame_network_node.c:266
+#, fuzzy
+msgid "unknown"
+msgstr "inconnu"
+
+#: src/ui/glame_network_node.c:355
+#, fuzzy
+msgid "set"
+msgstr "défini"
+
+#: src/ui/glame_network_node.c:355 src/ui/glame_network_node.c:359
+#, fuzzy
+msgid "unset"
+msgstr "non défini"
+
+#: src/ui/glame_network_node.ui:55
+#, fuzzy
+msgid "The parameters cannot be changed"
+msgstr "Les paramètres ne peuvent pas être modifiés"
+
+#: src/ui/glame_network_pipe.c:155
 #, c-format
 msgid "Samplerate: %d"
 msgstr "Fréquence d'échant.: %d"
 
-#: src/gui/edit_filter/canvaspipe.c:408 src/gui/edit_filter/canvaspipe.c:460
-#, c-format
-msgid "Hangle: %f"
-msgstr ""
+#: src/ui/glame_network_pipe.c:162
+#, fuzzy, c-format
+msgid "Position: %.2f"
+msgstr "Position : %.2f"
 
-#: src/gui/edit_filter/canvaspipe.c:485
-#, c-format
+#: src/ui/glame_network_pipe.c:176
+#, fuzzy, c-format
 msgid "FFT blocksize: %i"
-msgstr ""
+msgstr "Taille de bloc FFT : %i"
 
-#: src/gui/edit_filter/canvaspipe.c:510
-#, c-format
+#: src/ui/glame_network_pipe.c:179
+#, fuzzy, c-format
 msgid "FFT oversampling: %i"
-msgstr ""
+msgstr "Suréchantillonnage FFT : %i"
 
-#: src/gui/edit_filter/canvaspipe.c:562
-#, c-format
+#: src/ui/glame_network_pipe.c:185
+#, fuzzy, c-format
 msgid "SSP blocksize: %i"
-msgstr ""
+msgstr "Taille de bloc SSP : %i"
 
-#: src/gui/edit_filter/canvaspipe.c:590
-#, c-format
+#: src/ui/glame_network_pipe.c:221
+#, fuzzy, c-format
+msgid "Pipe from %s to %s"
+msgstr "Liaison de %s à %s"
+
+#: src/ui/glame_network_pipe.c:267
 msgid "Source params:"
 msgstr "Paramètres de la source:"
 
-#: src/gui/edit_filter/canvaspipe.c:645
-#, c-format
+#: src/ui/glame_network_pipe.c:269
 msgid "Dest params:"
 msgstr "Paramètres de la destination:"
 
-#: src/gui/edit_filter/canvasport.c:258
-msgid "_Redirect port"
-msgstr "_Rediriger le port"
+#: src/ui/glame_network_view.c:405
+#, fuzzy
+msgid "A pipe goes from an output to an input"
+msgstr "Une liaison va d’une sortie à une entrée"
 
-#: src/gui/edit_filter/canvasport.c:395
-msgid "Export as..."
-msgstr "Exporter sous..."
+#: src/ui/glame_network_view.c:406
+#, fuzzy
+msgid "A node cannot be connected to itself"
+msgstr "Un nœud ne peut pas être relié à lui-même"
 
-#: src/gui/edit_filter/canvasport.c:403
-msgid "New port name"
-msgstr "Nom du nouveau port"
+#: src/ui/glame_network_view.c:407
+#, fuzzy
+msgid "The nodes are not in the same network"
+msgstr "Les nœuds ne sont pas dans le même réseau"
 
-#: src/gui/edit_filter/filtereditgui.c:227
-msgid "_Paste"
-msgstr "_Coller"
+#: src/ui/glame_network_view.c:408
+#, fuzzy
+msgid "The network is running"
+msgstr "Le réseau est en cours d’exécution"
 
-#: src/gui/edit_filter/filtereditgui.c:260
-msgid "Delete Port"
-msgstr "Supprimer le port"
+#: src/ui/glame_network_view.c:409
+#, fuzzy
+msgid "The ports carry different kinds of data"
+msgstr "Les ports transportent des données de types différents"
 
-#: src/gui/edit_filter/filtereditgui.c:268
-msgid "Delete Parameter"
-msgstr "Supprimer paramètre"
+#: src/ui/glame_network_view.c:410
+#, fuzzy
+msgid "The output is already connected"
+msgstr "La sortie est déjà reliée"
 
-#: src/gui/edit_filter/filtereditgui.c:354
-#: src/gui/edit_filter/filtereditgui.c:390
-msgid "Unknown"
-msgstr "Inconnu"
+#: src/ui/glame_network_view.c:411
+#, fuzzy
+msgid "The input is already connected"
+msgstr "L’entrée est déjà reliée"
 
-#: src/gui/edit_filter/filtereditgui.c:363
-msgid "Parameters"
-msgstr "Paramètres"
+#: src/ui/glame_network_view.c:412
+#, fuzzy
+msgid "The input needs the same samplerate from all pipes"
+msgstr ""
+"L’entrée exige la même fréquence d’échantillonnage de toutes les liaisons"
 
-#: src/gui/edit_filter/filtereditgui.c:650
-msgid "Save as..."
-msgstr "Sauver le réseau comme..."
+#: src/ui/glame_network_view.c:413
+#, fuzzy
+msgid "The filter does not accept this connection"
+msgstr "Le filtre n’accepte pas cette liaison"
 
-#: src/gui/edit_filter/filtereditgui.c:651
-msgid "Register..."
-msgstr "Référencer"
+#: src/ui/glame_network_view.c:529
+#, fuzzy
+msgid "Connected"
+msgstr "Relié"
 
-#: src/gui/edit_filter/filtereditgui.c:652
-msgid "Properties..."
-msgstr "Propriétés"
+#: src/ui/glame_network_view.c:579
+#, fuzzy
+msgid "Choose the other port"
+msgstr "Choisissez l’autre port"
 
-#: src/gui/edit_filter/filtereditgui.c:654
-#: src/gui/edit_filter/filtereditgui.c:751
-msgid "Execute"
-msgstr "Lancer"
+#: src/ui/glame_network_view.c:611
+#, fuzzy
+msgid "The network is in use, so the pipe cannot be deleted"
+msgstr "Le réseau est utilisé, la liaison ne peut donc pas être supprimée"
 
-#: src/gui/edit_filter/filtereditgui.c:664 src/gui/tree/gltree.c:200
-msgid "Group"
-msgstr "Groupe"
+#: src/ui/glame_network_view.c:1539 src/ui/glame_network_view.c:1578
+#, fuzzy
+msgid "The nodes cannot be copied"
+msgstr "Les nœuds ne peuvent pas être copiés"
 
-#: src/gui/edit_filter/filtereditgui.c:665
-msgid "Collapse"
-msgstr "Ecraser la selection"
+#: src/ui/glame_network_view.c:1689
+#, fuzzy
+msgid "Only a network can be expanded"
+msgstr "Seul un réseau peut être développé"
 
-#: src/gui/edit_filter/filtereditgui.c:681
-msgid "_Network"
-msgstr "_Réseau de filtres"
+#: src/ui/glame_network_view.c:1790
+#, fuzzy
+msgid "The node cannot be created"
+msgstr "Le nœud ne peut pas être créé"
 
-#: src/gui/edit_filter/filtereditgui.c:751
-msgid "Executes Filternetwork"
-msgstr "Lancer le réseau de filtres"
+#: src/ui/glame_network_view.c:1850
+#, fuzzy
+msgid "There are no parameters to change"
+msgstr "Il n’y a aucun paramètre à modifier"
 
-#: src/gui/edit_filter/filtereditgui.c:754
+#: src/ui/glame_network_view.c:1867
+#, fuzzy
+msgid "The network already offers this port"
+msgstr "Le réseau offre déjà ce port"
+
+#: src/ui/glame_network_view.c:1923
+#, fuzzy
+msgid "Source Properties"
+msgstr "Propriétés de la source"
+
+#: src/ui/glame_network_view.c:1934
+#, fuzzy
+msgid "Destination Properties"
+msgstr "Propriétés de la destination"
+
+#: src/ui/glame_network_view.c:2209
+#, fuzzy
+msgid "Network"
+msgstr "Réseau"
+
+#: src/ui/glame_network_window.c:73
+#, fuzzy
+msgid "The network is empty."
+msgstr "Le réseau est vide."
+
+#: src/ui/glame_network_window.c:88 src/ui/glame_wave_window.c:318
+#: src/ui/glame_wave_window.c:324
 msgid "Stop"
 msgstr "Stop"
 
-#: src/gui/edit_filter/filtereditgui.c:760
-msgid "Register"
-msgstr "Référencer"
+#: src/ui/glame_network_window.c:88
+#, fuzzy
+msgid "Run"
+msgstr "Exécuter"
 
-#: src/gui/edit_filter/filtereditgui.c:760
-msgid "Registers actual filternetwork"
-msgstr "Référencer le réseau actuel"
+#: src/ui/glame_network_window.c:218
+#, fuzzy
+msgid "The tracks are in use. Try again later."
+msgstr "Les pistes sont utilisées. Réessayez plus tard."
 
-#: src/gui/edit_filter/filtereditgui.c:764
+#: src/ui/glame_network_window.c:224
+#, fuzzy
+msgid ""
+"The tracks cannot be saved for undo. Maybe there is no space left on the "
+"disk."
+msgstr ""
+"Les pistes ne peuvent pas être sauvegardées pour l’annulation. Il n’y a peut-"
+"être plus de place sur le disque."
+
+#: src/ui/glame_network_window.c:258
+#, fuzzy
+msgid "New Network"
+msgstr "Nouveau réseau"
+
+#: src/ui/glame_network_window.c:289
+#, fuzzy, c-format
+msgid "The network was not saved: %s"
+msgstr "Le réseau n’a pas été enregistré : %s"
+
+#: src/ui/glame_network_window.c:389 src/ui/glame_network_window.c:418
+#, fuzzy
+msgid "Save Network"
+msgstr "Enregistrer le réseau"
+
+#: src/ui/glame_network_window.c:418
+#, fuzzy
+msgid "_Save…"
+msgstr "_Enregistrer…"
+
+#: src/ui/glame_network_window.c:453
+#, fuzzy
+msgid "There is already a plugin with this name."
+msgstr "Il existe déjà un plugin de ce nom."
+
+#: src/ui/glame_network_window.c:469
+#, fuzzy
+msgid "Register as Plugin"
+msgstr "Référencer comme plugin"
+
+#: src/ui/glame_network_window.c:469
+#, fuzzy
+msgid "_Register"
+msgstr "_Référencer"
+
+#: src/ui/glame_network_window.c:524
+#, fuzzy
+msgid "Save Changes?"
+msgstr "Enregistrer les modifications ?"
+
+#: src/ui/glame_network_window.c:525
+#, fuzzy
+msgid "If you do not save the network, your changes are lost."
+msgstr "Si vous n’enregistrez pas le réseau, vos modifications sont perdues."
+
+#: src/ui/glame_network_window.c:528 src/ui/glame_wave_window.c:1383
+#, fuzzy
+msgid "_Discard"
+msgstr "A_bandonner"
+
+#: src/ui/glame_network_window.ui:20
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/gui/edit_filter/filtereditgui.c:764
-msgid "Saves Filternetwork"
-msgstr "Enregistrer le réseau de filtres"
+#: src/ui/glame_network_window.ui:27
+msgid "Menu"
+msgstr "Menu"
 
-#: src/gui/edit_filter/filtereditgui.c:768
-msgid "Edit Filternetwork Properties"
-msgstr "Editer le réseau de filtres"
+#: src/ui/glame_network_window.ui:53
+#, fuzzy
+msgid "Save _As…"
+msgstr "Enregistrer _sous…"
 
-#: src/gui/edit_filter/filtereditgui.c:771
-#: src/gui/edit_filter/filtereditgui.c:772
-#: src/gui/edit_filter/filtereditgui.c:773
-msgid "Adjust scroll region"
-msgstr "Ajuste la région defilante"
+#: src/ui/glame_network_window.ui:57
+#, fuzzy
+msgid "_Register as Plugin…"
+msgstr "_Référencer comme plugin…"
 
-#: src/gui/edit_filter/filtereditgui.c:776
-msgid "Add last"
-msgstr "Ajouter le dernier"
+#: src/ui/glame_network_window.ui:63
+#, fuzzy
+msgid "_Keyboard Shortcuts"
+msgstr "Raccourcis _clavier"
 
-#: src/gui/edit_filter/filtereditgui.c:776
-msgid "Adds last filter"
-msgstr "Ajoute le dernier filtre"
+#: src/ui/glame_swapfile_page.c:60
+#, fuzzy
+msgid "Welcome to GLAME"
+msgstr "Bienvenue dans GLAME"
 
-#: src/gui/edit_filter/filtereditgui.c:781
-msgid "Help"
-msgstr "Aide"
-
-#: src/gui/edit_filter/filtereditgui.c:822
-msgid "Load filternetwork"
-msgstr "Charger un réseau de filtres"
-
-#: src/gui/edit_filter/filtereditgui.c:839
+#: src/ui/glame_swapfile_page.c:61
+#, fuzzy
 msgid ""
-"Error in loading network\n"
-"Check out the glame-console output for more information"
+"GLAME keeps all your audio in one folder, the swapfile. Choose a place with "
+"plenty of free space."
 msgstr ""
-"Erreur de chargement du réseau de filtres\n"
-"Vérifier les messages de la console glame pour plus d'informations"
+"GLAME conserve tous vos sons dans un seul dossier, le fichier d’échange. "
+"Choisissez un emplacement avec beaucoup d’espace libre."
 
-#: src/gui/edit_filter/filtereditgui.c:927
-msgid "Save network as..."
-msgstr "Sauver le réseau comme..."
+#: src/ui/glame_swapfile_page.c:66
+#, fuzzy
+msgid "Choose Another Place"
+msgstr "Choisir un autre emplacement"
 
-#: src/gui/edit_filter/filtereditgui.c:932
-msgid "Filter name"
+#: src/ui/glame_swapfile_page.c:67
+#, fuzzy
+msgid ""
+"If there is a swapfile in the folder that you choose, GLAME opens it. "
+"Otherwise it creates one."
+msgstr ""
+"S’il y a un fichier d’échange dans le dossier choisi, GLAME l’ouvre. Sinon, "
+"il en crée un."
+
+#: src/ui/glame_swapfile_page.c:71
+#, fuzzy
+msgid "Opening the Swapfile"
+msgstr "Ouverture du fichier d’échange"
+
+#: src/ui/glame_swapfile_page.c:76
+#, fuzzy
+msgid "Swapfile Not Found"
+msgstr "Fichier d’échange introuvable"
+
+#: src/ui/glame_swapfile_page.c:77
+#, fuzzy
+msgid "It may have been moved or deleted, or its disk is not connected."
+msgstr ""
+"Il a peut-être été déplacé ou supprimé, ou son disque n’est pas connecté."
+
+#: src/ui/glame_swapfile_page.c:82
+#, fuzzy
+msgid "Not a Swapfile"
+msgstr "Ce n’est pas un fichier d’échange"
+
+#: src/ui/glame_swapfile_page.c:83
+#, fuzzy
+msgid ""
+"There is something else in this place, or parts of the swapfile are missing. "
+"GLAME did not change it."
+msgstr ""
+"Il y a autre chose à cet emplacement, ou des parties du fichier d’échange "
+"manquent. GLAME n’y a rien modifié."
+
+#: src/ui/glame_swapfile_page.c:88
+#, fuzzy
+msgid "Swapfile in Use"
+msgstr "Fichier d’échange utilisé"
+
+#: src/ui/glame_swapfile_page.c:89
+#, fuzzy
+msgid ""
+"Another GLAME uses this swapfile. Close it, then try again. If there is "
+"none, delete the file .lock in the swapfile."
+msgstr ""
+"Un autre GLAME utilise ce fichier d’échange. Fermez-le, puis réessayez. S’il "
+"n’y en a pas, supprimez le fichier .lock dans le fichier d’échange."
+
+#: src/ui/glame_swapfile_page.c:95
+#, fuzzy
+msgid "Swapfile Needs Repair"
+msgstr "Le fichier d’échange doit être réparé"
+
+#: src/ui/glame_swapfile_page.c:96
+#, fuzzy
+msgid ""
+"GLAME did not close it the last time, or it is damaged. Repairing removes "
+"what cannot be read. To be safe, copy the swapfile first."
+msgstr ""
+"GLAME ne l’a pas fermé la dernière fois, ou il est endommagé. La réparation "
+"supprime ce qui ne peut pas être lu. Par sécurité, copiez d’abord le fichier "
+"d’échange."
+
+#: src/ui/glame_swapfile_page.c:102
+#, fuzzy
+msgid "No Permission"
+msgstr "Permission refusée"
+
+#: src/ui/glame_swapfile_page.c:103
+#, fuzzy
+msgid "You may not read and write everything in this place."
+msgstr "Vous n’avez pas le droit de tout lire et écrire à cet emplacement."
+
+#: src/ui/glame_swapfile_page.c:107
+#, fuzzy
+msgid "Disk Full"
+msgstr "Disque plein"
+
+#: src/ui/glame_swapfile_page.c:108
+#, fuzzy
+msgid "Free some space, then try again."
+msgstr "Libérez de l’espace, puis réessayez."
+
+#: src/ui/glame_swapfile_page.c:112
+#, fuzzy
+msgid "Cannot Open the Swapfile"
+msgstr "Impossible d’ouvrir le fichier d’échange"
+
+#: src/ui/glame_swapfile_page.c:253
+#, fuzzy
+msgid "The last GLAME ended because of this error:"
+msgstr "Le dernier GLAME s’est arrêté à cause de cette erreur :"
+
+#: src/ui/glame_swapfile_page.c:362 src/ui/glame_preferences.c:356
+#, fuzzy
+msgid "Folder for the Swapfile"
+msgstr "Dossier du fichier d’échange"
+
+#: src/ui/glame_swapfile_page.ui:25 src/ui/glame_preferences.ui:9
+msgid "Swapfile"
+msgstr "Fichier d'échange"
+
+#: src/ui/glame_swapfile_page.ui:30 src/ui/glame_preferences.ui:21
+#, fuzzy
+msgid "Choose _Folder…"
+msgstr "Choisir un _dossier…"
+
+#: src/ui/glame_swapfile_page.ui:47
+#, fuzzy
+msgid "_Continue"
+msgstr "_Continuer"
+
+#: src/ui/glame_swapfile_page.ui:58
+#, fuzzy
+msgid "_Repair"
+msgstr "_Réparer"
+
+#: src/ui/glame_swapfile_page.ui:69
+#, fuzzy
+msgid "_Try Again"
+msgstr "_Réessayer"
+
+#: src/ui/glame_swapfile_page.ui:80
+#, fuzzy
+msgid "Create _New Swapfile"
+msgstr "Créer un _nouveau fichier d’échange"
+
+#: src/ui/glame_swapfile_page.ui:90
+#, fuzzy
+msgid "Choose _Another Place"
+msgstr "Choisir un _autre emplacement"
+
+#: src/ui/glame_operation.c:220
+#, fuzzy
+msgid "Something else works on these tracks. Try again when it has finished."
+msgstr "Autre chose travaille sur ces pistes. Réessayez quand ce sera terminé."
+
+#: src/ui/glame_operation.c:253
+#, fuzzy, c-format
+msgid "Cannot Apply “%s”"
+msgstr "Impossible d’appliquer « %s »"
+
+#: src/ui/glame_operation.c:502
+#, fuzzy, c-format
+msgid "%.2f dB"
+msgstr "%.2f dB"
+
+#: src/ui/glame_operation.c:503
+#, fuzzy
+msgid "silence"
+msgstr "silence"
+
+#. For example "left: 0.50000 (-6.02 dB)"
+#: src/ui/glame_operation.c:505
+#, fuzzy, c-format
+msgid "%s: %.5f (%s)"
+msgstr "%s : %.5f (%s)"
+
+#: src/ui/glame_operation.c:534
+#, fuzzy, c-format
+msgid "Loudest: %s"
+msgstr "Le plus fort : %s"
+
+#: src/ui/glame_operation.c:705
+#, fuzzy
+msgid ""
+"Cannot play. Maybe there is no sound system for playback. Choose one in the "
+"preferences, on the page “Audio”."
+msgstr ""
+"Lecture impossible. Il n’y a peut-être pas de système audio pour la lecture. "
+"Choisissez-en un dans les préférences, à la page « Audio »."
+
+#: src/ui/glame_operation.c:859
+#, fuzzy
+msgid "The tracks have different sample rates. Resample them first."
+msgstr ""
+"Les pistes ont des fréquences d’échantillonnage différentes. "
+"Rééchantillonnez-les d’abord."
+
+#: src/ui/glame_operation.ui:42
+#, fuzzy
+msgid ""
+"All tracks change by the same factor, so that the loudest one reaches the "
+"volume."
+msgstr ""
+"Toutes les pistes changent du même facteur, pour que la plus forte atteigne "
+"le volume."
+
+#: src/ui/glame_operation.ui:45
+#, fuzzy
+msgid "Normalize To"
+msgstr "Normaliser à"
+
+#: src/ui/glame_operation.ui:49
+#, fuzzy
+msgid "Peak at Full Scale"
+msgstr "Crête à la pleine échelle"
+
+#: src/ui/glame_operation.ui:50
+#, fuzzy
+msgid "Peak at the Volume"
+msgstr "Crête au volume"
+
+#: src/ui/glame_operation.ui:51
+#, fuzzy
+msgid "RMS at the Volume"
+msgstr "RMS au volume"
+
+#: src/ui/glame_operation.ui:62
+#, fuzzy
+msgid "Volume"
+msgstr "Volume"
+
+#: src/ui/glame_operation.ui:63
+#, fuzzy
+msgid "As a factor of full scale"
+msgstr "En facteur de la pleine échelle"
+
+#: src/ui/glame_operation.ui:82
+#, fuzzy
+msgid "Volume in Decibels"
+msgstr "Volume en décibels"
+
+#: src/ui/glame_operation.ui:83
+#, fuzzy
+msgid "The same value"
+msgstr "La même valeur"
+
+#: src/ui/glame_operation.ui:101
+#, fuzzy
+msgid "Frequency"
+msgstr "Fréquence"
+
+#: src/ui/glame_operation.ui:102
+#, fuzzy
+msgid "In hertz. The RMS value is that of one period."
+msgstr "En hertz. La valeur RMS est celle d’une période."
+
+#: src/ui/glame_operation.ui:118
+#, fuzzy
+msgid "Loudness Now"
+msgstr "Niveau sonore actuel"
+
+#: src/ui/glame_operation.ui:122
+#, fuzzy
+msgid "A_nalyze"
+msgstr "A_nalyser"
+
+#: src/ui/glame_operation.ui:134
+#, fuzzy
+msgid ""
+"The mix becomes a new group at the end of the projects. The tracks stay as "
+"they are."
+msgstr ""
+"Le mixage devient un nouveau groupe à la fin des projets. Les pistes restent "
+"telles quelles."
+
+#: src/ui/glame_operation.ui:137
+#, fuzzy
+msgid "New Tracks"
+msgstr "Nouvelles pistes"
+
+#: src/ui/glame_operation.ui:152
+#, fuzzy
+msgid ""
+"Converts all tracks from start to end, because a track has only one sample "
+"rate."
+msgstr ""
+"Convertit toutes les pistes du début à la fin, car une piste n’a qu’une "
+"seule fréquence d’échantillonnage."
+
+#: src/ui/glame_param.c:423
+#, fuzzy
+msgid "Not accepted"
+msgstr "Refusé"
+
+#: src/ui/glame_param.c:738
+#, fuzzy
+msgid ""
+"Click to add a point, drag it out to remove it.\n"
+"Arrow keys: move the selected point\n"
+"Page Up, Page Down: select another point\n"
+"Insert or Enter: add a point\n"
+"Delete: remove the point"
+msgstr ""
+"Cliquez pour ajouter un point, faites-le glisser dehors pour le supprimer.\n"
+"Flèches : déplacer le point sélectionné\n"
+"Page précédente, Page suivante : sélectionner un autre point\n"
+"Inser ou Entrée : ajouter un point\n"
+"Suppr : supprimer le point"
+
+#: src/ui/glame_param.c:767
+#, fuzzy
+msgid "Choose File"
+msgstr "Choisir un fichier"
+
+#: src/ui/glame_plugin_list.c:27
+#, fuzzy
+msgid "Other"
+msgstr "Autre"
+
+#: src/ui/glame_plugin_name.c:48
+#, fuzzy
+msgid "This name is too long."
+msgstr "Ce nom est trop long."
+
+#: src/ui/glame_plugin_name.c:116
+#, fuzzy
+msgid "unnamed"
+msgstr "sans nom"
+
+#: src/ui/glame_plugin_name.c:117
+#, fuzzy
+msgid "Custom"
+msgstr "Personnalisé"
+
+#: src/ui/glame_plugin_name.ui:37
+#, fuzzy
+msgid ""
+"The network can be a filter in other networks. The category is where the "
+"list of filters shows it."
+msgstr ""
+"Le réseau peut être un filtre dans d’autres réseaux. La catégorie est "
+"l’endroit où la liste des filtres le montre."
+
+#: src/ui/glame_plugin_name.ui:40
+#, fuzzy
+msgid "Filter Name"
 msgstr "Nom du filtre"
 
-#: src/gui/edit_filter/filtereditgui.c:934
+#: src/ui/glame_plugin_name.ui:47
 msgid "Category"
 msgstr "Catégorie"
 
-#: src/gui/edit_filter/filtereditgui.c:947
-msgid "Empty file/filter or category name"
-msgstr "Fichier/filtre ou catégorie vide"
-
-#: src/gui/edit_filter/filtereditgui.c:967
+#: src/ui/glame_preferences.c:158
 #, fuzzy
-msgid "Unable to register new plugin"
-msgstr "Impossible de créer le module d'entrée"
+msgid "Automatic"
+msgstr "Automatique"
 
-#: src/gui/edit_filter/filtereditgui.c:979
-msgid "Filtername"
-msgstr "Nom du filtre"
-
-#: src/gui/tree/gltree.c:77
-msgid "Label"
-msgstr "Nom"
-
-#: src/gui/tree/gltree.c:82
-msgid "Size"
-msgstr "Taille"
-
-#: src/gui/tree/gltree.c:87
-msgid "Tracks"
-msgstr "Pistes"
-
-#: src/gui/tree/gltree.c:92
-msgid "Duration"
-msgstr "Durée"
-
-#: src/gui/tree/gltree.c:181
-msgid "Track Properties..."
-msgstr "Propriétés piste"
-
-#: src/gui/tree/gltree.c:194
+#: src/ui/glame_preferences.ui:13
 #, fuzzy
-msgid "Track reset"
-msgstr "Pistes"
+msgid ""
+"GLAME uses another swapfile only after a restart. Your audio stays in the "
+"old one."
+msgstr ""
+"GLAME n’utilise un autre fichier d’échange qu’après un redémarrage. Vos sons "
+"restent dans l’ancien."
 
-#: src/gui/tree/gltree.c:208 src/gui/tree/gltree.c:317
-msgid "Apply Operation"
-msgstr "Effectuer une action"
+#: src/ui/glame_preferences.ui:16
+#, fuzzy
+msgid "Location"
+msgstr "Emplacement"
 
-#: src/gui/tree/gltree.c:253
-msgid "Group Properties..."
+#: src/ui/glame_preferences.ui:37
+#, fuzzy
+msgid "Undo Steps"
+msgstr "Niveaux d’annulation"
+
+#: src/ui/glame_preferences.ui:38
+#, fuzzy
+msgid ""
+"Each step needs space in the swapfile. A lower number deletes the oldest "
+"steps at once."
+msgstr ""
+"Chaque étape occupe de la place dans le fichier d’échange. Un nombre plus "
+"petit supprime aussitôt les étapes les plus anciennes."
+
+#: src/ui/glame_preferences.ui:52
+#, fuzzy
+msgid "Cache Size"
+msgstr "Taille du cache"
+
+#: src/ui/glame_preferences.ui:53
+#, fuzzy
+msgid "Memory for audio data, in megabytes"
+msgstr "Mémoire pour les données audio, en mégaoctets"
+
+#: src/ui/glame_preferences.ui:71
+#, fuzzy
+msgid "Filter Network"
+msgstr "Réseau de filtres"
+
+#: src/ui/glame_preferences.ui:78
+#, fuzzy
+msgid "Popup Delay"
+msgstr "Délai d’affichage"
+
+#: src/ui/glame_preferences.ui:79
+#, fuzzy
+msgid "Time until parameters appear under the pointer, in milliseconds"
+msgstr ""
+"Temps avant que les paramètres apparaissent sous le pointeur, en "
+"millisecondes"
+
+#: src/ui/glame_preferences.ui:92
+#, fuzzy
+msgid "One-Button Mouse"
+msgstr "Souris à un bouton"
+
+#: src/ui/glame_preferences.ui:93
+#, fuzzy
+msgid "Multiple clicks replace the other buttons"
+msgstr "Les clics multiples remplacent les autres boutons"
+
+#: src/ui/glame_preferences.ui:109
+#, fuzzy
+msgid "Scroll While Playing"
+msgstr "Défilement pendant la lecture"
+
+#: src/ui/glame_preferences.ui:110
+#, fuzzy
+msgid "Turn this off if playback drops out"
+msgstr "Désactivez ceci si la lecture a des coupures"
+
+#: src/ui/glame_preferences.ui:120
+#, fuzzy
+msgid "Audio"
+msgstr "Audio"
+
+#: src/ui/glame_preferences.ui:124
+#, fuzzy
+msgid "Recording"
+msgstr "Enregistrement"
+
+#: src/ui/glame_preferences.ui:127 src/ui/glame_preferences.ui:160
+#, fuzzy
+msgid "Sound System"
+msgstr "Système audio"
+
+#: src/ui/glame_preferences.ui:135 src/ui/glame_preferences.ui:168
+#, fuzzy
+msgid "Device"
+msgstr "Périphérique"
+
+#: src/ui/glame_preferences.ui:157
+#, fuzzy
+msgid "Playback"
+msgstr "Lecture"
+
+#: src/ui/glame_preferences.ui:178
+#, fuzzy
+msgid "Buffer Size"
+msgstr "Taille du tampon"
+
+#: src/ui/glame_preferences.ui:179
+#, fuzzy
+msgid "In samples. Small buffers react faster, large ones prevent dropouts."
+msgstr ""
+"En échantillons. Les petits tampons réagissent plus vite, les grands évitent "
+"les coupures."
+
+#: src/ui/glame_properties.c:40
+#, fuzzy
+msgid "This item no longer exists."
+msgstr "Cet élément n’existe plus."
+
+#: src/ui/glame_properties.c:43
+#, fuzzy
+msgid "The name cannot be empty."
+msgstr "Le nom ne peut pas être vide."
+
+#: src/ui/glame_properties.c:46
+#, fuzzy
+msgid "GLAME uses this name itself."
+msgstr "GLAME utilise lui-même ce nom."
+
+#: src/ui/glame_properties.c:173
+#, fuzzy
+msgid "Track Properties"
+msgstr "Propriétés de la piste"
+
+#: src/ui/glame_properties.c:177
+#, fuzzy
+msgid "Group Properties"
 msgstr "Propriétés du groupe"
 
-#: src/gui/tree/gltree.c:271
-msgid "Add group"
-msgstr "Ajouter un groupe"
+#: src/ui/glame_properties.ui:40 src/ui/glame_tree.c:211
+#: src/ui/glame_tree.ui:101
+msgid "Name"
+msgstr "Nom"
 
-#: src/gui/tree/gltree.c:276
-msgid "Add clipboard"
-msgstr "Ajouter un presse papier"
-
-#: src/gui/tree/gltree.c:281
-msgid "Add mono track"
-msgstr "Ajouter une piste mono"
-
-#: src/gui/tree/gltree.c:286
-msgid "Add stereo track"
-msgstr "Ajouter une piste stéréo"
-
-#: src/gui/tree/gltree.c:291
-msgid "Link selected"
-msgstr "Lier la sélection"
-
-#: src/gui/tree/gltree.c:296
-msgid "Copy selected"
-msgstr "Copier la selection"
-
-#: src/gui/tree/gltree.c:304
-msgid "Merge with parent"
-msgstr "Déplacer vers parent"
-
-#: src/gui/tree/gltree.c:309
-msgid "Flatten"
-msgstr "Aplanir"
-
-#: src/gui/tree/gltree.c:401
-msgid "You need to add some tracks to the project."
-msgstr ""
-
-#: src/gui/tree/gltree.c:407
+#: src/ui/glame_properties.ui:50
 #, fuzzy
-msgid "Cannot open wave editor."
-msgstr "Ne peut ouvrir l'éditeur audio"
+msgid "In Hz, without resampling the audio"
+msgstr "En Hz, sans rééchantillonner le son"
 
-#: src/gui/tree/gltree.c:500 src/gui/tree/gltree.c:886
-msgid "Cannot place item into irregular group"
-msgstr "Ne peut placer l'élément dans un groupe"
+#: src/ui/glame_redirect.c:63
+#, fuzzy
+msgid "The network already has this name."
+msgstr "Le réseau a déjà ce nom."
 
-#: src/gui/tree/gltree.c:578
-msgid "Reset "
-msgstr ""
+#: src/ui/glame_redirect.c:139
+#, fuzzy
+msgid "The network cannot be changed."
+msgstr "Le réseau ne peut pas être modifié."
 
-#: src/gui/tree/gltree.c:578
-msgid ""
-": No undo, AUDIO DATA WILL BE LOST.\n"
-"Please close any wavedit window before proceeding.\n"
-"(This is an experimental function to gain memory \n"
-"when successive recordings on the same track)"
-msgstr ""
+#: src/ui/glame_redirect.c:161
+#, fuzzy, c-format
+msgid "The network already has these names: %s"
+msgstr "Le réseau a déjà ces noms : %s"
 
-#: src/gui/tree/gltree.c:713
+#: src/ui/glame_redirect.c:239
+#, fuzzy
+msgid "Redirect Port"
+msgstr "Rediriger le port"
+
+#: src/ui/glame_redirect.c:254
+#, fuzzy
+msgid "Redirect Parameter"
+msgstr "Rediriger un paramètre"
+
+#: src/ui/glame_redirect.ui:24
+#, fuzzy
+msgid "_Redirect"
+msgstr "_Rediriger"
+
+#: src/ui/glame_redirect.ui:40
+#, fuzzy
+msgid "Parameter"
+msgstr "Paramètre"
+
+#: src/ui/glame_redirect.ui:46
+#, fuzzy
+msgid "External Name"
+msgstr "Nom externe"
+
+#: src/ui/glame_redirect.ui:68
+#, fuzzy
+msgid "Redirect _All Parameters"
+msgstr "Rediriger _tous les paramètres"
+
+#: src/ui/glame_tree.c:85
+#, fuzzy
+msgid "Special Groups"
+msgstr "Groupes spéciaux"
+
+#: src/ui/glame_tree.c:86 src/ui/glame_tree.ui:43
+#, fuzzy
+msgid "Projects"
+msgstr "Projets"
+
+#: src/ui/glame_tree.c:108
+#, fuzzy, c-format
+msgid "%i Hz"
+msgstr "%i Hz"
+
+#: src/ui/glame_tree.ui:14
+#, fuzzy
+msgid "No Projects"
+msgstr "Aucun projet"
+
+#: src/ui/glame_tree.ui:15
+#, fuzzy
+msgid "Projects contain the tracks that you import or record."
+msgstr "Les projets contiennent les pistes que vous importez ou enregistrez."
+
+#: src/ui/glame_tree.ui:19 src/ui/glame_window.ui:46
+#, fuzzy
+msgid "_Import…"
+msgstr "_Importer…"
+
+#: src/ui/glame_tree.ui:335
+msgid "_Edit"
+msgstr "_Editer"
+
+#: src/ui/glame_tree.ui:339
+#, fuzzy
+msgid "_Properties…"
+msgstr "_Propriétés…"
+
+#: src/ui/glame_tree.ui:349
+#, fuzzy
+msgid "Add _Group"
+msgstr "Ajouter un _groupe"
+
+#: src/ui/glame_tree.ui:353
+#, fuzzy
+msgid "Add _Clipboard"
+msgstr "Ajouter un _presse-papiers"
+
+#: src/ui/glame_tree.ui:357
+#, fuzzy
+msgid "Add _Mono Track"
+msgstr "Ajouter une piste _mono"
+
+#: src/ui/glame_tree.ui:361
+#, fuzzy
+msgid "Add _Stereo Track"
+msgstr "Ajouter une piste _stéréo"
+
+#: src/ui/glame_tree.ui:365
+#, fuzzy
+msgid "_Link Selected Here"
+msgstr "_Lier la sélection ici"
+
+#: src/ui/glame_tree.ui:369
+#, fuzzy
+msgid "C_opy Selected Here"
+msgstr "C_opier la sélection ici"
+
+#: src/ui/glame_tree.ui:375
+#, fuzzy
+msgid "G_roup"
+msgstr "G_rouper"
+
+#: src/ui/glame_tree.ui:379
+#, fuzzy
+msgid "Merge _with Parent"
+msgstr "_Fusionner avec le parent"
+
+#: src/ui/glame_tree.ui:383
+#, fuzzy
+msgid "_Flatten"
+msgstr "A_platir"
+
+#: src/ui/glame_tree.ui:389
+#, fuzzy
+msgid "_Apply Operation"
+msgstr "_Appliquer une opération"
+
+#: src/ui/glame_tree.ui:394
+#, fuzzy
+msgid "_Track Reset…"
+msgstr "Réinitialiser la pis_te…"
+
+#: src/ui/glame_tree_actions.c:174
+msgid "New project"
+msgstr "Nouveau Projet"
+
+#: src/ui/glame_tree_actions.c:175
+#, fuzzy
+msgid "Cannot Add the Project"
+msgstr "Impossible d’ajouter le projet"
+
+#: src/ui/glame_tree_actions.c:185
+#, fuzzy
+msgid "Cannot Add to the Group"
+msgstr "Impossible d’ajouter au groupe"
+
+#: src/ui/glame_tree_actions.c:191
 msgid "Unnamed group"
 msgstr "Groupe sans nom"
 
-#: src/gui/tree/gltree.c:741
+#: src/ui/glame_tree_actions.c:196
 msgid "Unnamed track"
 msgstr "Piste sans nom"
 
-#: src/gui/tree/gltree.c:769
-msgid "Unnamed stereo track "
+#: src/ui/glame_tree_actions.c:202
+msgid "left"
+msgstr "gauche"
+
+#: src/ui/glame_tree_actions.c:203
+msgid "right"
+msgstr "droite"
+
+#: src/ui/glame_tree_actions.c:216
+#, fuzzy
+msgid "Unnamed stereo track"
 msgstr "Piste stéréo sans nom"
 
-#: src/gui/tree/gltree.c:804
-msgid "Clipboard is empty"
-msgstr "Presse papier vide"
-
-#: src/plugins/normalize.c:186
-msgid "Normalize"
-msgstr ""
-
-#: src/plugins/normalize.c:211
+#: src/ui/glame_tree_actions.c:274
 #, fuzzy
-msgid "Volume:"
-msgstr "Valeur"
+msgid "Cannot Flatten the Group"
+msgstr "Impossible d’aplatir le groupe"
 
-#: src/plugins/normalize.c:221
-msgid "Mode:"
-msgstr ""
-
-#: src/plugins/normalize.c:240
-msgid "Abs"
-msgstr ""
-
-#: src/plugins/normalize.c:250
-msgid "dB"
-msgstr ""
-
-#: src/plugins/normalize.c:300
-msgid "Peak"
-msgstr ""
-
-#: src/plugins/normalize.c:301
+#: src/ui/glame_tree_actions.c:275
 #, fuzzy
-msgid "Volume"
-msgstr "Valeur"
+msgid ""
+"Two tracks in the same row overlap, or there is no space left. The group was "
+"not changed."
+msgstr ""
+"Deux pistes de la même ligne se chevauchent, ou il n’y a plus de place. Le "
+"groupe n’a pas été modifié."
 
-#: src/plugins/normalize.c:302
+#: src/ui/glame_tree_actions.c:295
 #, fuzzy
-msgid "Volume/Frequency"
-msgstr "fréquence"
+msgid "Empty [deleted]?"
+msgstr "Vider [deleted] ?"
 
-#: src/plugins/normalize.c:311
+#: src/ui/glame_tree_actions.c:296
 #, fuzzy
-msgid "Frequency:"
-msgstr "fréquence"
+msgid ""
+"GLAME deletes the audio of everything in this group. You cannot undo this."
+msgstr ""
+"GLAME supprime le son de tout ce que contient ce groupe. Vous ne pourrez pas "
+"l’annuler."
 
-#: src/plugins/normalize.c:340
+#: src/ui/glame_tree_actions.c:298
 #, fuzzy
-msgid "Operation Stats"
+msgid "_Empty"
+msgstr "_Vider"
+
+#: src/ui/glame_tree_actions.c:308
+#, fuzzy
+msgid "Cannot Move the Item to [deleted]"
+msgstr "Impossible de déplacer l’élément vers [deleted]"
+
+#: src/ui/glame_tree_actions.c:326
+#, fuzzy, c-format
+msgid "Reset “%s”?"
+msgstr "Réinitialiser « %s » ?"
+
+#: src/ui/glame_tree_actions.c:330
+#, fuzzy
+msgid ""
+"GLAME replaces the track with an empty one, and deletes its audio. You "
+"cannot undo this."
+msgstr ""
+"GLAME remplace la piste par une piste vide et supprime son contenu. Vous ne "
+"pourrez pas l’annuler."
+
+#: src/ui/glame_wave_view.c:62
+#, fuzzy
+msgid "Active"
+msgstr "Active"
+
+#: src/ui/glame_wave_view.c:63 src/ui/glame_wave_window.c:328
+#: src/ui/glame_wave_window.ui:191
+#, fuzzy
+msgid "Record"
+msgstr "Enregistrer"
+
+#: src/ui/glame_wave_view.c:344
+#, fuzzy, c-format
+msgid "Marker: %s"
+msgstr "Curseur : %s"
+
+#: src/ui/glame_wave_view.c:348
+#, fuzzy
+msgid "Selection: none"
+msgstr "Sélection : aucune"
+
+#: src/ui/glame_wave_view.c:349
+#, fuzzy, c-format
+msgid "Selection: %s – %s"
+msgstr "Sélection : %s – %s"
+
+#: src/ui/glame_wave_view.c:1368
+#, fuzzy, c-format
+msgid "Track %u: %s"
+msgstr "Piste %u : %s"
+
+#: src/ui/glame_wave_view.c:1677
+#, fuzzy
+msgid "Waveform"
+msgstr "Forme d’onde"
+
+#: src/ui/glame_wave_window.c:321
+msgid "Play"
+msgstr "Lecture"
+
+#: src/ui/glame_wave_window.c:405
+#, fuzzy
+msgid "Cannot Edit the Wave"
+msgstr "Impossible d’éditer le son"
+
+#: src/ui/glame_wave_window.c:500
+#, fuzzy
+msgid "Cannot Copy the Selection"
+msgstr "Impossible de copier la sélection"
+
+#: src/ui/glame_wave_window.c:501 src/ui/glame_wave_window.c:821
+#, fuzzy
+msgid "Maybe there is no space left on the disk."
+msgstr "Il n’y a peut-être plus de place sur le disque."
+
+#: src/ui/glame_wave_window.c:516
+#, fuzzy, c-format
+msgid ""
+"Tracks in the clipboard: %li\n"
+"Active tracks in this window: %i\n"
+"\n"
+"Both numbers must be the same. Change the active tracks with the toggles on "
+"their left, or copy from as many tracks as you need."
+msgstr ""
+"Pistes dans le presse-papiers : %li\n"
+"Pistes actives dans cette fenêtre : %i\n"
+"\n"
+"Les deux nombres doivent être égaux. Changez les pistes actives avec les "
+"boutons à leur gauche, ou copiez depuis autant de pistes que nécessaire."
+
+#: src/ui/glame_wave_window.c:522
+#, fuzzy
+msgid "Different Number of Tracks"
+msgstr "Nombre de pistes différent"
+
+#: src/ui/glame_wave_window.c:736
+#, fuzzy
+msgid "Cannot Create the Network"
+msgstr "Impossible de créer le réseau"
+
+#: src/ui/glame_wave_window.c:737
+#, fuzzy
+msgid "The filters for the tracks are missing."
+msgstr "Les filtres pour les pistes sont absents."
+
+#: src/ui/glame_wave_window.c:807
+#, fuzzy
+msgid ""
+"There is no sound system for recording. Choose one in the preferences, on "
+"the page “Audio”."
+msgstr ""
+"Il n’y a pas de système audio pour l’enregistrement. Choisissez-en un dans "
+"les préférences, à la page « Audio »."
+
+#: src/ui/glame_wave_window.c:810
+#, fuzzy
+msgid "All tracks are muted. Turn off “Mute” on the left of a track."
+msgstr ""
+"Toutes les pistes sont muettes. Désactivez « Muet » à gauche d’une piste."
+
+#: src/ui/glame_wave_window.c:813
+#, fuzzy
+msgid "Turn on “Record” on the left of each track that you want to record."
+msgstr "Activez « Enregistrer » à gauche de chaque piste à enregistrer."
+
+#: src/ui/glame_wave_window.c:816
+#, fuzzy
+msgid ""
+"The sound system cannot record that many tracks. Turn off “Record” on the "
+"left of some of them, or choose another sound system in the preferences, on "
+"the page “Audio”."
+msgstr ""
+"Le système audio ne peut pas enregistrer autant de pistes. Désactivez "
+"« Enregistrer » à gauche de certaines d’entre elles, ou choisissez un autre "
+"système audio dans les préférences, à la page « Audio »."
+
+#: src/ui/glame_wave_window.c:829
+#, fuzzy
+msgid "Cannot Record"
+msgstr "Impossible d’enregistrer"
+
+#: src/ui/glame_wave_window.c:829
+#, fuzzy
+msgid "Cannot Play the Wave"
+msgstr "Impossible de lire le son"
+
+#: src/ui/glame_wave_window.c:873
+#, fuzzy, c-format
+msgid ""
+"%s\n"
+"\n"
+"You can choose the sound system and its device in the preferences, on the "
+"page “Audio”."
+msgstr ""
+"%s\n"
+"\n"
+"Vous pouvez choisir le système audio et son périphérique dans les "
+"préférences, à la page « Audio »."
+
+#: src/ui/glame_wave_window.c:880
+#, fuzzy, c-format
+msgid ""
+"Overruns of the sound device: %li\n"
+"\n"
+"Some sound is missing at each of them. A larger buffer size may help. You "
+"can change it in the preferences, on the page “Audio”."
+msgstr ""
+"Dépassements du périphérique audio : %li\n"
+"\n"
+"Il manque un peu de son à chacun. Une taille de tampon plus grande peut "
+"aider. Vous pouvez la changer dans les préférences, à la page « Audio »."
+
+#: src/ui/glame_wave_window.c:887
+#, fuzzy
+msgid "The Recording Has Gaps"
+msgstr "L’enregistrement a des trous"
+
+#: src/ui/glame_wave_window.c:1378
+#, fuzzy
+msgid "Discard Changes?"
+msgstr "Abandonner les modifications ?"
+
+#: src/ui/glame_wave_window.c:1379
+#, fuzzy
+msgid ""
+"This wave is not in a project. If you close the window without exporting it, "
+"your changes are lost."
+msgstr ""
+"Ce son n’est dans aucun projet. Si vous fermez la fenêtre sans l’exporter, "
+"vos modifications sont perdues."
+
+#: src/ui/glame_wave_window.c:1582
+#, fuzzy
+msgid "The group has no tracks. Add one first."
+msgstr "Le groupe n’a pas de pistes. Ajoutez-en d’abord une."
+
+#: src/ui/glame_wave_window.c:1586
+#, fuzzy
+msgid ""
+"The group contains other groups. Edit one of those, or flatten this group "
+"first."
+msgstr ""
+"Le groupe contient d’autres groupes. Éditez l’un d’eux, ou aplatissez "
+"d’abord ce groupe."
+
+#: src/ui/glame_wave_window.c:1593
+#, fuzzy
+msgid "The tracks have different sample rates. Edit each of them alone."
+msgstr ""
+"Les pistes ont des fréquences d’échantillonnage différentes. Éditez-les "
+"séparément."
+
+#: src/ui/glame_wave_window.c:1597
+#, fuzzy
+msgid ""
+"The tracks do not start at the same time. Edit each of them alone, or "
+"flatten the group first."
+msgstr ""
+"Les pistes ne commencent pas au même moment. Éditez-les séparément, ou "
+"aplatissez d’abord le groupe."
+
+#: src/ui/glame_wave_window.c:1604
+#, fuzzy
+msgid ""
+"Two of the tracks are links to the same audio, so each edit would change it "
+"twice. Edit one of them alone."
+msgstr ""
+"Deux des pistes sont des liens vers le même son, chaque modification le "
+"changerait donc deux fois. Éditez l’une d’elles seule."
+
+#: src/ui/glame_wave_window.c:1644
+#, fuzzy, c-format
+msgid "Cannot Edit “%s”"
+msgstr "Impossible d’éditer « %s »"
+
+#: src/ui/glame_wave_window.ui:16
+msgid "Undo"
+msgstr "Défaire"
+
+#: src/ui/glame_wave_window.ui:23
+msgid "Redo"
+msgstr "Refaire"
+
+#: src/ui/glame_wave_window.ui:31
+#, fuzzy
+msgid "What to Play"
+msgstr "Quoi lire"
+
+#: src/ui/glame_wave_window.ui:39
+#, fuzzy
+msgid "Where to Record"
+msgstr "Où enregistrer"
+
+#: src/ui/glame_wave_window.ui:46
+#, fuzzy
+msgid "Loop Playback"
+msgstr "Lecture en boucle"
+
+#: src/ui/glame_wave_window.ui:56 src/ui/glame_window.ui:17
+#, fuzzy
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/ui/glame_wave_window.ui:63
+#, fuzzy
+msgid "View All"
+msgstr "Tout afficher"
+
+#: src/ui/glame_wave_window.ui:70
+#, fuzzy
+msgid "Zoom In"
+msgstr "Zoom avant"
+
+#: src/ui/glame_wave_window.ui:77
+#, fuzzy
+msgid "Zoom Out"
+msgstr "Zoom arrière"
+
+#: src/ui/glame_wave_window.ui:128
+#, fuzzy
+msgid "_Undo"
+msgstr "_Annuler"
+
+#: src/ui/glame_wave_window.ui:132
+#, fuzzy
+msgid "_Redo"
+msgstr "_Rétablir"
+
+#: src/ui/glame_wave_window.ui:138 src/ui/glame_window.ui:91
+#, fuzzy
+msgid "Cu_t"
+msgstr "C_ouper"
+
+#: src/ui/glame_wave_window.ui:142
+#, fuzzy
+msgid "_Copy"
+msgstr "_Copier"
+
+#: src/ui/glame_wave_window.ui:150
+#, fuzzy
+msgid "Rep_lace"
+msgstr "Remp_lacer"
+
+#: src/ui/glame_wave_window.ui:154
+#, fuzzy
+msgid "_Mix"
+msgstr "_Mixer"
+
+#: src/ui/glame_wave_window.ui:162
+#, fuzzy
+msgid "Cr_op to Selection"
+msgstr "_Rogner à la sélection"
+
+#: src/ui/glame_wave_window.ui:168
+#, fuzzy
+msgid "Pla_y"
+msgstr "Lectur_e"
+
+#: src/ui/glame_wave_window.ui:170
+#, fuzzy
+msgid "Play _All"
+msgstr "_Tout lire"
+
+#: src/ui/glame_wave_window.ui:174
+#, fuzzy
+msgid "Play _Selection"
+msgstr "Lire la _sélection"
+
+#: src/ui/glame_wave_window.ui:178
+#, fuzzy
+msgid "Play from _Marker"
+msgstr "Lire depuis le _curseur"
+
+#: src/ui/glame_wave_window.ui:182 src/ui/glame_wave_window.ui:201
+#, fuzzy
+msgid "S_top"
+msgstr "_Arrêter"
+
+#: src/ui/glame_wave_window.ui:186
+#, fuzzy
+msgid "_Loop"
+msgstr "_Boucle"
+
+#: src/ui/glame_wave_window.ui:193
+#, fuzzy
+msgid "Record at _Marker"
+msgstr "Enregistrer au _curseur"
+
+#: src/ui/glame_wave_window.ui:197
+#, fuzzy
+msgid "Record into _Selection"
+msgstr "Enregistrer dans la _sélection"
+
+#: src/ui/glame_wave_window.ui:208
+#, fuzzy
+msgid "Apply _Filter…"
+msgstr "Appliquer un _filtre…"
+
+#: src/ui/glame_wave_window.ui:212
+msgid "Apply Operation"
 msgstr "Effectuer une action"
 
-#: src/plugins/normalize.c:368
+#: src/ui/glame_wave_window.ui:215
 #, fuzzy
-msgid "Analyze"
-msgstr "Analyse en cours"
+msgid "Apply Custom Networ_k…"
+msgstr "Appliquer un _réseau personnalisé…"
 
-#: src/plugins/resample.c:150
+#: src/ui/glame_wave_window.ui:221
 #, fuzzy
-msgid "Samplerate:"
-msgstr "Fréq. d'échant."
+msgid "Select _All"
+msgstr "_Tout sélectionner"
 
-#~ msgid "Play"
+#: src/ui/glame_wave_window.ui:225
+#, fuzzy
+msgid "Select _None"
+msgstr "_Ne rien sélectionner"
+
+#: src/ui/glame_wave_window.ui:231
+#, fuzzy
+msgid "Zoom _In"
+msgstr "Zoom a_vant"
+
+#: src/ui/glame_wave_window.ui:235
+#, fuzzy
+msgid "_Zoom Out"
+msgstr "Zoom a_rrière"
+
+#: src/ui/glame_wave_window.ui:239
+#, fuzzy
+msgid "Zoom to _Selection"
+msgstr "Zoomer sur la _sélection"
+
+#: src/ui/glame_wave_window.ui:243
+#, fuzzy
+msgid "_View All"
+msgstr "Tout _afficher"
+
+#: src/ui/glame_wave_window.ui:247
+#, fuzzy
+msgid "_Go to Marker"
+msgstr "Aller au _curseur"
+
+#: src/ui/glame_wave_window.ui:257
+#, fuzzy
+msgid "Export Selection…"
+msgstr "Exporter la sélection…"
+
+#: src/ui/glame_wave_window.ui:263
+#, fuzzy
+msgid "Key_board Shortcuts"
+msgstr "Raccourcis cla_vier"
+
+#: src/ui/glame_window.c:92
+#, fuzzy
+msgid "Cannot Read All of ~/.glame-accels"
+msgstr "Impossible de lire tout ~/.glame-accels"
+
+#: src/ui/glame_window.c:412
+#, fuzzy
+msgid "Edit File"
+msgstr "Éditer un fichier"
+
+#: src/ui/glame_window.c:422
+#, fuzzy
+msgid "New wave"
+msgstr "Nouveau son"
+
+#: src/ui/glame_window.c:568
+#, fuzzy
+msgid "Gro_up or Track"
+msgstr "Gro_upe ou piste"
+
+#: src/ui/glame_window.ui:42
+msgid "_New Project"
+msgstr "_Nouveau Projet"
+
+#: src/ui/glame_window.ui:50
+#, fuzzy
+msgid "Import into _Group…"
+msgstr "Importer dans un _groupe…"
+
+#: src/ui/glame_window.ui:56
+#, fuzzy
+msgid "Edit _File…"
+msgstr "Éditer un _fichier…"
+
+#: src/ui/glame_window.ui:60
+#, fuzzy
+msgid "Record _Wave"
+msgstr "Enregistrer un _son"
+
+#: src/ui/glame_window.ui:66
+#, fuzzy
+msgid "Networ_k"
+msgstr "_Réseau"
+
+#: src/ui/glame_window.ui:68
+#, fuzzy
+msgid "_New"
+msgstr "_Nouveau"
+
+#: src/ui/glame_window.ui:72
+#, fuzzy
+msgid "_Open…"
+msgstr "_Ouvrir…"
+
+#: src/ui/glame_window.ui:76
+#, fuzzy
+msgid "_Load Plugin…"
+msgstr "_Charger un plugin…"
+
+#: src/ui/glame_window.ui:83
+#, fuzzy
+msgid "_Rename"
+msgstr "Ren_ommer"
+
+#: src/ui/glame_window.ui:95
+#, fuzzy
+msgid "Paste _Before"
+msgstr "Coller a_vant"
+
+#: src/ui/glame_window.ui:99
+#, fuzzy
+msgid "Paste Int_o"
+msgstr "Coller _dedans"
+
+#: src/ui/glame_window.ui:103
+#, fuzzy
+msgid "Paste _After"
+msgstr "Coller a_près"
+
+#: src/ui/glame_window.ui:109
+#, fuzzy
+msgid "E_mpty [deleted]…"
+msgstr "_Vider [deleted]…"
+
+#: src/ui/glame_window.ui:113
+#, fuzzy
+msgid "_Sync"
+msgstr "_Synchroniser"
+
+#: src/ui/glame_window.ui:119
+#, fuzzy
+msgid "_Console"
+msgstr "_Console"
+
+#: src/ui/glame_window.ui:123
+#, fuzzy
+msgid "Keyboar_d Shortcuts"
+msgstr "Raccourcis c_lavier"
+
+#: src/ui/glame_window.ui:127
+#, fuzzy
+msgid "_Preferences"
+msgstr "_Préférences"
+
+#: src/ui/glame_window.ui:138
+#, fuzzy
+msgid "_Quick Start Guide"
+msgstr "_Guide de démarrage rapide"
+
+#: src/ui/glame_window.ui:143
+#, fuzzy
+msgid "About G_LAME"
+msgstr "À propos de GLA_ME"
+
+#: src/plugins/distortion.c:290
+#, fuzzy
+msgid "Half Wave rectifier"
+msgstr "Redresseur simple alternance"
+
+#: src/plugins/distortion.c:291
+#, fuzzy
+msgid "Full Wave rectifier"
+msgstr "Redresseur double alternance"
+
+#: src/plugins/distortion.c:292
+#, fuzzy
+msgid "Sinusoider"
+msgstr "Sinusoïdeur"
+
+#: src/plugins/file_io.c:581
+msgid "auto"
+msgstr "auto"
+
+#: src/plugins/file_mp3_out.c:339
+#, fuzzy
+msgid "0 (slow)"
+msgstr "0 (lent)"
+
+#: src/plugins/file_mp3_out.c:341
+#, fuzzy
+msgid "2 (recommended)"
+msgstr "2 (recommandé)"
+
+#: src/plugins/file_mp3_out.c:344
+#, fuzzy
+msgid "5 (standard)"
+msgstr "5 (standard)"
+
+#: src/plugins/file_mp3_out.c:367
+#, fuzzy
+msgid "0 stereo"
+msgstr "0 stéréo"
+
+#: src/plugins/file_mp3_out.c:368
+#, fuzzy
+msgid "1 joint stereo"
+msgstr "1 joint stereo"
+
+#: src/plugins/file_mp3_out.c:369
+#, fuzzy
+msgid "2 dual channel"
+msgstr "2 double canal"
+
+#: src/plugins/file_mp3_out.c:370
+#, fuzzy
+msgid "3 mono"
+msgstr "3 mono"
+
+#: src/plugins/file_oggvorbis_out.c:382
+#, fuzzy
+msgid "0 (roughly 64kb/s)"
+msgstr "0 (environ 64kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:383
+#, fuzzy
+msgid "0.1 (roughly 80kb/s)"
+msgstr "0.1 (environ 80kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:384
+#, fuzzy
+msgid "0.2 (roughly 96kb/s)"
+msgstr "0.2 (environ 96kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:385
+#, fuzzy
+msgid "0.3 (roughly 112kb/s)"
+msgstr "0.3 (environ 112kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:386
+#, fuzzy
+msgid "0.4 (roughly 128kb/s)"
+msgstr "0.4 (environ 128kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:387
+#, fuzzy
+msgid "0.5 (roughly 160kb/s)"
+msgstr "0.5 (environ 160kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:388
+#, fuzzy
+msgid "0.6 (roughly 192kb/s)"
+msgstr "0.6 (environ 192kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:389
+#, fuzzy
+msgid "0.7 (roughly 224kb/s)"
+msgstr "0.7 (environ 224kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:390
+#, fuzzy
+msgid "0.8 (roughly 256kb/s)"
+msgstr "0.8 (environ 256kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:391
+#, fuzzy
+msgid "0.9 (roughly 320kb/s)"
+msgstr "0.9 (environ 320kb/s)"
+
+#: src/plugins/file_oggvorbis_out.c:392
+#, fuzzy
+msgid "1 (roughly 500kb/s)"
+msgstr "1 (environ 500kb/s)"
+
+#: src/plugins/flanger.c:329
+#, fuzzy
+msgid "Sine"
+msgstr "Sinus"
+
+#: src/plugins/flanger.c:330
+#, fuzzy
+msgid "Ramp up"
+msgstr "Rampe montante"
+
+#: src/plugins/flanger.c:331
+#, fuzzy
+msgid "Ramp down"
+msgstr "Rampe descendante"
+
+#: src/plugins/flanger.c:332
+#, fuzzy
+msgid "Fractal"
+msgstr "Fractale"
+
+#~ msgid "Creates a new Project group"
+#~ msgstr "Créer un nouveau groupe Projet "
+
+#~ msgid "Edit File..."
+#~ msgstr "Editer un fichier"
+
+#~ msgid "Imports a file and opens the waveedit window"
+#~ msgstr "Importer un fichier et ouvrir une fenetre d'édition audio"
+
+#, fuzzy
+#~ msgid "Record Wave..."
+#~ msgstr "Enreg. depuis curseur"
+
+#~ msgid "Import..."
+#~ msgstr "Importer..."
+
+#~ msgid "Imports a file"
+#~ msgstr "Importe un fichier"
+
+#~ msgid "Empty [deleted]"
+#~ msgstr "Vider [deleted]"
+
+#~ msgid "Kills [deleted] folder"
+#~ msgstr "Tuer un dossier [deleted]"
+
+#~ msgid "Show _console"
+#~ msgstr "Afficher _console"
+
+#~ msgid "Shows the GLAME console"
+#~ msgstr "Afficher la console GLAME"
+
+#~ msgid "Sync"
+#~ msgstr "Sync"
+
+#~ msgid "Syncs meta to disk"
+#~ msgstr "Synchronise le fichier d'échange sur  disque"
+
+#~ msgid "New Filternetwork"
+#~ msgstr "Nouveau réseau de filtres"
+
+#~ msgid "Creates a new filternetwork"
+#~ msgstr "Créer un nouveau réseau de filtres"
+
+#~ msgid "Opens a gnome help browser"
+#~ msgstr "Ouvrir un navigateur d'aide gnome"
+
+#~ msgid "Quick Start Guide"
+#~ msgstr "Guide rapide"
+
+#~ msgid "Opens a gnome help browser with the quick start guide"
+#~ msgstr "Ouvrir un navigateur d'aide avec le guide rapide"
+
+#~ msgid "List key-bindings"
+#~ msgstr "Liste des raccourcis clavier"
+
+#~ msgid "Lists the current key-bindings"
+#~ msgstr "Liste des raccourcis clavier actuels"
+
+#~ msgid "Cannot open wave editor"
+#~ msgstr "Ne peut ouvrir l'éditeur audio"
+
+#~ msgid "Cannot place imported wave"
+#~ msgstr "Ne peut placer le son importé"
+
+#~ msgid "Property popup timeout [ms]"
+#~ msgstr "Délai  pour afficher les propriétés [ms]"
+
+#~ msgid "Mac mode (one mouse button mode)"
+#~ msgstr "Mode Mac (souris à un bouton)"
+
+#~ msgid "Scroll wave while playing"
+#~ msgstr "Défile pendant lecture"
+
+#~ msgid "You need lots of diskspace available at the swapfile location."
+#~ msgstr "Il faut beaucoup d'espace disque pour le fichier d'échange audio."
+
+#~ msgid "GLAME doesnt handle running out of disk space very well."
+#~ msgstr "GLAME ne peut pas supporter un espace disque devenu nul ."
+
+#~ msgid "Swapfile Path"
+#~ msgstr "Emplacement (chemin) du fichier d'échange "
+
+#~ msgid "Maximum virtual memory used for caching [MB]"
+#~ msgstr "Maximum de mémoire virtuelle utilisée pour le cache [MB]"
+
+#~ msgid "NOTE: Swapfile settings take effect after restart only"
+#~ msgstr ""
+#~ "Les modifications du fichier d'échange  sont effectives  seulement après "
+#~ "redémarrage . "
+
+#~ msgid "Depth of undo stack"
+#~ msgstr "Nombre de Undo possibles"
+
+#~ msgid "Default input plugin (audio_in)"
+#~ msgstr "Plugin d'entrée par défaut (audio_in)"
+
+#~ msgid "Default input device"
+#~ msgstr "Périphérique d'entrée par défaut "
+
+#~ msgid "Default input sample rate"
+#~ msgstr "Freq. d'échant. du périphérique d'entrée"
+
+#~ msgid "Default output plugin (audio_out)"
+#~ msgstr "Plugin de sortie par défaut (audio_out)"
+
+#~ msgid "Default output device"
+#~ msgstr "Périphérique de sortie par défaut"
+
+#~ msgid "Size hint for audio buffers [samples]"
+#~ msgstr "Taille suggérée des buffers [nb échantillons]"
+
+#~ msgid "Filternetwork"
+#~ msgstr "Réseau de filtres"
+
+#~ msgid "Waveedit"
+#~ msgstr "Editeur"
+
+#~ msgid "Audio I/O"
+#~ msgstr "Audio Entrées/Sorties"
+
+#~ msgid "Richard Guenther"
+#~ msgstr "Richard Günther [Richi]"
+
+#~ msgid "and others"
+#~ msgstr "et d'autres"
+
+#~ msgid ""
+#~ "Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras and "
+#~ "others"
+#~ msgstr ""
+#~ "Copyright (C) 1999-2004 R. Guenther, A. Ehlert, J. Hirche, D. Kobras "
+#~ "etd'autres"
+
+#~ msgid ""
+#~ "This program is free software; you can redistribute it and/or modify it "
+#~ "under the terms of the GNU General Public License as published by the "
+#~ "Free Software Foundation; either version 2 of the License, or (at your "
+#~ "option) any later version.\n"
+#~ "This program is distributed in the hope that it will be useful, but "
+#~ "WITHOUT ANY WARRANTY; without even the implied warranty of "
+#~ "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General "
+#~ "Public License for more details.\n"
+#~ "You should have received a copy of the GNU General Public License along "
+#~ "with this program; if not, write to the Free Software Foundation, Inc., "
+#~ "59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"
+#~ msgstr ""
+#~ "Ce programme est un logiciel libre; vous pouvez le redistribuer et/ou le "
+#~ "modifier sousles termes de la GNU General Public License publiée par la "
+#~ "Free Software Foundation; soit la version 2 de la Licence, soit (à votre "
+#~ "choix) une version ultérieure.\n"
+#~ "Ce programme est distribué dans l'espoir qu'il soit utile, mais SANS "
+#~ "AUCUNE GARANTIE. Voir la Gnu General Public License pour plus de "
+#~ "détails .\n"
+#~ "Vous devriez avoir reçu une copie de la GNU General Public License avec "
+#~ "ce programme; sinon, écrivez à la Free Software Foundation  Inc., 59 "
+#~ "Temple Place, Suite 330, Boston, MA  02111-1307  USA"
+
+#, c-format
+#~ msgid ""
+#~ "The GLAME swapfile subsystem is about to commit suicide.\n"
+#~ "The reason for this is:\n"
+#~ "    %s\n"
+#~ "The current pending libc error is:\n"
+#~ "    %s\n"
+#~ "Just restart GLAME after fixing the above (which may be\n"
+#~ "an internal GLAME error, too).\n"
+#~ "\n"
+#~ "-- BYE BYE.\n"
+#~ msgstr ""
+#~ "Le fichier de tampon audio de GLAME va se suicider.\n"
+#~ " La cause  est:\n"
+#~ "    %s\n"
+#~ "L'erreur fournie par la libc est:\n"
+#~ "    %s\n"
+#~ "Redémarrer GLAME après avoir supprimé l'erreur  (qui \n"
+#~ " peut aussi avoir une cause interne à GLAME).\n"
+#~ "\n"
+#~ "-- Au revoir \n"
+
+#~ msgid ""
+#~ "Welcome first-time user of GLAME.\n"
+#~ "We need to do some basic setup stuff. Please run through\n"
+#~ "the preferences dialog and check the \"Swapfile Path\" and\n"
+#~ "\"Audio IO\" settings.\n"
+#~ msgstr ""
+#~ "Bienvenue, nouvel utilisateur de GLAME.\n"
+#~ "Il faut d'abord effectuer une configuration de base . \n"
+#~ "SVP, allez dans la boite de dialogue  Préférences et vérifiez \n"
+#~ "le \"chemin du fichier d'échange audio\" et les réglages des \"entrées/"
+#~ "sorties audio\".\n"
+
+#~ msgid ""
+#~ "You didnt change/check the configuration.\n"
+#~ "GLAME is exiting now.\n"
+#~ msgstr ""
+#~ "Vous n'avez pas changé/vérifié la configuration.\n"
+#~ "Glame va se terminer.\n"
+
+#, c-format
+#~ msgid ""
+#~ "GLAME was unable to create its swapfile\n"
+#~ "because of \"%s\".\n"
+#~ "Please check the configuration.\n"
+#~ msgstr ""
+#~ "Glame n'a pas pu créer son fichier d'échange audio\n"
+#~ "à cause de \"%s\". \n"
+#~ "Vérifiez la configuration svp.\n"
+
+#~ msgid "    GLAME version "
+#~ msgstr "    GLAME Version "
+
+#~ msgid ""
+#~ ", Copyright (C) 1999-2004 by\n"
+#~ "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
+#~ "    Daniel Kobras and others.\n"
+#~ "    GLAME comes with ABSOLUTELY NO WARRANTY. This is free software,\n"
+#~ "    and you are welcome to redistribute it under certain conditions.\n"
+#~ "\n"
+#~ msgstr ""
+#~ ", Copyright (C) 1999-2004 par\n"
+#~ "    Alexander Ehlert, Richard Guenther, Johannes Hirche,\n"
+#~ "    Daniel Kobras.GLAME est distribué SANS AUCUNE GARANTIE.  \n"
+#~ "    C'est un logiciel libre , et vous pouvez le redistribuer \n"
+#~ "    sous certaines conditions.\n"
+#~ " \n"
+
+#~ msgid "Unable to create input node"
+#~ msgstr "Impossible de créer le module d'entrée"
+
+#~ msgid "Unable to launch network"
+#~ msgstr "Impossible de charger le réseau "
+
+#~ msgid "Cannot construct network"
+#~ msgstr "Impossible de créer le réseau"
+
+#~ msgid "Preview"
 #~ msgstr "Lecture"
+
+#~ msgid "Apply"
+#~ msgstr "Appliquer"
+
+#, c-format
+#~ msgid "Parameters of %s"
+#~ msgstr "Paramètres de %s"
+
+#~ msgid "Lock size"
+#~ msgstr "Verrouiller taille"
+
+#~ msgid "Loop previewing"
+#~ msgstr "Ecouter en boucle"
+
+#~ msgid "Close"
+#~ msgstr "Fermer"
+
+#~ msgid "Importing..."
+#~ msgstr "Importation..."
+
+#~ msgid "Error importing Ogg file."
+#~ msgstr "Erreur d'importation fichier Ogg"
+
+#~ msgid "Done."
+#~ msgstr "Fin."
+
+#, c-format
+#~ msgid "Importing... %.3lf ksamples/s"
+#~ msgstr "Importation... %.3lf kechant/s"
+
+#, c-format
+#~ msgid "Had %i recoverable errors, last was: %s"
+#~ msgstr "%i erreurs récupérables, la dernières était: %s"
+
+#, c-format
+#~ msgid "Failed importing mp3 file: %s"
+#~ msgstr "Erreur en important le fichier mp3: %s"
+
+#~ msgid "Select a file first!"
+#~ msgstr "Sélectionnez un fichier svp."
+
+#, fuzzy
+#~ msgid ""
+#~ "Sorry, no mp3 support.\n"
+#~ "Install libmad and rebuild."
+#~ msgstr ""
+#~ "Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
+#~ "Glame."
+
+#, fuzzy
+#~ msgid ""
+#~ "Sorry, no ogg support.\n"
+#~ "Install libvorbisfile and rebuild."
+#~ msgstr ""
+#~ "Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
+#~ "Glame."
+
+#~ msgid "Failed to create importing network"
+#~ msgstr "Impossible d'importer le réseau de filtres "
+
+#~ msgid "Couldn't create ssp plugin"
+#~ msgstr "Impossible de  créer le plugin ssp"
+
+#~ msgid "Couldn't create maxrms plugin"
+#~ msgstr "Impossible de créer le plugin maxrms"
+
+#~ msgid "Analyzing..."
+#~ msgstr "Analyse en cours"
+
+#~ msgid "Cancelled."
+#~ msgstr "Annulé"
+
+#, fuzzy
+#~ msgid "Select a file"
+#~ msgstr "Sélectionnez un fichier svp."
+
+#~ msgid "File Information"
+#~ msgstr "Informations fichier"
+
+#~ msgid "Get RMS & DC-Offset"
+#~ msgstr "Calculer RMS & DC-Offset"
+
+#~ msgid "Select a filename first!"
+#~ msgstr "Sélectionnez d'abord un fichier svp"
+
+#~ msgid ""
+#~ "Sorry, no mp3 encoding support.\n"
+#~ "Install Lame encoder and rebuild Glame."
+#~ msgstr ""
+#~ "Désolé, pas de support pour l'encodage mp3.Installer Lame et recompiler "
+#~ "Glame."
+
+#~ msgid ""
+#~ "Sorry, no OggVorbis encoding support.\n"
+#~ "Install Ogg and Vorbis libraries rebuild Glame."
+#~ msgstr ""
+#~ "Désolé, pas de support pour l'encodage OggVorbis.Installer les libs Ogg "
+#~ "et Vorbis et recompiler Glame."
+
+#~ msgid "Exporting..."
+#~ msgstr "Exportation..."
+
+#~ msgid "Error!"
+#~ msgstr "erreur!"
+
+#~ msgid "Export as:"
+#~ msgstr "Exporter sous:"
+
+#~ msgid "File Format"
+#~ msgstr "Format du fichier"
+
+#~ msgid "Main"
+#~ msgstr "Princ."
+
+#~ msgid "Compression Type"
+#~ msgstr "Type de compression"
+
+#~ msgid "Render Options"
+#~ msgstr "Options de sortie"
+
+#~ msgid "Zoom to selection"
+#~ msgstr "Zoomer la selection"
+
+#~ msgid "Zoom in"
+#~ msgstr "Zoomer plus"
+
+#~ msgid "Zoom out"
+#~ msgstr "Zoomer moins"
+
+#~ msgid "View all"
+#~ msgstr "Voir tout"
+
+#~ msgid "Goto marker"
+#~ msgstr "Aller au curseur"
+
+#~ msgid "Select none"
+#~ msgstr "Annuler selection"
+
+#~ msgid "Select all"
+#~ msgstr "Tout selectionner"
+
+#~ msgid "Export selection"
+#~ msgstr "Exporter selection"
+
+#~ msgid "Cut"
+#~ msgstr "Couper"
+
+#~ msgid "Copy"
+#~ msgstr "Copier"
+
+#~ msgid "Paste"
+#~ msgstr "Coller"
+
+#~ msgid "Replace"
+#~ msgstr "Remplacer"
+
+#~ msgid "Crop to selection"
+#~ msgstr "Réduire les pistes à la selection"
+
+#~ msgid "Delete"
+#~ msgstr "Supprimer"
+
+#~ msgid "Error during undo"
+#~ msgstr "Erreur pendant undo"
+
+#~ msgid "Error during redo"
+#~ msgstr "reeur pendant redo"
+
+#~ msgid "Error executing"
+#~ msgstr "Erreur d'execution"
+
+#~ msgid "Cannot play/record wave"
+#~ msgstr "Ne peut enregistrer/lire"
+
+#~ msgid "No audio output support"
+#~ msgstr "Pas de sortie audio disponible"
+
+#~ msgid "No audio input support"
+#~ msgstr "Pas d'entrée audio disponible"
+
+#~ msgid "Nothing selected"
+#~ msgstr "Pas de sélection"
+
+#~ msgid "Failed to create network"
+#~ msgstr "Impossible de créer le reseau audio"
+
+#~ msgid "Edit"
+#~ msgstr "Editer"
+
+#~ msgid "View"
+#~ msgstr "Vue"
+
+#~ msgid "Select"
+#~ msgstr "Selectionner"
+
+#~ msgid "Play all"
+#~ msgstr "Lire tout"
+
+#~ msgid "Play selection"
+#~ msgstr "Lire  sélection"
+
+#~ msgid "Play from marker"
+#~ msgstr "Lire depuis curseur"
+
+#~ msgid "Record at marker"
+#~ msgstr "Enreg. depuis curseur"
+
+#~ msgid "Record into selection"
+#~ msgstr "Enreg. dans sélection"
+
+#~ msgid "Apply operation"
+#~ msgstr "Effectuer une operation"
+
+#~ msgid "Apply filter"
+#~ msgstr "Appliquer un filtre"
+
+#~ msgid "Apply custom..."
+#~ msgstr "Appliquer perso..."
+
+#, fuzzy
+#~ msgid "selection"
+#~ msgstr "Lire  sélection"
+
+#, fuzzy
+#~ msgid "from marker"
+#~ msgstr "Lire depuis curseur"
+
+#, fuzzy
+#~ msgid "at marker"
+#~ msgstr "Aller au curseur"
+
+#, fuzzy
+#~ msgid "into selection"
+#~ msgstr "Enreg. dans sélection"
+
+#~ msgid "Export selection..."
+#~ msgstr "Exporter sélection..."
+
+#~ msgid "_File"
+#~ msgstr "_Fichier"
+
+#~ msgid "_View"
+#~ msgstr "_Vue"
+
+#~ msgid "_Select"
+#~ msgstr "_Selectionner"
+
+#~ msgid "Empty"
+#~ msgstr "Vide"
+
+#~ msgid "Properties"
+#~ msgstr "Propriétés"
+
+#~ msgid "Export parameters..."
+#~ msgstr "Exporter les paramètres:"
+
+#~ msgid "Select parameter:"
+#~ msgstr "Selectionner le paramètre:"
+
+#~ msgid "External name:"
+#~ msgstr "Nom externe:"
+
+#~ msgid "_Open down"
+#~ msgstr "_Open down"
+
+#~ msgid "_Redirect parameter"
+#~ msgstr "_rediriger un paramètre"
+
+#~ msgid "_Group selection"
+#~ msgstr "_Grouper"
+
+#~ msgid "Cop_y selection"
+#~ msgstr "_Copier la selection"
+
+#~ msgid "_Collapse selection"
+#~ msgstr "_Ecraser la selection"
+
+#~ msgid "_About node..."
+#~ msgstr "A pr_opos du module..."
+
+#~ msgid "_Source properties..."
+#~ msgstr "Propriétés de la _source..."
+
+#~ msgid "D_estination properties..."
+#~ msgstr "Propriétés de la d_estination"
+
+#~ msgid "_Redirect port"
+#~ msgstr "_Rediriger le port"
+
+#~ msgid "Export as..."
+#~ msgstr "Exporter sous..."
+
+#~ msgid "New port name"
+#~ msgstr "Nom du nouveau port"
+
+#~ msgid "Delete Port"
+#~ msgstr "Supprimer le port"
+
+#~ msgid "Delete Parameter"
+#~ msgstr "Supprimer paramètre"
+
+#~ msgid "Unknown"
+#~ msgstr "Inconnu"
+
+#~ msgid "Save as..."
+#~ msgstr "Sauver le réseau comme..."
+
+#~ msgid "Register..."
+#~ msgstr "Référencer"
+
+#~ msgid "Properties..."
+#~ msgstr "Propriétés"
+
+#~ msgid "Execute"
+#~ msgstr "Lancer"
+
+#~ msgid "Group"
+#~ msgstr "Groupe"
+
+#~ msgid "Collapse"
+#~ msgstr "Ecraser la selection"
+
+#~ msgid "_Network"
+#~ msgstr "_Réseau de filtres"
+
+#~ msgid "Executes Filternetwork"
+#~ msgstr "Lancer le réseau de filtres"
+
+#~ msgid "Register"
+#~ msgstr "Référencer"
+
+#~ msgid "Registers actual filternetwork"
+#~ msgstr "Référencer le réseau actuel"
+
+#~ msgid "Saves Filternetwork"
+#~ msgstr "Enregistrer le réseau de filtres"
+
+#~ msgid "Edit Filternetwork Properties"
+#~ msgstr "Editer le réseau de filtres"
+
+#~ msgid "Adjust scroll region"
+#~ msgstr "Ajuste la région defilante"
+
+#~ msgid "Add last"
+#~ msgstr "Ajouter le dernier"
+
+#~ msgid "Adds last filter"
+#~ msgstr "Ajoute le dernier filtre"
+
+#~ msgid "Help"
+#~ msgstr "Aide"
+
+#~ msgid "Load filternetwork"
+#~ msgstr "Charger un réseau de filtres"
+
+#~ msgid ""
+#~ "Error in loading network\n"
+#~ "Check out the glame-console output for more information"
+#~ msgstr ""
+#~ "Erreur de chargement du réseau de filtres\n"
+#~ "Vérifier les messages de la console glame pour plus d'informations"
+
+#~ msgid "Save network as..."
+#~ msgstr "Sauver le réseau comme..."
+
+#~ msgid "Filter name"
+#~ msgstr "Nom du filtre"
+
+#~ msgid "Empty file/filter or category name"
+#~ msgstr "Fichier/filtre ou catégorie vide"
+
+#, fuzzy
+#~ msgid "Unable to register new plugin"
+#~ msgstr "Impossible de créer le module d'entrée"
+
+#~ msgid "Filtername"
+#~ msgstr "Nom du filtre"
+
+#~ msgid "Track Properties..."
+#~ msgstr "Propriétés piste"
+
+#, fuzzy
+#~ msgid "Track reset"
+#~ msgstr "Pistes"
+
+#~ msgid "Group Properties..."
+#~ msgstr "Propriétés du groupe"
+
+#~ msgid "Add group"
+#~ msgstr "Ajouter un groupe"
+
+#~ msgid "Add clipboard"
+#~ msgstr "Ajouter un presse papier"
+
+#~ msgid "Add mono track"
+#~ msgstr "Ajouter une piste mono"
+
+#~ msgid "Add stereo track"
+#~ msgstr "Ajouter une piste stéréo"
+
+#~ msgid "Link selected"
+#~ msgstr "Lier la sélection"
+
+#~ msgid "Copy selected"
+#~ msgstr "Copier la selection"
+
+#~ msgid "Merge with parent"
+#~ msgstr "Déplacer vers parent"
+
+#~ msgid "Flatten"
+#~ msgstr "Aplanir"
+
+#, fuzzy
+#~ msgid "Cannot open wave editor."
+#~ msgstr "Ne peut ouvrir l'éditeur audio"
+
+#~ msgid "Cannot place item into irregular group"
+#~ msgstr "Ne peut placer l'élément dans un groupe"
+
+#~ msgid "Unnamed stereo track "
+#~ msgstr "Piste stéréo sans nom"
+
+#~ msgid "Clipboard is empty"
+#~ msgstr "Presse papier vide"
+
+#, fuzzy
+#~ msgid "Volume:"
+#~ msgstr "Valeur"
+
+#, fuzzy
+#~ msgid "Volume/Frequency"
+#~ msgstr "fréquence"
+
+#, fuzzy
+#~ msgid "Frequency:"
+#~ msgstr "fréquence"
+
+#, fuzzy
+#~ msgid "Operation Stats"
+#~ msgstr "Effectuer une action"
+
+#, fuzzy
+#~ msgid "Analyze"
+#~ msgstr "Analyse en cours"
+
+#, fuzzy
+#~ msgid "Samplerate:"
+#~ msgstr "Fréq. d'échant."
 
 #~ msgid "Filename"
 #~ msgstr "Nom du fichier"
@@ -1258,9 +3241,6 @@ msgstr "Fréq. d'échant."
 #~ "sur les autres parties de Glame.\n"
 #~ "Attention!"
 
-#~ msgid "Menu"
-#~ msgstr "Menu"
-
 #~ msgid "Zooms in"
 #~ msgstr "Zoome plus"
 
@@ -1276,9 +3256,6 @@ msgstr "Fréq. d'échant."
 #~ msgstr ""
 #~ "Le réseau que vous souhaitez étendre est déjà ouvert, voulez vous fermer\n"
 #~ "son affichage?"
-
-#~ msgid "Name"
-#~ msgstr "Nom"
 
 #~ msgid "Type"
 #~ msgstr "Type"
@@ -1325,9 +3302,6 @@ msgstr "Fréq. d'échant."
 #~ msgid "Binding"
 #~ msgstr "Action"
 
-#~ msgid "Key"
-#~ msgstr "Touche"
-
 #~ msgid "Scope"
 #~ msgstr "Utilisé dans"
 
@@ -1361,17 +3335,8 @@ msgstr "Fréq. d'échant."
 #~ msgid "stereo"
 #~ msgstr "stereo"
 
-#~ msgid "Channels"
-#~ msgstr "Canaux"
-
 #~ msgid "Format"
 #~ msgstr "Format"
-
-#~ msgid "Quality"
-#~ msgstr "Qualité"
-
-#~ msgid "Compression"
-#~ msgstr "Compression"
 
 #~ msgid "DC Offset"
 #~ msgstr "DC Offset"
@@ -1448,9 +3413,6 @@ msgstr "Fréq. d'échant."
 #~ msgid "Export File"
 #~ msgstr "Exporter fichier"
 
-#~ msgid "auto"
-#~ msgstr "auto"
-
 #~ msgid "Edit audio file"
 #~ msgstr "Editer un fichier audio"
 
@@ -1467,9 +3429,6 @@ msgstr "Fréq. d'échant."
 
 #~ msgid "Maximum number of cached memory mappings"
 #~ msgstr "Nbre maximum de maps mémoires en cache"
-
-#~ msgid "GLAME"
-#~ msgstr "GLAME"
 
 #~ msgid ""
 #~ "GLAME was unable to open/init its swapfile\n"

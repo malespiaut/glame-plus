@@ -356,6 +356,11 @@ test('manual', find_program('manual.sh'),
   args: [makeinfo, meson.project_source_root(),
     meson.project_build_root() / 'doc'])
 
+foreach language : ['da', 'de', 'fr', 'it']
+  test('translation ' + language, find_program('msgfmt'),
+    args: ['--check', '-o', '/dev/null', files('../po' / language + '.po')])
+endforeach
+
 # For build directories configured with -Db_sanitize=address. The leak checker is
 # off because GLAME does not free everything at exit.
 add_test_setup('asan',
