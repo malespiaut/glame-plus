@@ -113,7 +113,7 @@ Not fancy enough to woo Heather, you feel? Read on.
 
 To brush up a selection from the Waveedit GUI, you can apply a single filter on
 it. @dfn{Apply Filter} from the pop-up menu gets you going. But you can do even
-better. Select @dfn{Apply Custom} and watch the @dfn{Filternetwork Editor} come
+better. Select @dfn{Apply Custom Network} and watch the @dfn{Filternetwork Editor} come
 up. Here, you can not only apply a single filter, but a whole collection of
 filters that interact with each other.
 
