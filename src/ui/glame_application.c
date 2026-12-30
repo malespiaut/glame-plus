@@ -9,6 +9,7 @@
 #include <gc/gc.h>
 #include <glib-unix.h>
 #include <libguile.h>
+#include "clipboard.h"
 #include "glame_application.h"
 #include "glame_accel_script.h"
 #include "glame_console.h"
@@ -121,6 +122,9 @@ static void glame_application_shutdown(GApplication *app)
 
 	/* Errors go to the terminal again. */
 	gtk_window_destroy(GTK_WINDOW(self->console));
+
+	/* Or the next start finds its audio as unrecognized tracks. */
+	clipboard_empty();
 
 	/* Saves the project tree. */
 	gpsm_close();
