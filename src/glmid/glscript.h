@@ -117,11 +117,12 @@ extern long gpsmitem_smob_tag;
 #define gpsmitem_p(s) (SCM_SMOB_PREDICATE(gpsmitem_smob_tag, (s)))
 SCM gpsmitem2scm(gpsm_item_t *item);
 gpsm_item_t *scm2gpsmitem(SCM gpsmitem_smob);
-void scminvalidategpsmitem(SCM gpsmitem_smob);
 
-/* For pipes, ports and parameters. The emitter tells with the signal that the
- * part goes away. Using the handle then throws a glame-error. */
+/* For gpsm items, pipes, ports and parameters. The emitter tells with the
+ * signal that the part goes away. Using the handle then throws a
+ * glame-error. */
 SCM part2scm(void *part, glsig_emitter_t *emitter, long signal, long smob_tag);
+size_t free_part(SCM s_part);
 
 extern long pipe_smob_tag;
 #define scm2pipe(s) ((filter_pipe_t *)scm2pointer(s, pipe_smob_tag))

@@ -35,103 +35,48 @@
  */
 
 long gpsmitem_smob_tag = 0;
-struct gpsmitem_smob {
-	gpsm_item_t *item;
-};
-#define SCM2GPSMITEMSMOB(s) ((struct gpsmitem_smob *)SCM_SMOB_DATA(s))
-SCM gpsmitem2scm(gpsm_item_t *item);
-gpsm_item_t *scm2gpsmitem(SCM gpsmitem_smob);
-
-static size_t free_gpsmitem(SCM gpsmitem_smob)
-{
-#if 0
-	struct gpsmitem_smob *item = SCM2GPSMITEMSMOB(gpsmitem_smob);
-
-	/* Delete the item if it is not the root item and
-	 * has no parent. -- NOT. */
-	if (item->item
-	    && item->item != gpsm_root()
-	    && !gpsm_item_parent(item->item)) {
-		DPRINTF("GCing gpsm item %p (%s)\n", item->item,
-			gpsm_item_label(item->item));
-		gpsm_item_destroy(item->item);
-		item->item = NULL;
-	}
-#endif
-
-	return sizeof(struct gpsmitem_smob);
-}
 
 static int print_gpsmitem(SCM gpsmitem_smob, SCM port, scm_print_state *pstate)
 {
-	struct gpsmitem_smob *item = SCM2GPSMITEMSMOB(gpsmitem_smob);
+	gpsm_item_t *item = SCM2POINTERSMOB(gpsmitem_smob)->pointer;
 	char buf[256];
 
-	if (!item->item) {
+	if (!item) {
 		snprintf(buf, 255, "#< destroyed gpsm item >");
 		scm_puts(buf, port);
-	} else if (GPSM_ITEM_IS_SWFILE(item->item)) {
+	} else if (GPSM_ITEM_IS_SWFILE(item)) {
 		snprintf(buf, 255, "#< gpsm-swfile \"%s\" file=%li rate=%i pos=%.3f (+%li) > ",
-			 gpsm_item_label(item->item),
-			 gpsm_swfile_filename(item->item),
-			 gpsm_swfile_samplerate(item->item),
-			 gpsm_swfile_position(item->item),
-			 gpsm_item_hsize(item->item));
+			 gpsm_item_label(item),
+			 gpsm_swfile_filename(item),
+			 gpsm_swfile_samplerate(item),
+			 gpsm_swfile_position(item),
+			 gpsm_item_hsize(item));
 		scm_puts(buf, port);
-	} else if (GPSM_ITEM_IS_GRP(item->item)) {
+	} else if (GPSM_ITEM_IS_GRP(item)) {
 		snprintf(buf, 255, "#< gpsm-grp \"%s\" (+%li, +%li) > ",
-			 gpsm_item_label(item->item),
-			 gpsm_item_hsize(item->item),
-			 gpsm_item_vsize(item->item));
+			 gpsm_item_label(item),
+			 gpsm_item_hsize(item),
+			 gpsm_item_vsize(item));
 		scm_puts(buf, port);
 	}
 
 	return 1;
 }
 
-static SCM equalp_gpsmitem(SCM gpsmitem_smob1, SCM gpsmitem_smob2)
-{
-	struct gpsmitem_smob *item1 = SCM2GPSMITEMSMOB(gpsmitem_smob1);
-	struct gpsmitem_smob *item2 = SCM2GPSMITEMSMOB(gpsmitem_smob2);
-
-	if (item1->item == item2->item)
-		return SCM_BOOL_T;
-	return SCM_BOOL_F;
-}
-
+/* Destroying an item, by whatever means, makes all handles for it stale. */
 SCM gpsmitem2scm(gpsm_item_t *item)
 {
-	struct gpsmitem_smob *smob;
-	SCM gpsmitem_smob;
-
 	if (!item)
 		GLAME_THROW();
 
-	smob = (struct gpsmitem_smob *)malloc(sizeof(struct gpsmitem_smob));
-	smob->item = item;
-
-	SCM_NEWSMOB(gpsmitem_smob, gpsmitem_smob_tag, smob);
-
-	return gpsmitem_smob;
+	return part2scm(item, gpsm_item_emitter(item), GPSM_SIG_ITEM_DESTROY,
+			gpsmitem_smob_tag);
 }
 
 gpsm_item_t *scm2gpsmitem(SCM gpsmitem_smob)
 {
-	SCM_ASSERT(gpsmitem_p(gpsmitem_smob),
-		   gpsmitem_smob, SCM_ARG1, "scm2gpsmitem");
-	return SCM2GPSMITEMSMOB(gpsmitem_smob)->item;
+	return scm2pointer(gpsmitem_smob, gpsmitem_smob_tag);
 }
-
-void scminvalidategpsmitem(SCM gpsmitem_smob)
-{
-	struct gpsmitem_smob *item = SCM2GPSMITEMSMOB(gpsmitem_smob);
-
-	SCM_ASSERT(gpsmitem_p(gpsmitem_smob),
-		   gpsmitem_smob, SCM_ARG1, "scminvalidategpsmitem");
-
-	item->item = NULL;
-}
-
 
 
 
@@ -409,7 +354,6 @@ static SCM gls_gpsm_item_destroy(SCM s_item)
 	SCM_ASSERT(gpsmitem_p(s_item), s_item,
 		   SCM_ARG1, "gpsm-item-destroy");
 	item = scm2gpsmitem(s_item);
-	scminvalidategpsmitem(s_item);
 	gpsm_item_destroy(item);
 	return SCM_UNSPECIFIED;
 }
@@ -1102,10 +1046,10 @@ int glscript_init_gpsm()
 {
 	/* Register gpsmitem, gpsmgrp and gpsmswfile SMOBs to guile. */
 	gpsmitem_smob_tag = scm_make_smob_type("gpsmitem",
-					       sizeof(struct gpsmitem_smob));
-	scm_set_smob_free(gpsmitem_smob_tag, free_gpsmitem);
+					       sizeof(struct pointer_smob));
+	scm_set_smob_free(gpsmitem_smob_tag, free_part);
 	scm_set_smob_print(gpsmitem_smob_tag, print_gpsmitem);
-	scm_set_smob_equalp(gpsmitem_smob_tag, equalp_gpsmitem);
+	scm_set_smob_equalp(gpsmitem_smob_tag, equalp_pointer);
 
 	/* gpsm types access. */
 	glame_reg_export ("gpsm-item?", 1, 0, 0, gls_gpsm_is_item);

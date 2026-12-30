@@ -27,7 +27,7 @@ tests = {
   'export': [(18 + (audiofile.found() ? 3 : 0) + (vorbis[0].found() ? 3 : 0)
     + (lame.found() ? 1 : 0)).to_string()],
   'files': [files_count.to_string()],
-  'stale-handle': ['13'],
+  'stale-handle': ['17'],
   'remove-node': ['8'],
   'plugin-nodes': ['10'],
   'delete-port': ['7'],
