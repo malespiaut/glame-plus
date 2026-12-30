@@ -378,7 +378,8 @@ selection is shown above the waves.
 Each track has four toggles on its left. Edits only change tracks that are
 @code{Active}, and only those show the selection. Recording goes to the tracks
 with @code{Record}. @code{Mute} silences a track, and @code{Solo} plays only the
-tracks that have it. With the keyboard, @key{Tab} leads to the toggles, and @key{Space} switches the one
+tracks that have it. A line at the bottom of a toggle shows that it is on. With
+the keyboard, @key{Tab} leads to the toggles, and @key{Space} switches the one
 with the focus.
 
 With the keyboard, @kbd{Ctrl} and the left or right arrow key move the marker,
@@ -637,9 +638,9 @@ Shows all nodes.
 The created network can be executed with the corresponding button in the
 header bar, or with @kbd{F5}. At execution time this button turns into a stop
 button which can be used to abort executing the network.  If anything is not set
-up correctly, the malicious plugin will be drawn in red with its error, which
-will also be displayed when hovering over it. This mark goes away when you
-execute the network again.
+up correctly, the malicious plugin will be drawn in red with an icon before its
+name. Its error will be displayed when hovering over it. This mark goes away
+when you execute the network again.
 
 Once you found your network to be adequate, you may save it using the
 @code{Save} button in the header bar, or @kbd{Ctrl-s}. The first time, and with

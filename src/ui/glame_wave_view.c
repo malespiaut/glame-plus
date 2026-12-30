@@ -1335,6 +1335,7 @@ static void add_header(track_t *track)
 			GTK_ACCESSIBLE_PROPERTY_LABEL, _(toggles[i].name), -1);
 		gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
 		gtk_widget_set_focus_on_click(toggle, FALSE);
+		gtk_widget_add_css_class(toggle, "marked");
 		gtk_box_append(GTK_BOX(track->header), toggle);
 		track->toggles[i] = toggle;
 	}

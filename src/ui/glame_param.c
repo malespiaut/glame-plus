@@ -10,6 +10,7 @@
 #include <glib/gi18n.h>
 #include <libguile.h>
 #include "glame_curve.h"
+#include "glame_entry_error.h"
 #include "glame_forward.h"
 #include "glame_knob.h"
 #include "glame_param.h"
@@ -53,6 +54,7 @@ typedef struct {
 	GtkWidget *value;		/* the text next to a slider */
 	guint n_choices;
 	GlameCurve *curve;
+	GtkLabel *error;		/* in a row for text */
 
 	gboolean updating;		/* the row, not the parameter */
 } param_row_t;
@@ -416,13 +418,9 @@ static void show_string(param_row_t *self, const char *string)
 
 static void mark_text(param_row_t *self, GtkAccessibleInvalidState state)
 {
-	if (state == GTK_ACCESSIBLE_INVALID_TRUE) {
-		gtk_widget_add_css_class(self->row, "error");
-	} else {
-		gtk_widget_remove_css_class(self->row, "error");
-	}
-	gtk_accessible_update_state(GTK_ACCESSIBLE(self->row),
-				    GTK_ACCESSIBLE_STATE_INVALID, state, -1);
+	glame_entry_set_error(self->row, self->error,
+			      state == GTK_ACCESSIBLE_INVALID_TRUE
+			      ? _("Not accepted") : NULL);
 }
 
 static void show_value(param_row_t *self)
@@ -758,6 +756,10 @@ static GtkWidget *text_row(param_row_t *self)
 				 self);
 	g_signal_connect_swapped(focus, "leave", G_CALLBACK(show_value), self);
 	gtk_widget_add_controller(row, focus);
+
+	self->error = GTK_LABEL(gtk_label_new(NULL));
+	gtk_widget_add_css_class(GTK_WIDGET(self->error), "error");
+	adw_entry_row_add_suffix(ADW_ENTRY_ROW(row), GTK_WIDGET(self->error));
 
 	if (self->kind == KIND_FILE) {
 		button = gtk_button_new_from_icon_name(

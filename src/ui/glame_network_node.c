@@ -26,6 +26,7 @@ struct _GlameNetworkNode {
 	GtkWidget *outputs;
 	GtkImage *icon;
 	GtkWidget *lock;
+	GtkWidget *error;
 	GtkLabel *name;
 	GtkPopover *popover;
 	GtkLabel *values;
@@ -272,6 +273,7 @@ static void sync_state(GlameNetworkNode *self)
 	GString *text = g_string_new(NULL);
 
 	append_errors(text, self->filter);
+	gtk_widget_set_visible(self->error, text->len > 0);
 	gtk_widget_set_visible(self->lock, is_locked);
 	if (text->len > 0) {
 		gtk_widget_add_css_class(GTK_WIDGET(self), "error");
@@ -564,6 +566,8 @@ static void glame_network_node_class_init(GlameNetworkNodeClass *class)
 					     icon);
 	gtk_widget_class_bind_template_child(widget_class, GlameNetworkNode,
 					     lock);
+	gtk_widget_class_bind_template_child(widget_class, GlameNetworkNode,
+					     error);
 	gtk_widget_class_bind_template_child(widget_class, GlameNetworkNode,
 					     name);
 	gtk_widget_class_bind_template_child(widget_class, GlameNetworkNode,

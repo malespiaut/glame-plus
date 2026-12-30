@@ -282,6 +282,8 @@ static void test_wave_view(GtkWindow *window)
 		gtk_test_accessible_assert_role(toggle,
 			GTK_ACCESSIBLE_ROLE_TOGGLE_BUTTON);
 		expect_label(toggle, toggles[i]);
+		/* A shape shows its state, not only a shade. */
+		g_assert_true(gtk_widget_has_css_class(toggle, "marked"));
 	}
 	gtk_test_accessible_assert_state(toggle, GTK_ACCESSIBLE_STATE_PRESSED,
 					 GTK_ACCESSIBLE_TRISTATE_FALSE);
@@ -339,6 +341,8 @@ static void test_network(GtkWindow *window)
 	filter_t *mix = add_node(net, "mix", "mixer", "200");
 	gpointer view, node, target, name, source, input, output;
 	GtkWidget *shown, *scrolled = gtk_scrolled_window_new();
+	GtkWidget *icon;
+	filter_port_t *port;
 
 	view = glame_network_view_new(net);
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled), view);
@@ -358,12 +362,28 @@ static void test_network(GtkWindow *window)
 	g_assert_cmpstr(gtk_label_get_text(name), ==, "tone");
 	expect_description(node, "");
 
-	/* A failed node says so. */
+	/* A failed node says so, and has an icon besides the colour. */
+	icon = GTK_WIDGET(gtk_widget_get_template_child(node,
+		GLAME_TYPE_NETWORK_NODE, "error"));
+	g_assert_false(gtk_widget_get_visible(icon));
 	sine->glerrno = -1;
 	glame_network_node_sync(node);
+	g_assert_true(gtk_widget_get_visible(icon));
 	g_assert_true(gtk_test_accessible_has_property(node,
 		GTK_ACCESSIBLE_PROPERTY_DESCRIPTION));
 	ui_save_png(GTK_WINDOW(shown), "accessibility-failed.png");
+
+	/* A control port has another shape, and its tooltip, which GTK also
+	 * gives to screen readers, says what it is. */
+	port = filterportdb_add_port(filter_portdb(mix), "gain",
+				     FILTER_PORTTYPE_SAMPLE,
+				     FILTER_PORTFLAG_INPUT, FILTERPORT_END);
+	filterport_set_property(port, "!CONTROL", "true");
+	glame_network_node_sync(target);
+	g_assert_cmpstr(gtk_widget_get_tooltip_text(
+				glame_network_node_find_port(target, port)), ==,
+			"gain\nControl port");
+	ui_save_png(GTK_WINDOW(shown), "accessibility-control.png");
 
 	source = glame_network_node_find_port(node,
 		filterportdb_get_port(filter_portdb(sine),
@@ -431,13 +451,22 @@ static void expect_error(gpointer widget, const char *text, const char *error)
 	}
 }
 
+static int refuse(filter_param_t *param, const void *value)
+{
+	return g_str_equal(*(char *const *)value, "bad") ? -1 : 0;
+}
+
 static void test_refused_text(GtkWindow *window)
 {
+	gpsm_grp_t *group = new_tracks();
+	GlameItem *item = glame_item_get((gpsm_item_t *)group);
 	filter_t *net = filter_creat(NULL);
 	filter_t *sine = add_node(net, "sine", "tone", "0");
 	filter_port_t *port = filterportdb_get_port(filter_portdb(sine),
 						    PORTNAME_OUT);
+	filter_param_t *param;
 	AdwDialog *dialog;
+	GtkWidget *shown;
 
 	dialog = ADW_DIALOG(glame_plugin_name_new("Name", "Apply", net));
 	present(dialog, window);
@@ -456,7 +485,28 @@ static void test_refused_text(GtkWindow *window)
 	expect_error(dialog, "unused", NULL);
 	adw_dialog_force_close(dialog);
 
+	dialog = ADW_DIALOG(glame_properties_new(item));
+	present(dialog, window);
+	expect_error(dialog, GPSM_GRP_DELETED_LABEL,
+		     "GLAME uses this name itself.");
+	expect_error(dialog, "brass", NULL);
+	expect_error(dialog, " ", "The name cannot be empty.");
+	gpsm_item_destroy((gpsm_item_t *)group);
+	expect_error(dialog, "brass", "This item no longer exists.");
+	adw_dialog_force_close(dialog);
+	g_object_unref(item);
+
+	param = filterparamdb_add_param_string(filter_paramdb(net), "device",
+		FILTER_PARAMTYPE_STRING, "good", FILTERPARAM_END);
+	param->set = refuse;
+	shown = show(window, glame_param_panel_new(filter_paramdb(net)));
+	expect_error(shown, "bad", "Not accepted");
+	ui_save_png(GTK_WINDOW(shown), "accessibility-refused.png");
+	expect_error(shown, "better", NULL);
+	gtk_window_destroy(GTK_WINDOW(shown));
+
 	filter_delete(net);
+	gpsm_close();
 }
 
 void add_tests(void)
