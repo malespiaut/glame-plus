@@ -165,14 +165,25 @@ static void filter_deleted_cb(glsig_handler_t *h, long sig, va_list va)
 	smob->filter = NULL;
 }
 
-/* filter2scm() makes a new handle each time. */
-static int has_handle(filter_t *filter)
+/* Only marks a filter that C code owns. */
+static void filter_kept_cb(glsig_handler_t *h, long sig, va_list va)
+{
+}
+
+void glscript_keep_filter(filter_t *filter)
+{
+	glsig_dont_copy_handler(glsig_add_handler(filter_emitter(filter),
+						  GLSIG_FILTER_DELETED,
+						  filter_kept_cb, NULL));
+}
+
+static int has_handler(filter_t *filter, glsig_callb_t *handler)
 {
 	glsig_handler_t *h;
 
 	glame_list_foreach(&filter_emitter(filter)->handlers, glsig_handler_t,
 			   list, h) {
-		if (h->handler == filter_deleted_cb) {
+		if (h->handler == handler) {
 			return 1;
 		}
 	}
@@ -188,9 +199,11 @@ static size_t free_filter(SCM filter_smob)
 		glsig_delete_handler(filter->on_delete);
 
 	/* Delete the filter along with its last handle, if it is
-	 * neither plugin, nor part of a network and not running. */
+	 * neither plugin, nor part of a network, nor kept, and not running.
+	 * filter2scm() makes a new handle each time. */
 	if (filter->filter
-	    && !has_handle(filter->filter)
+	    && !has_handler(filter->filter, filter_deleted_cb)
+	    && !has_handler(filter->filter, filter_kept_cb)
 	    && !FILTER_IS_PART_OF_NETWORK(filter->filter)
 	    && !FILTER_IS_PLUGIN(filter->filter)
 	    && filter_is_ready(filter->filter->launch_context) != 0) {
@@ -273,6 +286,18 @@ filter_t *scm2filter(SCM filter_smob)
 	return SCM2FILTERSMOB(filter_smob)->filter;
 }
 
+/* For a filter that goes away, or to a network or a plugin. */
+static filter_t *scm2own_filter(SCM s_filter)
+{
+	filter_t *filter = scm2filter(s_filter);
+
+	if (has_handler(filter, filter_kept_cb)) {
+		GLAME_THROW();
+	}
+
+	return filter;
+}
+
 void scminvalidatefilter(SCM filter_smob)
 {
 	struct filter_smob *filter = SCM2FILTERSMOB(filter_smob);
@@ -312,7 +337,7 @@ static SCM gls_filter_delete(SCM s_obj)
 {
 	filter_t *filter;
 	SCM_ASSERT(filter_p(s_obj), s_obj, SCM_ARG1, "filter-delete");
-	filter = scm2filter(s_obj);
+	filter = scm2own_filter(s_obj);
 	scminvalidatefilter(s_obj);
 	filter_delete(filter);
 	return SCM_UNSPECIFIED;
@@ -795,7 +820,7 @@ static SCM gls_filter_add_node(SCM s_net, SCM s_filter, SCM s_name)
 	SCM_ASSERT(filter_p(s_filter), s_filter, SCM_ARG2, "filter-add-node");
 	SCM_ASSERT(gh_string_p(s_name), s_name, SCM_ARG3, "filter-add-node");
 	net = scm2filter(s_net);
-	filter = scm2filter(s_filter);
+	filter = scm2own_filter(s_filter);
 	name = gh_scm2newstr(s_name, &namel);
 	res = filter_add_node(net, filter, name);
 	free(name);
@@ -1021,7 +1046,7 @@ static SCM gls_create_plugin(SCM s_filter, SCM s_name)
 
 	SCM_ASSERT(filter_p(s_filter), s_filter, SCM_ARG1, "create_plugin");
 	SCM_ASSERT(gh_string_p(s_name), s_name, SCM_ARG2, "create_plugin");
-	filter = scm2filter(s_filter);
+	filter = scm2own_filter(s_filter);
 	name = gh_scm2newstr(s_name, &namel);
 	p = glame_create_plugin(filter, name);
 	free(name);
@@ -1129,7 +1154,7 @@ static SCM gls_glame_plugin_define(SCM s_net, SCM s_name)
 	SCM_ASSERT(filter_p(s_net), s_net, SCM_ARG1, "glame_plugin_define");
 	SCM_ASSERT(gh_string_p(s_name), s_name,
 		   SCM_ARG2, "glame_plugin_define");
-	f = scm2filter(s_net);
+	f = scm2own_filter(s_net);
 	name = gh_scm2newstr(s_name, &namel);
 	if (glscript_load_mode == 0) {
 		p = glame_create_plugin(f, name);
