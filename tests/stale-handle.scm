@@ -95,3 +95,37 @@
 (for-each (lambda (i) (filter-params node) (filter-ports node)) (iota 50))
 (gc)
 (filter-delete node)
+
+; Groups and tracks: other handles, those in a group, and children.
+(define grp (gpsm-newgrp "group"))
+(gpsm-item-place (gpsm-root) grp 0 (gpsm-item-vsize (gpsm-root)))
+(define track (gpsm-newswfile "track"))
+(gpsm-item-place grp track 0 0)
+(define other-grp (gpsm-item-parent track))
+(define other-track (car (gpsm-grp-items grp)))
+(swtest "Two handles of a track" (lambda () (equal? track other-track)) #t)
+(define item-uses
+  (list gpsm-item-label gpsm-item-parent gpsm-item-hsize gpsm-grp-items
+	gpsm-swfile-filename gpsm-op-undo gpsm-item-remove gpsm-item-destroy
+	(lambda (item) (gpsm-item-set-label! item "x"))
+	(lambda (item) (gpsm-normalize item 0 1 1.0))))
+(gpsm-item-destroy other-grp)
+(swtest "Destroyed group"
+	(lambda ()
+	  (and (all-fail? item-uses grp) (all-fail? item-uses other-grp)))
+	#t)
+(swtest "Track in a destroyed group"
+	(lambda ()
+	  (and (all-fail? item-uses track) (all-fail? item-uses other-track)))
+	#t)
+(swtest "Printing a destroyed track"
+	(lambda () (object->string track)) "#< destroyed gpsm item >")
+
+; As above, the collector must not touch the destroyed item, nor the other way.
+(define grp (gpsm-newgrp "group"))
+(for-each (lambda (i) (gpsm-item-place grp (gpsm-newswfile "track") 0 i))
+	  (iota 50))
+(for-each (lambda (i) (gpsm-grp-items grp)) (iota 50))
+(gc)
+(gpsm-item-destroy grp)
+(gc)

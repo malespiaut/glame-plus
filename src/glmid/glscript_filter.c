@@ -63,7 +63,7 @@ SCM part2scm(void *part, glsig_emitter_t *emitter, long signal, long smob_tag)
 	return s_part;
 }
 
-static size_t free_part(SCM s_part)
+size_t free_part(SCM s_part)
 {
 	struct pointer_smob *smob = SCM2POINTERSMOB(s_part);
 

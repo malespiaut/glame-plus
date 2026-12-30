@@ -487,6 +487,8 @@ procedures are available:
 @end defun
 
 @defun gpsm-item-destroy item
+Also destroys everything in a group. Using an item that was destroyed, by this
+procedure or in the graphical interface, throws @code{glame-error}.
 @end defun
 
 
