@@ -1,6 +1,4 @@
 data/io.github.malespiaut.Glame.desktop.in
-src/gui/main.c
-src/gui/tree/gltree.c
 src/ui/glame_about.c
 src/ui/glame_accel.c
 src/ui/glame_accel_dialog.c

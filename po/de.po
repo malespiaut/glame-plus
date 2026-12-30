@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:44+0100\n"
+"POT-Creation-Date: 2026-12-30 18:32+0100\n"
 "PO-Revision-Date: 2007-06-07 12:28+0200\n"
 "Last-Translator: Richard Guenther <richi@glame.de>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
@@ -35,50 +35,6 @@ msgstr "Audio bearbeiten und Netzwerke aus Filtern bauen"
 #, fuzzy
 msgid "sound;wave;record;effect;filter;mp3;ogg;"
 msgstr "Klang;Wellenform;Aufnahme;Effekt;Filter;MP3;Ogg;"
-
-#: src/gui/main.c:59 src/gui/main.c:90 src/ui/glame_network_file.c:155
-msgid "Load Plugin"
-msgstr "Lade Plugin"
-
-#: src/gui/main.c:59
-msgid "Loads and registers a plugin"
-msgstr "Lädt und registriert ein Plugin"
-
-#: src/gui/main.c:67
-msgid "_Project"
-msgstr "_Projekt"
-
-#: src/gui/main.c:74
-msgid "_Filternetwork"
-msgstr "_Filternetzwerk"
-
-#: src/gui/main.c:97
-msgid "Error loading plugin"
-msgstr "Schwerer Ausnahmefehler beim Laden des Plugins"
-
-#: src/gui/tree/gltree.c:58
-msgid "Label"
-msgstr "Bezeichnung"
-
-#: src/gui/tree/gltree.c:63 src/ui/glame_tree.ui:184
-msgid "Size"
-msgstr "Größe"
-
-#: src/gui/tree/gltree.c:68 src/ui/glame_tree.ui:218
-msgid "Tracks"
-msgstr "Spuren"
-
-#: src/gui/tree/gltree.c:73 src/ui/glame_tree.ui:252
-msgid "Duration"
-msgstr "Dauer"
-
-#: src/gui/tree/gltree.c:78
-msgid "Rate"
-msgstr "Frequenz"
-
-#: src/gui/tree/gltree.c:122 src/gui/tree/gltree.c:153
-msgid "Export..."
-msgstr "Exportieren..."
 
 #: src/ui/glame_about.c:58
 #, fuzzy
@@ -802,6 +758,10 @@ msgstr "Dies ist keine lokale Datei."
 #, fuzzy
 msgid "Open Network"
 msgstr "Netzwerk öffnen"
+
+#: src/ui/glame_network_file.c:155
+msgid "Load Plugin"
+msgstr "Lade Plugin"
 
 #: src/ui/glame_network_menu.c:24
 #, fuzzy
@@ -1752,6 +1712,18 @@ msgstr "Projekte enthalten die Spuren, die Sie importieren oder aufnehmen."
 msgid "_Import…"
 msgstr "_Importieren …"
 
+#: src/ui/glame_tree.ui:184
+msgid "Size"
+msgstr "Größe"
+
+#: src/ui/glame_tree.ui:218
+msgid "Tracks"
+msgstr "Spuren"
+
+#: src/ui/glame_tree.ui:252
+msgid "Duration"
+msgstr "Dauer"
+
 #: src/ui/glame_tree.ui:335
 msgid "_Edit"
 msgstr "Bearbeiten"
@@ -2535,6 +2507,27 @@ msgstr "Rampe abwärts"
 #, fuzzy
 msgid "Fractal"
 msgstr "Fraktal"
+
+#~ msgid "Loads and registers a plugin"
+#~ msgstr "Lädt und registriert ein Plugin"
+
+#~ msgid "_Project"
+#~ msgstr "_Projekt"
+
+#~ msgid "_Filternetwork"
+#~ msgstr "_Filternetzwerk"
+
+#~ msgid "Error loading plugin"
+#~ msgstr "Schwerer Ausnahmefehler beim Laden des Plugins"
+
+#~ msgid "Label"
+#~ msgstr "Bezeichnung"
+
+#~ msgid "Rate"
+#~ msgstr "Frequenz"
+
+#~ msgid "Export..."
+#~ msgstr "Exportieren..."
 
 #~ msgid "Creates a new Project group"
 #~ msgstr "Legt eine neue Projektgruppe an"

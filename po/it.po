@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glame CVS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:44+0100\n"
+"POT-Creation-Date: 2026-12-30 18:32+0100\n"
 "PO-Revision-Date: 2002-11-14 22:33+0100\n"
 "Last-Translator: Benno Senoner <benno@gardena.net>\n"
 "Language-Team: glame-devel <glame-devel@lists.sf.net>\n"
@@ -32,51 +32,6 @@ msgstr ""
 #: data/io.github.malespiaut.Glame.desktop.in:11
 msgid "sound;wave;record;effect;filter;mp3;ogg;"
 msgstr ""
-
-#: src/gui/main.c:59 src/gui/main.c:90 src/ui/glame_network_file.c:155
-msgid "Load Plugin"
-msgstr "Carica Plugin"
-
-#: src/gui/main.c:59
-msgid "Loads and registers a plugin"
-msgstr "Carica e registra un plugin"
-
-#: src/gui/main.c:67
-msgid "_Project"
-msgstr "_Progetto"
-
-#: src/gui/main.c:74
-msgid "_Filternetwork"
-msgstr "Rete di Filtri"
-
-#: src/gui/main.c:97
-msgid "Error loading plugin"
-msgstr "Errore durante il caricamento del plugin"
-
-#: src/gui/tree/gltree.c:58
-msgid "Label"
-msgstr ""
-
-#: src/gui/tree/gltree.c:63 src/ui/glame_tree.ui:184
-msgid "Size"
-msgstr ""
-
-#: src/gui/tree/gltree.c:68 src/ui/glame_tree.ui:218
-msgid "Tracks"
-msgstr ""
-
-#: src/gui/tree/gltree.c:73 src/ui/glame_tree.ui:252
-#, fuzzy
-msgid "Duration"
-msgstr "Descrizione"
-
-#: src/gui/tree/gltree.c:78
-msgid "Rate"
-msgstr "Rate"
-
-#: src/gui/tree/gltree.c:122 src/gui/tree/gltree.c:153
-msgid "Export..."
-msgstr "Esporta..."
 
 #: src/ui/glame_about.c:58
 msgid "The GLAME authors"
@@ -673,6 +628,10 @@ msgstr ""
 #: src/ui/glame_network_file.c:155
 msgid "Open Network"
 msgstr ""
+
+#: src/ui/glame_network_file.c:155
+msgid "Load Plugin"
+msgstr "Carica Plugin"
 
 #: src/ui/glame_network_menu.c:24
 msgid "_Add Node…"
@@ -1432,6 +1391,19 @@ msgstr ""
 msgid "_Import…"
 msgstr ""
 
+#: src/ui/glame_tree.ui:184
+msgid "Size"
+msgstr ""
+
+#: src/ui/glame_tree.ui:218
+msgid "Tracks"
+msgstr ""
+
+#: src/ui/glame_tree.ui:252
+#, fuzzy
+msgid "Duration"
+msgstr "Descrizione"
+
 #: src/ui/glame_tree.ui:335
 msgid "_Edit"
 msgstr "_Edita"
@@ -2059,6 +2031,24 @@ msgstr ""
 #: src/plugins/flanger.c:332
 msgid "Fractal"
 msgstr ""
+
+#~ msgid "Loads and registers a plugin"
+#~ msgstr "Carica e registra un plugin"
+
+#~ msgid "_Project"
+#~ msgstr "_Progetto"
+
+#~ msgid "_Filternetwork"
+#~ msgstr "Rete di Filtri"
+
+#~ msgid "Error loading plugin"
+#~ msgstr "Errore durante il caricamento del plugin"
+
+#~ msgid "Rate"
+#~ msgstr "Rate"
+
+#~ msgid "Export..."
+#~ msgstr "Esporta..."
 
 #~ msgid "Creates a new Project group"
 #~ msgstr "Crea un nuovo gruppo di progetti"

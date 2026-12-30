@@ -1,12 +1,12 @@
 # Guide for agents
 
 GLAME is a GNU/Linux audio editor from 2000–2007, being ported to GTK 4 and
-libadwaita. The engine and `cglame`, the Scheme console, already run on Guile 3.
-The GUI in `src/gui/` still needs GTK 2 and GNOME 2, so it does not build on a
-current system. The new GUI goes in `src/ui/`.
+libadwaita. The engine and `cglame`, the Scheme console, run on Guile 3. The new
+GUI is in `src/ui/`.
 
-The tag `archive` is the last original version. It is the reference for how
-the GUI must behave, together with `doc/gui.texi`.
+The tag `archive` is the last original version, with the GUI for GTK 2 and
+GNOME 2 in `src/gui/`. It is the reference for how the GUI must behave, together
+with its `doc/gui.texi`.
 
 ## Picking work
 
@@ -32,7 +32,7 @@ the GUI must behave, together with `doc/gui.texi`.
 
 ## Architecture
 
-    src/ui/        GTK 4 application (new)
+    src/ui/        GTK 4 application
     src/plugins/   filters, audio input and output
     src/glmid/     projects (gpsm), Scheme API, configuration, plugin loading
     src/filter/    filter networks
@@ -42,7 +42,6 @@ the GUI must behave, together with `doc/gui.texi`.
 - The engine (everything but `src/ui/`) never includes GTK.
 - The GUI edits audio through `gpsm`, not through swapfile calls.
 - Logic found in old dialogs moves to the engine, with tests.
-- `src/gui/` is reference only. Delete the parts your issue replaces.
 
 ## GTK rules
 

@@ -33,7 +33,7 @@ In the source directory do
 and you will get the program 'cglame' installed. See INSTALL for more.
 
 The graphical program 'glame' uses GTK 4 and is built if GTK and libadwaita are
-there. Its old source for GTK 2 is in src/gui, which is not built.
+there.
 
 There is a command line interface to glame (with some extended
 features and with some features missing) called 'cglame'. You will end
@@ -76,7 +76,7 @@ The rest is optional. Meson leaves out what it does not find:
 
 Current Status (as of version 2.0.1):
 =====================================
-- GUI for GTK 4 in src/ui - old source for GTK 2 in src/gui
+- GUI for GTK 4 in src/ui
   * wave editor
   * filter network editor for customizing filters
 - usable console UI - cglame
