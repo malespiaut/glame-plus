@@ -687,10 +687,12 @@ static void test_drag(GtkWindow *window)
 			      "drag-end", NULL, FALSE);
 	g_object_unref(content);
 
-	/* Not sorted, so gpsm cannot insert there. */
+	/* Two side by side above another, so gpsm cannot insert there. */
 	other = gpsm_find_grp_label(gpsm_root(), NULL, "Other");
 	g_assert_cmpint(gpsm_item_place(other,
 		(gpsm_item_t *)gpsm_newswfile("late"), 2, 0), ==, 0);
+	g_assert_cmpint(gpsm_item_place(other,
+		(gpsm_item_t *)gpsm_newswfile("later"), 3, 0), ==, 0);
 	write_samples(add_track(other, "low", 1));
 	g_assert_false(gpsm_grp_is_vbox(other) || gpsm_grp_is_hbox(other));
 	g_assert_false(drag_row(window, 2, 5, 0.5, NULL));

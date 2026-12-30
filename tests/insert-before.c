@@ -30,7 +30,8 @@ static const char *swapfile;
  *     take1
  *     take2
  *   mess			neither
- *     two, one			in the wrong order
+ *     one, three		side by side
+ *     two			below them
  *   empty
  */
 static gpsm_grp_t *song, *stereo, *takes, *mess, *empty;
@@ -85,7 +86,6 @@ static void make_tree(void)
 	}
 	song = add_group(gpsm_root(), "song", 0);
 	stereo = add_group(song, "stereo", 0);
-	/* In this order, or gpsm_item_place() mixes them up like in mess. */
 	right = add_track(stereo, "right", 0, 1);
 	left = add_track(stereo, "left", 50, 0);
 	voice = add_track(song, "voice", 0, 2);
@@ -94,6 +94,7 @@ static void make_tree(void)
 	take2 = add_track(takes, "take2", FRAMES, 0);
 	mess = add_group(gpsm_root(), "mess", 4);
 	one = add_track(mess, "one", 50, 0);
+	add_track(mess, "three", 150, 0);
 	add_track(mess, "two", 0, 1);
 	empty = add_group(gpsm_root(), "empty", 6);
 }
@@ -191,7 +192,7 @@ static int has_samples(gpsm_item_t *track)
 	      && looks_like(gpsm_root(), \
 		" song@0,0 ( stereo@0,0 ( left@50,0 right@0,1 ) voice@0,2 )" \
 		" takes@0,3 ( take1@0,0 take2@100,0 )" \
-		" mess@0,4 ( two@0,1 one@50,0 ) empty@0,6 ( )")); \
+		" mess@0,4 ( two@0,1 one@50,0 three@150,0 ) empty@0,6 ( )")); \
 } while (0)
 
 static void run_tests(void)
@@ -226,7 +227,7 @@ static void run_tests(void)
 	ALLOW("A group further up", gpsm_root(), stereo, song,
 	      " stereo@0,0 ( left@50,0 right@0,1 ) song@0,2 ( voice@0,0 )"
 	      " takes@0,3 ( take1@0,0 take2@100,0 )"
-	      " mess@0,4 ( two@0,1 one@50,0 ) empty@0,6 ( )");
+	      " mess@0,4 ( two@0,1 one@50,0 three@150,0 ) empty@0,6 ( )");
 	ALLOW("Out of an irregular group", empty, one, NULL, " one@50,0");
 
 	/* Like a special group, which has a reserved position. */
@@ -237,7 +238,7 @@ static void run_tests(void)
 	      && looks_like(gpsm_root(),
 		" song@0,0 ( stereo@0,0 ( left@50,0 right@0,1 ) )"
 		" takes@0,2 ( take1@0,0 take2@100,0 )"
-		" mess@0,3 ( two@0,1 one@50,0 ) empty@0,5 ( ) voice@0,5"
+		" mess@0,3 ( two@0,1 one@50,0 three@150,0 ) empty@0,5 ( ) voice@0,5"
 		" far@0,1000 ( )")
 	      && survives_reopen());
 

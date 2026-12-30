@@ -532,7 +532,8 @@ vertically sorted, non-overlapping items).
 @defun gpsm-item-can-place? grp item hposition vposition
 @defunx gpsm-item-place grp item hposition vposition
 Placing happens without moving unaffected items. Placing needs to
-happen at a position where the needed space is already available.
+happen at a position where the needed space is already available,
+also around @var{grp} if it grows.
 A group cannot be placed into itself or into a group below it.
 @end defun
 
