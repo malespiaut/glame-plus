@@ -57,10 +57,18 @@
     (let loop ((nodes (list middle inside)) (i 0))
       (if (< i depth)
 	  (loop (list (filter-collapse "sub" nodes)) (+ i 1))
-	  (filter-remove (car nodes))))
-    (map (lambda (node)
-	   (length (append-map port-pipes (filter-ports node))))
-	 (list source middle inside dest))))
+	  (begin
+	    (filter-remove (car nodes))
+	    (gc)
+	    (let ((pipes (map (lambda (node)
+				(length (append-map port-pipes
+						    (filter-ports node))))
+			      (list source middle inside dest))))
+	      ; Guile can collect a network after its last use, and then the
+	      ; nodes in it are gone too. So use both of them until here.
+	      (filter-delete (car nodes))
+	      (filter-delete net)
+	      pipes))))))
 (swtest "Remove a collapsed node with its outer pipes"
 	(lambda () (pipes-after-remove 1)) '(0 1 1 0))
 (swtest "Remove a node two networks deep with its outer pipes"
