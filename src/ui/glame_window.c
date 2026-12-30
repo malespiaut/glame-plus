@@ -6,6 +6,7 @@
 
 #include <glib/gi18n.h>
 #include "glame_window.h"
+#include "glame_about.h"
 #include "glame_export.h"
 #include "glame_help.h"
 #include "glame_import.h"
@@ -156,6 +157,12 @@ static void console_action(GtkWidget *widget, const char *name,
 	GtkApplication *app = gtk_window_get_application(GTK_WINDOW(widget));
 
 	glame_app_show_console(GLAME_APPLICATION(app));
+}
+
+static void about_action(GtkWidget *widget, const char *name,
+			 GVariant *parameter)
+{
+	glame_about_show(widget);
 }
 
 static void rename_action(GtkWidget *widget, const char *name,
@@ -435,6 +442,8 @@ static void glame_window_class_init(GlameWindowClass *class)
 					preferences_action);
 	gtk_widget_class_install_action(widget_class, "win.console", NULL,
 					console_action);
+	gtk_widget_class_install_action(widget_class, "win.about", NULL,
+					about_action);
 	gtk_widget_class_install_action(widget_class, "win.rename", NULL,
 					rename_action);
 	gtk_widget_class_install_action(widget_class, "win.export", NULL,

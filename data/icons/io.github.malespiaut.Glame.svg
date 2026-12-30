@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>GLAME</title>
+  <!-- The red notes and the orange writing of the original logo. -->
+  <rect x="8" y="12" width="112" height="108" rx="20" fill="#0d0b12"/>
+  <rect x="8" y="8" width="112" height="108" rx="20" fill="#241f31"/>
+  <g fill="#c01c28">
+    <path d="M46 34 90 24v14L46 48z"/>
+    <path d="M46 40h7v46h-7zM83 30h7v46h-7z"/>
+    <ellipse cx="41" cy="87" rx="13" ry="10" transform="rotate(-20 41 87)"/>
+    <ellipse cx="78" cy="77" rx="13" ry="10" transform="rotate(-20 78 77)"/>
+  </g>
+  <path d="M18 64h12l6-14 9 32 10-50 10 62 10-52 9 34 6-12h20" fill="none" stroke="#ffa348" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,6 +1,7 @@
 src/gui/main.c
 src/gui/glame_accelerator.c
 src/gui/tree/gltree.c
+src/ui/glame_about.c
 src/ui/glame_add_node.ui
 src/ui/glame_apply.c
 src/ui/glame_apply.ui
