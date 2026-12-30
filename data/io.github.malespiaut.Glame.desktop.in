@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=GLAME
+GenericName=Audio Editor
+Comment=Edit audio and build networks of filters
+Exec=glame %F
+Icon=io.github.malespiaut.Glame
+Terminal=false
+StartupNotify=true
+Type=Application
+Categories=AudioVideo;Audio;AudioVideoEditing;
+Keywords=sound;wave;record;effect;filter;mp3;ogg;
+MimeType=@mime_types@
