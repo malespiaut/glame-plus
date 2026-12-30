@@ -478,7 +478,9 @@ corresponding side bar appears gray.
 
 To connect two plugins, click on the output port using the left mouse button,
 and drag the appearing pipe to the desired input port. If a connection is
-possible, a pipe connection will be drawn. To manipulate per-pipe parameters of
+possible, a pipe connection will be drawn. With the keyboard, @key{Tab} leads
+to each node and its ports, and @key{Space} chooses a port and then the other
+one. The same port again gives up. To manipulate per-pipe parameters of
 the connected nodes, open the context menu of the pipe.
 
 Clicking with the left mouse button on a node will highlight it with a blue
@@ -489,7 +491,8 @@ file-manager fashion. With @kbd{Shift} or @kbd{Ctrl}, a click adds a node to
 the selection or removes it, and a box adds to the selection. A click into empty
 space selects nothing. With the keyboard, @kbd{Space} selects the node with the
 focus, and @kbd{Ctrl-Space} adds or removes it. Dragging one of the selected
-nodes moves all of them.
+nodes moves all of them. So do @kbd{Alt} and an arrow key, which first select the
+node with the focus if it is not selected.
 
 Selections may be manipulated in a number of fashions. A selection of two or
 more nodes can be

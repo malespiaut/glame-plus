@@ -28,6 +28,9 @@
 #define MIN_ZOOM 0.1
 #define MAX_ZOOM 5.0
 
+/* A key moves the selection this far. In pixels. */
+#define KEY_STEP 10
+
 /* For one step of the zoom. */
 #define TOUCHPAD_PIXELS 50.0
 
@@ -543,6 +546,14 @@ static GtkWidget *get_focused(GlameNetworkView *self)
 		? focused : NULL;
 }
 
+/* Returns the node with the focus, or NULL. */
+static GtkWidget *get_focused_node(GlameNetworkView *self)
+{
+	GtkWidget *focused = get_focused(self);
+
+	return focused && GLAME_IS_NETWORK_NODE(focused) ? focused : NULL;
+}
+
 /* The first port with the focus is the source, the second one the target. A
  * node is selected instead. */
 static void connect_focused(GlameNetworkView *self)
@@ -930,28 +941,36 @@ static void place_pipes(GlameNetworkView *self)
 	}
 }
 
+/* Lets one scroll to everything. */
+static void update_ranges(GlameNetworkView *self, int width, int height)
+{
+	graphene_rect_t bounds = get_bounds(self);
+
+	/* Not while scrolling: the range would change under the slider. */
+	if (self->is_placed && graphene_rect_equal(&bounds, &self->bounds)
+	    && has_page(self, GTK_ORIENTATION_HORIZONTAL, width)
+	    && has_page(self, GTK_ORIENTATION_VERTICAL, height)) {
+		return;
+	}
+	set_range(self, GTK_ORIENTATION_HORIZONTAL,
+		  bounds.origin.x, bounds.size.width, width);
+	set_range(self, GTK_ORIENTATION_VERTICAL,
+		  bounds.origin.y, bounds.size.height, height);
+	self->bounds = bounds;
+	self->is_placed = TRUE;
+}
+
 static void size_allocate(GtkWidget *widget, int width, int height,
 			  int baseline)
 {
 	GlameNetworkView *self = GLAME_NETWORK_VIEW(widget);
-	graphene_rect_t bounds = get_bounds(self);
 	GtkWidget *node;
 
 	if (self->popup) {
 		gtk_popover_present(GTK_POPOVER(self->popup));
 	}
 
-	/* Not while scrolling: the range would change under the slider. */
-	if (!self->is_placed || !graphene_rect_equal(&bounds, &self->bounds)
-	    || !has_page(self, GTK_ORIENTATION_HORIZONTAL, width)
-	    || !has_page(self, GTK_ORIENTATION_VERTICAL, height)) {
-		set_range(self, GTK_ORIENTATION_HORIZONTAL,
-			  bounds.origin.x, bounds.size.width, width);
-		set_range(self, GTK_ORIENTATION_VERTICAL,
-			  bounds.origin.y, bounds.size.height, height);
-		self->bounds = bounds;
-		self->is_placed = TRUE;
-	}
+	update_ranges(self, width, height);
 
 	for (node = first_child(self, GLAME_TYPE_NETWORK_NODE); node;
 	     node = next_child(node, GLAME_TYPE_NETWORK_NODE)) {
@@ -1048,27 +1067,31 @@ static graphene_rect_t get_child_area(GlameNetworkView *self,
 	return area;
 }
 
-/* Scrolls to the node or the pipe that gets the focus. Not after a click: what
- * is below the pointer is visible, and must stay there. */
-static void set_focus_child(GtkWidget *widget, GtkWidget *child)
+static void scroll_to_child(GlameNetworkView *self, GtkWidget *child)
 {
-	GlameNetworkView *self = GLAME_NETWORK_VIEW(widget);
-	graphene_rect_t area;
+	const graphene_rect_t area = get_child_area(self, child);
 
-	GTK_WIDGET_CLASS(glame_network_view_parent_class)
-		->set_focus_child(widget, child);
-
-	if (!child || child == self->popup || !self->is_placed
-	    || self->is_clicked) {
-		return;
-	}
-	area = get_child_area(self, child);
 	gtk_adjustment_clamp_page(
 		self->adjustments[GTK_ORIENTATION_HORIZONTAL],
 		area.origin.x, area.origin.x + area.size.width);
 	gtk_adjustment_clamp_page(
 		self->adjustments[GTK_ORIENTATION_VERTICAL],
 		area.origin.y, area.origin.y + area.size.height);
+}
+
+/* Scrolls to the node or the pipe that gets the focus. Not after a click: what
+ * is below the pointer is visible, and must stay there. */
+static void set_focus_child(GtkWidget *widget, GtkWidget *child)
+{
+	GlameNetworkView *self = GLAME_NETWORK_VIEW(widget);
+
+	GTK_WIDGET_CLASS(glame_network_view_parent_class)
+		->set_focus_child(widget, child);
+
+	if (child && child != self->popup && self->is_placed
+	    && !self->is_clicked) {
+		scroll_to_child(self, child);
+	}
 }
 
 
@@ -1087,6 +1110,45 @@ static void move_selection(GlameNetworkView *self, double dx, double dy)
 					   x + dx, y + dy);
 	}
 	gtk_widget_queue_allocate(GTK_WIDGET(self));
+}
+
+/* Moves the selection, or the node with the focus if that is not a part of
+ * it, by steps of the keyboard. */
+static void move_by_key(GlameNetworkView *self, int x, int y)
+{
+	GtkWidget *node = get_focused_node(self);
+
+	if (node && !is_selected(node)) {
+		select_only(self, node);
+	}
+	move_selection(self, x * KEY_STEP / self->zoom,
+		       y * KEY_STEP / self->zoom);
+	node = node ? node : first_selected(self);
+	if (node && self->is_placed) {
+		update_ranges(self, gtk_widget_get_width(GTK_WIDGET(self)),
+			      gtk_widget_get_height(GTK_WIDGET(self)));
+		scroll_to_child(self, node);
+	}
+}
+
+static void move_left(GlameNetworkView *self)
+{
+	move_by_key(self, -1, 0);
+}
+
+static void move_right(GlameNetworkView *self)
+{
+	move_by_key(self, 1, 0);
+}
+
+static void move_up(GlameNetworkView *self)
+{
+	move_by_key(self, 0, -1);
+}
+
+static void move_down(GlameNetworkView *self)
+{
+	move_by_key(self, 0, 1);
 }
 
 static graphene_point_t get_center(GlameNetworkView *self)
@@ -1747,14 +1809,6 @@ static void add_node(GlameNetworkView *self)
 	adw_dialog_present(ADW_DIALOG(dialog), GTK_WIDGET(self));
 }
 
-/* Returns the node with the focus, or NULL. */
-static GtkWidget *get_focused_node(GlameNetworkView *self)
-{
-	GtkWidget *focused = get_focused(self);
-
-	return focused && GLAME_IS_NETWORK_NODE(focused) ? focused : NULL;
-}
-
 static filter_t *get_focused_filter(GlameNetworkView *self)
 {
 	GtkWidget *node = get_focused_node(self);
@@ -1899,6 +1953,10 @@ static const struct {
 	{ "network.zoom-in", zoom_in },
 	{ "network.zoom-out", zoom_out },
 	{ "network.view-all", view_all },
+	{ "network.move-left", move_left },
+	{ "network.move-right", move_right },
+	{ "network.move-up", move_up },
+	{ "network.move-down", move_down },
 	{ "network.menu", open_menu },
 	{ "network.add", add_node },
 	{ "network.properties", show_properties },
@@ -1928,6 +1986,14 @@ static const struct {
 	{ GDK_KEY_plus, 0, "network.zoom-in" },
 	{ GDK_KEY_KP_Add, 0, "network.zoom-in" },
 	{ GDK_KEY_KP_Subtract, 0, "network.zoom-out" },
+	{ GDK_KEY_Left, GDK_ALT_MASK, "network.move-left" },
+	{ GDK_KEY_KP_Left, GDK_ALT_MASK, "network.move-left" },
+	{ GDK_KEY_Right, GDK_ALT_MASK, "network.move-right" },
+	{ GDK_KEY_KP_Right, GDK_ALT_MASK, "network.move-right" },
+	{ GDK_KEY_Up, GDK_ALT_MASK, "network.move-up" },
+	{ GDK_KEY_KP_Up, GDK_ALT_MASK, "network.move-up" },
+	{ GDK_KEY_Down, GDK_ALT_MASK, "network.move-down" },
+	{ GDK_KEY_KP_Down, GDK_ALT_MASK, "network.move-down" },
 	{ GDK_KEY_Menu, 0, "network.menu" },
 	{ GDK_KEY_F10, GDK_SHIFT_MASK, "network.menu" },
 	{ GDK_KEY_Insert, 0, "network.add" },
