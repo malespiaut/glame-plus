@@ -12,7 +12,7 @@ dnf -y --setopt=install_weak_deps=False install \
 	alsa-lib-devel audiofile-devel esound-devel fftw2-devel ladspa-devel \
 	lame-devel libmad-devel libvorbis-devel ladspa-swh-plugins \
 	gtk4-devel libadwaita-devel xorg-x11-server-Xvfb glibc-langpack-fr \
-	dbus-daemon
+	dbus-daemon desktop-file-utils appstream
 
 # GLAME does not search this directory itself.
 export LADSPA_PATH=/usr/lib64/ladspa

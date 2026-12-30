@@ -1,3 +1,4 @@
+data/io.github.malespiaut.Glame.desktop.in
 src/gui/main.c
 src/gui/glame_accelerator.c
 src/gui/tree/gltree.c

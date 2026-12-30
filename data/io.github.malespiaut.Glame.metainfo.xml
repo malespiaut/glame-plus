@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.malespiaut.Glame</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>GLAME</name>
+  <summary>Edit audio and build networks of filters</summary>
+  <developer id="io.github.malespiaut">
+    <name>The GLAME authors</name>
+  </developer>
+  <description>
+    <p>GLAME, short for GNU/Linux Audio Mechanics, is an audio editor. It keeps all your audio in one project tree and works on it without changing the files that you import.</p>
+    <ul>
+      <li>Edit, record and play any number of tracks in the wave editor, with undo</li>
+      <li>Apply filters such as echo, flanger and noise gate, and LADSPA plugins, and listen before you change anything</li>
+      <li>Connect filters to networks, and use a network as a new filter</li>
+      <li>Control everything with the Scheme language</li>
+      <li>Import and export common audio files</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.malespiaut.Glame.desktop</launchable>
+  <url type="homepage">https://github.com/malespiaut/glame-plus</url>
+  <url type="bugtracker">https://github.com/malespiaut/glame-plus/issues</url>
+  <url type="vcs-browser">https://github.com/malespiaut/glame-plus</url>
+  <provides>
+    <binary>glame</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="2.0.1" date="2005-03-28">
+      <description>
+        <p>Bug fixes and minor enhancements.</p>
+      </description>
+    </release>
+  </releases>
+</component>
