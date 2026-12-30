@@ -315,9 +315,33 @@ static void expect_tracks(gpsm_item_t *grp, int rate, long frames,
  * Tests
  */
 
+static gboolean is_import_focused(void)
+{
+	GtkWidget *focus = gtk_window_get_focus(window);
+
+	return GTK_IS_BUTTON(focus) && gtk_widget_get_mapped(focus)
+		&& g_strcmp0(gtk_actionable_get_action_name(
+			GTK_ACTIONABLE(focus)), "win.import") == 0;
+}
+
+static void press_tab(void)
+{
+	g_signal_emit_by_name(window, "move-focus", GTK_DIR_TAB_FORWARD);
+}
+
 static void test_one_file(GtkWindow *new_window)
 {
+	GtkWidget *focus;
+
 	open_window(new_window);
+	/* The page without projects shows the focus, from the start and after
+	 * a round through the window. */
+	g_assert_true(is_import_focused());
+	ui_save_png(window, "import-none.png");
+	press_tab();
+	g_assert_false(is_import_focused());
+	press_tab();
+	g_assert_true(is_import_focused());
 	write_wav("a & b.wav", FRAMES, FRAMES, 8192, -16384);
 	OPEN_DIALOG("a & b.wav");
 	expect_rows("a & b.wav: wave, 8000 Hz, 2 channels, 0.5 s\n");
@@ -339,6 +363,16 @@ static void test_one_file(GtkWindow *new_window)
 	expect_groups(gpsm_root(), "a & b.wav");
 	expect_tracks(gpsm_grp_first(gpsm_root()), RATE, FRAMES, 0.25, -0.5);
 	ui_save_png(window, "import-done.png");
+
+	/* The keyboard goes on from the new project. */
+	focus = gtk_window_get_focus(window);
+	g_assert_nonnull(focus);
+	g_assert_true(gtk_widget_get_mapped(focus));
+	g_assert_true(gtk_widget_is_ancestor(focus, GTK_WIDGET(tree)));
+
+	/* And from the button again when the project is gone. */
+	gpsm_item_destroy(gpsm_grp_first(gpsm_root()));
+	g_assert_true(is_import_focused());
 }
 
 static void test_options(GtkWindow *new_window)

@@ -465,7 +465,7 @@ static void cancel(GtkWindow *window)
 
 static void test_list(GtkWindow *window)
 {
-	GtkWidget *dialog;
+	GtkWidget *dialog, *entry;
 	GtkWindow *track;
 
 	window = open_project(window);
@@ -490,6 +490,12 @@ static void test_list(GtkWindow *window)
 	g_signal_emit_by_name(get_child(dialog, GLAME_TYPE_APPLY, "search"),
 			      "activate");
 	g_assert_cmpstr(visible_page(dialog), ==, "Apply Filter");
+	/* The empty list does not take the focus. */
+	entry = get_child(dialog, GLAME_TYPE_APPLY, "search");
+	gtk_widget_grab_focus(entry);
+	gtk_widget_child_focus(dialog, GTK_DIR_TAB_FORWARD);
+	g_assert_true(gtk_widget_is_ancestor(gtk_window_get_focus(window),
+					     entry));
 	adw_dialog_close(ADW_DIALOG(dialog));
 	ui_wait_until(has_no_dialog, window);
 

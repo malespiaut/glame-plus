@@ -404,7 +404,7 @@ static void set_row(GtkWidget *dialog, const char *title, double value)
 static void test_canvas(GtkWindow *window)
 {
 	fixture_t fixture;
-	GtkWidget *dialog;
+	GtkWidget *dialog, *entry;
 	filter_t *added;
 
 	show(&fixture, window);
@@ -415,11 +415,16 @@ static void test_canvas(GtkWindow *window)
 	/* By category, and by search. */
 	g_assert_true(ui_has_label(dialog, "Synthesis"));
 	g_assert_true(ui_has_label(dialog, "Routing"));
-	gtk_editable_set_text(GTK_EDITABLE(find_widget(
-		dialog, "GtkSearchEntry", NULL, NULL)), "volume_adjust");
+	entry = find_widget(dialog, "GtkSearchEntry", NULL, NULL);
+	/* An empty list does not take the focus. */
+	gtk_editable_set_text(GTK_EDITABLE(entry), "no such filter");
+	gtk_widget_grab_focus(entry);
+	gtk_widget_child_focus(dialog, GTK_DIR_TAB_FORWARD);
+	g_assert_true(gtk_widget_is_ancestor(
+		gtk_window_get_focus(fixture.window), entry));
+	gtk_editable_set_text(GTK_EDITABLE(entry), "volume_adjust");
 	ui_save_png(fixture.window, "menu-search.png");
-	g_signal_emit_by_name(find_widget(dialog, "GtkSearchEntry", NULL,
-					  NULL), "activate");
+	g_signal_emit_by_name(entry, "activate");
 	wait_closed(&fixture);
 	added = get_filter(&fixture, "volume_adjust");
 	g_assert_cmpint(filter_nrnodes(fixture.net), ==, 5);

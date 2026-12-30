@@ -24,6 +24,8 @@
         </child>
         <property name="content">
           <object class="GtkScrolledWindow">
+            <!-- With an empty list it would take the focus, but not show it. -->
+            <property name="focusable">False</property>
             <property name="hscrollbar-policy">never</property>
             <property name="child">
               <object class="GtkListBox" id="list">

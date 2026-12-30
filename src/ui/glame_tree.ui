@@ -13,6 +13,19 @@
                 <property name="icon-name">audio-x-generic-symbolic</property>
                 <property name="title" translatable="yes">No Projects</property>
                 <property name="description" translatable="yes">Projects contain the tracks that you import or record.</property>
+                <property name="child">
+                  <!-- Without it the page would take the focus, but not show it. -->
+                  <object class="GtkButton">
+                    <property name="label" translatable="yes">_Import…</property>
+                    <property name="use-underline">True</property>
+                    <property name="halign">center</property>
+                    <property name="action-name">win.import</property>
+                    <style>
+                      <class name="pill"/>
+                      <class name="suggested-action"/>
+                    </style>
+                  </object>
+                </property>
               </object>
             </property>
           </object>
@@ -22,6 +35,8 @@
             <property name="name">tree</property>
             <property name="child">
               <object class="GtkScrolledWindow">
+                <!-- It would take the focus of the arrow keys, but not show it. -->
+                <property name="focusable">False</property>
                 <property name="child">
                   <object class="GtkColumnView" id="view">
                     <accessibility>
