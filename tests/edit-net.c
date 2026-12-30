@@ -11,6 +11,7 @@
 #include <config.h>
 #endif
 
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -710,6 +711,60 @@ static void test_start(void)
 	filter_delete(net);
 }
 
+/* Takes a while to stop. */
+static int slow_node_f(filter_t *n)
+{
+	FILTER_AFTER_INIT;
+	while (1) {
+		FILTER_CHECK_STOP;
+		usleep(1000);
+	}
+	FILTER_BEFORE_STOPCLEANUP;
+	FILTER_BEFORE_CLEANUP;
+	usleep(50000);
+	FILTER_RETURN;
+}
+
+/* Returns NULL if the network still runs. */
+static void *terminate(void *context)
+{
+	filter_terminate(context);
+
+	return filter_is_ready(context) ? context : NULL;
+}
+
+/* A script and the GUI may both stop a network. */
+static int both_stop(filter_t *net, int is_started)
+{
+	filter_launchcontext_t *context = filter_launch(net, _GLAME_WBUFSIZE);
+	pthread_t thread;
+	void *thread_res;
+	int res;
+
+	if (!context || (is_started && filter_start(context) == -1)
+	    || pthread_create(&thread, NULL, terminate, context) != 0) {
+		return 0;
+	}
+	res = terminate(context) != NULL;
+	pthread_join(thread, &thread_res);
+	filter_launchcontext_unref(&context);
+
+	return res && thread_res;
+}
+
+static void test_two_stops(void)
+{
+	filter_t *net = filter_creat(NULL);
+	filter_t *node = filter_creat(NULL);
+
+	node->f = slow_node_f;
+	filter_add_node(net, node, "node");
+	check("Two threads stop a network", both_stop(net, 1));
+	check("Two threads stop a network before its start",
+	      both_stop(net, 0));
+	filter_delete(net);
+}
+
 /* Applies a fake effect like a GUI, which must not wait. Returns -3 if
  * filter_wait() has another result for the finished network. */
 static int apply_polling(gpsm_grp_t *grp, long mode)
@@ -1137,6 +1192,7 @@ static void run_tests(void)
 	test_error();
 	test_fail_at_once();
 	test_start();
+	test_two_stops();
 	test_polling();
 	test_preview();
 	for (i = 0; i < sizeof(rules) / sizeof(rules[0]); i++) {

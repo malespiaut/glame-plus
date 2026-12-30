@@ -270,7 +270,7 @@ int filter_start(filter_launchcontext_t *context);
 
 /* Waits for the launched network to finish processing.
  * Returns 0 on successful completion or -1 on error
- * (in waiting or processing). */
+ * (in waiting or processing). Several threads can wait. */
 int filter_wait(filter_launchcontext_t *context);
 
 /* Queries the network if it is ready processing. This function
@@ -282,7 +282,8 @@ int filter_is_ready(filter_launchcontext_t *context);
  * call filter_start(), which then returns -1, or filter_wait(). */
 void filter_cancel(filter_launchcontext_t *context);
 
-/* Kills a launched network aborting all processing. */
+/* Kills a launched network aborting all processing, and waits for its end.
+ * Several threads can do this. */
 void filter_terminate(filter_launchcontext_t *context);
 
 
