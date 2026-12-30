@@ -222,8 +222,10 @@ int _filter_fixup(filter_t *f)
 		/* We are a partially initialized node! */
 		f->type |= FILTERTYPE_NODE;
 		f->ops = &filter_node_ops;
-	} else if (filter_nrnodes(f) > 0 && !f->f && !f->ops) {
-		/* We are a partially initialized network! */
+	} else if ((filter_nrnodes(f) > 0 || FILTER_IS_PART_OF_NETWORK(f))
+		   && !f->f && !f->ops) {
+		/* We are a partially initialized network! Inside of another
+		 * one, it can still be empty. */
 		f->type |= FILTERTYPE_NETWORK;
 		f->ops = &filter_network_ops;
 	} else if (!f->ops)

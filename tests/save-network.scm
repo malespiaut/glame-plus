@@ -67,3 +67,19 @@
 	       (list text (if (member text (list (car texts) (last texts)))
 			      1 2)))
 	     texts))
+
+; A network inside can have no nodes.
+(define net (net-new))
+(define sub (net-new))
+(filter-add-node net sub "sub")
+(filter-delete (net-add-node sub "noise"))
+(define (add-to-sub)
+  (net-add-node (car (filter-nodes loaded-net)) "noise")
+  (string? (filter->string loaded-net)))
+(swtest "Empty network in a saved network"
+	(lambda ()
+	  (set! loaded-net (load-net (filter->string net)))
+	  (list (equal? (filter->string loaded-net) (filter->string net))
+		(begin (net-run loaded-net) #t)
+		(add-to-sub)))
+	'(#t #t #t))

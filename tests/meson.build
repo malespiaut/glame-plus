@@ -33,7 +33,7 @@ tests = {
   'delete-port': ['7'],
   'collapse': ['11'],
   'hints': ['13'],
-  'save-network': ['4'],
+  'save-network': ['5'],
   'list-filter': ['1'],
   'error': ['1'],
   'exit': ['1', '3'],
