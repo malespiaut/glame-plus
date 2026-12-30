@@ -7,6 +7,7 @@
 #include <glib/gi18n.h>
 #include "glame_window.h"
 #include "glame_about.h"
+#include "glame_accel.h"
 #include "glame_export.h"
 #include "glame_help.h"
 #include "glame_import.h"
@@ -30,6 +31,7 @@ struct _GlameWindow {
 	GMenu *project_section;
 
 	GActionGroup *tree_actions;
+	char *accel_problem;	/* with ~/.glame-accels, or NULL */
 };
 
 G_DEFINE_FINAL_TYPE(GlameWindow, glame_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -77,6 +79,24 @@ void glame_window_import(GlameWindow *self, GFile **files, int n_files)
 	import_waiting(self);
 }
 
+/* They run Scheme code, which must not disturb the opening of the swapfile. */
+static void add_shortcuts(GlameWindow *self)
+{
+	AdwDialog *dialog;
+
+	glame_accel_install(ADW_APPLICATION_WINDOW(self),
+			    GTK_WIDGET(self->tree), GLAME_ACCEL_PROJECT);
+	if (!self->accel_problem) {
+		return;
+	}
+	dialog = adw_alert_dialog_new(_("Cannot Read All of ~/.glame-accels"),
+				      self->accel_problem);
+	adw_alert_dialog_add_response(ADW_ALERT_DIALOG(dialog), "close",
+				      _("_Close"));
+	adw_dialog_present(dialog, GTK_WIDGET(self));
+	g_clear_pointer(&self->accel_problem, g_free);
+}
+
 static void swapfile_state_changed(GlameWindow *self)
 {
 	guint i;
@@ -116,6 +136,7 @@ static void swapfile_state_changed(GlameWindow *self)
 		}
 		gtk_widget_insert_action_group(GTK_WIDGET(self), "tree",
 					       self->tree_actions);
+		add_shortcuts(self);
 		import_waiting(self);
 	}
 }
@@ -158,6 +179,11 @@ static gboolean glame_window_close_request(GtkWindow *window)
 
 	return GTK_WINDOW_CLASS(glame_window_parent_class)
 		->close_request(window);
+}
+
+GlameItem *glame_window_get_selected(GlameWindow *self)
+{
+	return glame_tree_get_selected(self->tree);
 }
 
 void glame_window_force_close(GlameWindow *self)
@@ -424,6 +450,7 @@ static void load_plugin_action(GtkWidget *widget, const char *name,
 static void glame_window_finalize(GObject *object)
 {
 	g_clear_object(&GLAME_WINDOW(object)->import_folder);
+	g_free(GLAME_WINDOW(object)->accel_problem);
 
 	G_OBJECT_CLASS(glame_window_parent_class)->finalize(object);
 }
@@ -488,21 +515,27 @@ static void glame_window_class_init(GlameWindowClass *class)
 		gtk_widget_class_install_action(widget_class, move_actions[i],
 						NULL, move_action);
 	}
-	glame_help_bind(widget_class, "The Main Window");
+	glame_help_install(widget_class);
 
 	/* Not as accelerators of the application: those come before the text
-	 * fields, which use the same keys. */
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_x,
-					    GDK_CONTROL_MASK, "win.cut", NULL);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
-					    GDK_CONTROL_MASK,
-					    "win.paste-into", NULL);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
-					    GDK_CONTROL_MASK | GDK_SHIFT_MASK,
-					    "win.paste-before", NULL);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_v,
-					    GDK_CONTROL_MASK | GDK_ALT_MASK,
-					    "win.paste-after", NULL);
+	 * fields and the user's shortcuts, which can use the same keys. */
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_x,
+			 GDK_CONTROL_MASK, "win.cut");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_v,
+			 GDK_CONTROL_MASK, "win.paste-into");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_v,
+			 GDK_CONTROL_MASK | GDK_SHIFT_MASK,
+			 "win.paste-before");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_v,
+			 GDK_CONTROL_MASK | GDK_ALT_MASK, "win.paste-after");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_comma,
+			 GDK_CONTROL_MASK, "win.preferences");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_F2, 0,
+			 "win.rename");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_e,
+			 GDK_CONTROL_MASK, "win.export");
+	glame_accel_bind_to(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_F1, 0,
+			    "help.open", "The Main Window");
 }
 
 static void glame_window_init(GlameWindow *self)
@@ -515,6 +548,7 @@ static void glame_window_init(GlameWindow *self)
 	g_signal_connect(self, "notify::visible-dialog",
 			 G_CALLBACK(import_waiting), NULL);
 	self->tree_actions = glame_tree_actions_new(GTK_WIDGET(self));
+	self->accel_problem = glame_accel_load();
 	g_menu_append_submenu(self->project_section, _("Gro_up or Track"),
 			      glame_tree_get_item_menu(self->tree));
 

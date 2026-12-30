@@ -6,6 +6,7 @@
 
 #include <stdlib.h>
 #include <glib/gi18n.h>
+#include "glame_accel.h"
 #include "glame_forward.h"
 #include "glame_job.h"
 #include "glame_network_dialogs.h"
@@ -629,12 +630,14 @@ static void glame_network_window_class_init(GlameNetworkWindowClass *class)
 		gtk_widget_class_install_action(widget_class, actions[i].name,
 						NULL, run_action);
 		if (actions[i].key) {
-			gtk_widget_class_add_binding_action(widget_class,
-				actions[i].key, actions[i].modifiers,
-				actions[i].name, NULL);
+			glame_accel_bind(widget_class, GLAME_ACCEL_NETWORK,
+					 actions[i].key, actions[i].modifiers,
+					 actions[i].name);
 		}
 	}
-	glame_help_bind(widget_class, "The Filternetwork Editor");
+	glame_help_install(widget_class);
+	glame_accel_bind_to(widget_class, GLAME_ACCEL_NETWORK, GDK_KEY_F1, 0,
+			    "help.open", "The Filternetwork Editor");
 }
 
 static void glame_network_window_init(GlameNetworkWindow *self)
@@ -656,6 +659,8 @@ static GlameNetworkWindow *new_window(GtkWidget *parent, filter_t *net)
 					  GLAME_FORWARD_1_ARG,
 					  deleted_signal, self);
 	gtk_scrolled_window_set_child(self->scrolled, view);
+	glame_accel_install(ADW_APPLICATION_WINDOW(self), view,
+			    GLAME_ACCEL_NETWORK);
 	gtk_window_set_focus(GTK_WINDOW(self), view);
 
 	return self;

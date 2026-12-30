@@ -579,7 +579,9 @@ static void test_active_tracks(GtkWindow *window)
 		"Active tracks in this window: 1\n"));
 	ui_save_png(window, "wave-window-mismatch.png");
 	/* The keyboard must not edit below the dialog. */
-	ui_press_key(GTK_WIDGET(window), GDK_KEY_x, GDK_CONTROL_MASK);
+	ui_press_key(adw_application_window_get_content(
+			     ADW_APPLICATION_WINDOW(window)),
+		     GDK_KEY_x, GDK_CONTROL_MASK);
 	expect_model(model);
 	answer(window, "close");
 	activate(window, "wave.mix");
@@ -644,18 +646,17 @@ static void test_enabled(GtkWindow *window)
 	/* Right after a change, the keyboard is not a step behind. */
 	glame_wave_view_set_selection(get_view(window), START, LENGTH);
 	settle();
-	ui_press_key(GTK_WIDGET(window), GDK_KEY_k, GDK_CONTROL_MASK);
+	ui_type_key(window, GDK_KEY_k, GDK_CONTROL_MASK);
 	g_assert_cmpint(gpsm_item_hsize(gpsm_grp_first(project)), ==,
 			FRAMES - LENGTH);
 	settle();
-	ui_press_key(GTK_WIDGET(window), GDK_KEY_z, GDK_CONTROL_MASK);
+	ui_type_key(window, GDK_KEY_z, GDK_CONTROL_MASK);
 	g_assert_cmpint(gpsm_item_hsize(gpsm_grp_first(project)), ==, FRAMES);
 }
 
 static void test_zoom(GtkWindow *window)
 {
 	GlameWaveView *view;
-	GtkWidget *scrolled;
 	double zoom;
 
 	open_project(window);
@@ -671,11 +672,11 @@ static void test_zoom(GtkWindow *window)
 	activate(window, "wave.view-all");
 	g_assert_cmpfloat(glame_wave_view_get_zoom(view), ==, zoom);
 	/* Before the scrolled window can use the keys */
-	scrolled = get_child(window, GLAME_TYPE_WAVE_WINDOW, "scrolled");
-	ui_press_key(scrolled, GDK_KEY_Page_Down, 0);
-	g_assert_cmpfloat(glame_wave_view_get_zoom(view), ==, zoom / 2);
-	ui_press_key(scrolled, GDK_KEY_Page_Up, 0);
-	g_assert_cmpfloat(glame_wave_view_get_zoom(view), ==, zoom);
+	ui_press_key(GTK_WIDGET(view), GDK_KEY_Page_Down, 0);
+	g_assert_cmpfloat(glame_wave_view_get_zoom(view), ==, zoom * 0.75);
+	ui_press_key(GTK_WIDGET(view), GDK_KEY_Page_Up, 0);
+	g_assert_cmpfloat(glame_wave_view_get_zoom(view), ==,
+			  zoom * 0.75 * 1.33);
 
 	glame_wave_view_set_selection(view, START, LENGTH);
 	activate(window, "wave.zoom-to-selection");

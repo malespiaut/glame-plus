@@ -5,6 +5,7 @@
  */
 
 #include <glib/gi18n.h>
+#include "glame_accel.h"
 #include "glame_operation.h"
 #include "glame_tree.h"
 #include "glame_tree_actions.h"
@@ -712,15 +713,6 @@ static void edit_item(GlameTree *self, GlameItem *item)
 	g_clear_object(&item);
 }
 
-/* From src/gui/default-accels. A text field uses the key itself. */
-static gboolean edit_pressed(GtkWidget *widget, GVariant *args, gpointer data)
-{
-	edit_item(GLAME_TREE(widget),
-		  glame_tree_get_selected(GLAME_TREE(widget)));
-
-	return GDK_EVENT_STOP;
-}
-
 /* Double click or Enter */
 static void row_activated(GlameTree *self, guint position)
 {
@@ -815,12 +807,10 @@ static void glame_tree_class_init(GlameTreeClass *class)
 
 	gtk_widget_class_install_action(widget_class, "menu.popup", NULL,
 					popup_action);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F10,
-					    GDK_SHIFT_MASK, "menu.popup", NULL);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_Menu, 0,
-					    "menu.popup", NULL);
-	gtk_widget_class_add_binding(widget_class, GDK_KEY_w, 0, edit_pressed,
-				     NULL);
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_F10,
+			 GDK_SHIFT_MASK, "menu.popup");
+	glame_accel_bind(widget_class, GLAME_ACCEL_PROJECT, GDK_KEY_Menu, 0,
+			 "menu.popup");
 }
 
 static void glame_tree_init(GlameTree *self)

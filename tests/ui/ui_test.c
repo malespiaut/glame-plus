@@ -153,7 +153,11 @@ static gboolean try_key(GtkWidget *widget, guint key,
 
 	for (i = 0; i < g_list_model_get_n_items(controllers); i++) {
 		GObject *controller = g_list_model_get_object(controllers, i);
+		/* Some only tell menus their keys. */
 		guint n = GTK_IS_SHORTCUT_CONTROLLER(controller)
+			&& gtk_event_controller_get_propagation_phase(
+				GTK_EVENT_CONTROLLER(controller))
+			!= GTK_PHASE_NONE
 			? g_list_model_get_n_items(G_LIST_MODEL(controller))
 			: 0;
 

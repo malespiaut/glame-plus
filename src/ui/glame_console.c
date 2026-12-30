@@ -198,6 +198,13 @@ static SCM interrupt(SCM s_signal)
 	return SCM_UNSPECIFIED;
 }
 
+static void *evaluate_quietly(void *code)
+{
+	scm_eval_string(scm_from_utf8_string(code));
+
+	return NULL;
+}
+
 static void *evaluate_command(void *command)
 {
 	SCM result;
@@ -300,9 +307,9 @@ static void *catch_errors(void *code)
 	return NULL;
 }
 
-/* Runs code that may call Scheme code of the user, and shows its error. Needs
- * glame_console_block_asyncs(). */
-static void run_code(void *(*run)(void *data), void *data)
+/* Runs code that may call Scheme code of the user, and shows its error. Returns
+ * FALSE if there was one. Needs glame_console_block_asyncs(). */
+static gboolean run_code(void *(*run)(void *data), void *data)
 {
 	struct code code = { .run = run, .data = data };
 
@@ -323,6 +330,9 @@ static void run_code(void *(*run)(void *data), void *data)
 	}
 	/* Other code would fail to print its errors. */
 	replace_closed_ports();
+
+	return !code.failed
+		|| scm_is_eq(code.key, scm_from_utf8_symbol("quit"));
 }
 
 void glame_console_block_asyncs(void)
@@ -344,16 +354,24 @@ void glame_console_run_asyncs(void)
 
 /* Blocks the main loop, because Scheme only runs in the main thread. So the
  * window cannot offer to interrupt it, but SIGINT does, as in cglame. */
-static void evaluate(char *command)
+static gboolean evaluate(void *(*run)(void *data), char *code)
 {
 	SCM s_signal = scm_from_int(SIGINT);
+	gboolean success;
 	SCM old;
 
 	old = scm_sigaction(s_signal,
 			    scm_c_make_gsubr("glame-console-interrupt", 1, 0, 0,
 					     interrupt), SCM_UNDEFINED);
-	run_code(evaluate_command, command);
+	success = run_code(run, code);
 	scm_sigaction(s_signal, scm_car(old), scm_cdr(old));
+
+	return success;
+}
+
+gboolean glame_console_run(char *code)
+{
+	return evaluate(evaluate_quietly, code);
 }
 
 
@@ -386,7 +404,7 @@ static void entry_activated(GlameConsole *self)
 		write_output(PROMPT, strlen(PROMPT));
 		write_output(command, strlen(command));
 		write_output("\n", 1);
-		evaluate(command);
+		evaluate(evaluate_command, command);
 	}
 	g_free(command);
 }

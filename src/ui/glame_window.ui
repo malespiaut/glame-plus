@@ -120,6 +120,10 @@
         <attribute name="action">win.console</attribute>
       </item>
       <item>
+        <attribute name="label" translatable="yes">Keyboar_d Shortcuts</attribute>
+        <attribute name="action">win.shortcuts</attribute>
+      </item>
+      <item>
         <attribute name="label" translatable="yes">_Preferences</attribute>
         <attribute name="action">win.preferences</attribute>
       </item>

@@ -70,10 +70,15 @@ static void help_action(GtkWidget *widget, const char *name, GVariant *node)
 	glame_help_open(widget, g_variant_get_string(node, NULL));
 }
 
-void glame_help_bind(GtkWidgetClass *widget_class, const char *node)
+void glame_help_install(GtkWidgetClass *widget_class)
 {
 	gtk_widget_class_install_action(widget_class, "help.open", "s",
 					help_action);
+}
+
+void glame_help_bind(GtkWidgetClass *widget_class, const char *node)
+{
+	glame_help_install(widget_class);
 	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F1, 0,
 					    "help.open", "s", node);
 }

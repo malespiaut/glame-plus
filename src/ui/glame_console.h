@@ -18,6 +18,10 @@ G_DECLARE_FINAL_TYPE(GlameConsole, glame_console,
 
 GlameConsole *glame_console_new(void);
 
+/* Runs Scheme code. Returns FALSE if there was an error, which the console
+ * shows. Blocks the main loop meanwhile. */
+gboolean glame_console_run(char *code);
+
 /* Asyncs of the main thread are signal handlers of Scheme code and finalizers
  * of SMOBs. Guile may run them in any call, where an error would end GLAME
  * without saving the project. After this they only run during a command of the

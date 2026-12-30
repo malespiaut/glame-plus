@@ -8,6 +8,7 @@
 #include <math.h>
 #include <glib/gi18n.h>
 #include "edit_net.h"
+#include "glame_accel.h"
 #include "glame_forward.h"
 #include "glame_item.h"
 #include "glame_peaks.h"
@@ -1509,7 +1510,7 @@ static void glame_wave_view_class_init(GlameWaveViewClass *class)
 		{ GDK_KEY_Home, GDK_KEY_KP_Home, KEY_START },
 		{ GDK_KEY_End, GDK_KEY_KP_End, KEY_END },
 	};
-	/* The keys alone scroll, see src/gui/default-accels. */
+	/* The keys alone scroll, see default-accels. */
 	static const GdkModifierType modifiers[] = {
 		[KEY_MARKER] = GDK_CONTROL_MASK,
 		[KEY_EDGE] = GDK_SHIFT_MASK,
@@ -1550,6 +1551,8 @@ static void glame_wave_view_class_init(GlameWaveViewClass *class)
 			gtk_widget_class_add_binding(widget_class,
 				keys[i].keypad, modifiers[j], press_key,
 				"(ii)", j, keys[i].step);
+			glame_accel_bind(widget_class, GLAME_ACCEL_WAVE,
+					 keys[i].key, modifiers[j], NULL);
 		}
 	}
 }

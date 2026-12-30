@@ -7,6 +7,7 @@
 #include <glib/gi18n.h>
 #include "clipboard.h"
 #include "edit_net.h"
+#include "glame_accel.h"
 #include "glame_apply.h"
 #include "glame_export.h"
 #include "glame_item.h"
@@ -979,7 +980,7 @@ static void play_marker(GlameWaveWindow *self)
 }
 
 /* The selection, or everything. */
-static void play_range(GlameWaveWindow *self, int options)
+static void play_selection(GlameWaveWindow *self)
 {
 	gint64 start, length;
 
@@ -988,18 +989,8 @@ static void play_range(GlameWaveWindow *self, int options)
 		start = 0;
 		length = get_length(self);
 	}
-	start_play(self, start, start + length, 0, options,
+	start_play(self, start, start + length, 0, get_loop(self),
 		   GLAME_MARKER_RETURNS);
-}
-
-static void play_selection(GlameWaveWindow *self)
-{
-	play_range(self, get_loop(self));
-}
-
-static void loop_selection(GlameWaveWindow *self)
-{
-	play_range(self, EDIT_NET_LOOP);
 }
 
 static gboolean has_selection(GlameWaveWindow *self)
@@ -1165,9 +1156,6 @@ static const operation_t operations[] = {
 	{ "wave.record-selection", HAS_SELECTION | CAN_EDIT,
 	  record_selection },
 	{ "wave.stop", CAN_STOP, cancel },
-	/* Only for the keyboard. Without a selection, they play everything. */
-	{ "wave.play-range", HAS_AUDIO | CAN_EDIT, play_selection },
-	{ "wave.loop-range", HAS_AUDIO | CAN_EDIT, loop_selection },
 	{ "wave.apply-custom", HAS_ACTIVE, apply_custom },
 	{ "wave.export", 0, export },
 	{ "wave.export-selection", HAS_SELECTION, export_selection },
@@ -1181,38 +1169,17 @@ static const operation_t operations[] = {
 	{ "wave.cancel", CAN_CANCEL, cancel },
 };
 
-/* From src/gui/default-accels and doc/gui.texi, and what is usual today. */
+/* Besides those in default-accels. */
 static const struct {
 	guint key;
 	GdkModifierType modifiers;
 	const char *action;
 } keys[] = {
-	{ GDK_KEY_x, GDK_CONTROL_MASK, "wave.cut" },
-	{ GDK_KEY_c, GDK_CONTROL_MASK, "wave.copy" },
-	{ GDK_KEY_v, GDK_CONTROL_MASK, "wave.paste" },
-	{ GDK_KEY_k, GDK_CONTROL_MASK, "wave.delete" },
 	{ GDK_KEY_Delete, 0, "wave.delete" },
-	{ GDK_KEY_z, GDK_CONTROL_MASK, "wave.undo" },
-	{ GDK_KEY_r, GDK_CONTROL_MASK, "wave.redo" },
 	{ GDK_KEY_z, GDK_CONTROL_MASK | GDK_SHIFT_MASK, "wave.redo" },
-	{ GDK_KEY_s, GDK_CONTROL_MASK, "wave.export-selection" },
 	{ GDK_KEY_e, GDK_CONTROL_MASK, "wave.export" },
 	{ GDK_KEY_a, GDK_CONTROL_MASK, "wave.select-all" },
 	{ GDK_KEY_a, GDK_CONTROL_MASK | GDK_SHIFT_MASK, "wave.select-none" },
-	{ GDK_KEY_Page_Up, 0, "wave.zoom-out" },
-	{ GDK_KEY_Page_Down, 0, "wave.zoom-in" },
-};
-
-/* While the tracks play, each of these keys stops them. */
-static const struct {
-	guint key;
-	GdkModifierType modifiers;
-	const char *action;
-} play_keys[] = {
-	{ GDK_KEY_space, 0, "wave.play-marker" },
-	{ GDK_KEY_space, GDK_CONTROL_MASK, "wave.play-range" },
-	{ GDK_KEY_space, GDK_SHIFT_MASK, "wave.loop-range" },
-	{ GDK_KEY_r, 0, "wave.record-marker" },
 };
 
 static void update_actions(GlameWaveWindow *self)
@@ -1254,35 +1221,6 @@ static void run_operation(GtkWidget *widget, const char *name,
 void glame_wave_window_run_action(GlameWaveWindow *self, const char *name)
 {
 	run_operation(GTK_WIDGET(self), name, NULL);
-}
-
-static gboolean play_key_pressed(GtkWidget *widget, GVariant *args,
-				 gpointer action)
-{
-	GtkWidget *self = GTK_WIDGET(gtk_widget_get_root(widget));
-	const gboolean stops = get_state(GLAME_WAVE_WINDOW(self)) & CAN_STOP;
-
-	run_operation(self, stops ? "wave.stop" : action, NULL);
-
-	return GDK_EVENT_STOP;
-}
-
-/* Not as bindings of the window, because GtkWindow has one for the space bar,
- * which comes first. */
-static void add_play_keys(GlameWaveWindow *self)
-{
-	GtkEventController *controller = gtk_shortcut_controller_new();
-	guint i;
-
-	for (i = 0; i < G_N_ELEMENTS(play_keys); i++) {
-		gtk_shortcut_controller_add_shortcut(
-			GTK_SHORTCUT_CONTROLLER(controller), gtk_shortcut_new(
-				gtk_keyval_trigger_new(play_keys[i].key,
-						       play_keys[i].modifiers),
-				gtk_callback_action_new(play_key_pressed,
-					(gpointer)play_keys[i].action, NULL)));
-	}
-	gtk_widget_add_controller(GTK_WIDGET(self->toolbar_view), controller);
 }
 
 /* A button with the focus takes the space bar, so a click leaves the focus
@@ -1567,17 +1505,18 @@ static void glame_wave_window_class_init(GlameWaveWindowClass *class)
 						run_operation);
 	}
 	for (i = 0; i < G_N_ELEMENTS(keys); i++) {
-		gtk_widget_class_add_binding_action(widget_class, keys[i].key,
-						    keys[i].modifiers,
-						    keys[i].action, NULL);
+		glame_accel_bind(widget_class, GLAME_ACCEL_WAVE, keys[i].key,
+				 keys[i].modifiers, keys[i].action);
 	}
 	gtk_widget_class_install_action(widget_class, "menu.popup", NULL,
 					popup_action);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F10,
-					    GDK_SHIFT_MASK, "menu.popup", NULL);
-	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_Menu, 0,
-					    "menu.popup", NULL);
-	glame_help_bind(widget_class, "The Wave Editor");
+	glame_accel_bind(widget_class, GLAME_ACCEL_WAVE, GDK_KEY_F10,
+			 GDK_SHIFT_MASK, "menu.popup");
+	glame_accel_bind(widget_class, GLAME_ACCEL_WAVE, GDK_KEY_Menu, 0,
+			 "menu.popup");
+	glame_help_install(widget_class);
+	glame_accel_bind_to(widget_class, GLAME_ACCEL_WAVE, GDK_KEY_F1, 0,
+			    "help.open", "The Wave Editor");
 }
 
 static void glame_wave_window_init(GlameWaveWindow *self)
@@ -1588,7 +1527,6 @@ static void glame_wave_window_init(GlameWaveWindow *self)
 	loop = g_property_action_new("loop", self->loop, "active");
 	g_action_map_add_action(G_ACTION_MAP(self), G_ACTION(loop));
 	g_object_unref(loop);
-	add_play_keys(self);
 	keep_focus_on_click(GTK_WIDGET(self->toolbar_view));
 	glame_operation_fill_menu(self->operation_menu,
 				  "wave.apply-operation");
@@ -1725,6 +1663,8 @@ void glame_wave_window_open(GtkWidget *parent, gpsm_item_t *item)
 	gtk_window_set_default_size(GTK_WINDOW(self), DEFAULT_WIDTH,
 				    OTHER_HEIGHT + tracks * TRACK_HEIGHT);
 	update_actions(self);
+	glame_accel_install(ADW_APPLICATION_WINDOW(self),
+			    GTK_WIDGET(self->view), GLAME_ACCEL_WAVE);
 	gtk_window_set_focus(GTK_WINDOW(self), GTK_WIDGET(self->view));
 	gtk_window_present(GTK_WINDOW(self));
 }

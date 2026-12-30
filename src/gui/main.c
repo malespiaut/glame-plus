@@ -37,7 +37,6 @@
 #include "tree/gltree.h"
 #include "gpsm.h"
 #include "clipboard.h"
-#include "glame_accelerator.h"
 #include "network_utils.h"
 
 
@@ -61,12 +60,6 @@ static GnomeUIInfo filter_menu_uiinfo[] = {
  	GNOMEUIINFO_END 
  };
 
-static GnomeUIInfo help_menu_uiinfo[] =
-{ 
- 	GNOMEUIINFO_ITEM_DATA(N_("List key-bindings"), N_("Lists the current key-bindings"), glame_accel_widget_data_cb, (gpointer)"list_keybindings", NULL), 
- 	GNOMEUIINFO_END 
-}; 
-
 
 static GnomeUIInfo menubar_uiinfo[] = 
 { 
@@ -84,7 +77,6 @@ static GnomeUIInfo menubar_uiinfo[] =
      GNOME_APP_PIXMAP_NONE, NULL, 
      0, (GdkModifierType)0, NULL 
    }, 
-   GNOMEUIINFO_MENU_HELP_TREE (help_menu_uiinfo), 
    GNOMEUIINFO_END 
  }; 
 
@@ -138,9 +130,6 @@ static void gui_main()
 {
 	GtkWidget *dock, *scrollview;
 
-	/* Init GUI dependend subsystems. */
-	glame_accel_init();
-
 	/* create swapfile gui - in a scrolled window */
 	swapfile = glame_gltree_init(gpsm_root());
 	if (!swapfile)
@@ -187,7 +176,6 @@ static void gui_main()
 	/* Cleanup after gtk - tear down GLAME midlayer/backends. */
 	clipboard_empty();
 	gpsm_close();
-	/* glame_accel_sync(); -- disabled, until we get GUI support */
 
 	/* Exit to guile here - no way back. */
 }

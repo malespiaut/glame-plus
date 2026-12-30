@@ -248,7 +248,7 @@ static GtkWidget *start_rename(guint position)
 	GtkWidget *focus;
 
 	gtk_selection_model_select_item(rows, position, TRUE);
-	gtk_widget_activate_action(GTK_WIDGET(tree), "win.rename", NULL);
+	ui_press_key(GTK_WIDGET(root), GDK_KEY_F2, 0);
 	focus = gtk_root_get_focus(root);
 
 	return GTK_IS_TEXT(focus) ? focus : NULL;
@@ -290,15 +290,11 @@ static void test_rename(GtkWindow *window)
 	static const char *refused[] = {
 		"", "  ", GPSM_GRP_DELETED_LABEL
 	};
-	GtkApplication *app = gtk_window_get_application(window);
-	char **keys = gtk_application_get_accels_for_action(app, "win.rename");
 	gpsm_item_t *song, *track, *deleted;
 	GtkWidget *text;
 	guint i;
 
 	open_tree(window);
-	g_assert_cmpstrv(keys, ((const char *[]){ "F2", NULL }));
-	g_strfreev(keys);
 	song = (gpsm_item_t *)add_group(gpsm_root(), "Song", 0);
 	track = add_track((gpsm_grp_t *)song, "track", 0);
 	deleted = (gpsm_item_t *)add_group(gpsm_root(), GPSM_GRP_DELETED_LABEL,
@@ -789,38 +785,6 @@ static void test_paste(GtkWindow *window)
 	clear_root();
 }
 
-/* Runs what the window does for a key that the focused widget leaves to it. */
-static void press_key(GtkWindow *window, guint key, GdkModifierType modifiers)
-{
-	GListModel *controllers = gtk_widget_observe_controllers(
-		GTK_WIDGET(window));
-	GtkShortcutTrigger *trigger = gtk_keyval_trigger_new(key, modifiers);
-	guint i, j, n_found = 0;
-
-	for (i = 0; i < g_list_model_get_n_items(controllers); i++) {
-		GListModel *shortcuts = g_list_model_get_item(controllers, i);
-
-		for (j = 0; GTK_IS_SHORTCUT_CONTROLLER(shortcuts)
-		     && j < g_list_model_get_n_items(shortcuts); j++) {
-			GtkShortcut *shortcut = g_list_model_get_item(
-				shortcuts, j);
-
-			if (gtk_shortcut_trigger_equal(trigger,
-				gtk_shortcut_get_trigger(shortcut))) {
-				gtk_shortcut_action_activate(
-					gtk_shortcut_get_action(shortcut), 0,
-					GTK_WIDGET(window), NULL);
-				n_found++;
-			}
-			g_object_unref(shortcut);
-		}
-		g_object_unref(shortcuts);
-	}
-	g_assert_cmpuint(n_found, ==, 1);
-	g_object_unref(trigger);
-	g_object_unref(controllers);
-}
-
 static gboolean no_dialog(gpointer window)
 {
 	return !adw_application_window_get_visible_dialog(window);
@@ -851,12 +815,12 @@ static void test_keys(GtkWindow *window)
 	for (i = 0; i < G_N_ELEMENTS(pastes); i++) {
 		make_tree();
 		gtk_selection_model_select_item(rows, 2, TRUE);
-		press_key(window, GDK_KEY_x, GDK_CONTROL_MASK);
+		ui_press_key(GTK_WIDGET(window), GDK_KEY_x, GDK_CONTROL_MASK);
 
 		/* The keys do not disturb the user in a text field. */
 		text = start_rename(0);
 		gtk_editable_set_text(GTK_EDITABLE(text), "New");
-		press_key(window, pastes[i].key, pastes[i].modifiers);
+		ui_press_key(GTK_WIDGET(window), pastes[i].key, pastes[i].modifiers);
 		expect_tree(whole_tree);
 		g_assert_true(gtk_window_get_focus(window) == text);
 		g_assert_cmpstr(gtk_editable_get_text(GTK_EDITABLE(text)), ==,
@@ -866,13 +830,13 @@ static void test_keys(GtkWindow *window)
 		/* Nor behind a dialog. */
 		dialog = adw_dialog_new();
 		adw_dialog_present(dialog, GTK_WIDGET(window));
-		press_key(window, pastes[i].key, pastes[i].modifiers);
+		ui_press_key(GTK_WIDGET(window), pastes[i].key, pastes[i].modifiers);
 		expect_tree(whole_tree);
 		adw_dialog_force_close(dialog);
 		ui_wait_until(no_dialog, window);
 
 		gtk_selection_model_select_item(rows, 0, TRUE);
-		press_key(window, pastes[i].key, pastes[i].modifiers);
+		ui_press_key(GTK_WIDGET(window), pastes[i].key, pastes[i].modifiers);
 		expect_tree(pastes[i].tree);
 	}
 	clear_root();

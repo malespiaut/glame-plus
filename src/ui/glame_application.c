@@ -10,6 +10,7 @@
 #include <glib-unix.h>
 #include <libguile.h>
 #include "glame_application.h"
+#include "glame_accel_script.h"
 #include "glame_console.h"
 #include "glame_network_script.h"
 #include "glame_wave_script.h"
@@ -97,9 +98,6 @@ static void watch_signals(GlameApplication *self)
 static void glame_application_startup(GApplication *app)
 {
 	GlameApplication *self = GLAME_APPLICATION(app);
-	static const char *preferences_keys[] = { "<Control>comma", NULL };
-	static const char *rename_keys[] = { "F2", NULL };
-	static const char *export_keys[] = { "<Control>e", NULL };
 
 	G_APPLICATION_CLASS(glame_application_parent_class)->startup(app);
 
@@ -109,13 +107,6 @@ static void glame_application_startup(GApplication *app)
 
 	/* Before the swapfile opens. */
 	glame_config_apply();
-	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
-					      "win.preferences",
-					      preferences_keys);
-	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
-					      "win.rename", rename_keys);
-	gtk_application_set_accels_for_action(GTK_APPLICATION(app),
-					      "win.export", export_keys);
 
 	self->after_gc = g_source_new(&after_gc_funcs, sizeof(GSource));
 	g_source_attach(self->after_gc, NULL);
@@ -203,6 +194,7 @@ static void (*ui_main)(void);
 static void start_main(void)
 {
 	glame_console_block_asyncs();
+	glame_accel_script_init();
 	glame_wave_script_init();
 	glame_network_script_init();
 	ui_main();

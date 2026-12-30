@@ -86,27 +86,7 @@
               </object>
             </child>
             <property name="child">
-              <object class="GtkScrolledWindow" id="scrolled">
-                <!-- The scrolled window would scroll with these keys instead,
-                     if there are many tracks. -->
-                <child>
-                  <object class="GtkShortcutController">
-                    <property name="propagation-phase">capture</property>
-                    <child>
-                      <object class="GtkShortcut">
-                        <property name="trigger">Page_Up</property>
-                        <property name="action">action(wave.zoom-out)</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkShortcut">
-                        <property name="trigger">Page_Down</property>
-                        <property name="action">action(wave.zoom-in)</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-              </object>
+              <object class="GtkScrolledWindow" id="scrolled"/>
             </property>
           </object>
         </property>
@@ -273,6 +253,10 @@
       </item>
     </section>
     <section>
+      <item>
+        <attribute name="label" translatable="yes">Key_board Shortcuts</attribute>
+        <attribute name="action">win.shortcuts</attribute>
+      </item>
       <item>
         <attribute name="label" translatable="yes">_Help</attribute>
         <attribute name="action">help.open</attribute>
