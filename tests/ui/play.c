@@ -1,5 +1,6 @@
 /* The wave editor plays and records, with a fake sound device. */
 
+#include <libguile.h>
 #include <string.h>
 #include "audio_io.h"
 #include "filter.h"
@@ -977,6 +978,149 @@ static void test_record_selection(GtkWindow *window)
 	expect_one_step(window, 0, START, START + LENGTH, START - before);
 }
 
+/* The tests above, from Scheme code. */
+static void run_script(const char *code)
+{
+	g_assert_true(scm_is_eq(scm_c_eval_string(code), SCM_UNSPECIFIED));
+}
+
+static void test_script_play(GtkWindow *window)
+{
+	window = open_project(window);
+	set_marker(window, 500);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #f)");
+	g_assert_false(is_idle(window));
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(heard_length, ==, LENGTH);
+	expect_sound(START, LENGTH, 3);
+	g_assert_cmpint(get_marker(window), ==, 500);
+
+	/* The marker stays. */
+	set_limits(NO_LIMIT, NO_LIMIT);
+	run_script("(waveedit-play 1000 4000 1000 #f #f #f #f)");
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(get_marker(window), ==, START + LENGTH);
+
+	/* In default-accels, -1 can be the marker. This plays up to the end. */
+	set_limits(NO_LIMIT, NO_LIMIT);
+	run_script("(waveedit-play -1 1000000 -1 #t #f #t #f)");
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(heard_length, ==, FRAMES);
+	expect_sound(0, FRAMES, 3);
+
+	/* A second call stops it. */
+	set_limits(1, NO_LIMIT);
+	run_script("(waveedit-play 0 4000 0 #t #f #f #f)");
+	wait_for_sound(1);
+	run_script("(waveedit-play 0 4000 0 #t #f #f #f)");
+	ui_wait_until(is_idle, window);
+	g_assert_false(g_atomic_int_get(&out_active));
+
+	set_limits(3 * LENGTH, NO_LIMIT);
+	run_script("(waveedit-play 1000 4000 1000 #t #t #f #f)");
+	expect_loop(window, START, LENGTH);
+	/* The toggle counts, too. */
+	set_limits(3 * LENGTH, NO_LIMIT);
+	gtk_widget_activate_action(GTK_WIDGET(window), "win.loop", NULL);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #f)");
+	expect_loop(window, START, LENGTH);
+
+	/* There is nothing to play. */
+	run_script("(waveedit-play 4000 4000 4000 #t #f #f #f)");
+	run_script("(waveedit-play 4000 1000 4000 #t #f #f #f)");
+	run_script("(waveedit-play 6000 7000 6000 #t #f #f #f)");
+	g_assert_true(is_idle(window));
+	g_assert_null(get_dialog(window));
+	expect_original();
+	g_assert_false(can_undo());
+}
+
+static void test_script_record(GtkWindow *window)
+{
+	window = open_project(window);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #t)");
+	expect_message(window, "Cannot Record", "Turn on “Record”");
+
+	set_toggle(window, 1, RECORD, TRUE);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #t)");
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(get_marker(window), ==, 0);
+	expect_one_step(window, 1, START, START + LENGTH, START);
+
+	/* It listens from 600 on, but records from 1000 on. */
+	run_script("(waveedit-play 600 4000 1000 #t #f #f #t)");
+	ui_wait_until(is_idle, window);
+	expect_one_step(window, 1, START, START + LENGTH, 600);
+
+	/* Until the second call */
+	set_toggle(window, 1, MUTE, TRUE);
+	set_limits(NO_LIMIT, 7000);
+	run_script("(waveedit-play 1000 6000 1000 #f #f #t #t)");
+	ui_wait_until(has_all_input, NULL);
+	run_script("(waveedit-play 0 1 0 #f #f #t #t)");
+	ui_wait_until(is_idle, window);
+	expect_one_step(window, 1, START, START + 7000, START);
+
+	/* Recording cannot start there. */
+	run_script("(waveedit-play 1000 4000 999 #t #f #f #t)");
+	run_script("(waveedit-play 1000 4000 4000 #t #f #f #t)");
+	run_script("(waveedit-play 1000 4000 999 #t #f #t #t)");
+	g_assert_true(is_idle(window));
+	g_assert_null(get_dialog(window));
+	expect_original();
+	g_assert_false(can_undo());
+}
+
+/* A script puts a group between the two tracks. The toggles of the last row
+ * still belong to the second track, which gpsm-grp-items has first. */
+static void test_script_group(GtkWindow *window)
+{
+	window = open_project(window);
+	run_script("(let ((all (waveedit-gpsm-grp)) (nested (gpsm-newgrp \"n\")))"
+		   " (for-each (lambda (track i) (gpsm-item-place nested"
+		   " (gpsm-swfile-cow track) 100 i))"
+		   " (gpsm-grp-items all) '(0 1))"
+		   " (gpsm-item-place all (car (gpsm-grp-items all)) 0 9)"
+		   " (gpsm-item-place all nested 0 2))");
+	settle();
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #f)");
+	ui_wait_until(is_idle, window);
+	expect_sound(START, LENGTH, 3);
+
+	/* Not up to the end of the group */
+	set_limits(NO_LIMIT, NO_LIMIT);
+	run_script("(waveedit-play 0 1000000 0 #t #f #f #f)");
+	ui_wait_until(is_idle, window);
+	g_assert_cmpint(heard_length, ==, FRAMES);
+
+	set_limits(NO_LIMIT, NO_LIMIT);
+	set_toggle(window, 2, MUTE, TRUE);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #f)");
+	ui_wait_until(is_idle, window);
+	expect_sound(START, LENGTH, 1);
+
+	/* The toggles of the group do nothing. */
+	set_toggle(window, 1, RECORD, TRUE);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #t)");
+	expect_message(window, "Cannot Record", "Turn on “Record”");
+
+	/* Undo does not need active tracks. */
+	set_toggle(window, 2, RECORD, TRUE);
+	set_toggle(window, 0, ACTIVE, FALSE);
+	set_toggle(window, 2, ACTIVE, FALSE);
+	run_script("(waveedit-play 1000 4000 1000 #t #f #f #t)");
+	ui_wait_until(is_idle, window);
+	expect_one_step(window, 1, START, START + LENGTH, START);
+
+	/* Without the tracks, there is nothing to play. */
+	run_script("(for-each (lambda (item) (if (gpsm-swfile? item)"
+		   " (gpsm-item-destroy item)))"
+		   " (gpsm-grp-items (waveedit-gpsm-grp)))");
+	run_script("(waveedit-play 0 1000 0 #t #f #f #f)");
+	g_assert_true(is_idle(window));
+	g_assert_null(get_dialog(window));
+}
+
 static void test_no_track(GtkWindow *window)
 {
 	window = open_project(window);
@@ -1180,6 +1324,9 @@ void add_tests(void)
 	ui_add_test("/play/scroll", test_scroll);
 	ui_add_test("/play/record-marker", test_record_marker);
 	ui_add_test("/play/record-selection", test_record_selection);
+	ui_add_test("/play/script-play", test_script_play);
+	ui_add_test("/play/script-record", test_script_record);
+	ui_add_test("/play/script-group", test_script_group);
 	ui_add_test("/play/no-track", test_no_track);
 	ui_add_test("/play/xruns", test_xruns);
 	ui_add_test("/play/no-plugins", test_no_plugins);

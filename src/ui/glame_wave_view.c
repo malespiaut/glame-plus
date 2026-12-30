@@ -1381,8 +1381,16 @@ static void items_changed(GListModel *items, guint position, guint removed,
 		g_ptr_array_remove_range(self->tracks, position, removed);
 	}
 	for (i = position; i < position + added; i++) {
-		g_ptr_array_insert(self->tracks, i, new_track(
-			self, g_list_model_get_item(items, i)));
+		track_t *track = new_track(self,
+					   g_list_model_get_item(items, i));
+		track_t *above = i > 0
+			? g_ptr_array_index(self->tracks, i - 1) : NULL;
+
+		g_ptr_array_insert(self->tracks, i, track);
+		/* Its place decides which track the toggles are beside. */
+		gtk_box_reorder_child_after(GTK_BOX(self->headers),
+					    track->header,
+					    above ? above->header : NULL);
 	}
 	choose_tracks(self);
 	draw_all(self);

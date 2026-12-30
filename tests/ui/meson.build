@@ -17,6 +17,7 @@ ui_tests = {
   'network-menu': 'C.UTF-8',
   'network-view': 'C.UTF-8',
   'peaks': 'C.UTF-8',
+  'wave-script': 'C.UTF-8',
   'wave-view': 'C.UTF-8',
   'wave-window': 'C.UTF-8',
   'apply': 'C.UTF-8',
