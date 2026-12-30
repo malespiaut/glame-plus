@@ -229,6 +229,20 @@ test('tree operations', find_program('run-test.sh'),
   protocol: 'tap')
 
 # Like edit-net.
+network_file = executable('network-file', 'network-file.c',
+  c_args: '-DTEST_DATA="@0@/data"'.format(meson.current_source_dir()),
+  include_directories: inc,
+  dependencies: [guile, libxml],
+  link_with: engine,
+  link_args: fast_math,
+  export_dynamic: true)
+test('network file', find_program('run-test.sh'),
+  args: [network_file, '/dev/null', '18'],
+  env: uninstalled_env,
+  depends: uninstalled_files,
+  protocol: 'tap')
+
+# Like edit-net.
 filter_changed = executable('filter-changed', 'filter-changed.c',
   include_directories: inc,
   dependencies: [guile, libxml],

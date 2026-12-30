@@ -299,3 +299,44 @@ void net_unlink_params(void *handle)
 	free(lp);
 }
 
+
+static filter_param_t *get_param(filter_t *node, const char *label)
+{
+	return filterparamdb_get_param(filter_paramdb(node), label);
+}
+
+int net_notify_changes(filter_t *net)
+{
+	filter_t *node;
+	int changed = 0;
+
+	filter_foreach_node(net, node) {
+		filter_param_t *param = get_param(node, "changed_start");
+		long filename, start, size;
+
+		if (FILTER_IS_NETWORK(node)) {
+			changed |= net_notify_changes(node);
+			continue;
+		}
+		/* Only swapfile_out nodes have a changed range. */
+		if (!param || (start = filterparam_val_long(param)) < 0) {
+			continue;
+		}
+		size = filterparam_val_long(get_param(node, "changed_end"))
+			- start + 1;
+		filename = filterparam_val_long(get_param(node, "filename"));
+
+		/* A failed write may have changed samples after changed_end.
+		 * Only the message tells, the node's error number is reset. */
+		if (filter_errstr(node)) {
+			gpsm_invalidate_swapfile(filename);
+			changed = 1;
+		} else if (size > 0) {
+			gpsm_notify_swapfile_change(filename, start, size);
+			changed = 1;
+		}
+		filterparam_val_long(param) = -1;
+	}
+
+	return changed;
+}

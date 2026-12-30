@@ -373,6 +373,10 @@ char *filterparamdb_to_string(filter_paramdb_t *pdb, int props)
 	 * ( param val ("key" . "value") ("key" . "value))
 	 */
 	filterparamdb_foreach_param(pdb, param) {
+		if (filterparam_type(param) == FILTER_PARAMTYPE_POS
+		    || filterparam_get_property(param, FILTERPARAM_RESULT))
+			continue;
+
 		/* Setting an exported default would set it in the node, so
 		 * write #f instead of its value. */
 		if (filterparam_get_property(param, FILTERPARAM_MAP_NODE)

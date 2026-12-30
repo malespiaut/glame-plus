@@ -47,12 +47,24 @@ extern int glscript_load_mode;
 extern filter_t *last_loaded_filter_instance;
 
 
+/* Reports an error in a file. A file that calls (quit) or (exit) must not end
+ * GLAME, which scm_handle_by_message_noexit() would do. */
+static inline SCM glame_file_error(void *fname, SCM key, SCM args)
+{
+	if (scm_is_eq(key, scm_from_utf8_symbol("quit"))) {
+		scm_puts("A file must not call (quit) or (exit).\n",
+			 scm_current_error_port());
+		return SCM_BOOL_F;
+	}
+	return scm_handle_by_message_noexit(fname, key, args);
+}
+
 /* Safe wrappers for gh_eval_file/gh_eval_string. Result is #f if
  * anything went wrong, #unspecified otherwise. */
 static inline SCM glame_gh_safe_eval_file(const char *fname)
 {
 	SCM s_res;
-	s_res = gh_eval_file_with_catch((char *)fname, scm_handle_by_message_noexit);
+	s_res = gh_eval_file_with_catch((char *)fname, glame_file_error);
 	scm_flush(scm_current_output_port());
 	scm_flush(scm_current_error_port());
 	return s_res;

@@ -1138,8 +1138,11 @@ static SCM gls_glame_plugin_define(SCM s_net, SCM s_name)
 			GLAME_THROW();
 		return plugin2scm(p);
 	}
-	free(name);
+	/* The file may define several. */
+	filter_delete(last_loaded_filter_instance);
 	last_loaded_filter_instance = filter_creat(f); /* HACK!! */
+	filter_set_property(last_loaded_filter_instance, NETWORK_NAME, name);
+	free(name);
 	return filter2scm(f);
 }
 

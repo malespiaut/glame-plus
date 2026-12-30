@@ -149,6 +149,9 @@ struct filter_param {
 #define FILTERPARAM_DESCRIPTION "_desc"
 #define FILTERPARAM_LABEL "_showlabel"
 #define FILTERPARAM_HIDDEN "_hidden"
+/* The filter sets the value when it runs. Not a part of the network, so not in
+ * filterparamdb_to_string(), like FILTER_PARAMTYPE_POS. */
+#define FILTERPARAM_RESULT "_result"
 #define FILTERPARAM_MAP_NODE "_node"
 #define FILTERPARAM_MAP_LABEL "_label"
 #define FILTERPARAM_SET_SCM "_scm"

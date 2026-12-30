@@ -128,6 +128,7 @@ int null_register(plugin_t *p)
 	filterparamdb_add_param_pos(filter_paramdb(f));
 	filterparamdb_add_param_double(filter_paramdb(f), "level",
 				       FILTER_PARAMTYPE_DOUBLE, 0.0,
+				       FILTERPARAM_RESULT, "1",
 				       FILTERPARAM_END);
 
 	f->f = null_f;

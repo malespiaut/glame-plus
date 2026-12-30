@@ -511,34 +511,14 @@ long edit_net_play_finish(edit_net_t *n)
 	long xruns = 0;
 
 	filter_foreach_node(n->net, node) {
-		filter_param_t *param;
-		long filename, start, size;
+		filter_param_t *param = get_param(node, "XRUNs");
 
-		if ((param = get_param(node, "XRUNs"))) {
+		if (param) {
 			xruns = filterparam_val_long(param);
 		}
-
-		/* Only swapfile_out nodes have a changed range. */
-		if (!(param = get_param(node, "changed_start"))) {
-			continue;
-		}
-		start = filterparam_val_long(param);
-		size = filterparam_val_long(get_param(node, "changed_end"))
-			- start + 1;
-		filename = filterparam_val_long(get_param(node, "filename"));
-		if (start < 0) {
-			continue;
-		}
-
-		/* A failed write may have changed samples after changed_end.
-		 * Only the message tells, the node's error number is reset. */
-		if (filter_errstr(node)) {
-			gpsm_invalidate_swapfile(filename);
-			n->undo_saved = 0;
-		} else if (size > 0) {
-			gpsm_notify_swapfile_change(filename, start, size);
-			n->undo_saved = 0;
-		}
+	}
+	if (net_notify_changes(n->net)) {
+		n->undo_saved = 0;
 	}
 
 	return xruns;

@@ -69,6 +69,11 @@ filter_t *net_add_audio_out(filter_t *net, filter_t **render);
 filter_t *net_apply_audio_out(filter_t *net);
 
 
+/* After net has run: tells gpsm which swapfiles it has changed, and forgets
+ * it. Returns if there are any. */
+int net_notify_changes(filter_t *net);
+
+
 /* Links params of two filters, i.e. updates of source will update
  * dest, too (but not the other way around). */
 void *net_link_params(filter_t *dest, filter_t *source);

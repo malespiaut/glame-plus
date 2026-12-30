@@ -40,6 +40,7 @@
 #include "gpsm.h"
 #include "filter.h"
 #include "glplugin.h"
+#include "glmid.h"
 #include "glsimd.h"
 #include "glscript.h"
 #include "glconfig.h"
@@ -96,16 +97,45 @@ int glame_load_plugin(const char *fname)
 
 filter_t *glame_load_instance(const char *fname)
 {
+	filter_t *instance;
 	SCM s_res;
 
 	if (!is_scm(fname))
 		return NULL;
 
 	glscript_load_mode = 1;
+	last_loaded_filter_instance = NULL;
 	s_res = glame_gh_safe_eval_file(fname);
-	if (gh_boolean_p(s_res) && !gh_scm2bool(s_res))
+	glscript_load_mode = 0;
+	instance = last_loaded_filter_instance; /* HACK... */
+	last_loaded_filter_instance = NULL;
+	if (gh_boolean_p(s_res) && !gh_scm2bool(s_res)) {
+		filter_delete(instance);
 		return NULL;
-	return last_loaded_filter_instance; /* HACK... */
+	}
+	return instance;
+}
+
+char *glame_network_script(filter_t *net)
+{
+	char *text = filter_to_string(net);
+	char *name = quote_string(filter_get_property(net, NETWORK_NAME));
+	char *category = quote_string(
+		filter_get_property(net, NETWORK_CATEGORY));
+	char *script = NULL;
+
+	if (text && name && category
+	    && asprintf(&script, "(let ((newplugin (glame_plugin_define %s"
+			" %s)))\n (if (filter? newplugin) newplugin "
+			"(plugin-set! newplugin PLUGIN_CATEGORY %s)))\n",
+			text, name, category) == -1) {
+		script = NULL;
+	}
+	free(text);
+	free(name);
+	free(category);
+
+	return script;
 }
 
 static void add_plugin_path(const char *path)

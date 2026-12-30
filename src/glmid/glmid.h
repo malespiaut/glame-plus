@@ -54,6 +54,15 @@ int glame_load_plugin(const char *fname);
  * register a plugin. */
 filter_t *glame_load_instance(const char *fname);
 
+/* Properties of a network: the plugin that its file defines. */
+#define NETWORK_NAME "network_name"
+#define NETWORK_CATEGORY "network_category"
+
+/* Returns the text of a file for glame_load_plugin() and
+ * glame_load_instance(), to be freed by the caller, or NULL on error. The
+ * network must have the properties above. */
+char *glame_network_script(filter_t *net);
+
 /* Creates and registers a new plugin with the specified name
  * and associates the specified filter with it. Returns NULL
  * on error and the registered plugin on success. */
