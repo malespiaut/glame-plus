@@ -122,12 +122,12 @@ endif
 # Exports its symbols for the plugins, like cglame. Replaces sw_write().
 edit_net = executable('edit-net', 'edit-net.c',
   include_directories: [inc, include_directories('../src/plugins')],
-  dependencies: [guile, libxml],
+  dependencies: [guile, libxml, threads],
   link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile],
   link_args: '-Wl,--wrap=sw_write',
   export_dynamic: true)
 test('edit networks', find_program('run-test.sh'),
-  args: [edit_net, '/dev/null', '71'],
+  args: [edit_net, '/dev/null', '73'],
   env: uninstalled_env,
   depends: uninstalled_files,
   protocol: 'tap')

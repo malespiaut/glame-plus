@@ -283,6 +283,7 @@ static filter_launchcontext_t *_launchcontext_alloc(int bufsize, filter_t *net)
 
 	ATOMIC_INIT(c->refcnt, 1);
 
+	pthread_mutex_init(&c->wait_mx, NULL);
 	pthread_mutex_init(&c->cond_mx, NULL);
 	pthread_cond_init(&c->cond, NULL);
 	c->nr_ready = 0;
@@ -313,6 +314,7 @@ void filter_launchcontext_unref(filter_launchcontext_t **c_)
 	if (!atomic_dec_and_test(&c->refcnt))
 		return;
 	ATOMIC_RELEASE(c->result);
+	pthread_mutex_destroy(&c->wait_mx);
 	pthread_mutex_destroy(&c->cond_mx);
 	pthread_cond_destroy(&c->cond);
 	ATOMIC_RELEASE(c->refcnt);
@@ -353,12 +355,15 @@ static void *waiter(void *context)
 	return NULL;
 }
 
-/* Lets the nodes run, which wait in filter_after_init_hook(). */
+/* Lets the nodes run, which wait in filter_after_init_hook(). Another thread
+ * may have done it already, and the network may even have finished. */
 static void release_nodes(filter_launchcontext_t *c)
 {
 	pthread_mutex_lock(&c->cond_mx);
-	c->state = STATE_RUNNING;
-	pthread_cond_broadcast(&c->cond);
+	if (c->state == STATE_LAUNCHED) {
+		c->state = STATE_RUNNING;
+		pthread_cond_broadcast(&c->cond);
+	}
 	pthread_mutex_unlock(&c->cond_mx);
 }
 
@@ -449,11 +454,13 @@ int filter_wait(filter_launchcontext_t *context)
 		return -1;
 
 	/* The network may have finished already. */
+	pthread_mutex_lock(&context->wait_mx);
 	if (context->has_waiter) {
 		DPRINTF("waiting for waiter to complete\n");
 		pthread_join(context->waiter, NULL);
 		context->has_waiter = 0;
 	}
+	pthread_mutex_unlock(&context->wait_mx);
 
 	return ATOMIC_VAL(context->result) != 0 ? -1 : 0;
 }
@@ -478,9 +485,7 @@ void filter_terminate(filter_launchcontext_t *context)
 
 	/* signal threads to bail out at next FILTER_CHECK_STOP */
 	atomic_inc(&context->result);
-	if (context->state == STATE_LAUNCHED) {
-		release_nodes(context);
-	}
+	release_nodes(context);
 
 	/* "safe" cleanup */
 	filter_wait(context);
