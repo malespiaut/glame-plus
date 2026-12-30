@@ -3048,6 +3048,17 @@ int gpsm_grp_append(gpsm_grp_t *grp, gpsm_item_t *item)
 	return -1;
 }
 
+int gpsm_grp_add_below(gpsm_grp_t *grp, gpsm_item_t *item)
+{
+	if (!root || !grp || !GPSM_ITEM_IS_GRP(grp)
+	    || !item || is_inside(grp, item)) {
+		return -1;
+	}
+	insert_item(grp, item, NULL, 0, gpsm_item_vsize(grp), BOX_VBOX);
+
+	return 0;
+}
+
 /* Removes the item. In a vbox, this closes the gap. Unlike gpsm_vbox_cut(),
  * it never moves the clips of a hbox further up to another time. */
 static void remove_keeping_time(gpsm_item_t *item)
@@ -3074,7 +3085,6 @@ static void remove_keeping_time(gpsm_item_t *item)
 int gpsm_item_delete(gpsm_item_t *item)
 {
 	gpsm_item_t *deleted;
-	long vpos;
 
 	if (!root || !item || !gpsm_item_parent(item)) {
 		return -1;
@@ -3090,12 +3100,13 @@ int gpsm_item_delete(gpsm_item_t *item)
 		}
 	}
 
-	vpos = gpsm_item_vsize(deleted);
-	if (!gpsm_vbox_can_insert((gpsm_grp_t *)deleted, item, 0, vpos)) {
-		return gpsm_item_place((gpsm_grp_t *)deleted, item,
-				       0, vpos + 1);
+	if (is_inside((gpsm_grp_t *)deleted, item)) {
+		return -1;
 	}
 	remove_keeping_time(item);
+	if (!gpsm_grp_is_vbox((gpsm_grp_t *)deleted)) {
+		return gpsm_grp_add_below((gpsm_grp_t *)deleted, item);
+	}
 
 	return gpsm_vbox_insert((gpsm_grp_t *)deleted, item, 0,
 				gpsm_item_vsize(deleted));

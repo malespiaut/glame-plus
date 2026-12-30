@@ -581,6 +581,10 @@ int gpsm_grp_can_append(gpsm_grp_t *grp);
  * below it. Returns 0 on success, -1 on error. */
 int gpsm_grp_append(gpsm_grp_t *grp, gpsm_item_t *item);
 
+/* Adds item below everything in grp, also if grp is neither a vbox nor a hbox.
+ * What is below grp makes room. Returns 0 on success, -1 on error. */
+int gpsm_grp_add_below(gpsm_grp_t *grp, gpsm_item_t *item);
+
 /* Moves item to the end of the special group [deleted], which it creates if
  * necessary. In a vbox, the items below move up. In a hbox, the others keep
  * their position in time. Returns 0 on success, -1 on error. */

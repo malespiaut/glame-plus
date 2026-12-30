@@ -704,6 +704,45 @@ static void test_special_groups(GtkWindow *new_window)
 	move_first(deleted);
 }
 
+/* What is below a group makes room, also if that is no vbox or hbox. */
+static void test_irregular_group(GtkWindow *new_window)
+{
+	const char *names[] = { "b.wav", NULL };
+	const long hpos[] = { 0, 2 * FRAMES, 0 }, vpos[] = { 0, 0, 1 };
+	gpsm_grp_t *grp;
+	GlameItem *target;
+	GListModel *files;
+	int i;
+
+	open_window(new_window);
+	write_wav("b.wav", FRAMES, FRAMES, 0, 0);
+	grp = add_group("irregular", 0, 0);
+	for (i = 0; i < 3; i++) {
+		gpsm_item_t *track = (gpsm_item_t *)gpsm_newswfile("track");
+
+		gpsm_notify_swapfile_insert(gpsm_swfile_filename(track), 0,
+					    2 * FRAMES);
+		g_assert_cmpint(gpsm_item_place(grp, track, hpos[i], vpos[i]),
+				==, 0);
+	}
+	g_assert_false(gpsm_grp_can_append(grp));
+	add_group("below", 2, 1);
+
+	gtk_selection_model_select_item(gtk_column_view_get_model(
+		get_child(tree, GLAME_TYPE_TREE, "view")), 0, TRUE);
+	target = glame_tree_get_group(tree);
+	files = file_list(names);
+	adw_dialog_present(ADW_DIALOG(glame_import_new(files, target)),
+			   GTK_WIDGET(window));
+	ui_wait_until(is_idle, NULL);
+	activate("import.start");
+	ui_wait_until(is_closed, NULL);
+	g_assert_cmpint(gpsm_grp_nritems(grp), ==, 4);
+	expect_root("irregular@0 below@4");
+	g_object_unref(target);
+	g_object_unref(files);
+}
+
 static GtkWindow *get_chooser(void)
 {
 	GListModel *toplevels = gtk_window_get_toplevels();
@@ -753,6 +792,7 @@ void add_tests(void)
 	ui_add_test("/import/responsive", test_responsive);
 	ui_add_test("/import/group", test_group);
 	ui_add_test("/import/special-groups", test_special_groups);
+	ui_add_test("/import/irregular-group", test_irregular_group);
 	ui_add_test("/import/choose", test_choose);
 	ui_add_test("/import/close-window", test_close_window);
 	ui_add_test("/import/drop-dialog", test_drop_dialog);

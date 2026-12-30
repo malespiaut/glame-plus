@@ -225,6 +225,20 @@ static void test_delete(void)
 	result = gpsm_item_delete(item) == 0;
 	check("Deleting if the usual place is taken", result,
 	      " there@0,989999 [deleted]@0,990001( 1@0,0 )");
+
+	/* [deleted] is neither a vbox nor a hbox, so its order stays. */
+	grp = add_group(gpsm_root(), GPSM_GRP_DELETED_LABEL, 0, 0);
+	add_track(grp, "1", 0, 0, 5);
+	add_track(grp, "2", 5, 0, 5);
+	add_track(grp, "3", 0, 1, 5);
+	add_group(gpsm_root(), "below", 0, 2);
+	grp = add_group(gpsm_root(), "h", 0, 3);
+	item = add_track(grp, "4", 0, 0, 5);
+	add_track(grp, "5", 5, 0, 5);
+	result = gpsm_item_delete(item) == 0 && gpsm_grp_is_vbox(gpsm_root());
+	check("Deleting if [deleted] is irregular", result,
+	      " [deleted]@0,0( 3@0,1 1@0,0 2@5,0 4@0,2 )"
+	      " below@0,3( ) h@0,4( 5@5,0 )");
 }
 
 static void test_replace(void)

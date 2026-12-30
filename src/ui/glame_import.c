@@ -266,7 +266,7 @@ static int insert_group(gpsm_grp_t *target, gpsm_item_t *item)
 					gpsm_item_hsize(target), 0);
 	}
 
-	return gpsm_item_place(target, item, 0, gpsm_item_vsize(target));
+	return gpsm_grp_add_below(target, item);
 }
 
 static void take_group(GlameImport *self, import_file_t *file)
