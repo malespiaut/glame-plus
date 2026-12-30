@@ -59,8 +59,6 @@ filter/
 
 swapfile/
         [richi]
-	- fix unhandled (MAP_PRIVATE, cluster_split) cases that PANIC
-	  (i.e. introduce anonymous clusters)
 	- resolve issues with ENOSPC and swapfile
 	- swtest-filecow fails on MacOS X
 

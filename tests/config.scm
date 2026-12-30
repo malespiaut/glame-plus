@@ -74,7 +74,7 @@
 	  (string=? before (default-device "audio_out"))
 	  (default-device "null")
 	  (map glame-config-get '(swapfile/maxlru swapfile/maxfds
-				  swapfile/maxmaps swapfile/maxvm)))))
+				  swapfile/maxvm)))))
 
 (swtest "Applying the configuration" test-apply
-	(list 3 "some device" #t "" (list 512 32 64 (* 64 1024 1024))))
+	(list 3 "some device" #t "" (list 512 32 (* 64 1024 1024))))

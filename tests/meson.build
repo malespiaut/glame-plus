@@ -46,6 +46,11 @@ foreach name, results : tests
     protocol: 'tap')
 endforeach
 
+# run-test.sh must ignore standard error.
+test('debug output', find_program('run-test.sh'),
+  args: [find_program('debug-output.sh'), '/dev/null', '1'],
+  protocol: 'tap')
+
 # cglame with a disk that can fail.
 cglame_io_errors = executable('cglame-io-errors', 'io_errors.c',
   objects: cglame.extract_all_objects(recursive: false),
@@ -152,7 +157,7 @@ disk_full_edit = executable('disk-full-edit', 'disk-full-edit.c',
   include_directories: inc,
   dependencies: [guile, libxml],
   link_with: engine,
-  link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=mmap64,--wrap=sw_sendfile',
+  link_args: fast_math + '-Wl,--wrap=write,--wrap=open64,--wrap=sw_sendfile',
   export_dynamic: true)
 test('disk full edit', find_program('run-test.sh'),
   args: [disk_full_edit, '/dev/null', '37'],
@@ -162,13 +167,13 @@ test('disk full edit', find_program('run-test.sh'),
   # It creates many files, which takes long on a slow disk.
   timeout: 120)
 
-# Exports its symbols for the plugins, like cglame. Replaces mkdir()
-# and write().
+# Exports its symbols for the plugins, like cglame. Replaces mkdir(), write()
+# and malloc().
 open_swapfile = executable('open_swapfile', 'open_swapfile.c',
   include_directories: inc,
   dependencies: [guile, libxml],
   link_with: [libglmid, libglamebuiltins, libfilter, libhash, libswapfile],
-  link_args: '-Wl,--wrap=mkdir,--wrap=write',
+  link_args: '-Wl,--wrap=mkdir,--wrap=write,--wrap=malloc',
   export_dynamic: true)
 test('open swapfile', find_program('run-test.sh'),
   args: [open_swapfile, '/dev/null', '83'],

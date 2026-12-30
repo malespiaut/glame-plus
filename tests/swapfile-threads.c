@@ -33,7 +33,7 @@
 #define N_READERS 3
 
 /* Not in a header, but not static either. */
-void swcluster_set_cache(int maxlru, int maxfds, int maxmaps, size_t maxvm);
+void swcluster_set_cache(int maxlru, int maxfds);
 
 static int done;	/* atomic */
 static int reads;	/* atomic, by read_behind() */
@@ -326,7 +326,7 @@ static void test_shorter(void *(*reads_end)(void *), const char *name)
 
 int main(int argc, char **argv)
 {
-	swcluster_set_cache(0, 0, 0, 0);
+	swcluster_set_cache(0, 0);
 	if (swapfile_creat(argv[2], 0) == -1
 	    || swapfile_open(argv[2], 0) == -1) {
 		perror(argv[2]);

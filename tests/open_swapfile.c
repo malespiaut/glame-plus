@@ -581,15 +581,35 @@ static void open_unreadable(void)
 	sw_open(track_name, O_RDWR);
 }
 
-/* This error happens while the track is locked and not saved. */
-static void cut_mapped(void)
-{
-	swfd_t fd = sw_open(track_name, O_RDWR);
+static int malloc_fails;
 
-	sw_ftruncate(fd, 500 * SAMPLE_SIZE);
-	sw_mmap(NULL, PROT_READ, MAP_SHARED, fd);
-	sw_lseek(fd, 100 * SAMPLE_SIZE, SEEK_SET);
-	sw_sendfile(SW_NOFILE, fd, 100 * SAMPLE_SIZE, SWSENDFILE_CUT);
+void *__real_malloc(size_t size);
+void *__wrap_malloc(size_t size);
+
+void *__wrap_malloc(size_t size)
+{
+	if (malloc_fails) {
+		errno = ENOMEM;
+		return NULL;
+	}
+
+	return __real_malloc(size);
+}
+
+/* This error happens while the new track is locked and not saved. Its list of
+ * clusters has room for a few, then it needs memory. */
+static void insert_too_often(void)
+{
+	swfd_t source = sw_open(track_name, O_RDONLY);
+	swfd_t fd = sw_open(track_name + 1, O_RDWR|O_CREAT|O_EXCL);
+	int i;
+
+	malloc_fails = 1;
+	for (i = 0; i < 10; i++) {
+		sw_lseek(source, 0, SEEK_SET);
+		sw_sendfile(fd, source, 1000 * SAMPLE_SIZE,
+			    SWSENDFILE_INSERT);
+	}
 }
 
 /* The error must end the process. The next one finds the reason until it has
@@ -643,8 +663,8 @@ static void test_panic(void)
 	      !swapfile_panic_reason(swapfile, &error));
 	check_panic("Unreadable file", open_unreadable,
 		    "Cannot read file metadata", EACCES);
-	check_panic("Error in an edit", cut_mapped,
-		    "Splitting mapped cluster", 0);
+	check_panic("Error in an edit", insert_too_often,
+		    "Cannot alloc ctree", ENOMEM);
 }
 
 static void run_tests(void)

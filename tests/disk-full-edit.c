@@ -8,7 +8,6 @@
 
 #include <errno.h>
 #include <ftw.h>
-#include <signal.h>
 #include <stdarg.h>
 #include <stdatomic.h>
 #include <stdio.h>
@@ -34,8 +33,7 @@ static const char *swapfile;
 
 /* The disk. It has room for a number of writes and new files. When it is full,
  * can_overwrite allows writes to the blocks that a file already has. The
- * engine calls open64() and mmap64(), because Meson defines
- * _FILE_OFFSET_BITS=64.
+ * engine calls open64(), because Meson defines _FILE_OFFSET_BITS=64.
  */
 
 #define BLOCK 4096
@@ -90,22 +88,6 @@ int __wrap_open64(const char *name, int flags, ...)
 		}
 	}
 	return __real_open64(name, flags, mode);
-}
-
-void *__real_mmap64(void *start, size_t size, int prot, int flags, int fd,
-		    off_t offset);
-void *__wrap_mmap64(void *start, size_t size, int prot, int flags, int fd,
-		    off_t offset);
-
-/* The kernel sends SIGBUS at the first access to such a mapping. */
-void *__wrap_mmap64(void *start, size_t size, int prot, int flags, int fd,
-		    off_t offset)
-{
-	if (fd != -1 && (flags & MAP_SHARED) && (prot & PROT_WRITE)
-	    && is_full()) {
-		raise(SIGBUS);
-	}
-	return __real_mmap64(start, size, prot, flags, fd, offset);
 }
 
 ssize_t __real_sw_sendfile(swfd_t out, swfd_t in, size_t count, int mode);
