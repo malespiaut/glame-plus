@@ -5,8 +5,11 @@
 (define (add net plugin name)
   (filter-add-node net (filter-new (plugin-get plugin)) name))
 (define (names net) (sort (map filter-name (filter-nodes net)) string<?))
+; The variable of a node is its name, as #{node name}#.
 (define (connections net)
-  (sort (map match:substring
+  (sort (map (lambda (m)
+	       (regexp-substitute/global #f "#\\{node ([^}]*)\\}#"
+		 (match:substring m) 'pre 1 'post))
 	     (list-matches "filter-connect [^)]*" (filter->string net)))
 	string<?))
 (define (port-labels filter) (map port-label (filter-ports filter)))

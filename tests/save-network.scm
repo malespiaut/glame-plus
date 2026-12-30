@@ -1,6 +1,6 @@
 ; Networks keep their contents when they are saved and loaded again.
 
-(use-modules ((srfi srfi-1) #:select (find)))
+(use-modules ((srfi srfi-1) #:select (append-map find last)))
 
 (define (node-param node label)
   (find (lambda (p) (equal? (param-label p) label))
@@ -40,3 +40,30 @@
 (swtest "Strings in a saved network"
 	(lambda () (set-and-get first-node saved-node))
 	strings)
+
+; Names of nodes, and values of properties, can be any text.
+(define texts
+  (list "Bass Boost" "net" "filter-add-node" "p" "#t" "1" "" "(a) ; 'b"
+	"}#" "say \"hi\"" "C:\\dir\\" "two\nlines"))
+(define net (net-new))
+(define (add-volume name)
+  (let ((node (filter-add-node net (filter-new (plugin-get "volume-adjust"))
+			       name)))
+    (set-property! node "comment" name)
+    (filternetwork-add-param net node "factor" (string-append "p" (number->string
+      (length (filter-nodes net)))) "")
+    node))
+(swtest "Names in a saved network"
+	(lambda ()
+	  (nodes-connect (map add-volume texts))
+	  (set! loaded-net (load-net (filter->string net)))
+	  (map (lambda (name)
+		 (let ((node (find (lambda (n) (equal? (filter-name n) name))
+				   (filter-nodes loaded-net))))
+		   (list (get-property node "comment")
+			 (length (append-map port-pipes (filter-ports node))))))
+	       texts))
+	(map (lambda (text)
+	       (list text (if (member text (list (car texts) (last texts)))
+			      1 2)))
+	     texts))
