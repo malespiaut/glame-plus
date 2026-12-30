@@ -35,7 +35,6 @@
 #include <libintl.h>
 #include "glmid.h"
 #include "tree/gltree.h"
-#include "waveeditgui.h"
 #include "edit_filter/filtereditgui.h"
 #include "util/glame_gui_utils.h"
 #include "gpsm.h"
@@ -223,7 +222,6 @@ static void gui_main()
 
 	/* Init GUI dependend subsystems. */
 	glame_accel_init();
-	glame_waveeditgui_init();
 	glame_filtereditgui_init();
 
 	/* create swapfile gui - in a scrolled window */

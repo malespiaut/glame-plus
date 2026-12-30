@@ -714,7 +714,86 @@ undo. This procedure needs FFTW 2.
 @node Scheme GUI interaction, , Scheme GPSM API, Wrapped API
 @subsection Scheme GUI interaction
 
-FIXME. See various files in @code{src/gui}.
+These procedures only exist in @file{glame}, for example in its console. They
+control the wave editor that had the focus last. If none is open,
+@code{waveedit-gpsm-grp} and the procedures without arguments from
+@code{waveedit-cut} on evaluate to @code{#f}, and all others to
+@code{#unspecified}. An argument of the wrong type is an error in any case.
+
+Positions and lengths are in samples, as exact integers. Call the procedures
+only from the main thread, not from threads that you start.
+
+@defun waveedit-new item
+Opens a wave editor for a group or a track. It is then the one that the other
+procedures control. If the item cannot be edited, a dialog says why.
+@end defun
+
+@defun waveedit-gpsm-grp
+Evaluates to a group with the tracks of the wave editor. It is not in the
+project tree, and is destroyed when the window closes. Destroying it closes the
+window without a question.
+
+You can add tracks to it, and remove them. If you add a group, its tracks are
+exported, but you cannot edit, play or record them in this window.
+@end defun
+
+@defun waveedit-get-marker
+@defunx waveedit-set-marker! position
+The marker is always in the wave: a position outside becomes the nearest one
+inside.
+@end defun
+
+@defun waveedit-get-selection
+@defunx waveedit-set-selection! '(start . length)
+The length is 0 if nothing is selected.
+@end defun
+
+@defun waveedit-get-zoom
+@defunx waveedit-set-zoom! zoom
+The zoom is in samples per pixel, so a smaller number shows more detail. It goes
+from 0.03125 to the value that shows the whole wave.
+@end defun
+
+@defun waveedit-get-scroll
+@defunx waveedit-set-scroll-position! position
+@code{waveedit-get-scroll} evaluates to a list like
+@code{(visible page step position length 0)}: how many samples the view shows,
+how far it scrolls by a page and by a step, the first sample that is visible,
+and the length of the wave. @code{waveedit-set-scroll-position!} scrolls to a
+position.
+@end defun
+
+@defun waveedit-play start end record-start restore? loop? extend? record?
+Plays from @var{start} up to @var{end}, and evaluates to @code{#unspecified} at
+once. If these tracks are playing already, it only stops them. A @var{start} or
+@var{record-start} below 0 counts as 0. The other arguments are @code{#t} or
+@code{#f}:
+
+@table @var
+@item restore?
+Whether the marker returns to its old position afterwards.
+@item loop?
+Whether to repeat until stopped. The toggle in the window does the same.
+@item record?
+Whether to record from @var{record-start} on, into the tracks with
+@code{Record}.
+@item extend?
+Whether to record until stopped, also past @var{end}.
+@end table
+@end defun
+
+@defun waveedit-cut
+@defunx waveedit-copy
+@defunx waveedit-paste
+@defunx waveedit-delete
+@defunx waveedit-undo
+@defunx waveedit-redo
+@defunx waveedit-export-selection
+These do the same as the menu entries, and evaluate to @code{#unspecified}. If
+an entry cannot be used now, for example because nothing is selected or because
+a dialog is open, nothing happens. @code{waveedit-export-selection} opens the
+export dialog and does not wait for the user.
+@end defun
 
 
 @node cglame Convenience,, Wrapped API, Console Frontend

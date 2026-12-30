@@ -99,7 +99,8 @@ G_DEFINE_FINAL_TYPE(GlameWaveWindow, glame_wave_window,
 static GPtrArray *runs;		/* of run_t, or NULL */
 
 
-/* Tracks.
+/* Tracks. Scripts can put groups into the group of a window. Each has a row in
+ * the view, but is not a track.
  */
 
 static gboolean has_file(gpsm_grp_t *tracks, long filename)
@@ -107,7 +108,8 @@ static gboolean has_file(gpsm_grp_t *tracks, long filename)
 	gpsm_item_t *track;
 
 	gpsm_grp_foreach_item(tracks, track) {
-		if (gpsm_swfile_filename(track) == filename) {
+		if (GPSM_ITEM_IS_SWFILE(track)
+		    && gpsm_swfile_filename(track) == filename) {
 			return TRUE;
 		}
 	}
@@ -120,7 +122,8 @@ static gboolean has_common(gpsm_grp_t *tracks, gpsm_grp_t *others)
 	gpsm_item_t *track;
 
 	gpsm_grp_foreach_item(tracks, track) {
-		if (has_file(others, gpsm_swfile_filename(track))) {
+		if (GPSM_ITEM_IS_SWFILE(track)
+		    && has_file(others, gpsm_swfile_filename(track))) {
 			return TRUE;
 		}
 	}
@@ -156,6 +159,32 @@ static gboolean owns_edit(GlameWaveWindow *self)
 	return run && run->owner == self && run->kind == GLAME_RUN_EDIT;
 }
 
+/* Returns links to all tracks. Destroy them after use. */
+static gpsm_item_t *get_tracks(GlameWaveWindow *self)
+{
+	gpsm_grp_t *tracks = gpsm_grp_link(self->tracks);
+	struct glame_list_head *next;
+	gpsm_item_t *item;
+
+	gpsm_grp_safe_foreach_item(tracks, next, item) {
+		if (GPSM_ITEM_IS_GRP(item)) {
+			gpsm_item_destroy(item);
+		}
+	}
+
+	return (gpsm_item_t *)tracks;
+}
+
+static gint64 get_length(GlameWaveWindow *self)
+{
+	gpsm_item_t *tracks = get_tracks(self);
+	const gint64 length = gpsm_item_hsize(tracks);
+
+	gpsm_item_destroy(tracks);
+
+	return length;
+}
+
 /* Puts links to the active tracks into a new group. Destroy it after use. */
 static gpsm_item_t *get_active(GlameWaveWindow *self)
 {
@@ -164,7 +193,8 @@ static gpsm_item_t *get_active(GlameWaveWindow *self)
 	guint i = 0;
 
 	gpsm_grp_foreach_item(self->tracks, track) {
-		if (glame_wave_view_is_active(self->view, i++)) {
+		if (glame_wave_view_is_active(self->view, i++)
+		    && GPSM_ITEM_IS_SWFILE(track)) {
 			gpsm_item_place(active, (gpsm_item_t *)gpsm_swfile_link(
 				(gpsm_swfile_t *)track),
 				0, gpsm_grp_nritems(active));
@@ -179,8 +209,9 @@ static gboolean is_in_project(GlameWaveWindow *self)
 	gpsm_item_t *track;
 
 	gpsm_grp_foreach_item(self->tracks, track) {
-		if (!gpsm_find_swfile_filename(gpsm_root(), NULL,
-					       gpsm_swfile_filename(track))) {
+		if (GPSM_ITEM_IS_SWFILE(track)
+		    && !gpsm_find_swfile_filename(
+			    gpsm_root(), NULL, gpsm_swfile_filename(track))) {
 			return FALSE;
 		}
 	}
@@ -206,7 +237,7 @@ static gboolean is_recording(const run_t *run)
 static state_t get_state(GlameWaveWindow *self)
 {
 	gpsm_item_t *active = get_active(self);
-	gpsm_item_t *all = (gpsm_item_t *)self->tracks;
+	gpsm_item_t *all = get_tracks(self);
 	run_t *run = find_run(self);
 	state_t state = CAN_EDIT;
 	gint64 start;
@@ -243,6 +274,7 @@ static state_t get_state(GlameWaveWindow *self)
 		state |= CAN_REDO;
 	}
 	gpsm_item_destroy(active);
+	gpsm_item_destroy(all);
 
 	return state;
 }
@@ -574,13 +606,15 @@ static void step_history(GlameWaveWindow *self, int (*can)(gpsm_item_t *),
 			 int (*func)(gpsm_item_t *))
 {
 	gpsm_item_t *active = get_active(self);
+	gpsm_item_t *all = get_tracks(self);
 
-	if (func(can(active) ? active : (gpsm_item_t *)self->tracks) == -1) {
+	if (func(can(active) ? active : all) == -1) {
 		show_edit_error(self);
 	} else {
 		count_change(self);
 	}
 	gpsm_item_destroy(active);
+	gpsm_item_destroy(all);
 	update_all_windows();
 }
 
@@ -787,27 +821,28 @@ static void free_play(gpointer data)
 	g_free(play);
 }
 
-typedef enum {
-	MARKER_STAYS,		/* where it stops */
-	MARKER_RETURNS
-} marker_mode_t;
-
 /* The options are edit_net_options_t. */
 static void start_play(GlameWaveWindow *self, gint64 start, gint64 end,
-		       gint64 rec_start, int options, marker_mode_t mode)
+		       gint64 rec_start, int options, glame_marker_mode_t mode)
 {
-	const int nr_tracks = gpsm_grp_nritems(self->tracks);
-	int *flags = g_new(int, nr_tracks);
+	int *flags = g_new(int, gpsm_grp_nritems(self->tracks));
+	gpsm_item_t *tracks = get_tracks(self);
 	play_t *play = g_new0(play_t, 1);
 	edit_net_error_t error;
+	gpsm_item_t *item;
 	GlameJob *job;
-	int i;
+	int row = 0, nr_tracks = 0;
 
-	for (i = 0; i < nr_tracks; i++) {
-		flags[i] = glame_wave_view_get_flags(self->view, i);
+	gpsm_grp_foreach_item(self->tracks, item) {
+		if (GPSM_ITEM_IS_SWFILE(item)) {
+			flags[nr_tracks++]
+				= glame_wave_view_get_flags(self->view, row);
+		}
+		row++;
 	}
-	error = edit_net_play(&play->net, (gpsm_item_t *)self->tracks, flags,
-			      start, end - start, rec_start, options);
+	error = edit_net_play(&play->net, tracks, flags, start, end - start,
+			      rec_start, options);
+	gpsm_item_destroy(tracks);
 	g_free(flags);
 	if (error != EDIT_NET_OK) {
 		free_play(play);
@@ -818,7 +853,7 @@ static void start_play(GlameWaveWindow *self, gint64 start, gint64 end,
 	g_set_weak_pointer(&play->window, self);
 	play->options = options;
 	play->scroll = glame_config_get_long_with_default("waveedit/scroll", 1);
-	play->old_marker = mode == MARKER_RETURNS
+	play->old_marker = mode == GLAME_MARKER_RETURNS
 		? glame_wave_view_get_marker(self->view) : -1;
 	/* At the start */
 	play_moved(play);
@@ -838,15 +873,14 @@ static int get_loop(GlameWaveWindow *self)
 
 static void play_all(GlameWaveWindow *self)
 {
-	start_play(self, 0, gpsm_item_hsize(self->tracks), 0, get_loop(self),
-		   MARKER_RETURNS);
+	start_play(self, 0, get_length(self), 0, get_loop(self),
+		   GLAME_MARKER_RETURNS);
 }
 
 static void play_marker(GlameWaveWindow *self)
 {
 	start_play(self, glame_wave_view_get_marker(self->view),
-		   gpsm_item_hsize(self->tracks), 0, get_loop(self),
-		   MARKER_STAYS);
+		   get_length(self), 0, get_loop(self), GLAME_MARKER_STAYS);
 }
 
 /* The selection, or everything. */
@@ -857,9 +891,10 @@ static void play_range(GlameWaveWindow *self, int options)
 	length = glame_wave_view_get_selection(self->view, &start);
 	if (length == 0) {
 		start = 0;
-		length = gpsm_item_hsize(self->tracks);
+		length = get_length(self);
 	}
-	start_play(self, start, start + length, 0, options, MARKER_RETURNS);
+	start_play(self, start, start + length, 0, options,
+		   GLAME_MARKER_RETURNS);
 }
 
 static void play_selection(GlameWaveWindow *self)
@@ -897,7 +932,7 @@ static void record_marker(GlameWaveWindow *self)
 	const gint64 marker = glame_wave_view_get_marker(self->view);
 
 	start_play(self, marker, gpsm_item_hsize(self->tracks), marker,
-		   EDIT_NET_RECORD | EDIT_NET_EXTEND, MARKER_STAYS);
+		   EDIT_NET_RECORD | EDIT_NET_EXTEND, GLAME_MARKER_STAYS);
 }
 
 /* If the marker is before the selection, playback starts there. */
@@ -907,7 +942,8 @@ static void record_selection(GlameWaveWindow *self)
 
 	length = glame_wave_view_get_selection(self->view, &start);
 	start_play(self, MIN(start, glame_wave_view_get_marker(self->view)),
-		   start + length, start, EDIT_NET_RECORD, MARKER_RETURNS);
+		   start + length, start, EDIT_NET_RECORD,
+		   GLAME_MARKER_RETURNS);
 }
 
 /* The button in the title bar */
@@ -920,6 +956,44 @@ static void record(GlameWaveWindow *self)
 	} else {
 		record_marker(self);
 	}
+}
+
+static gboolean is_playable(gint64 start, gint64 end, gint64 rec_start,
+			    int options)
+{
+	if (!(options & EDIT_NET_RECORD)) {
+		return start < end;
+	}
+
+	return start <= rec_start
+		&& (rec_start < end || (options & EDIT_NET_EXTEND));
+}
+
+void glame_wave_window_play(GlameWaveWindow *self, gint64 start, gint64 end,
+			    gint64 rec_start, int options,
+			    glame_marker_mode_t mode)
+{
+	const state_t state = get_state(self);
+
+	if (adw_application_window_get_visible_dialog(
+		    ADW_APPLICATION_WINDOW(self))) {
+		return;
+	}
+	if (state & CAN_STOP) {
+		cancel(self);
+		return;
+	}
+	if (!(options & EDIT_NET_RECORD)) {
+		options &= ~EDIT_NET_EXTEND;
+		end = MIN(end, get_length(self));
+	}
+	if (!(state & CAN_EDIT)
+	    || !is_playable(start, end, rec_start, options)) {
+		gtk_widget_error_bell(GTK_WIDGET(self));
+		return;
+	}
+	start_play(self, start, MAX(start, end), rec_start,
+		   options | get_loop(self), mode);
 }
 
 
@@ -1075,6 +1149,11 @@ static void run_operation(GtkWidget *widget, const char *name,
 		return;
 	}
 	operation->run(self);
+}
+
+void glame_wave_window_run_action(GlameWaveWindow *self, const char *name)
+{
+	run_operation(GTK_WIDGET(self), name, NULL);
 }
 
 static gboolean play_key_pressed(GtkWidget *widget, GVariant *args,
@@ -1394,6 +1473,39 @@ static void glame_wave_window_init(GlameWaveWindow *self)
 	keep_focus_on_click(GTK_WIDGET(self->toolbar_view));
 }
 
+GlameWaveWindow *glame_wave_window_get_active(void)
+{
+	GApplication *app = g_application_get_default();
+	GList *item = app ? gtk_application_get_windows(GTK_APPLICATION(app))
+		: NULL;
+
+	/* The one with the latest focus comes first. */
+	while (item && !GLAME_IS_WAVE_WINDOW(item->data)) {
+		item = item->next;
+	}
+
+	return item ? item->data : NULL;
+}
+
+GlameWaveView *glame_wave_window_get_view(GlameWaveWindow *self)
+{
+	return self->view;
+}
+
+gpsm_grp_t *glame_wave_window_get_tracks(GlameWaveWindow *self)
+{
+	return self->tracks;
+}
+
+/* A script has destroyed the group, or the window is closing already. */
+static void tracks_gone(GlameWaveWindow *self)
+{
+	if (self->tracks) {
+		self->tracks = NULL;
+		gtk_window_destroy(GTK_WINDOW(self));
+	}
+}
+
 /* Returns why the wave editor cannot show the item, or NULL. */
 static const char *find_problem(gpsm_item_t *item)
 {
@@ -1461,6 +1573,7 @@ void glame_wave_window_open(GtkWidget *parent, gpsm_item_t *item)
 {
 	const char *problem = find_problem(item);
 	GlameWaveWindow *self;
+	GlameItem *group;
 	char *heading;
 	int tracks;
 
@@ -1478,6 +1591,11 @@ void glame_wave_window_open(GtkWidget *parent, gpsm_item_t *item)
 			    "title", gpsm_item_label(item), NULL);
 	self->tracks = link_tracks(item);
 	self->view = GLAME_WAVE_VIEW(glame_wave_view_new(self->tracks));
+	/* The view keeps a reference to it. */
+	group = glame_item_get((gpsm_item_t *)self->tracks);
+	g_signal_connect_object(group, "notify::gone", G_CALLBACK(tracks_gone),
+				self, G_CONNECT_SWAPPED);
+	g_object_unref(group);
 	gtk_scrolled_window_set_child(self->scrolled, GTK_WIDGET(self->view));
 	g_signal_connect_object(self->view, "changed", G_CALLBACK(queue_update),
 				self, G_CONNECT_SWAPPED);

@@ -11,6 +11,7 @@
 #include <libguile.h>
 #include "glame_application.h"
 #include "glame_console.h"
+#include "glame_wave_script.h"
 #include "glame_window.h"
 #include "glconfig.h"
 #include "glmid.h"
@@ -184,6 +185,7 @@ static void (*ui_main)(void);
 static void start_main(void)
 {
 	glame_console_block_asyncs();
+	glame_wave_script_init();
 	ui_main();
 }
 
