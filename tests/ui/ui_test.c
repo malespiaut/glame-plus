@@ -38,6 +38,8 @@ static gboolean run_body(gpointer body)
 
 static void start_body(GApplication *app, gpointer body)
 {
+	/* A second GLAME also activates the application. */
+	g_signal_handlers_disconnect_by_func(app, start_body, body);
 	g_idle_add(run_body, body);
 }
 

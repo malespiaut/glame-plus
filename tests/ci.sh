@@ -11,7 +11,8 @@ dnf -y --setopt=install_weak_deps=False install \
 	guile30-devel libxml2-devel libtool-ltdl-devel \
 	alsa-lib-devel audiofile-devel esound-devel fftw2-devel ladspa-devel \
 	lame-devel libmad-devel libvorbis-devel ladspa-swh-plugins \
-	gtk4-devel libadwaita-devel xorg-x11-server-Xvfb glibc-langpack-fr
+	gtk4-devel libadwaita-devel xorg-x11-server-Xvfb glibc-langpack-fr \
+	dbus-daemon
 
 # GLAME does not search this directory itself.
 export LADSPA_PATH=/usr/lib64/ladspa
