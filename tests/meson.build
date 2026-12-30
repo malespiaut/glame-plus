@@ -46,6 +46,11 @@ foreach name, results : tests
     protocol: 'tap')
 endforeach
 
+# run-test.sh must ignore standard error.
+test('debug output', find_program('run-test.sh'),
+  args: [find_program('debug-output.sh'), '/dev/null', '1'],
+  protocol: 'tap')
+
 # cglame with a disk that can fail.
 cglame_io_errors = executable('cglame-io-errors', 'io_errors.c',
   objects: cglame.extract_all_objects(recursive: false),
