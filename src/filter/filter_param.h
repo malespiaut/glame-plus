@@ -223,6 +223,9 @@ int filterparam_from_string(filter_param_t *param, const char *val);
  * by the caller. NULL is be returned on error. */
 char *filterparam_to_string(const filter_param_t *param);
 
+/* Returns the text as a Scheme string literal, to be freed by the caller. */
+char *quote_string(const char *str);
+
 
 /* void filterparam_delete(filter_param_t *);
  * Delete a parameter out of its database. */

@@ -730,6 +730,35 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
 }
 
 
+/* Returns the Scheme variable of a node, to be freed by the caller. Names can
+ * hold any text, also that of a procedure. */
+static char *_node_variable(filter_t *node)
+{
+	const char *c;
+	char *buf;
+	size_t len;
+	FILE *f;
+
+	if (!(f = open_memstream(&buf, &len)))
+		return NULL;
+
+	fprintf(f, "#{node ");
+	for (c = filter_name(node); *c; c++) {
+		if (*c == '}' || *c == '\\')
+			fprintf(f, "\\x%x;", *c);
+		else
+			fputc(*c, f);
+	}
+	fprintf(f, "}#");
+
+	if (fclose(f) != 0) {
+		free(buf);
+		return NULL;
+	}
+
+	return buf;
+}
+
 /* I would like to have the following syntax:
  * (let* ((net (filter_creat))
  *        (nodename (filter_add_node net (plugin-get "filter") "nodename")))
@@ -745,7 +774,7 @@ filter_t *filter_collapse(const char *name, filter_t **nodes)
  */
 char *filter_to_string(filter_t *net)
 {
-	char *buf, *tmp;
+	char *buf, *tmp, *var, *name;
 	size_t len;
 	FILE *f;
 	filter_t *n;
@@ -766,20 +795,29 @@ char *filter_to_string(filter_t *net)
 	/* iterate over all nodes in the network creating
 	 * node create commands. */
 	filter_foreach_node(net, n) {
+		var = _node_variable(n);
+		name = quote_string(n->name);
 		if (!n->plugin) {
 			char *subnet = filter_to_string(n);
 			if (!subnet) {
 				DPRINTF("got weird plugin\n");
+				free(var);
+				free(name);
 				fclose(f);
 				free(buf);
 				return NULL;
 			}
-			fprintf(f, "\n\t(%s (filter-add-node net %s \"%s\"))",
-				       n->name, subnet, n->name);
+			fprintf(f, "\n\t(%s (filter-add-node net %s %s))",
+				       var, subnet, name);
 			free(subnet);
-		} else
-			fprintf(f, "\n\t(%s (filter-add-node net (filter-new (plugin-get \"%s\")) \"%s\"))",
-				       n->name, plugin_name(n->plugin), n->name);
+		} else {
+			tmp = quote_string(plugin_name(n->plugin));
+			fprintf(f, "\n\t(%s (filter-add-node net (filter-new (plugin-get %s)) %s))",
+				       var, tmp, name);
+			free(tmp);
+		}
+		free(var);
+		free(name);
 	}
 	/* ((net .. */
 	fprintf(f, ")\n");
@@ -787,12 +825,14 @@ char *filter_to_string(filter_t *net)
 	/* first create the parameter and property set commands for the
 	 * nodes. */
 	filter_foreach_node(net, n) {
+		var = _node_variable(n);
+
 		/* Node params with param properties. */
 		if (filterparamdb_nrparams(filter_paramdb(n)) > 0) {
 			tmp = filterparamdb_to_string(filter_paramdb(n), 1);
 			fprintf(f,
 "   (%s (filter-params %s))\n",
-			       tmp, n->name);
+			       tmp, var);
 			free(tmp);
 		}
 
@@ -804,13 +844,16 @@ char *filter_to_string(filter_t *net)
 "     (lambda (p)\n"
 "       (set-property! %s (car p) (cdr p)))\n"
 "     %s)\n",
-			       n->name, tmp);
+			       var, tmp);
 			free(tmp);
 		}
+		free(var);
 	}
 
 	/* create the port/parameter export commands */
 	filter_foreach_node(net, n) {
+		var = _node_variable(n);
+
 		/* iterate over all exported inputs/outputs
 		 * and params possibly creating export commands. */
 		filterportdb_foreach_port(filter_portdb(net), portd) {
@@ -820,7 +863,7 @@ char *filter_to_string(filter_t *net)
 				continue;
 			fprintf(f, "   (filternetwork_add_%s net %s \"%s\" \"%s\" \"%s\")\n",
 				       filterport_is_input(portd) ? "input" : "output",
-				       n->name, filterport_get_property(portd, FILTERPORT_MAP_LABEL),
+				       var, filterport_get_property(portd, FILTERPORT_MAP_LABEL),
 				       filterport_label(portd),
 				       filterport_get_property(portd, FILTERPORT_DESCRIPTION));
 			/* port parameters are magically exported
@@ -843,22 +886,25 @@ char *filter_to_string(filter_t *net)
 "       (lambda (p)\n"
 "         (set-property! param (car p) (cdr p)))\n"
 "       %s))\n",
-				       n->name, filterparam_get_property(param, FILTERPARAM_MAP_LABEL),
+				       var, filterparam_get_property(param, FILTERPARAM_MAP_LABEL),
 				       filterparam_label(param), filterparam_get_property(param, FILTERPARAM_DESCRIPTION),
 				       tmp);
 			free(tmp);
 		}
+		free(var);
 	}
 
 	/* iterate over all connections and create connect
 	 * commands. */
 	filter_foreach_node(net, n) {
 		glame_list_foreach(&n->connections, filter_pipe_t, list, c) {
+			var = _node_variable(filterport_filter(c->real_source));
+			tmp = _node_variable(filterport_filter(c->real_dest));
 			fprintf(f, "   (let ((pipe (filter-connect %s \"%s\" %s \"%s\")))\n",
-				       filter_name(filterport_filter(c->real_source)),
-				       filterport_label(c->real_source),
-				       filter_name(filterport_filter(c->real_dest)),
-				       filterport_label(c->real_dest));
+				       var, filterport_label(c->real_source),
+				       tmp, filterport_label(c->real_dest));
+			free(var);
+			free(tmp);
 
 			/* Pipe destination parameters and param properties. */
 			if (filterparamdb_nrparams(filterpipe_destparamdb(c)) > 0) {

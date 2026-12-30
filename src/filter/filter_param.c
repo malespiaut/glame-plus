@@ -496,8 +496,7 @@ void filterparam_set_range(filter_param_t *param, double min, double max,
 	}
 }
 
-/* Returns the string as a Scheme literal, to be freed by the caller. */
-static char *quote_string(const char *str)
+char *quote_string(const char *str)
 {
 	char *buf, *b;
 

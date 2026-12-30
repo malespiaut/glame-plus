@@ -124,7 +124,7 @@ char *glsdb_to_list_of_pairs(gldb_t *db)
 		b += sprintf(b, " (cons \"%s\" \"", sitem_label(item));
 		s = sitem_str(item);
 		while (*s) {
-			if (*s == '"')
+			if (*s == '"' || *s == '\\')
 				*b++ = '\\';
 			*b++ = *s++;
 		}
