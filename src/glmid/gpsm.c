@@ -894,9 +894,12 @@ gpsm_grp_t *gpsm_grp_cow(gpsm_grp_t *grp)
 			c = (gpsm_item_t *)gpsm_grp_cow((gpsm_grp_t *)item);
 		else
 			continue;
-		if (c)
-			move_item(copy, c, NULL, gpsm_item_hposition(item),
-				  gpsm_item_vposition(item));
+		if (!c) {
+			gpsm_item_destroy((gpsm_item_t *)copy);
+			return NULL;
+		}
+		move_item(copy, c, NULL, gpsm_item_hposition(item),
+			  gpsm_item_vposition(item));
 	}
 
 	return copy;
