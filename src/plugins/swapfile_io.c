@@ -220,7 +220,7 @@ int swapfile_in_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "swapfile file to audio stream");
 	plugin_set(p, PLUGIN_PIXMAP, "input.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Input");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Swapfile_I_O");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Swapfile I/O");
 	plugin_set(p, PLUGIN_LABEL, "Swapfile input");
 
 	filter_register(f, p);
@@ -387,7 +387,7 @@ int swapfile_out_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "audio stream to swapfile file");
 	plugin_set(p, PLUGIN_PIXMAP, "output.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Output");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Swapfile_I_O");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Swapfile I/O");
 	plugin_set(p, PLUGIN_LABEL, "Swapfile output");
 	filter_register(f, p);
 

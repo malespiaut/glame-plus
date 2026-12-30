@@ -272,5 +272,12 @@
         <attribute name="action">wave.export-selection</attribute>
       </item>
     </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Help</attribute>
+        <attribute name="action">help.open</attribute>
+        <attribute name="target">The Wave Editor</attribute>
+      </item>
+    </section>
   </menu>
 </interface>

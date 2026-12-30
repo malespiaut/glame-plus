@@ -590,7 +590,7 @@ int mix_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "mix n streams until all non-feedback inputs end allowing feedback");
 	plugin_set(p, PLUGIN_PIXMAP, "mix1.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Routing");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions_and_Dead_Ends");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions and Dead Ends");
 	return filter_register(f, p);
 }
 
@@ -822,7 +822,7 @@ int render_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "re-render soundfield");
 	plugin_set(p, PLUGIN_PIXMAP, "render.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Filter");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions_and_Dead_Ends");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Junctions and Dead Ends");
 
 	return filter_register(f, p);
 }
@@ -950,7 +950,7 @@ int volume_adjust_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "adjust the volume of a stream");
 	plugin_set(p, PLUGIN_PIXMAP, "volume_adjust.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Volume");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
 	plugin_set(p, PLUGIN_LABEL, "Volume Adjust");
   
 	return filter_register(f, p);
@@ -1039,7 +1039,7 @@ int delay_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "delay an audio stream");
 	plugin_set(p, PLUGIN_PIXMAP, "delay.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Time");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }
@@ -1129,7 +1129,7 @@ int extend_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "extend an audio stream");
 	plugin_set(p, PLUGIN_PIXMAP, "extend.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Time");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }
@@ -1254,7 +1254,7 @@ int repeat_register(plugin_t *p)
 		   "repeat an audio stream for the specified time");
 	plugin_set(p, PLUGIN_PIXMAP, "repeat.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Time");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }
@@ -1384,7 +1384,7 @@ int pan2_register(plugin_t *p)
 		   "pans the stream to the specified position");
 	plugin_set(p, PLUGIN_PIXMAP, "pan.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Filter");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }
@@ -1469,7 +1469,7 @@ int clip_register(plugin_t *p)
 		   "clips the stream to the specified value");
 	plugin_set(p, PLUGIN_PIXMAP, "clip.png");
 	plugin_set(p, PLUGIN_CATEGORY, "Filter");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling_Data_Streams");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Mangling Data Streams");
   
 	return filter_register(f, p);
 }

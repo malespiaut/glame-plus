@@ -9,9 +9,12 @@
 
 #include <adwaita.h>
 
-/* Opens a node of the manual, for example "Echo". If that fails, calls failed
- * later with widget and a message. widget must be in a window. */
-void glame_help_open(GtkWidget *widget, const char *node,
-		     void (*failed)(GtkWidget *widget, const char *error));
+/* Opens the page of a node in doc/glame.texi, for example "Audio I/O". If that
+ * fails, says so in a dialog. widget must be in a window. */
+void glame_help_open(GtkWidget *widget, const char *node);
+
+/* For windows and dialogs: F1 opens the node. Also adds the action "help.open",
+ * which takes the name of any node. */
+void glame_help_bind(GtkWidgetClass *widget_class, const char *node);
 
 #endif

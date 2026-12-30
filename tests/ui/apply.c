@@ -152,7 +152,7 @@ static void add_plugins(void)
 				       FILTERPARAM_END);
 	add_plugin(effect, "fake_effect", "Fake Effect");
 	plugin_set(plugin_get("fake_effect"), PLUGIN_GUI_HELP_PATH,
-		   "Fake_Node");
+		   "Fake Node");
 
 	/* Only for two tracks */
 	effect = filter_creat(NULL);
@@ -752,25 +752,25 @@ static void test_unsaved(GtkWindow *window)
 static char *launched;
 static gboolean can_launch;
 
-void __wrap_gtk_uri_launcher_launch(GtkUriLauncher *launcher,
-				    GtkWindow *parent,
-				    GCancellable *cancellable,
-				    GAsyncReadyCallback callback,
-				    gpointer data);
-gboolean __wrap_gtk_uri_launcher_launch_finish(GtkUriLauncher *launcher,
-					       GAsyncResult *result,
-					       GError **error);
+void __wrap_gtk_file_launcher_launch(GtkFileLauncher *launcher,
+				     GtkWindow *parent,
+				     GCancellable *cancellable,
+				     GAsyncReadyCallback callback,
+				     gpointer data);
+gboolean __wrap_gtk_file_launcher_launch_finish(GtkFileLauncher *launcher,
+						GAsyncResult *result,
+						GError **error);
 
-void __wrap_gtk_uri_launcher_launch(GtkUriLauncher *launcher,
-				    GtkWindow *parent,
-				    GCancellable *cancellable,
-				    GAsyncReadyCallback callback,
-				    gpointer data)
+void __wrap_gtk_file_launcher_launch(GtkFileLauncher *launcher,
+				     GtkWindow *parent,
+				     GCancellable *cancellable,
+				     GAsyncReadyCallback callback,
+				     gpointer data)
 {
 	GTask *task = g_task_new(launcher, cancellable, callback, data);
 
 	g_free(launched);
-	launched = g_strdup(gtk_uri_launcher_get_uri(launcher));
+	launched = g_file_get_path(gtk_file_launcher_get_file(launcher));
 	if (can_launch) {
 		g_task_return_boolean(task, TRUE);
 	} else {
@@ -780,9 +780,9 @@ void __wrap_gtk_uri_launcher_launch(GtkUriLauncher *launcher,
 	g_object_unref(task);
 }
 
-gboolean __wrap_gtk_uri_launcher_launch_finish(GtkUriLauncher *launcher,
-					       GAsyncResult *result,
-					       GError **error)
+gboolean __wrap_gtk_file_launcher_launch_finish(GtkFileLauncher *launcher,
+						GAsyncResult *result,
+						GError **error)
 {
 	return g_task_propagate_boolean(G_TASK(result), error);
 }
@@ -790,24 +790,40 @@ gboolean __wrap_gtk_uri_launcher_launch_finish(GtkUriLauncher *launcher,
 static void test_help(GtkWindow *window)
 {
 	GtkWidget *dialog;
+	AdwDialog *alert;
 
 	window = open_project(window);
 	dialog = open_effect(window, PASS);
 	can_launch = TRUE;
 	click(dialog, "apply.help");
 	settle();
-	g_assert_cmpstr(launched, ==, "info:glame#Fake_Node");
-	g_assert_false(adw_banner_get_revealed(
-		get_child(dialog, GLAME_TYPE_APPLY, "banner")));
+	g_assert_true(g_str_has_suffix(launched, "/Fake-Node.html"));
+	g_assert_true(adw_application_window_get_visible_dialog(
+		ADW_APPLICATION_WINDOW(window)) == ADW_DIALOG(dialog));
 
+	/* The same with the key. */
+	g_clear_pointer(&launched, g_free);
 	can_launch = FALSE;
-	click(dialog, "apply.help");
+	ui_press_key(dialog, GDK_KEY_F1, 0);
 	settle();
-	expect_error(dialog,
-		     "Cannot open info:glame#Fake_Node: No application");
+	g_assert_true(g_str_has_suffix(launched, "/Fake-Node.html"));
+	alert = adw_application_window_get_visible_dialog(
+		ADW_APPLICATION_WINDOW(window));
+	g_assert_cmpstr(adw_alert_dialog_get_body(ADW_ALERT_DIALOG(alert)),
+			==, "No application");
+	ui_save_png(window, "apply-no-help.png");
+	adw_dialog_force_close(alert);
+	settle();
+
+	/* The list has its own page. */
+	can_launch = TRUE;
+	adw_navigation_view_pop(get_child(dialog, GLAME_TYPE_APPLY, "view"));
+	ui_press_key(dialog, GDK_KEY_F1, 0);
+	settle();
+	g_assert_true(g_str_has_suffix(launched,
+				       "/The-Apply-Filter-Dialog.html"));
 
 	/* This filter has no help. */
-	adw_navigation_view_pop(get_child(dialog, GLAME_TYPE_APPLY, "view"));
 	search(dialog, "fake stereo");
 	g_signal_emit_by_name(get_child(dialog, GLAME_TYPE_APPLY, "search"),
 			      "activate");

@@ -5,6 +5,7 @@
  */
 
 #include "glame_add_node.h"
+#include "glame_help.h"
 #include "glame_plugin_list.h"
 
 struct _GlameAddNode {
@@ -60,6 +61,7 @@ static void glame_add_node_class_init(GlameAddNodeClass *class)
 						search_activated);
 	gtk_widget_class_bind_template_callback(widget_class,
 						adw_dialog_close);
+	glame_help_bind(widget_class, "The Filternetwork Editor");
 }
 
 static void glame_add_node_init(GlameAddNode *self)

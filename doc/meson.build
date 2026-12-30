@@ -35,4 +35,17 @@ foreach name, manual : manuals
     meson.add_install_script(install_info, '--info-dir=' + infodir,
       infodir / name + '.info', skip_if_destdir: true)
   endif
+
+  # The help of the graphical program, see glame_help.c.
+  if name == 'glame'
+    manual_html = custom_target('html',
+      input: 'glame.texi',
+      output: 'html',
+      command: [find_program('make-html.sh'), makeinfo, '@INPUT@', '@OUTPUT@',
+        '@OUTDIR@'],
+      depend_files: [manual['chapters'], version_texi, 'pix/loop1.png',
+        'pix/mickey1.png', 'pix/mickey2.png'],
+      install: true,
+      install_dir: fs.parent(pkghelpdir))
+  endif
 endforeach

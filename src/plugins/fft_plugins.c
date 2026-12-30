@@ -749,7 +749,7 @@ int fft_resample_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "Resample fft-stream");
 	plugin_set(p, PLUGIN_PIXMAP, "resample.png");
 	plugin_set(p, PLUGIN_CATEGORY, "FFT");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT_Resample");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT Resample");
 	
 	filter_register(f,p);
 
@@ -881,7 +881,7 @@ int fft_equalizer_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "FFT 5-Band Equalizer");
 	plugin_set(p, PLUGIN_PIXMAP, "equalizer.png");
 	plugin_set(p, PLUGIN_CATEGORY, "FFT");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT_Bandpass");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT Bandpass");
 	
 	filter_register(f,p);
 
@@ -1001,7 +1001,7 @@ int fft_bandpass_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "FFT Bandpass");
 	plugin_set(p, PLUGIN_PIXMAP, "bandpass.png");
 	plugin_set(p, PLUGIN_CATEGORY, "FFT");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT_Equalizer");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "FFT Equalizer");
 	
 	filter_register(f,p);
 

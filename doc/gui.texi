@@ -17,11 +17,9 @@ the Swapfile GUI, is the only one active right at the beginning. The wave
 editor and the filternetwork editor can be activated from there. Controlling
 @file{glame} is supposed to be rather intuitive. Should you ever feel lost,
 just try pressing the right mouse button, and a context sensitive menu will pop
-up and hopefully present you with the option you were looking for. If you are
-looking for a list of keybindings for the current window try pressing the
-@code{F1} key. The context sensitivity buzzword also applies to GLAME's online
-help. Just push the button and hope for your preferred gnome help browser
-being able to display texinfo docs. (The standard gnome-help is.) 
+up and hopefully present you with the option you were looking for. The
+@code{F1} key and the @code{Help} buttons open the section of this manual about
+the current window, dialog or filter in your web browser.
 
 @menu
 * The Main Window::
@@ -910,8 +908,7 @@ the filter fails, the dialog shows why and stays open, and nothing changes.
 Stops what runs and closes the dialog. Nothing changes.
 
 @item Help
-Opens the section of this manual about the filter, if there is one. This needs a
-help browser that can show Info manuals, such as Yelp.
+Opens the section of this manual about the filter, if there is one.
 @end table
 
 

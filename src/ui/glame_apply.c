@@ -307,17 +307,17 @@ static void cancel_action(GtkWidget *widget, const char *name,
 /* Help.
  */
 
-static void help_failed(GtkWidget *widget, const char *error)
-{
-	show_error(GLAME_APPLY(widget), error);
-}
-
 static void help_action(GtkWidget *widget, const char *name,
 			GVariant *parameter)
 {
-	glame_help_open(widget, plugin_query(GLAME_APPLY(widget)->plugin,
-					     PLUGIN_GUI_HELP_PATH),
-			help_failed);
+	GlameApply *self = GLAME_APPLY(widget);
+	const char *page = NULL;
+
+	if (adw_navigation_view_get_visible_page(self->view)
+	    == self->filter_page) {
+		page = plugin_query(self->plugin, PLUGIN_GUI_HELP_PATH);
+	}
+	glame_help_open(widget, page ? page : "The Apply Filter Dialog");
 }
 
 
@@ -388,6 +388,8 @@ static void glame_apply_class_init(GlameApplyClass *class)
 					cancel_action);
 	gtk_widget_class_install_action(widget_class, "apply.help", NULL,
 					help_action);
+	gtk_widget_class_add_binding_action(widget_class, GDK_KEY_F1, 0,
+					    "apply.help", NULL);
 }
 
 static void glame_apply_init(GlameApply *self)

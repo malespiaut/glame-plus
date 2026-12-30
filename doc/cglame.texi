@@ -406,6 +406,8 @@ evaluate to a string, @code{plugin-set!} sets the specified property to
 the specified string. Predefined property keys are
 @code{PLUGIN_DESCRIPTION}, @code{PLUGIN_PIXMAP}, @code{PLUGIN_CATEGORY},
 @code{PLUGIN_GUI_HELP_PATH} and @code{PLUGIN_LABEL}.
+@code{PLUGIN_GUI_HELP_PATH} is the exact name of the node of this manual that
+Help opens, such as @code{"Audio I/O"}.
 @end defun
 
 

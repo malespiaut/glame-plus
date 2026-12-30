@@ -6,6 +6,7 @@
 
 #include <glib/gi18n.h>
 #include "filter.h"
+#include "glame_help.h"
 #include "glame_properties.h"
 
 #define MAX_SAMPLERATE 768000
@@ -125,6 +126,7 @@ static void glame_properties_class_init(GlamePropertiesClass *class)
 	gtk_widget_class_bind_template_callback(widget_class, name_changed);
 	gtk_widget_class_bind_template_callback(widget_class, apply_clicked);
 	gtk_widget_class_bind_template_callback(widget_class, cancel_clicked);
+	glame_help_bind(widget_class, "The Main Window");
 }
 
 static void glame_properties_init(GlameProperties *self)

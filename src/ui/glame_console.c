@@ -10,6 +10,7 @@
 #include <string.h>
 #include <libguile.h>
 #include "glame_console.h"
+#include "glame_help.h"
 #include "glame_window.h"
 
 #define PROMPT "glame> "
@@ -486,6 +487,7 @@ static void glame_console_class_init(GlameConsoleClass *class)
 					next_action);
 	gtk_widget_class_install_action(widget_class, "console.clear", NULL,
 					clear_action);
+	glame_help_bind(widget_class, "Console Frontend");
 }
 
 static void glame_console_init(GlameConsole *self)

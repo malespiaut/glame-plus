@@ -124,5 +124,17 @@
         <attribute name="action">win.preferences</attribute>
       </item>
     </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Help</attribute>
+        <attribute name="action">help.open</attribute>
+        <attribute name="target">The Main Window</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Quick Start Guide</attribute>
+        <attribute name="action">help.open</attribute>
+        <attribute name="target">Quick Start Guide</attribute>
+      </item>
+    </section>
   </menu>
 </interface>

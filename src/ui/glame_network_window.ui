@@ -55,5 +55,12 @@
         <attribute name="action">editor.register</attribute>
       </item>
     </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Help</attribute>
+        <attribute name="action">help.open</attribute>
+        <attribute name="target">The Filternetwork Editor</attribute>
+      </item>
+    </section>
   </menu>
 </interface>

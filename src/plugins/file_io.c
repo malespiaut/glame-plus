@@ -353,7 +353,7 @@ int read_file_register(plugin_t *pl)
 	plugin_set(pl, PLUGIN_DESCRIPTION, "read a file");
 	plugin_set(pl, PLUGIN_PIXMAP, "input.png");
 	plugin_set(pl, PLUGIN_CATEGORY, "Input");
-	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File_I_O");
+	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File I/O");
 	
 	filter_register(f, pl);
 
@@ -619,7 +619,7 @@ int write_file_register(plugin_t *pl)
 	plugin_set(pl, PLUGIN_DESCRIPTION, "write a file");
 	plugin_set(pl, PLUGIN_PIXMAP, "output.png");
 	plugin_set(pl, PLUGIN_CATEGORY, "Output");
-	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File_I_O");
+	plugin_set(pl, PLUGIN_GUI_HELP_PATH, "File I/O");
 	
 	filter_register(f, pl);
 

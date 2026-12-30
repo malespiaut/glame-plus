@@ -132,7 +132,7 @@ int ping_register(plugin_t *p)
 				FILTER_PARAMTYPE_LONG, 128,
 				FILTERPARAM_END);
 	plugin_set(p, PLUGIN_CATEGORY, "Analyze");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Catching_Bugs");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Catching Bugs");
 	plugin_set(p, PLUGIN_PIXMAP, "ping.png");
 	filter_register(f, p);
 

@@ -183,7 +183,7 @@ int ssp_streamer_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "ssp_streamer");
 	plugin_set(p, PLUGIN_PIXMAP, "ssp.png"); 
 	plugin_set(p, PLUGIN_CATEGORY, "Analyze");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Analyze");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "The Sample Analyst");
 
 	return filter_register(f, p);
 }
@@ -256,7 +256,7 @@ int maxrms_register(plugin_t *p)
 	plugin_set(p, PLUGIN_DESCRIPTION, "maxrms");
 	plugin_set(p, PLUGIN_PIXMAP, "statistics.png"); 
 	plugin_set(p, PLUGIN_CATEGORY, "Analyze");
-	plugin_set(p, PLUGIN_GUI_HELP_PATH, "Analyze");
+	plugin_set(p, PLUGIN_GUI_HELP_PATH, "The Sample Analyst");
 
 	return filter_register(f, p);
 }

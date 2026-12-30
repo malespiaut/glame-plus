@@ -5,6 +5,7 @@
  */
 
 #include <glib/gi18n.h>
+#include "glame_help.h"
 #include "glame_network_dialogs.h"
 #include "glame_network_node.h"
 #include "glame_param.h"
@@ -220,6 +221,7 @@ static void glame_redirect_class_init(GlameRedirectClass *class)
 	gtk_widget_class_bind_template_callback(widget_class, all_clicked);
 	gtk_widget_class_bind_template_callback(widget_class,
 						adw_dialog_close);
+	glame_help_bind(widget_class, "The Filternetwork Editor");
 }
 
 static void glame_redirect_init(GlameRedirect *self)

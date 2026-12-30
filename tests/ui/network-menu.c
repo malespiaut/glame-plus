@@ -23,16 +23,16 @@ guint __wrap_gtk_gesture_single_get_current_button(GtkGestureSingle *gesture)
 static char *launched;
 static gboolean can_launch;
 
-void __wrap_gtk_uri_launcher_launch(GtkUriLauncher *launcher,
-				    GtkWindow *parent,
-				    GCancellable *cancellable,
-				    GAsyncReadyCallback callback,
-				    gpointer data)
+void __wrap_gtk_file_launcher_launch(GtkFileLauncher *launcher,
+				     GtkWindow *parent,
+				     GCancellable *cancellable,
+				     GAsyncReadyCallback callback,
+				     gpointer data)
 {
 	GTask *task = g_task_new(launcher, cancellable, callback, data);
 
 	g_free(launched);
-	launched = g_strdup(gtk_uri_launcher_get_uri(launcher));
+	launched = g_file_get_path(gtk_file_launcher_get_file(launcher));
 	if (can_launch) {
 		g_task_return_boolean(task, TRUE);
 	} else {
@@ -42,9 +42,9 @@ void __wrap_gtk_uri_launcher_launch(GtkUriLauncher *launcher,
 	g_object_unref(task);
 }
 
-gboolean __wrap_gtk_uri_launcher_launch_finish(GtkUriLauncher *launcher,
-					       GAsyncResult *result,
-					       GError **error)
+gboolean __wrap_gtk_file_launcher_launch_finish(GtkFileLauncher *launcher,
+						GAsyncResult *result,
+						GError **error)
 {
 	return g_task_propagate_boolean(G_TASK(result), error);
 }
@@ -564,11 +564,12 @@ static void test_about(GtkWindow *window)
 	can_launch = TRUE;
 	choose(&fixture, find_node(&fixture, "Collapsed"), "Help");
 	settle();
-	g_assert_cmpstr(launched, ==, "info:glame#Plugin_Collection");
+	g_assert_true(g_str_has_suffix(launched, "/Plugin-Collection.html"));
 	can_launch = FALSE;
 	choose(&fixture, find_node(&fixture, "c"), "Help");
-	close_alert(&fixture,
-		    "Cannot open info:glame#Generating_Waves: No application");
+	settle();
+	g_assert_true(g_str_has_suffix(launched, "/Generating-Waves.html"));
+	close_alert(&fixture, "No application");
 	g_clear_pointer(&launched, g_free);
 	finish(&fixture);
 }
