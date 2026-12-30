@@ -57,6 +57,8 @@
                 </child>
                 <child>
                   <object class="AdwSpinRow" id="factor">
+                    <!-- Otherwise libadwaita 1.6 and later hide it from screen readers. -->
+                    <property name="accessible-role">list-item</property>
                     <property name="title" translatable="yes">Volume</property>
                     <property name="subtitle" translatable="yes">As a factor of full scale</property>
                     <property name="numeric">True</property>
@@ -76,6 +78,7 @@
                 </child>
                 <child>
                   <object class="AdwSpinRow" id="decibels">
+                    <property name="accessible-role">list-item</property>
                     <property name="title" translatable="yes">Volume in Decibels</property>
                     <property name="subtitle" translatable="yes">The same value</property>
                     <property name="numeric">True</property>
@@ -94,6 +97,7 @@
                 </child>
                 <child>
                   <object class="AdwSpinRow" id="frequency">
+                    <property name="accessible-role">list-item</property>
                     <property name="title" translatable="yes">Frequency</property>
                     <property name="subtitle" translatable="yes">In hertz. The RMS value is that of one period.</property>
                     <property name="numeric">True</property>
@@ -148,6 +152,7 @@
                 <property name="description" translatable="yes">Converts all tracks from start to end, because a track has only one sample rate.</property>
                 <child>
                   <object class="AdwSpinRow" id="rate">
+                    <property name="accessible-role">list-item</property>
                     <property name="title" translatable="yes">Sample Rate</property>
                     <property name="subtitle" translatable="yes">In hertz</property>
                     <property name="numeric">True</property>

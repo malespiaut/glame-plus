@@ -697,6 +697,9 @@ static GtkWidget *number_row(param_row_t *self)
 	GtkWidget *row = adw_spin_row_new(self->adjustment, 1.0,
 		FILTER_PARAM_IS_LONG(self->param) ? 0 : self->decimals);
 
+	/* Otherwise libadwaita 1.6 and later hide it from screen readers. */
+	g_object_set(row, "accessible-role", GTK_ACCESSIBLE_ROLE_LIST_ITEM,
+		     NULL);
 	g_signal_connect(row, "output", G_CALLBACK(number_output), self);
 	adw_spin_row_set_numeric(ADW_SPIN_ROW(row), TRUE);
 	gtk_editable_set_width_chars(GTK_EDITABLE(row), 10);

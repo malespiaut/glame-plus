@@ -6,6 +6,7 @@
 
 #include <string.h>
 #include <glib/gi18n.h>
+#include "glame_entry_error.h"
 #include "glame_help.h"
 #include "glame_plugin_name.h"
 #include "glmid.h"
@@ -28,17 +29,7 @@ static guint applied_signal;
 
 static void set_error(GlamePluginName *self, const char *text)
 {
-	gtk_label_set_text(self->error, text ? text : "");
-	gtk_widget_set_visible(GTK_WIDGET(self->error), text != NULL);
-	if (text) {
-		gtk_widget_add_css_class(GTK_WIDGET(self->name), "error");
-	} else {
-		gtk_widget_remove_css_class(GTK_WIDGET(self->name), "error");
-	}
-	gtk_accessible_update_state(GTK_ACCESSIBLE(self->name),
-				    GTK_ACCESSIBLE_STATE_INVALID, text
-				    ? GTK_ACCESSIBLE_INVALID_TRUE
-				    : GTK_ACCESSIBLE_INVALID_FALSE, -1);
+	glame_entry_set_error(GTK_WIDGET(self->name), self->error, text);
 }
 
 void glame_plugin_name_show_error(GlamePluginName *self, const char *text)

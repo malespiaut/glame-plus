@@ -430,7 +430,8 @@ static GtkWidget *get_source(GlameNetworkView *self)
 		? self->source : NULL;
 }
 
-/* Highlights the source and the ports that accept a pipe from there. */
+/* Highlights the source and the ports that accept a pipe from there. For
+ * screen readers, the others are disabled. */
 static void mark_ports(GlameNetworkView *self)
 {
 	GtkWidget *source = get_source(self);
@@ -444,6 +445,7 @@ static void mark_ports(GlameNetworkView *self)
 		filterportdb_foreach_port(filter_portdb(filter), port) {
 			GtkWidget *widget = glame_network_node_find_port(
 				GLAME_NETWORK_NODE(node), port);
+			gboolean refuses = FALSE;
 
 			/* From another thread, its signal is on its way. */
 			if (!widget) {
@@ -456,7 +458,11 @@ static void mark_ports(GlameNetworkView *self)
 			} else if (source && get_refusal(source, widget)
 				   == FILTER_REFUSAL_NONE) {
 				gtk_widget_add_css_class(widget, "accepting");
+			} else {
+				refuses = source != NULL;
 			}
+			gtk_accessible_update_state(GTK_ACCESSIBLE(widget),
+				GTK_ACCESSIBLE_STATE_DISABLED, refuses, -1);
 		}
 	}
 }
@@ -2198,6 +2204,9 @@ static void glame_network_view_init(GlameNetworkView *self)
 	g_signal_connect(wheel, "scroll", G_CALLBACK(scroll), self);
 	gtk_widget_add_controller(GTK_WIDGET(self), wheel);
 
+	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
+				       GTK_ACCESSIBLE_PROPERTY_LABEL,
+				       _("Network"), -1);
 	gtk_widget_set_focusable(GTK_WIDGET(self), TRUE);
 	gtk_widget_set_overflow(GTK_WIDGET(self), GTK_OVERFLOW_HIDDEN);
 	gtk_widget_set_hexpand(GTK_WIDGET(self), TRUE);

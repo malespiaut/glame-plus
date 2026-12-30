@@ -305,6 +305,8 @@ static void test_rename(GtkWindow *window)
 	gtk_widget_activate_action(GTK_WIDGET(tree), "win.rename", NULL);
 
 	text = start_rename(0);
+	/* GTK hides a GtkText from screen readers, unless it has a role. */
+	gtk_test_accessible_assert_role(text, GTK_ACCESSIBLE_ROLE_TEXT_BOX);
 	g_assert_cmpstr(gtk_editable_get_text(GTK_EDITABLE(text)), ==, "Song");
 	gtk_editable_set_text(GTK_EDITABLE(text), " Ärger ");
 	/* An engine signal does not disturb the user. */

@@ -32,6 +32,8 @@
           <object class="AdwPreferencesGroup">
             <child>
               <object class="AdwSpinRow" id="undo">
+                <!-- Otherwise libadwaita 1.6 and later hide it from screen readers. -->
+                <property name="accessible-role">list-item</property>
                 <property name="title" translatable="yes">Undo Steps</property>
                 <property name="subtitle" translatable="yes">Each step needs space in the swapfile. A lower number deletes the oldest steps at once.</property>
                 <property name="numeric">True</property>
@@ -46,6 +48,7 @@
             </child>
             <child>
               <object class="AdwSpinRow" id="cache">
+                <property name="accessible-role">list-item</property>
                 <property name="title" translatable="yes">Cache Size</property>
                 <property name="subtitle" translatable="yes">Memory for audio data, in megabytes</property>
                 <property name="numeric">True</property>
@@ -71,6 +74,7 @@
           <object class="AdwPreferencesGroup">
             <child>
               <object class="AdwSpinRow" id="popup_delay">
+                <property name="accessible-role">list-item</property>
                 <property name="title" translatable="yes">Popup Delay</property>
                 <property name="subtitle" translatable="yes">Time until parameters appear under the pointer, in milliseconds</property>
                 <property name="numeric">True</property>
@@ -133,6 +137,7 @@
             </child>
             <child>
               <object class="AdwSpinRow" id="input_rate">
+                <property name="accessible-role">list-item</property>
                 <property name="title" translatable="yes">Sample Rate</property>
                 <property name="subtitle" translatable="yes">In hertz</property>
                 <property name="numeric">True</property>
@@ -169,6 +174,7 @@
           <object class="AdwPreferencesGroup">
             <child>
               <object class="AdwSpinRow" id="buffer_size">
+                <property name="accessible-role">list-item</property>
                 <property name="title" translatable="yes">Buffer Size</property>
                 <property name="subtitle" translatable="yes">In samples. Small buffers react faster, large ones prevent dropouts.</property>
                 <property name="numeric">True</property>

@@ -5,6 +5,7 @@
  */
 
 #include <math.h>
+#include <glib/gi18n.h>
 #include "glame_curve.h"
 
 /* points_match() must notice NaN at any optimization level. */
@@ -156,6 +157,29 @@ static gboolean points_match(const float *samples, guint n_samples,
 }
 
 
+/* Shows the points, and tells screen readers about the selected one. */
+static void points_changed(GlameCurve *self)
+{
+	const graphene_point_t *point;
+	char *text;
+
+	gtk_widget_queue_draw(GTK_WIDGET(self));
+	if (self->points->len == 0) {
+		/* As in GTK, the tooltip is the description. */
+		text = g_strdup(gtk_widget_get_tooltip_text(GTK_WIDGET(self)));
+	} else {
+		point = get_point(self, self->selected);
+		text = g_strdup_printf(_("Point %u of %u: position %.0f %%, "
+					 "value %.2f"), self->selected + 1,
+				       self->points->len, point->x * 100,
+				       point->y);
+	}
+	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
+		GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, text, -1);
+	g_free(text);
+}
+
+
 /* Editing.
  */
 
@@ -164,7 +188,7 @@ static void update_samples(GlameCurve *self)
 	g_array_set_size(self->samples, N_SAMPLES);
 	eval_points(get_point(self, 0), self->points->len,
 		    (float *)self->samples->data, N_SAMPLES);
-	gtk_widget_queue_draw(GTK_WIDGET(self));
+	points_changed(self);
 }
 
 /* A point stays between its neighbours. */
@@ -250,7 +274,7 @@ static gboolean select_point(GlameCurve *self, guint i)
 {
 	if (i < self->points->len) {
 		self->selected = i;
-		gtk_widget_queue_draw(GTK_WIDGET(self));
+		points_changed(self);
 	}
 
 	return FALSE;
@@ -349,7 +373,7 @@ static gboolean grab_point(GlameCurve *self, const graphene_point_t *mouse)
 			found = TRUE;
 		}
 	}
-	gtk_widget_queue_draw(GTK_WIDGET(self));
+	points_changed(self);
 
 	return found;
 }
@@ -572,7 +596,7 @@ static void glame_curve_class_init(GlameCurveClass *class)
 
 	gtk_widget_class_set_css_name(widget_class, "curve");
 	gtk_widget_class_set_accessible_role(widget_class,
-					     GTK_ACCESSIBLE_ROLE_APPLICATION);
+					     GTK_ACCESSIBLE_ROLE_GROUP);
 	for (i = 0; i < G_N_ELEMENTS(keys); i++) {
 		gtk_widget_class_add_binding(widget_class, keys[i].key, 0,
 					     edit_curve, "i", keys[i].edit);
@@ -614,7 +638,7 @@ void glame_curve_set(GlameCurve *self, const float *samples, guint n_samples,
 	/* The point that the user drags may be gone. */
 	self->dragging = FALSE;
 	self->outside = FALSE;
-	gtk_widget_queue_draw(GTK_WIDGET(self));
+	points_changed(self);
 }
 
 const float *glame_curve_get_samples(GlameCurve *self, guint *n_samples)

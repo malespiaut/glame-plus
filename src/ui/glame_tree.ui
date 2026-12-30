@@ -151,6 +151,8 @@
                 <property name="name">text</property>
                 <property name="child">
                   <object class="GtkText">
+                    <!-- Otherwise it is hidden from screen readers. -->
+                    <property name="accessible-role">text-box</property>
                     <signal name="activate" handler="accept_name"/>
                     <child>
                       <object class="GtkEventControllerFocus">

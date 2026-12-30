@@ -321,7 +321,21 @@ static char *format_time(GlameWaveView *self, gint64 sample)
 				 llround((double)sample * 1000 / rate));
 }
 
-/* Shows the times, and tells everybody else about the change. */
+/* For screen readers. They read each change aloud. */
+static void describe(GlameWaveView *self)
+{
+	char *text = g_strdup_printf("%s\n%s",
+		gtk_label_get_text(GTK_LABEL(self->marker_label)),
+		gtk_label_get_text(GTK_LABEL(self->selection_label)));
+
+	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
+				       GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+				       text, -1);
+	g_free(text);
+}
+
+/* Shows the times, and tells everybody else about the change. The marker moves
+ * all the time during playback, so this does not describe its place. */
 static void positions_changed(GlameWaveView *self)
 {
 	char *marker = format_time(self, self->marker);
@@ -333,7 +347,11 @@ static void positions_changed(GlameWaveView *self)
 	g_free(text);
 	text = self->anchor == self->edge ? g_strdup(_("Selection: none"))
 		: g_strdup_printf(_("Selection: %s – %s"), start, end);
-	gtk_label_set_text(GTK_LABEL(self->selection_label), text);
+	if (!g_str_equal(text, gtk_label_get_text(
+				 GTK_LABEL(self->selection_label)))) {
+		gtk_label_set_text(GTK_LABEL(self->selection_label), text);
+		describe(self);
+	}
 	g_free(text);
 	g_free(marker);
 	g_free(start);
@@ -405,12 +423,18 @@ static void set_selection(GlameWaveView *self, gint64 anchor, gint64 edge)
 	positions_changed(self);
 }
 
-void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker)
+void glame_wave_view_play_marker(GlameWaveView *self, gint64 marker)
 {
 	self->marker = limit(self, marker);
 	choose_tracks(self);
 	gtk_widget_queue_draw(self->marker_layer);
 	positions_changed(self);
+}
+
+void glame_wave_view_set_marker(GlameWaveView *self, gint64 marker)
+{
+	glame_wave_view_play_marker(self, marker);
+	describe(self);
 }
 
 /* The tracks may have become shorter. During an edit this is too early, as they
@@ -463,7 +487,7 @@ void glame_wave_view_follow_marker(GlameWaveView *self, gint64 marker)
 	const int width = get_width(self);
 	double x;
 
-	glame_wave_view_set_marker(self, marker);
+	glame_wave_view_play_marker(self, marker);
 	x = glame_wave_view_to_x(self, self->marker);
 	if (x < 0 || x >= width || (self->marker > old && x > width / 2.0)) {
 		scroll_by(self, x - width / 2.0);
@@ -549,6 +573,7 @@ static void handle_samples(glsig_handler_t *handler, long sig, va_list va)
 {
 	track_t *track = glsig_handler_private(handler);
 	GlameWaveView *self = track->view;
+	const gint64 marker = self->marker;
 	gpsm_swfile_t *swfile;
 	long pos, n;
 
@@ -561,6 +586,9 @@ static void handle_samples(glsig_handler_t *handler, long sig, va_list va)
 	}
 	draw_all(self);
 	positions_changed(self);
+	if (self->marker != marker) {
+		describe(self);
+	}
 }
 
 
@@ -604,6 +632,7 @@ static gboolean press_key(GtkWidget *widget, GVariant *args, gpointer data)
 	gtk_widget_queue_draw(self->marker_layer);
 	gtk_widget_queue_draw(self->selection_layer);
 	positions_changed(self);
+	describe(self);
 
 	x = glame_wave_view_to_x(self, *sample);
 	if (x < 0 || x >= get_width(self)) {
@@ -1296,7 +1325,8 @@ static void add_header(track_t *track)
 	GtkWidget *toggle;
 	guint i;
 
-	track->header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	track->header = g_object_new(GTK_TYPE_BOX, "accessible-role",
+				     GTK_ACCESSIBLE_ROLE_GROUP, NULL);
 	for (i = 0; i < G_N_ELEMENTS(toggles); i++) {
 		toggle = gtk_toggle_button_new();
 		gtk_button_set_icon_name(GTK_BUTTON(toggle), toggles[i].icon);
@@ -1324,6 +1354,25 @@ static void add_header(track_t *track)
 	gtk_box_append(GTK_BOX(track->view->headers), track->header);
 }
 
+/* So that a screen reader tells which track the toggles are for. */
+static void name_headers(GlameWaveView *self)
+{
+	guint i;
+
+	for (i = 0; i < self->tracks->len; i++) {
+		track_t *track = g_ptr_array_index(self->tracks, i);
+		gpsm_item_t *gpsm = glame_item_get_gpsm(track->item);
+		char *label = g_utf8_make_valid(
+			gpsm ? gpsm_item_label(gpsm) : "", -1);
+		char *name = g_strdup_printf(_("Track %u: %s"), i + 1, label);
+
+		gtk_accessible_update_property(GTK_ACCESSIBLE(track->header),
+			GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
+		g_free(name);
+		g_free(label);
+	}
+}
+
 /* Comes for every change of an item, also for a new place. */
 static void item_changed(GlameWaveView *self)
 {
@@ -1342,6 +1391,8 @@ static track_t *new_track(GlameWaveView *self, GlameItem *item)
 	add_header(track);
 	g_signal_connect_swapped(item, "notify::size",
 				 G_CALLBACK(item_changed), self);
+	g_signal_connect_swapped(item, "notify::label",
+				 G_CALLBACK(name_headers), self);
 	if (gpsm && GPSM_ITEM_IS_SWFILE(gpsm)) {
 		track->peaks = glame_peaks_new((gpsm_swfile_t *)gpsm);
 		g_signal_connect_swapped(track->peaks, "changed",
@@ -1393,6 +1444,7 @@ static void items_changed(GListModel *items, guint position, guint removed,
 					    track->header,
 					    above ? above->header : NULL);
 	}
+	name_headers(self);
 	choose_tracks(self);
 	draw_all(self);
 	positions_changed(self);
@@ -1619,6 +1671,9 @@ static void glame_wave_view_init(GlameWaveView *self)
 	g_signal_connect_swapped(drag, "cancel", G_CALLBACK(stop_drag), self);
 	gtk_widget_add_controller(self->wave, GTK_EVENT_CONTROLLER(drag));
 
+	gtk_accessible_update_property(GTK_ACCESSIBLE(self),
+				       GTK_ACCESSIBLE_PROPERTY_LABEL,
+				       _("Waveform"), -1);
 	gtk_widget_set_focusable(widget, TRUE);
 	gtk_widget_set_overflow(widget, GTK_OVERFLOW_HIDDEN);
 	gtk_widget_set_hexpand(widget, TRUE);
