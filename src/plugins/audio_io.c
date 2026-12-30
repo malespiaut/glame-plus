@@ -259,6 +259,7 @@ filter_t *aio_generic_register_input(plugin_t *pl, char *name,
 	filterparamdb_add_param_long(filter_paramdb(filter), "XRUNs",
 				     FILTER_PARAMTYPE_LONG, 0,
 				     FILTERPARAM_HIDDEN, "FIXME",
+				     FILTERPARAM_RESULT, "1",
 				     FILTERPARAM_END);
 
 	filter->f = f;

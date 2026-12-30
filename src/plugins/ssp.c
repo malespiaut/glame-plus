@@ -250,6 +250,7 @@ int maxrms_register(plugin_t *p)
 	filterparamdb_add_param_double(filter_paramdb(f), "maxrms",
 				      FILTER_PARAMTYPE_DOUBLE, 0.0 ,
 				      FILTERPARAM_DESCRIPTION, "maximum rms",
+				      FILTERPARAM_RESULT, "1",
 				      FILTERPARAM_END);
 
 	plugin_set(p, PLUGIN_DESCRIPTION, "maxrms");

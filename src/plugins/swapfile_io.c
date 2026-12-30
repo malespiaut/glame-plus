@@ -375,10 +375,12 @@ int swapfile_out_register(plugin_t *p)
 	filterparamdb_add_param_long(filter_paramdb(f), "changed_start",
 				FILTER_PARAMTYPE_LONG, -1,
 				FILTERPARAM_DESCRIPTION, "file change report",
+				FILTERPARAM_RESULT, "1",
 				FILTERPARAM_END);
 	filterparamdb_add_param_long(filter_paramdb(f), "changed_end",
 				FILTER_PARAMTYPE_LONG, -1,
 				FILTERPARAM_DESCRIPTION, "file change report",
+				FILTERPARAM_RESULT, "1",
 				FILTERPARAM_END);
 	filterparamdb_add_param_pos(filter_paramdb(f));
 
