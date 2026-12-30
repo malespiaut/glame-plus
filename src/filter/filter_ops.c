@@ -37,8 +37,6 @@
 #define STATE_RUNNING 3
 
 
-/* filter_buffer.c: drain pipe to unblock source. */
-void fbuf_drain(filter_pipe_t *p);
 /* filter_buffer.c: free pending buffers. */
 int fbuf_free_buffers(struct glame_list_head *list);
 

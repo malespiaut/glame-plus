@@ -83,62 +83,6 @@ void *scm2pointer(SCM pointer_smob, long smob_tag)
 	return SCM2POINTERSMOB(pointer_smob)->pointer;
 }
 
-void scminvalidatepointer(SCM pointer_smob, long smob_tag)
-{
-	struct pointer_smob *pointer = SCM2POINTERSMOB(pointer_smob);
-
-	SCM_ASSERT(SCM_SMOB_PREDICATE(smob_tag, pointer_smob),
-		   pointer_smob, SCM_ARG1, "scminvalidatepointer");
-
-	pointer->pointer = NULL;
-}
-
-
-/* SMOB for generic C long.
- */
-
-int print_long(SCM long_smob, SCM port, scm_print_state *pstate)
-{
-	struct long_smob *val = SCM2LONGSMOB(long_smob);
-	char buf[256];
-
-	snprintf(buf, 255, "#<long %li>", val->val);
-	scm_puts(buf, port);
-
-	return 1;
-}
-
-SCM equalp_long(SCM long_smob1, SCM long_smob2)
-{
-	struct long_smob *long1 = SCM2LONGSMOB(long_smob1);
-	struct long_smob *long2 = SCM2LONGSMOB(long_smob2);
-
-	if (long1->val == long2->val)
-		return SCM_BOOL_T;
-	return SCM_BOOL_F;
-}
-
-
-SCM long2scm(long val, long smob_tag)
-{
-	struct long_smob *smob;
-	SCM long_smob;
-
-	smob = (struct long_smob *)malloc(sizeof(struct long_smob));
-	smob->val = val;
-
-	SCM_NEWSMOB(long_smob, smob_tag, smob);
-
-	return long_smob;
-}
-
-long scm2long(SCM long_smob, long smob_tag)
-{
-	SCM_ASSERT(SCM_SMOB_PREDICATE(smob_tag, long_smob),
-		   long_smob, SCM_ARG1, "scm2long");
-	return SCM2LONGSMOB(long_smob)->val;
-}
-
 static SCM run_finalizers()
 {
 	scm_run_finalizers();

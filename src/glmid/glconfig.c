@@ -62,19 +62,6 @@ void glame_config_sync()
 }
 
 
-SCM glame_config_get(const char *key, SCM s_default)
-{
-	SCM s_gcg;
-	SCM s_key;
-
-	/* FIXME: catch. */
-	s_gcg = gh_lookup("glame-config-get");
-	s_key = scm_makfrom0str(key);
-	if (SCM_UNBNDP(s_default))
-		return gh_call1(s_gcg, s_key);
-	return gh_call2(s_gcg, s_key, s_default);
-}
-
 void glame_config_set(const char *key, SCM s_value)
 {
 	SCM s_gcs;
