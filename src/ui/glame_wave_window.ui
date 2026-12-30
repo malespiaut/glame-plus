@@ -225,6 +225,10 @@
       <submenu id="operation_menu">
         <attribute name="label" translatable="yes">Apply Operation</attribute>
       </submenu>
+      <item>
+        <attribute name="label" translatable="yes">Apply Custom Networ_k…</attribute>
+        <attribute name="action">wave.apply-custom</attribute>
+      </item>
     </section>
     <section>
       <item>

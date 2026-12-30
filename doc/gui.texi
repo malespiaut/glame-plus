@@ -431,9 +431,11 @@ You can listen to the result before (@pxref{The Apply Filter Dialog}).
 
 Alternatively, you can pop up the filternetwork editor
 @pxref{The Filternetwork Editor}, where you can construct a custom
-filter or use @code{Apply custom...} which creates a filternetwork
+filter or use @code{Apply Custom Network...} which creates a filternetwork
 framework containing necessary inputs and outputs specified by the
-current selection.
+current selection of the active tracks. Without a selection, they are for all
+that follows the marker. You can undo each run of this network in the wave
+editor. While it runs, the tracks cannot be edited.
 
 @node The Filternetwork Editor, Dialogs, The Wave Editor, Graphical Frontend
 @section The Filternetwork Editor

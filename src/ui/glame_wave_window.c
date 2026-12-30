@@ -15,6 +15,7 @@
 #include "glame_wave_view.h"
 #include "glame_wave_window.h"
 #include "glconfig.h"
+#include "network_utils.h"
 
 #define DEFAULT_WIDTH 1000
 #define MIN_DEFAULT_TRACKS 2	/* leaves enough room for the dialogs */
@@ -667,6 +668,72 @@ static void apply_operation(GlameWaveWindow *self)
 	gpsm_item_destroy(tracks);
 }
 
+static gboolean add_custom_node(filter_t *node, int x, int y)
+{
+	char text[16];
+
+	if (!node) {
+		return FALSE;
+	}
+	filter_set_property(node, "immutable", "1");
+	g_snprintf(text, sizeof(text), "%d.0", x);
+	filter_set_property(node, "canvas_x", text);
+	g_snprintf(text, sizeof(text), "%d.0", y);
+	filter_set_property(node, "canvas_y", text);
+
+	return TRUE;
+}
+
+/* Returns a network that reads and writes the tracks from start on, or NULL. A
+ * length of -1 stands for all that follows. */
+static filter_t *new_custom_net(gpsm_grp_t *tracks, gint64 start,
+				gint64 length)
+{
+	filter_t *net = filter_creat(NULL);
+	gpsm_item_t *track;
+	int y = 20;
+
+	gpsm_grp_foreach_item(tracks, track) {
+		gpsm_swfile_t *file = (gpsm_swfile_t *)track;
+
+		/* Behind the end there is only something to write. */
+		if ((start < gpsm_item_hsize(track)
+		     && !add_custom_node(net_add_gpsm_input(net, file, start,
+							    length, 0), 20, y))
+		    || !add_custom_node(net_add_gpsm_output(net, file, start,
+							    length, 0),
+					420, y)) {
+			filter_delete(net);
+			return NULL;
+		}
+		y += 100;
+	}
+
+	return net;
+}
+
+/* Without a selection, from the marker on. */
+static void apply_custom(GlameWaveWindow *self)
+{
+	gpsm_grp_t *active = (gpsm_grp_t *)get_active(self);
+	gint64 start, length;
+	filter_t *net;
+
+	length = glame_wave_view_get_selection(self->view, &start);
+	if (length == 0) {
+		start = glame_wave_view_get_marker(self->view);
+		length = -1;
+	}
+	net = new_custom_net(active, start, length);
+	if (!net) {
+		gpsm_item_destroy((gpsm_item_t *)active);
+		show_message(GTK_WIDGET(self), _("Cannot Create the Network"),
+			     _("The filters for the tracks are missing."));
+		return;
+	}
+	glame_network_window_edit(GTK_WIDGET(self), net, NULL, active);
+}
+
 static void cancel(GlameWaveWindow *self)
 {
 	glame_job_cancel(find_run(self)->job);
@@ -1100,6 +1167,7 @@ static const operation_t operations[] = {
 	/* Only for the keyboard. Without a selection, they play everything. */
 	{ "wave.play-range", HAS_AUDIO | CAN_EDIT, play_selection },
 	{ "wave.loop-range", HAS_AUDIO | CAN_EDIT, loop_selection },
+	{ "wave.apply-custom", HAS_ACTIVE, apply_custom },
 	{ "wave.export", 0, export },
 	{ "wave.export-selection", HAS_SELECTION, export_selection },
 	{ "wave.select-all", 0, select_all },

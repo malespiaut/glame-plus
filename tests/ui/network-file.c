@@ -12,10 +12,20 @@
 #include "glame_network_window.h"
 #include "glame_plugin_name.h"
 #include "glame_swapfile_page.h"
+#include "glame_wave_view.h"
 #include "glame_wave_window.h"
 #include "glame_window.h"
 #include "glmid.h"
+#include "gpsm.h"
+#include "swapfile.h"
 #include "ui_test.h"
+
+#define RATE 44100
+#define FRAMES 6000
+#define TRACKS 2
+#define START 1000
+#define LENGTH 3000
+
 
 /* What the user chooses in the file dialogs, or NULL.
  */
@@ -129,6 +139,7 @@ static void add_plugin(void)
  */
 
 static GtkWindow *main_window;
+static gpsm_grp_t *project;
 
 static gpointer get_child(gpointer widget, GType type, const char *name)
 {
@@ -1154,6 +1165,201 @@ static void test_inner_network(GtkWindow *window)
 	ui_wait_until(is_null, &inner);
 }
 
+
+/* Networks for the selection of the wave editor.
+ */
+
+static float sample_at(int track, long pos)
+{
+	return (track ? -1.0 : 1.0) * (pos % 512 + 1) / 1024;
+}
+
+static void add_tracks(void)
+{
+	static const char *const names[TRACKS] = { "left track", "right" };
+	SAMPLE samples[FRAMES];
+	int track;
+	long i;
+
+	while (gpsm_grp_nritems(gpsm_root())) {
+		gpsm_item_destroy(gpsm_grp_first(gpsm_root()));
+	}
+	project = gpsm_add_project("Song");
+	for (track = 0; track < TRACKS; track++) {
+		gpsm_swfile_t *file = gpsm_newswfile_with(names[track], RATE,
+							  0.0);
+		swfd_t fd = sw_open(gpsm_swfile_filename(file), O_RDWR);
+
+		for (i = 0; i < FRAMES; i++) {
+			samples[i] = sample_at(track, i);
+		}
+		g_assert_cmpint(sw_write(fd, samples, sizeof(samples)), ==,
+				sizeof(samples));
+		sw_close(fd);
+		gpsm_invalidate_swapfile(gpsm_swfile_filename(file));
+		g_assert_cmpint(gpsm_grp_append(project, (gpsm_item_t *)file),
+				==, 0);
+	}
+}
+
+/* The network has halved the tracks from start on, or all of them if length
+ * is 0. */
+static void expect_tracks(long start, long length)
+{
+	SAMPLE samples[FRAMES];
+	gpsm_item_t *item;
+	int track = 0;
+	long i;
+
+	gpsm_grp_foreach_item(project, item) {
+		swfd_t fd = sw_open(gpsm_swfile_filename(item), O_RDONLY);
+
+		g_assert_cmpint(gpsm_item_hsize(item), ==, FRAMES);
+		g_assert_cmpint(sw_read(fd, samples, sizeof(samples)), ==,
+				sizeof(samples));
+		sw_close(fd);
+		for (i = 0; i < FRAMES; i++) {
+			float factor = i >= start && i < start + length
+				? 0.5 : 1.0;
+
+			g_assert_cmpfloat(samples[i], ==,
+					  factor * sample_at(track, i));
+		}
+		track++;
+	}
+}
+
+static GtkWindow *open_wave(void)
+{
+	GtkWindow *window;
+
+	add_tracks();
+	glame_wave_window_open(GTK_WIDGET(main_window),
+			       (gpsm_item_t *)project);
+	window = find_window(GLAME_TYPE_WAVE_WINDOW);
+	ui_wait_until(is_mapped, window);
+
+	return window;
+}
+
+static GlameWaveView *get_wave(gpointer window)
+{
+	return GLAME_WAVE_VIEW(gtk_scrolled_window_get_child(
+		get_child(window, GLAME_TYPE_WAVE_WINDOW, "scrolled")));
+}
+
+static filter_t *get_swapfile_net(gpointer window)
+{
+	return glame_network_node_get_filter(GLAME_NETWORK_NODE(
+		find_node(window, "right")))->net;
+}
+
+/* Puts a filter between the nodes of each track. */
+static void complete_net(filter_t *net, long mode)
+{
+	static const char *const names[TRACKS] = { "left track", "right" };
+	char *out;
+	filter_t *effect;
+	int track;
+
+	for (track = 0; track < TRACKS; track++) {
+		effect = add(net, "fake_effect", "effect", "220");
+		set_mode(effect, mode);
+		out = g_strdup_printf("%s-1", names[track]);
+		connect_nodes(filter_get_node(net, names[track]), effect);
+		connect_nodes(effect, filter_get_node(net, out));
+		g_free(out);
+	}
+	settle();
+}
+
+static gboolean can_edit(gpointer window)
+{
+	return glame_wave_window_can_run(window);
+}
+
+static void test_custom(GtkWindow *window)
+{
+	GtkWindow *wave, *editor;
+	filter_t *net;
+
+	prepare(window);
+	wave = open_wave();
+	glame_wave_view_set_selection(get_wave(wave), START, LENGTH);
+	activate(wave, "wave.apply-custom");
+	editor = get_editor();
+	net = get_swapfile_net(editor);
+	g_assert_cmpint(filter_nrnodes(net), ==, 2 * TRACKS);
+	complete_net(net, PASS);
+	ui_save_png(editor, "network-custom.png");
+	run(editor);
+	ui_wait_until(has_stopped, editor);
+	g_assert_null(get_dialog(editor));
+	expect_tracks(START, LENGTH);
+	ui_wait_until(can_edit, wave);
+	activate(wave, "wave.undo");
+	expect_tracks(0, 0);
+	activate(wave, "wave.redo");
+	expect_tracks(START, LENGTH);
+	activate(wave, "wave.undo");
+	g_assert_false(gpsm_op_can_undo((gpsm_item_t *)project));
+
+	/* Nobody can edit the tracks while it runs. A run that changes nothing
+	 * leaves no undo step. */
+	set_mode(filter_get_node(net, "effect"), BLOCK);
+	set_mode(filter_get_node(net, "effect-1"), BLOCK);
+	run(editor);
+	g_assert_false(can_edit(wave));
+	discard(editor);
+	ui_wait_until(can_edit, wave);
+
+	/* The rest after the marker, without a selection. */
+	add_tracks();
+	gtk_window_destroy(wave);
+	wave = open_wave();
+	glame_wave_view_set_marker(get_wave(wave), START);
+	activate(wave, "wave.apply-custom");
+	editor = get_editor();
+	complete_net(get_swapfile_net(editor), PASS);
+	/* The network keeps the tracks. */
+	gtk_window_destroy(wave);
+	run(editor);
+	ui_wait_until(has_stopped, editor);
+	expect_tracks(START, FRAMES - START);
+	g_assert_cmpint(gpsm_op_undo((gpsm_item_t *)project), ==, 0);
+	expect_tracks(0, 0);
+	discard(editor);
+
+	/* Behind the end there is nothing to read. */
+	wave = open_wave();
+	glame_wave_view_set_marker(get_wave(wave), FRAMES);
+	activate(wave, "wave.apply-custom");
+	editor = get_editor();
+	g_assert_cmpint(filter_nrnodes(get_swapfile_net(editor)), ==, TRACKS);
+	close_window(editor);
+	gtk_window_destroy(wave);
+}
+
+/* The run changes a wave that is in no project. */
+static void test_custom_file(GtkWindow *window)
+{
+	GtkWindow *wave, *editor;
+	GtkApplication *app = GTK_APPLICATION(g_application_get_default());
+
+	prepare(window);
+	wave = open_wave();
+	gpsm_item_destroy((gpsm_item_t *)project);
+	glame_wave_view_set_selection(get_wave(wave), START, LENGTH);
+	activate(wave, "wave.apply-custom");
+	editor = get_editor();
+	complete_net(get_swapfile_net(editor), PASS);
+	run(editor);
+	ui_wait_until(has_stopped, editor);
+	discard(editor);
+	g_assert_false(glame_wave_window_close_all(app));
+	answer(wave, "discard");
+}
+
 void add_tests(void)
 {
 	ui_add_test("/network-file/round-trip", test_round_trip);
@@ -1172,4 +1378,6 @@ void add_tests(void)
 	ui_add_test("/network-file/register", test_register);
 	ui_add_test("/network-file/load-plugin", test_load_plugin);
 	ui_add_test("/network-file/inner-network", test_inner_network);
+	ui_add_test("/network-file/custom", test_custom);
+	ui_add_test("/network-file/custom-file", test_custom_file);
 }
