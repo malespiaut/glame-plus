@@ -28,6 +28,7 @@
  *
  * Actions for the selection, which do nothing without one:
  * - "network.copy": copies the nodes and the pipes between them, for all views
+ * - "network.delete-selection": deletes the nodes
  * - "network.group", "network.ungroup": lets nodes move as one
  * - "network.collapse": puts two or more nodes into a new network
  * - "network.expand": replaces a single network with its nodes
@@ -48,5 +49,20 @@ GtkWidget *glame_network_view_new(filter_t *net);
  * the nodes that have failed, shows their errors, and gives one of them the
  * focus. Returns FALSE if there are none. */
 gboolean glame_network_view_show_error(GlameNetworkView *self);
+
+gboolean glame_network_view_selected(GlameNetworkView *self,
+				     filter_t *node);
+
+/* Shows the nodes factor times as large, within the limits of the zoom. */
+void glame_network_view_zoom_by(GlameNetworkView *self, double factor);
+
+/* Shows changes of the network that sent no signal. */
+void glame_network_view_redraw(GlameNetworkView *self);
+
+/* Returns the network with the copied nodes, or NULL. All views share it. */
+filter_t *glame_network_get_clipboard(void);
+
+/* Takes the network. */
+void glame_network_set_clipboard(filter_t *net);
 
 #endif

@@ -10,18 +10,19 @@
 #include "glame_job.h"
 #include "glame_network_dialogs.h"
 #include "glame_network_file.h"
-#include "glame_network_view.h"
 #include "glame_network_window.h"
 #include "glame_plugin_name.h"
 #include "glame_wave_window.h"
 #include "glmid.h"
+#include "glscript.h"
 #include "network_utils.h"
 
-/* Belongs to the job. */
+/* Belongs to the job, or to free_run(). */
 typedef struct {
 	GlameNetworkWindow *window;	/* NULL once closed */
 	filter_t *net;
 	gpsm_grp_t *tracks;		/* or NULL */
+	filter_launchcontext_t *context;	/* of a script, to stop it */
 } run_t;
 
 struct _GlameNetworkWindow {
@@ -47,7 +48,7 @@ struct _GlameNetworkWindow {
 G_DEFINE_FINAL_TYPE(GlameNetworkWindow, glame_network_window,
 		    ADW_TYPE_APPLICATION_WINDOW)
 
-static GlameNetworkView *get_view(GlameNetworkWindow *self)
+GlameNetworkView *glame_network_window_get_view(GlameNetworkWindow *self)
 {
 	return GLAME_NETWORK_VIEW(gtk_scrolled_window_get_child(
 		self->scrolled));
@@ -55,7 +56,8 @@ static GlameNetworkView *get_view(GlameNetworkWindow *self)
 
 static void properties_clicked(GlameNetworkWindow *self)
 {
-	gtk_widget_activate_action(GTK_WIDGET(get_view(self)),
+	gtk_widget_activate_action(GTK_WIDGET(
+					   glame_network_window_get_view(self)),
 				   "network.network-properties", NULL);
 }
 
@@ -115,19 +117,55 @@ static gboolean show_node_errors(GlameNetworkWindow *self)
 
 		if (GLAME_IS_NETWORK_WINDOW(window) && window != self
 		    && is_inside(window->net, self->net)) {
-			glame_network_view_show_error(get_view(window));
+			glame_network_view_show_error(
+				glame_network_window_get_view(window));
 		}
 	}
 
-	return glame_network_view_show_error(get_view(self));
+	return glame_network_view_show_error(
+		glame_network_window_get_view(self));
 }
 
-static void free_run(run_t *run)
+static gboolean stop_script_run(glame_task_t *task, gpointer data,
+				GError **error)
 {
+	filter_launchcontext_t *context = ((run_t *)data)->context;
+
+	filter_terminate(context);
+	filter_launchcontext_unref(&context);
+
+	return TRUE;
+}
+
+/* A script may have launched the network. Then this happens once it has
+ * stopped. */
+static void free_run(gpointer data)
+{
+	run_t *run = data;
+
+	run->context = run->net->launch_context;
+	if (run->context) {
+		filter_launchcontext_ref(run->context);
+		g_object_unref(glame_job_new(stop_script_run, run, free_run));
+		return;
+	}
 	filter_delete(run->net);
 	if (run->tracks) {
 		gpsm_item_destroy((gpsm_item_t *)run->tracks);
 	}
+	g_free(run);
+}
+
+static run_t *new_run(GlameNetworkWindow *window, filter_t *net,
+		      gpsm_grp_t *tracks)
+{
+	run_t *run = g_new0(run_t, 1);
+
+	run->window = window;
+	run->net = net;
+	run->tracks = tracks;
+
+	return run;
 }
 
 static void show_result(GlameNetworkWindow *self)
@@ -162,10 +200,10 @@ static void run_ended(gpointer data)
 		g_clear_object(&self->job);
 		self->run = NULL;
 		show_run_state(self);
+		g_free(run);
 	} else {
 		free_run(run);
 	}
-	g_free(run);
 }
 
 static void run(GlameNetworkWindow *self)
@@ -188,8 +226,7 @@ static void run(GlameNetworkWindow *self)
 	clear_errors(self->net);
 	show_node_errors(self);
 
-	self->run = g_new(run_t, 1);
-	*self->run = (run_t){ self, self->net, self->tracks };
+	self->run = new_run(self, self->net, self->tracks);
 	self->job = glame_job_new_network(self->net, _GLAME_WBUFSIZE, NULL,
 					  self->run, run_ended);
 	if (self->tracks) {
@@ -550,7 +587,7 @@ static void glame_network_window_dispose(GObject *object)
 		g_clear_object(&self->job);
 	} else if (self->is_owner && net) {
 		/* This also closes the windows of its nodes. */
-		free_run(&(run_t){ NULL, net, self->tracks });
+		free_run(new_run(NULL, net, self->tracks));
 	}
 	self->tracks = NULL;
 
@@ -656,6 +693,8 @@ void glame_network_window_edit(GtkWidget *parent, filter_t *net,
 {
 	GlameNetworkWindow *self = new_window(parent, net);
 
+	/* Scheme code can get it with editfilter-network. */
+	glscript_keep_filter(net);
 	self->is_owner = TRUE;
 	self->tracks = tracks;
 	self->filename = g_strdup(filename);
@@ -663,4 +702,24 @@ void glame_network_window_edit(GtkWidget *parent, filter_t *net,
 	remember_saved(self);
 	show_run_state(self);
 	gtk_window_present(GTK_WINDOW(self));
+}
+
+GlameNetworkWindow *glame_network_window_active(void)
+{
+	GApplication *app = g_application_get_default();
+	GList *item = app ? gtk_application_get_windows(GTK_APPLICATION(app))
+		: NULL;
+
+	/* The one with the latest focus comes first. */
+	while (item && !(GLAME_IS_NETWORK_WINDOW(item->data)
+			 && GLAME_NETWORK_WINDOW(item->data)->net)) {
+		item = item->next;
+	}
+
+	return item ? item->data : NULL;
+}
+
+filter_t *glame_network_window_get_net(GlameNetworkWindow *self)
+{
+	return self->net;
 }
