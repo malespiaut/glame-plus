@@ -63,13 +63,6 @@
 #include "swapfile.h"
 
 
-/* Some operations have two implementations, one cooked up out
- * of swapfile API functions, one out of lowlevel ones. Other
- * have an optimized hardcoded path for common usage patterns. */
-#undef USE_COOKED_OPS_WRITE
-#undef USE_COOKED_OPS_READ
-
-
 /* The global "state" of the swapfile and its locks. The
  * locks are for namespace operations atomicy. */
 static struct {
@@ -312,7 +305,7 @@ static int _swapfile_init(const char *name, int force)
 	swap.error = 0;
 
 	/* Initialize cluster subsystem. */
-	if (cluster_init(2048, 128, 256, 256*1024*1024) == -1)
+	if (cluster_init(2048, 128) == -1)
 		return -1;
 
 	return 0;
@@ -994,7 +987,7 @@ int sw_closedir(SWDIR *d)
 
 /**********************************************************************
  * Operations on a single file. Files are organized in variable sized
- * clusters. Access to the file is limited to mapping those clusters.
+ * clusters.
  */
 
 /* Open a file like open(2) - flags can be O_CREAT, O_EXCL,
@@ -1287,58 +1280,6 @@ off_t sw_lseek(swfd_t fd, off_t offset, int whence)
 	return _fd->offset;
 }
 
-#ifdef USE_COOKED_OPS_READ
-/* Like read(2), read count bytes from the current filepointer
- * position to the array pointed to by buf. */
-ssize_t sw_read(swfd_t fd, void *buf, size_t count)
-{
-	struct sw_stat stat;
-	char *mem;
-	size_t dcnt, cnt;
-	int err = 0;
-
-	if (!SWAPFILE_OK()) {
-		errno = EINVAL;
-		return -1;
-	}
-
-	/* Check, if we will cross the file end and correct
-	 * the count appropriately. */
-	if (sw_fstat(fd, &stat) == -1)
-		return -1;
-	if (stat.offset >= stat.size)
-		count = 0;
-	else if (stat.offset + count > stat.size)
-		count -= stat.offset + count - stat.size;
-
-	cnt = count;
-	while (cnt > 0) {
-		if (sw_fstat(fd, &stat) == -1
-		    || (mem = (char *)sw_mmap(NULL, PROT_READ,
-					      MAP_SHARED, fd)) == MAP_FAILED) {
-			err = 1;
-			break;
-		}
-
-		dcnt = MIN(stat.cluster_size
-			   - (stat.offset - stat.cluster_start), cnt);
-		memcpy(&((char *)buf)[count-cnt],
-		       &mem[stat.offset - stat.cluster_start], dcnt);
-
-		if (sw_munmap(mem) == -1
-		    || sw_lseek(fd, dcnt, SEEK_CUR) == -1) {
-			err = 1;
-			break;
-		}
-
-		cnt -= dcnt;
-	}
-
-	if (err && (count-cnt == 0))
-		return -1;
-	return count-cnt;
-}
-#else
 /* Like read(2), read count bytes from the current filepointer
  * position to the array pointed to by buf. */
 ssize_t sw_read(swfd_t fd, void *buf, size_t count)
@@ -1399,68 +1340,7 @@ ssize_t sw_read(swfd_t fd, void *buf, size_t count)
 		return -1;
 	return count-cnt;
 }
-#endif
 
-#ifdef USE_COOKED_OPS_WRITE
-/* Like write(2), write count bytes from buf starting at the current
- * filepointer position. */
-ssize_t sw_write(swfd_t fd, const void *buf, size_t count)
-{
-	struct sw_stat stat;
-	char *mem;
-	size_t dcnt, cnt = count;
-	s64 old_size = -1, old_offset;
-	int err = 0;
-
-	if (!SWAPFILE_RW()) {
-		errno = EINVAL;
-		return -1;
-	}
-
-	/* Check, if we need to expand the file. */
-	if (sw_fstat(fd, &stat) == -1)
-		return -1;
-	if (stat.offset + count > stat.size) {
-		old_size = stat.size;
-		old_offset = stat.offset;
-		if (sw_ftruncate(fd, stat.offset + count) == -1)
-			return -1;
-	}
-
-	while (cnt > 0) {
-		if (sw_fstat(fd, &stat) == -1
-		    || (mem = (char *)sw_mmap(NULL, PROT_WRITE,
-					      MAP_SHARED, fd)) == MAP_FAILED) {
-			err = 1;
-			break;
-		}
-
-		dcnt = MIN(stat.cluster_size
-			   - (stat.offset - stat.cluster_start), cnt);
-		memcpy(&mem[stat.offset - stat.cluster_start],
-		       &((const char *)buf)[count-cnt], dcnt);
-
-		if (sw_munmap(mem) == -1
-		    || sw_lseek(fd, dcnt, SEEK_CUR) == -1) {
-			err = 1;
-			break;
-		}
-
-		cnt -= dcnt;
-	}
-
-	/* Did we have to truncate the file and were not be able
-	 * to write all data? We may have to fix the truncation here. */
-	if (cnt != 0 && old_size != -1) {
-		if (old_offset + (count-cnt) > old_size)
-			sw_ftruncate(fd, old_offset + (count-cnt));
-	}
-
-	if (err && (count-cnt == 0))
-		return -1;
-	return count-cnt;
-}
-#else
 /* Like write(2), write count bytes from buf starting at the current
  * filepointer position. */
 ssize_t sw_write(swfd_t fd, const void *buf, size_t count)
@@ -1530,12 +1410,10 @@ ssize_t sw_write(swfd_t fd, const void *buf, size_t count)
 		return -1;
 	return count-cnt;
 }
-#endif
 
 /* Obtain information about the file - works like fstat(2), but
  * with different struct stat. Also included is information about
- * the actual (file pointer position, see sw_lseek) cluster which
- * can be mapped using sw_mmap. */
+ * the actual (file pointer position, see sw_lseek) cluster. */
 int sw_fstat(swfd_t fd, struct sw_stat *buf)
 {
 	struct swfd *_fd;
@@ -1559,77 +1437,10 @@ int sw_fstat(swfd_t fd, struct sw_stat *buf)
 	buf->size = file_stat_at(_fd->file, _fd->offset, &coff, &csize);
 	buf->mode = _fd->mode;
 	buf->offset = _fd->offset;
-	/* FIXME!? Memory mapping of an empty cluster, at the end of the file,
-	 * is not allowed, but writing via sw_write is ok. */
 	buf->cluster_start = coff;
 	buf->cluster_end = coff + csize - 1;
 	buf->cluster_size = csize;
 
 	return 0;
-}
-
-/* Maps the actual (file pointer position, see sw_lseek and sw_fstat)
- * cluster into memory with parameters like mmap(2) - no size/offset
- * as they are determined by the actual cluster offset/size. */
-void *sw_mmap(void *start, int prot, int flags, swfd_t fd)
-{
-	struct swfd *_fd;
-	struct swcluster *c;
-	s64 coff;
-	void *addr;
-
-	if (!SWAPFILE_RW()) {
-		errno = EINVAL;
-		return MAP_FAILED;
-	}
-
-	if (flags & ~(MAP_PRIVATE|MAP_SHARED)) {
-		errno = EINVAL;
-		return MAP_FAILED;
-	}
-
-	LOCK;
-	if (!(_fd = hash_find_swfd(fd))) {
-		UNLOCK;
-		errno = EINVAL;
-		return MAP_FAILED;
-	}
-	UNLOCK;
-
-	/* Check file permissions. */
-	if (!(_fd->mode == O_RDWR)
-	    && (((prot & PROT_WRITE) && !(_fd->mode == O_WRONLY))
-		|| ((prot & PROT_READ) && !(_fd->mode == O_RDONLY)))) {
-		errno = EPERM;
-		return MAP_FAILED;
-	}
-
-	/* Get the actual cluster and mmap it, but replace it with a
-	 * copy, if PROT_WRITE is set and the cluster is shared. */
-	if (prot & PROT_WRITE)
-		c = file_getcluster_private(_fd->file, _fd->offset, &coff, 0);
-	else
-		c = file_getcluster(_fd->file, _fd->offset, &coff, 0);
-	if (c) {
-		addr = cluster_mmap(c, prot, flags);
-		cluster_put(c, 0);
-		return addr;
-	}
-
-	/* Memory mapping after the end of the file is not going to work
-	 * just like for normal files. */
-	errno = EINVAL;
-	return MAP_FAILED;
-}
-
-/* Unmaps a previously mapped part of a file. Like munmap(2). */
-int sw_munmap(void *start)
-{
-	if (!SWAPFILE_OK()) {
-		errno = EINVAL;
-		return -1;
-	}
-
-	return cluster_munmap((char *)start);
 }
 

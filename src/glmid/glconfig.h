@@ -81,8 +81,8 @@ double glame_config_get_double_with_default(const char *key, double def);
  * not while a thread uses gpsm. */
 void glame_config_apply(void);
 
-/* Sets the memory for caching audio data, and the limits that depend on
- * it. */
+/* Sets how many clusters and open files the swapfile caches, for a cache of
+ * this nominal size. */
 void glame_config_set_cache(long megabytes);
 
 /* Returns the device that an audio plugin uses if none is configured, or ""

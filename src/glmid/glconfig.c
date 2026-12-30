@@ -32,7 +32,7 @@
 #include "gpsm.h"
 
 /* HACK */
-extern void swcluster_set_cache(int, int, int, size_t);
+extern void swcluster_set_cache(int, int);
 
 /* The filter that audio_in or audio_out had before it was configured. */
 #define PLUGIN_AUTOMATIC "!automatic"
@@ -267,17 +267,14 @@ static void apply_audio(const char *generic, const char *plugin_key,
 
 void glame_config_apply(void)
 {
-	long maxlru, maxfds, maxmaps, maxvm, rate;
+	long maxlru, maxfds, rate;
 
 	gpsm_set_max_saved_ops(
 		glame_config_get_long_with_default("swapfile/maxundo", 5));
 
 	maxlru = glame_config_get_long_with_default("swapfile/maxlru", 2048);
 	maxfds = glame_config_get_long_with_default("swapfile/maxfds", 128);
-	maxmaps = glame_config_get_long_with_default("swapfile/maxmaps", 256);
-	maxvm = glame_config_get_long_with_default("swapfile/maxvm",
-						   256*1024*1024);
-	swcluster_set_cache(maxlru, maxfds, maxmaps, maxvm);
+	swcluster_set_cache(maxlru, maxfds);
 
 	_GLAME_WBUFSIZE = glame_config_get_long_with_default(
 		"filter/wbufsize", 1024);
@@ -294,6 +291,6 @@ void glame_config_set_cache(long megabytes)
 {
 	glame_config_set_long("swapfile/maxlru", 2048 * megabytes / 256);
 	glame_config_set_long("swapfile/maxfds", 128 * megabytes / 256);
-	glame_config_set_long("swapfile/maxmaps", megabytes);
+	/* The engine does not use it, but the preferences show it. */
 	glame_config_set_long("swapfile/maxvm", megabytes * 1024*1024);
 }

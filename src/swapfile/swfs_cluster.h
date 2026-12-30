@@ -63,20 +63,6 @@ struct swcluster {
 	 * SWC_NOT_IN_CORE is set, none of this fields is initialized. */
 	int files_cnt; /* number of files that use this cluster */
 	long *files;   /* list of files that use this cluster */
-
-	/* Cluster shared mapping:
-	 * - if map_addr is NULL, no mapping is there and other fields
-	 *   need to be PROT_NONE, 0
-	 * - map_prot is protection of the mapping (can be PROT_NONE)
-	 * - map_cnt is the number of references to the mapping */
-	/* Hash is read-protected by the CLUSTER lock, write protected
-	 * by the global MAPPINGS lock. */
-	struct swcluster *next_mapping_hash;
-	struct swcluster **pprev_mapping_hash;
-	struct glame_list_head maplru;
-	char *map_addr;
-	int map_prot;
-	int map_cnt;
 };
 
 /* A maximum size goal we want to achieve for this inefficient
@@ -86,11 +72,8 @@ struct swcluster {
 
 /* Initialize the cluster subsystem. Maxlru is the maximum number of
  * cluster descriptors cached in memory, maxfds the maximum number
- * of files kept open, maxmaps the maximum number of inactive memory
- * maps to cache and maxvm a goal for the maximum amount of virtual
- * memory used by the cluster mappings. */
-static int cluster_init(int maxlru, int maxfds,
-			int maxmaps, size_t maxvm);
+ * of files kept open. */
+static int cluster_init(int maxlru, int maxfds);
 
 /* Cleanup from the cluster subsystem. */
 static void cluster_cleanup();
@@ -127,15 +110,6 @@ static int cluster_delfileref(struct swcluster *c, long file);
 /* Checks, if the cluster has a reference on the file file. Returns
  * 0 if that is the case, else -1. */
 static int cluster_checkfileref(struct swcluster *c, long file);
-
-
-/* Creates a memory map of the cluster c possibly at address
- * start with protection and flags like mmap(2). */
-static char *cluster_mmap(struct swcluster *c, int prot, int flags);
-
-/* Unmaps a previously mmapped cluster. Returns 0 on success
- * and -1 on error (invalid supplied address) */
-static int cluster_munmap(char *start);
 
 
 /* Read data like read(2). Offset is cluster internal. */

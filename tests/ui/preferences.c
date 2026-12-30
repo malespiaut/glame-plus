@@ -41,7 +41,6 @@ static const struct {
 	{ "swapfile/maxvm", 64*1024*1024 },
 	{ "swapfile/maxlru", 512 },
 	{ "swapfile/maxfds", 32 },
-	{ "swapfile/maxmaps", 64 },
 	{ "edit_filter/popupTimeout", 350 },
 	{ "edit_filter/macMode", 1 },
 	{ "waveedit/scroll", 0 },

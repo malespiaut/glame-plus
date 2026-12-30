@@ -683,11 +683,10 @@ space in the swapfile. If you lower the number, GLAME deletes the oldest steps
 at once.
 
 @item Cache Size
-Here you can specify the maximum amount of virtual memory used for caching
-wave data. Note that the physical caching is done by the operating system
-as we are using memory map based access. Specifying more than about
-three quarters of available physical memory does not make sense and will
-slow things down.
+Here you can configure how many pieces of wave data GLAME keeps track of,
+and how many of their files it keeps open. A higher number can make editing
+large projects faster. It does not limit memory: the operating system caches
+the wave data itself.
 @end table
 
 

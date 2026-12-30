@@ -29,7 +29,6 @@
 
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <sys/mman.h>
 #include <pthread.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -60,25 +59,6 @@ static int clusters_fdlru_maxcnt;
 static pthread_mutex_t fdsmx;
 #define LOCKFDS do { pthread_mutex_lock(&fdsmx); } while (0)
 #define UNLOCKFDS do { pthread_mutex_unlock(&fdsmx); } while (0)
-
-/* Hash for mapped (used) clusters, via virtual memory address.
- * Amount of memory mapped.
- * Protected by the CLUSTER lock (read) and the mappings lock (write). */
-HASH(mapping, struct swcluster, 8,
-     (mapping->map_addr == addr),
-     ((long)addr/4096),
-     ((long)mapping->map_addr/4096),
-     void *addr)
-static pthread_mutex_t mappingsmx;
-#define LOCKMAPPINGS do { pthread_mutex_lock(&mappingsmx); } while (0)
-#define UNLOCKMAPPINGS do { pthread_mutex_unlock(&mappingsmx); } while (0)
-static long clusters_mappedsize;
-static long clusters_maxmappedsize;
-
-/* LRU for mappings, protected by MAPPINGS lock. */
-static struct glame_list_head clusters_maplru;
-static int clusters_maplru_cnt;
-static int clusters_maplru_maxcnt;
 
 /* Statistics. Unprotected. */
 static int clusters_getcnt;
@@ -162,32 +142,24 @@ static inline int swwrite(int fd, const void *buf, size_t count)
  * API stuff. For documentation see headerfile.
  */
 
-void swcluster_set_cache(int maxlru, int maxfds, int maxmaps, size_t maxvm)
+void swcluster_set_cache(int maxlru, int maxfds)
 {
 	clusters_cache_set = 1;
 	clustersmaxlru = MAX(256, MIN(32768, maxlru));
-	clusters_maplru_maxcnt = MAX(32, MIN(2048, maxmaps));
-	clusters_maxmappedsize = MAX(16*1024*1024, MIN(1024*1024*1024, maxvm));
 	clusters_fdlru_maxcnt = MAX(16, MIN(1024, maxfds));
 }
 
-static int cluster_init(int maxlru, int maxfds,
- 			int maxmaps, size_t maxvm)
+static int cluster_init(int maxlru, int maxfds)
 {
 	/* Update maximas if not set before. */
 	if (!clusters_cache_set)
-		swcluster_set_cache(maxlru, maxfds, maxmaps, maxvm);
+		swcluster_set_cache(maxlru, maxfds);
 
         /* Init the clusters lru - unused clusters only. */
 	clusterslrucnt = 0;
 	GLAME_INIT_LIST_HEAD(&clusterslru);
 	pthread_mutex_init(&clustersmx, NULL);
 	
-	/* Init the mappings lru - unused maps only. */
-	clusters_maplru_cnt = 0;
-	GLAME_INIT_LIST_HEAD(&clusters_maplru);
-	pthread_mutex_init(&mappingsmx, NULL);
-
 	/* Init the fd lru - all fds. */
 	clusters_fdlru_cnt = 0;
 	GLAME_INIT_LIST_HEAD(&clusters_fdlru);
@@ -226,13 +198,6 @@ static void cluster_cleanup()
 		DERROR("Bug in fd lru accounting");
 	}
 
-	/* Check the cluster map accounting. */
-	if (glame_list_count(&clusters_maplru) != clusters_maplru_cnt) {
-		DPRINTF("MAP LRU has %i elements, but %i accounted\n",
-			glame_list_count(&clusters_maplru), clusters_maplru_cnt);
-		DERROR("Bug in map lru accounting");
-	}
-
 	/* Clear the cluster lru. */
 	LOCKCLUSTERS;
 	while ((c = glame_list_gethead(&clusterslru, struct swcluster, lru))) {
@@ -258,15 +223,12 @@ static void cluster_cleanup()
 		}
 	}
 
-	/* Check, if we still have fds/mappings in lrus. */
-	if (clusters_maplru_cnt > 0)
-		DPRINTF("Still entries in mappings lru?\n");
+	/* Check, if we still have fds in the lru. */
 	if (clusters_fdlru_cnt > 0)
 		DPRINTF("Still entries in fd lru?\n");
 
 	/* Cleanup. */
 	pthread_mutex_destroy(&clustersmx);
-	pthread_mutex_destroy(&mappingsmx);
 	pthread_mutex_destroy(&fdsmx);
 
 	/* Statistics. */
@@ -477,178 +439,6 @@ static int cluster_checkfileref(struct swcluster *c, long file)
 }
 
 
-static void _cluster_killmap(struct swcluster *c)
-{
-	if (is_hashed_mapping(c))
-		DERROR("Killing used mapping");
-#if HAVE_MADVISE
-	/* If we don't need the data of this cluster, signal that
-	   to the kernel. */
-	if (c->files_cnt == 0)
-		madvise(c->map_addr, c->size, MADV_DONTNEED);
-#endif
-	munmap(c->map_addr, c->size);
-	c->map_addr = NULL;
-	c->map_prot = PROT_NONE;
-	LOCKMAPPINGS;
-	clusters_mappedsize -= c->size;
-	if (!glame_list_empty(&c->maplru)) {
-		glame_list_del(&c->maplru);
-		clusters_maplru_cnt--;
-	}
-	UNLOCKMAPPINGS;
-}
-
-static inline void __cluster_shrinkmaps()
-{
-	while (clusters_mappedsize > clusters_maxmappedsize
-	       || clusters_maplru_cnt > clusters_maplru_maxcnt) {
-		struct swcluster *c;
-		c = glame_list_gettail(&clusters_maplru, struct swcluster, maplru);
-		if (!c)
-			break;
-		/* _cluster_killmap(c); */
-		munmap(c->map_addr, c->size);
-		c->map_addr = NULL;
-		c->map_prot = PROT_NONE;
-		clusters_mappedsize -= c->size;
-		glame_list_del_init(&c->maplru);
-		clusters_maplru_cnt--;
-	}
-}
-
-static char *_cluster_mmap(struct swcluster *c, int prot, int flags)
-{
-	/* Need a private mapping? Create one. */
-	if (flags == MAP_PRIVATE) {
-		/* FIXME: cannot unmap these later - need anon. cluster. */
-		DERROR("unimplemented");
-		if (_cluster_needdata(c) == -1)
-			return MAP_FAILED;
-		return mmap(NULL, c->size, prot, flags, c->fd, 0);
-	}
-
-	/* We can only MAP_SHARED now. */
-	if (flags != MAP_SHARED)
-		return MAP_FAILED;
-
-	/* PROT_WRITE alone is not a good idea. */
-        if (prot & PROT_WRITE)
-		prot |= PROT_READ;
-
-	/* Do we have a mapping already? Maybe update it. */
-	if (c->map_addr) {
-		if ((prot & c->map_prot) != prot)
-			mprotect(c->map_addr, c->size, c->map_prot | prot);
-		c->map_prot |= prot;
-		/* Get an additional reference. */
-		cluster_get(c->name, 0, -1);
-		if (c->map_cnt++ == 0) {
-			LOCKMAPPINGS;
-			hash_add_mapping(c);
-			glame_list_del_init(&c->maplru);
-			clusters_maplru_cnt--;
-			UNLOCKMAPPINGS;
-		}
-		return c->map_addr;
-	}
-
-	/* Ok, create a new shared mapping of the cluster. */
-	if (_cluster_needdata(c) == -1)
-		return MAP_FAILED;
-	c->map_addr = mmap(NULL, c->size, prot, MAP_SHARED, c->fd, 0);
-	if (c->map_addr == MAP_FAILED) {
-		c->map_addr = NULL;
-		return MAP_FAILED;
-	}
-	c->map_prot = prot;
-	LOCKMAPPINGS;
-	hash_add_mapping(c);
-	clusters_mappedsize += c->size;
-	__cluster_shrinkmaps();
-	UNLOCKMAPPINGS;
-	/* Get an additional reference. */
-	cluster_get(c->name, 0, -1);
-	c->map_cnt++;
-	return c->map_addr;
-}
-
-static char *cluster_mmap(struct swcluster *c, int prot, int flags)
-{
-	char *mem;
-
-	LOCKCLUSTER(c);
-	mem = _cluster_mmap(c, prot, flags);
-	UNLOCKCLUSTER(c);
-
-	return mem;
-}
-
-static void _cluster_fixmap(struct swcluster *c, size_t size)
-{
-	void *addr;
-
-	if (!c->map_addr)
-		return;
-#ifdef OS_LINUX
-	if (c->map_cnt == 0)
-		addr = mremap(c->map_addr, c->size, size, MREMAP_MAYMOVE);
-	else
-		addr = mremap(c->map_addr, c->size, size, 0);
-#else
-	addr = (void *)-1;
-#endif
-	if (addr == (void *)-1) {
-		if (c->map_cnt == 0)
-			_cluster_killmap(c);
-		else
-		        SWPANIC("umm, we are screwed now");
-	} else {
-		c->map_addr = addr;
-		LOCKMAPPINGS;
-		clusters_mappedsize += size - c->size;
-		UNLOCKMAPPINGS;
-	}
-}
-
-static int _cluster_munmap(struct swcluster *c)
-{
-	if (c->map_cnt == 0)
-		DERROR("Unmapping not mapped cluster");
-	if (--(c->map_cnt) == 0) {
-		/* Remove the mapping and protect it. */
-		LOCKMAPPINGS;
-		hash_remove_mapping(c);
-		glame_list_add(&c->maplru, &clusters_maplru);
-		clusters_maplru_cnt++;
-		__cluster_shrinkmaps();
-		UNLOCKMAPPINGS;
-		if (c->map_addr) {
-			c->map_prot = PROT_NONE;
-			mprotect(c->map_addr, c->size, PROT_NONE);
-		}
-	}
-	/* Drop the additional reference. */
-	cluster_put(c, 0);
-
-	return 0;
-}
-
-static int cluster_munmap(char *start)
-{
-	struct swcluster *c;
-	int res;
-
-	if (!(c = hash_find_mapping(start))) {
-		errno = EINVAL;
-		return -1;
-	}
-	LOCKCLUSTER(c);
-	res = _cluster_munmap(c);
-	UNLOCKCLUSTER(c);
-	return res;
-}
-
 /* Copies size bytes from offset to a new cluster. Uses write() and not a
  * mapping, because on a full disk a mapping causes a SIGBUS, not an error.
  * Returns NULL on error. */
@@ -682,13 +472,6 @@ static int cluster_split(struct swcluster *c, s32 offset, s32 cutcnt,
 		DERROR("Illegal use of cluster_split");
 
 	LOCKCLUSTER(c);
-
-	if (c->map_cnt != 0) {
-		/* umm - fuck. we at least need to mremap to
-		 * one part - or possibly "detach" the mapping,
-		 * split it, too - hoo, humm. msync probably, etc. */
-		SWPANIC("Splitting mapped cluster");
-	}
 
 	if (ct && !(*ct = _cluster_copy(c, offset + cutcnt,
 					c->size - offset - cutcnt)))
@@ -748,14 +531,6 @@ static struct swcluster *cluster_unshare(struct swcluster *c)
 static ssize_t _cluster_read(struct swcluster *c, void *buf,
 			     size_t count, off_t offset)
 {
-	/* If we have a mapping with PROT_READ, we may memcpy
-	 * to satisfy the read. */
-	if (c->map_addr && (c->map_prot & PROT_READ)) {
-		memcpy(buf, c->map_addr + offset, count);
-		return count;
-	}
-
-	/* Else we're going to need the fd and do a pread. */
 	if (_cluster_needdata(c) == -1)
 		return -1;
 	lseek(c->fd, offset, SEEK_SET);
@@ -786,14 +561,7 @@ static ssize_t cluster_write(struct swcluster *c, const void *buf,
 	if (c->size < offset+count)
 		DERROR("Write extends cluster size");
 
-	/* If we have a mapping with PROT_WRITE, we may memcpy
-	 * to satisfy the read. */
-	if (c->map_addr && (c->map_prot & PROT_WRITE)) {
-		memcpy(c->map_addr + offset, buf, count);
-		res = count;
-
-	/* Else we're going to need the fd and do a pwrite. */
-	} else if (_cluster_needdata(c) == -1) {
+	if (_cluster_needdata(c) == -1) {
 		res = -1;
 	} else {
 		lseek(c->fd, offset, SEEK_SET);
@@ -871,11 +639,6 @@ static struct swcluster *_cluster_new()
 	c->fd = -1;
 	c->files_cnt = -1;
 	c->files = NULL;
-	hash_init_mapping(c);
-        GLAME_INIT_LIST_HEAD(&c->maplru);
-	c->map_addr = NULL;
-	c->map_prot = PROT_NONE;
-	c->map_cnt = 0;
 
 	return c;
 }
@@ -1081,8 +844,6 @@ static int __cluster_needdata(struct swcluster *c)
  * Returns -1 on error, then the size stays. */
 static int _cluster_truncate(struct swcluster *c, s32 size)
 {
-	s32 old_size = c->size;
-
 	/* If SWC_CREAT is set, we can just adjust the in-memory
 	 * size of the cluster and be done with it. */
 	if (c->flags & SWC_CREAT) {
@@ -1094,18 +855,9 @@ static int _cluster_truncate(struct swcluster *c, s32 size)
 	if (_cluster_needdata(c) == -1)
 		return -1;
 
-	/* Now, we have to adjust mappings of the cluster. */
-	_cluster_fixmap(c, size);
-
-	/* Update in-memory size. */
-	c->size = size;
-
-	/* Next, truncate the on-disk data file. */
-	if (ftruncate(c->fd, size) == -1) {
-		_cluster_fixmap(c, old_size);
-		c->size = old_size;
+	if (ftruncate(c->fd, size) == -1)
 		return -1;
-	}
+	c->size = size;
 
 	return 0;
 }
@@ -1148,13 +900,8 @@ static void _cluster_put(struct swcluster *c)
 		DERROR("Freeing cluster in lru");
 	if (is_hashed_swcluster(c))
 		DERROR("Freeing hashed cluster");
-	if (is_hashed_mapping(c))
-		DERROR("Freeing mapped cluster");
 
-	/* Kill possible mappings. */
-	if (c->map_addr)
-		_cluster_killmap(c);
-        /* and close the file. */
+	/* Close the file. */
 	LOCKFDS;
 	if (c->fd != -1) {
 		glame_list_del(&c->fdlru);

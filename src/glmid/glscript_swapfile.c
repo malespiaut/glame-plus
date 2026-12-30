@@ -115,7 +115,6 @@ void scminvalidateswfd(SCM swfd_smob)
 
 
 /* The scriptable swapfile API part.
- * No gls_sw_mmap, gls_sw_munmap.
  */
 
 static SCM gls_swapfile_open(SCM s_name)

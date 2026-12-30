@@ -105,11 +105,8 @@ macros = {
               : "Ir" (j), "m" (i));
     }''', name: 'll and sc opcodes'),
   'WORDS_BIGENDIAN': host_machine.endian() == 'big',
-  'OS_LINUX': host_machine.system() == 'linux',
   'HAVE_ALLOCA_H': cc.has_header('alloca.h'),
   'HAVE_BYTESWAP_H': cc.has_header('byteswap.h'),
-  'HAVE_MADVISE': cc.has_function('madvise',
-    prefix: '#include <sys/mman.h>'),
   'HAVE_PTHREAD_SIGMASK': cc.has_function('pthread_sigmask',
     prefix: '#include <signal.h>', dependencies: threads),
   'HAVE_SINF': cc.has_function('sinf',
