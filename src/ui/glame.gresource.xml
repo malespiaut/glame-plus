@@ -19,4 +19,11 @@
     <file preprocess="xml-stripblanks">glame_window.ui</file>
     <file>style.css</file>
   </gresource>
+  <!-- GtkApplication finds them here, also if GLAME is not installed. -->
+  <gresource prefix="/io/github/malespiaut/Glame/icons/scalable/apps">
+    <file preprocess="xml-stripblanks">io.github.malespiaut.Glame.svg</file>
+  </gresource>
+  <gresource prefix="/io/github/malespiaut/Glame/icons/symbolic/apps">
+    <file preprocess="xml-stripblanks">io.github.malespiaut.Glame-symbolic.svg</file>
+  </gresource>
 </gresources>

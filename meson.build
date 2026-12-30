@@ -146,6 +146,9 @@ subdir('data/pixmaps')
 subdir('doc')
 subdir('po')
 subdir('src')
+if have_gui
+  subdir('data')
+endif
 
 
 # Run from the build directory, without installing
